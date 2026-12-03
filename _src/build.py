@@ -40,6 +40,24 @@ def set_nav(html, cls, n):
     return re.sub(r'<div class="topnav".*?</div>', lambda m: nav_html(cls, n), html, count=1, flags=re.S)
 
 
+def book_refs(slug):
+    """generator name -> matching book exercises (from _src/bookrefs.json); 2VT pages also get the 2HT entries (same book)."""
+    path = os.path.join(ROOT, '_src', 'bookrefs.json')
+    if not os.path.exists(path):
+        return {}
+    allr = json.load(open(path, encoding='utf-8'))
+    r = {}
+    if slug.startswith('2vt-'):
+        r.update(allr.get(slug.replace('2vt-', '2ht-'), {}))
+    r.update(allr.get(slug, {}))
+    return {k: v for k, v in r.items() if v}
+
+
+def book_js(slug):
+    r = book_refs(slug)
+    return ('window.__BOOK = %s;\n' % json.dumps(r, ensure_ascii=False, sort_keys=True)) if r else ''
+
+
 def build(slug):
     meta = PAGES[slug]
     head, s1, s3, tail = split_template(open(TEMPLATE, encoding='utf-8').read())
@@ -50,7 +68,7 @@ def build(slug):
     head = re.sub(r'<title>.*?</title>', '<title>%s Chapter %d %s - practice</title>' % (meta['cls'], n, meta['title']), head, count=1)
     head = re.sub(r'<h1>.*?</h1>', '<h1>%s · Chapter %d · %s</h1>' % (meta['cls'], n, meta['title']), head, count=1)
     head = set_nav(head, meta['cls'], n)
-    s2 = ('<script>\n/* %s Chapter %d: %s. %s */\n'
+    s2 = ('<script>\n' + book_js(slug) + '/* %s Chapter %d: %s. %s */\n'
           'const __def = (function (NX, P) {\n%s\n})(NX, %s);\n'
           'window.Ch3 = NX.engine(__def); window.Ch3.GOALS = __def.GOALS;\n</script>\n'
           % (meta['cls'], n, meta['title'].lower(), meta.get('note', ''), content, json.dumps({'cls': meta['cls']})))
@@ -58,6 +76,27 @@ def build(slug):
     os.makedirs(os.path.join(ROOT, slug), exist_ok=True)
     open(os.path.join(ROOT, slug, 'index.html'), 'w', encoding='utf-8').write(out)
     print('built', slug, len(out) // 1024, 'KB')
+
+
+def refresh_standalone(slug):
+    """pages without a _src content file (chapters 1-2 and the template itself): give them the template's
+    current styles + engine + interface, and the book exercise references; their own content script is kept."""
+    p = os.path.join(ROOT, slug, 'index.html')
+    tpl = open(TEMPLATE, encoding='utf-8').read()
+    html = open(p, encoding='utf-8').read()
+    scr = list(re.finditer(r'<script>.*?</script>', html, re.S))
+    assert len(scr) == 3, slug
+    s2 = re.sub(r'^<script>\n?(window\.__BOOK = .*?;\n)?', '', scr[1].group(0), count=1)
+    s2 = '<script>\n' + book_js(slug) + s2
+    if slug == '2ht-chapter-2':
+        out = html[:scr[1].start()] + s2 + html[scr[1].end():]
+    else:
+        _, s1, s3, tail = split_template(tpl)
+        head = html[:scr[0].start()]
+        head = re.sub(r'<style>.*?</style>', lambda m: re.search(r'<style>.*?</style>', tpl, re.S).group(0), head, count=1, flags=re.S)
+        out = head + s1 + html[scr[0].end():scr[1].start()] + s2 + html[scr[1].end():scr[2].start()] + s3 + tail
+    open(p, 'w', encoding='utf-8').write(out)
+    print('standalone refreshed', slug, len(out) // 1024, 'KB')
 
 
 def refresh_nav(cls):
@@ -75,7 +114,10 @@ def refresh_nav(cls):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) >= 3 and sys.argv[1] == '--nav':
+    if len(sys.argv) >= 3 and sys.argv[1] == '--standalone':
+        for sl in sys.argv[2:]:
+            refresh_standalone(sl)
+    elif len(sys.argv) >= 3 and sys.argv[1] == '--nav':
         refresh_nav(sys.argv[2])
     else:
         for s in sys.argv[1:]:
