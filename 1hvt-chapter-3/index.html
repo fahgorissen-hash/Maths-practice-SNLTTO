@@ -356,7 +356,7 @@ function R(src, o) {
   function P(n, strip) {
     const w = (n.par && !strip) ? x => '(' + x + ')' : x => x;
     switch (n.t) {
-      case 'n': return w(esc(n.s !== undefined ? String(n.s).replace('.', ',') : n.v));
+      case 'n': return w(esc(n.s !== undefined ? String(n.s) : n.v));   // decimal point, as in the English books (2026-12-04)
       case 'v': return '<i>' + n.n + '</i>';
       case 'pi': return 'π';
       case 'neg': return w('−' + P(n.a));
@@ -1531,7 +1531,7 @@ function testNext(){
   const n=test.qs.length,g=Math.round((test.score/n*9+1)*10)/10;
   const wrong=test.log.filter(x=>!x.ok);st.tests.push({d:new Date().toISOString().slice(0,10),s:test.score,n:n});st.tests=st.tests.slice(-20);
   const bd=test.score>=20?award('test'):'';save();
-  $('#main').innerHTML='<div class="res"><h2>Your result</h2><div class="grade">'+test.score+' / '+n+'</div><p>That is a '+String(g).replace('.',',')+' on a scale of 1 to 10 (a rough guide only).'+bd+'</p>'+
+  $('#main').innerHTML='<div class="res"><h2>Your result</h2><div class="grade">'+test.score+' / '+n+'</div><p>That is a '+String(g)+' on a scale of 1 to 10 (a rough guide only).'+bd+'</p>'+
    (wrong.length?'<h3>Look at these again</h3>'+wrong.map(x=>{const gg=goalOfQ(x.q);return '<div class="rev"><div>'+x.q.html+'</div><div><b>Answer: '+E.answerText(x.q)+'</b></div><div class="st">'+x.q.steps+'</div>'+(gg?'<div class="st"><i>Learning goal: '+esc(gg.title)+'</i></div>':'')+'</div>'}).join(''):'<p><b>Everything correct. Great work!</b></p>')+
    '<div class="btns"><button class="btn" id="again">Try a new test</button></div></div>';
   $('#again').onclick=startTest;

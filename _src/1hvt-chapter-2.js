@@ -391,7 +391,7 @@
       let svg = '<svg class="grid" viewBox="0 0 ' + (L * u + 20).toFixed(0) + ' ' + (W * u + 20).toFixed(0) + '" style="max-width:340px"><rect width="100%" height="100%" fill="#fff"/><rect x="10" y="10" width="' + (L * u).toFixed(1) + '" height="' + (W * u).toFixed(1) + '" fill="none" stroke="#223" stroke-width="2"/>';
       for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) svg += '<circle cx="' + (10 + (2 * i + 1) * r * u).toFixed(1) + '" cy="' + (10 + (2 * j + 1) * r * u).toFixed(1) + '" r="' + (r * u).toFixed(1) + '" fill="rgba(27,95,168,.10)" stroke="' + ptc + '" stroke-width="2"/>';
       svg += '</svg>';
-      const n = rows * cols, fmt = v => String(v).replace('.', ','), lay = rows === 2 ? n + ' equal circles (2 rows of ' + cols + ')' : cols + ' equal circles';
+      const n = rows * cols, fmt = v => String(v), lay = rows === 2 ? n + ' equal circles (2 rows of ' + cols + ')' : cols + ' equal circles';
       if (ask === 'r') return { type: 'num', ans: r, correct: String(r),
         html: '<p>' + lay + ' fit exactly in a rectangle of <b>' + fmt(L) + ' cm</b> by <b>' + fmt(W) + ' cm</b> (see the figure). Calculate the <b>radius</b> of one circle. (Give the number of cm.)</p>' + svg,
         hint: 'Look at the width of the rectangle: how many diameters fit in it? The radius is half of a diameter.',

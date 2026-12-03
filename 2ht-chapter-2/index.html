@@ -356,7 +356,7 @@ function R(src, o) {
   function P(n, strip) {
     const w = (n.par && !strip) ? x => '(' + x + ')' : x => x;
     switch (n.t) {
-      case 'n': return w(esc(n.s !== undefined ? String(n.s).replace('.', ',') : n.v));
+      case 'n': return w(esc(n.s !== undefined ? String(n.s) : n.v));   // decimal point, as in the English books (2026-12-04)
       case 'v': return '<i>' + n.n + '</i>';
       case 'pi': return 'π';
       case 'neg': return w('−' + P(n.a));
@@ -542,6 +542,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U; else ro
 
 </script>
 <script>
+window.__BOOK = {"atLeastAtMost": "2.4 ex. 59", "ballInCylinder": "2.2 ex. 31, 32", "baseShape": "2.1 ex. 11b, 14", "bigPolygon": "2.1 ex. 12", "clickNet": "2.5 ex. 74", "coneInCylinder": "2.2 ex. 29", "coneSector": "2.5 ex. 71", "countParallel": "2.3 ex. 45a", "countParts": "2.1 ex. 7b, 11c, 12", "cubeEdgeFromSurface": "2.5 ex. 76", "cubeNet": "2.5 ex. 74", "cylinderNet": "2.5 ex. 71, 78", "diagRelation": "2.3 ex. 46", "diceNet": "2.5 ex. 74", "diceOpposite": "2.5 ex. 74", "doubleRadius": "2.2 ex. 24", "eulerEdges": "2.1 ex. 12", "frontView": "2.4 ex. 59", "frustum": "2.2 ex. 34", "isPrism": "2.1 ex. 15", "lineKind": "2.1 ex. 6, 7", "lineRelation": "2.3 ex. 44, 46", "meltBall": "2.2 ex. 33", "pickSkew": "2.3 ex. 45c, 46", "prismDiagonals": "2.1 ex. 7e", "prismFromEdges": "2.1 ex. 12", "pyramidsCube": "2.2 ex. 28", "sameViews": "2.4 ex. 59", "sameVolume": "2.5 ex. 77", "sideView": "2.4 ex. 59", "skewCount": "2.3 ex. 45c", "solidName": "2.1 ex. 11, 13", "spaceDiagonals": "2.1 ex. 7e", "surfCone": "2.5 ex. 78", "surfCuboid": "2.5 ex. 76, 77", "surfCylinder": "2.5 ex. 78", "surfPrism": "2.5 ex. 80", "surfSphere": "2.5 ex. 79, 81", "totalCubes": "2.4 ex. 59", "totalDiagonals": "2.1 ex. 7e", "viewsToTop": "2.4 ex. 59", "volComposite": "2.2 ex. 22", "volCone": "2.2 ex. 29, 30", "volCylinder": "2.2 ex. 23, 24, 26", "volHemisphere": "2.2 ex. 31, 32", "volPrism": "2.2 ex. 21, 23, 25", "volPyramid": "2.2 ex. 27, 28, 30", "volReverse": "2.2 ex. 24, 28", "volSphere": "2.2 ex. 31, 32", "wrapping": "2.5 ex. 77"};
 window.Ch3=NX.engine((/* 2VT / 2HT Chapter 2: solid geometry (book: 2TTOA ch 2). Params: P.cls */
 (function (NX, P) {
 const { ri, pick, shuffle, nz, f, gcd, M, fr, fmtNum, ratText } = NX;
@@ -600,8 +601,8 @@ function stackSVG(g, front, rightView) {   // g: rows (back .. front, top to bot
   s += '<text x="' + (30 + C * U + 8) + '" y="' + (14 + R * U / 2 + 5) + '" font-size="14" fill="#16803c" font-weight="700">right ▶</text>';
   return svg(30 + C * U + 80, yb + 10, s);
 }
-const colMax = g => g[0].map((_, c) => Math.max(...g.map(r => r[c])));        // front view, left to right
-const rowMaxFront = g => g.map(r => Math.max(...r)).reverse();                 // side view from the right, left to right = front to back
+const colMax = g => g[0].map((_, c) => Math.max(...g.map(r => r[c])));        // front elevation, left to right
+const rowMaxFront = g => g.map(r => Math.max(...r)).reverse();                 // right side elevation, left to right = front to back
 
 /* ---------- 2.2 Volume ---------- */
 
@@ -658,7 +659,7 @@ G['2.2'] = [
   function volCylinder(l) {
     if (l === 0) { const r = ri(2, 6), h = ri(2, 10); return ex_pi(p('A cylinder has radius <b>' + r + '</b> cm and height <b>' + h + '</b> cm. Give its volume in cm³ as an <b>exact</b> answer with π. (Type for example <b>20π</b>.)'), r * r * h, 1, 'V = π · r² · h. Leave π in your answer.', 'V = π · ' + r + '² · ' + h + ' = ' + piTxt(r * r * h, 1) + ' cm³.'); }
     if (l === 1) { const r = ri(2, 7), h = ri(3, 12); return ex_pi(p('A cylinder has <b>diameter ' + 2 * r + '</b> cm and height <b>' + h + '</b> cm. Give its exact volume in cm³.'), r * r * h, 1, 'The radius is half of the diameter.', 'r = ' + r + '. V = π · ' + r + '² · ' + h + ' = ' + piTxt(r * r * h, 1) + ' cm³.'); }
-    const r = ri(3, 8), h = ri(6, 20); const v = Math.PI * r * r * h / 1000; return nu(p('A cylindrical tank has radius <b>' + r + '</b> cm and height <b>' + h + '</b> cm. How many <b>litres</b> does it hold? (1 litre = 1000 cm³.) Round to 2 decimals.'), Math.round(v * 100) / 100, 'First the volume in cm³, then divide by 1000 to get litres.', 'V = π · ' + r + '² · ' + h + ' ≈ ' + rnd1(Math.PI * r * r * h) + ' cm³ ≈ ' + (Math.round(v * 100) / 100).toString().replace('.', ',') + ' litres.', { tol: 0.0051, ansText: String(Math.round(v * 100) / 100).replace('.', ',') });
+    const r = ri(3, 8), h = ri(6, 20); const v = Math.PI * r * r * h / 1000; return nu(p('A cylindrical tank has radius <b>' + r + '</b> cm and height <b>' + h + '</b> cm. How many <b>litres</b> does it hold? (1 litre = 1000 cm³.) Round to 2 decimals.'), Math.round(v * 100) / 100, 'First the volume in cm³, then divide by 1000 to get litres.', 'V = π · ' + r + '² · ' + h + ' ≈ ' + rnd1(Math.PI * r * r * h) + ' cm³ ≈ ' + (Math.round(v * 100) / 100).toString() + ' litres.', { tol: 0.0051, ansText: String(Math.round(v * 100) / 100) });
   },
   function volPyramid(l) {
     for (let t = 0; t < 50; t++) {
@@ -677,7 +678,7 @@ G['2.2'] = [
   function volSphere(l) {
     if (l === 0) { const r = 3 * ri(1, 3); return ex_pi(p('A sphere has radius <b>' + r + '</b> cm. Give its exact volume in cm³.'), 4 * r * r * r, 3, 'V = 4/3 · π · r³.', 'V = 4/3 · π · ' + r + '³ = ' + piTxt(4 * r * r * r, 3) + ' cm³.'); }
     if (l === 1) { const r = ri(2, 9); return ex_pi(p('A ball has <b>diameter ' + 2 * r + '</b> cm. Give its exact volume in cm³.'), 4 * r * r * r, 3, 'Radius = half the diameter. V = 4/3 · π · r³.', 'r = ' + r + '. V = 4/3 · π · ' + r + '³ = ' + piTxt(4 * r * r * r, 3) + ' cm³.'); }
-    const r = ri(2, 12) + (Math.random() < .5 ? .5 : 0); return r1q(p('A sphere has radius <b>' + String(r).replace('.', ',') + '</b> cm. What is its volume in cm³?' + ROUND), 4 / 3 * Math.PI * r * r * r, 'Use V = 4/3 · π · r³ with the π button on your calculator.', 'V = 4/3 · π · ' + r + '³ ≈ ' + fmtNum(rnd1(4 / 3 * Math.PI * r * r * r)) + ' cm³.');
+    const r = ri(2, 12) + (Math.random() < .5 ? .5 : 0); return r1q(p('A sphere has radius <b>' + String(r) + '</b> cm. What is its volume in cm³?' + ROUND), 4 / 3 * Math.PI * r * r * r, 'Use V = 4/3 · π · r³ with the π button on your calculator.', 'V = 4/3 · π · ' + r + '³ ≈ ' + fmtNum(rnd1(4 / 3 * Math.PI * r * r * r)) + ' cm³.');
   },
   function volHemisphere(l) {
     const r = l === 0 ? 3 * ri(1, 3) : ri(2, 9), dia = l === 2 && Math.random() < .6;
@@ -765,12 +766,12 @@ G['2.4'] = [
   function totalCubes(l) {
     if (l > 0) { const nm2 = pick(['frontView', 'sideView', 'viewsToTop']); return G['2.4'].find(fn => fn.name === nm2)(l); }   // adding the numbers is level-0 practice only (Frank, 2026-10-29)
     const g = randGrid(l === 0 ? 2 : 3, l === 0 ? 2 : 3, l === 2 ? 4 : 3); const t = g.flat().reduce((a, b) => a + b, 0);
-    return nu(p('This <b>top view</b> of a building of cubes shows how many cubes are stacked on each square. How many cubes are there in total?') + stackSVG(g), t, 'Add all the numbers in the top view.', g.map(r => r.join(' + ')).join(' + ') + ' = ' + t + ' cubes.');
+    return nu(p('This <b>plan view</b> of a building of cubes shows how many cubes are stacked on each square. How many cubes are there in total?') + stackSVG(g), t, 'Add all the numbers in the plan view.', g.map(r => r.join(' + ')).join(' + ') + ' = ' + t + ' cubes.');
   },
   function frontView(l) {   // build the view by clicking squares (Frank, 2026-10-29)
     const g = randGrid(l === 0 ? 2 : 3, 3, l === 2 ? 4 : 3), cm = colMax(g), H = l === 2 ? 4 : 3, C = cm.length;
     const tg = []; cm.forEach((h, c) => { for (let y = 0; y < h; y++) tg.push([c, y]); });
-    return clickQ(p('This top view shows the number of cubes on each square. <b>Draw the front view</b>: click the squares you see from the front.') + stackSVG(g) +
+    return clickQ(p('This plan view shows the number of cubes on each square. <b>Draw the front elevation</b>: click the squares you see from the front.') + stackSVG(g) +
       GR({ xmin: 0, xmax: C - 1, ymin: 0, ymax: H - 1, cells: true, click: true, u: 34 }), tg, { segs: [], pts: tg },
       'From the front you see, for each column, the tallest stack. Click that many squares above each other, starting at the bottom.',
       'Column maxima, left to right: ' + cm.join(', ') + '. Click that many squares in each column.');
@@ -778,21 +779,21 @@ G['2.4'] = [
   function sideView(l) {
     const g = randGrid(l === 0 ? 2 : 3, l === 0 ? 2 : 3, l === 2 ? 4 : 3), rm = rowMaxFront(g), H = l === 2 ? 4 : 3, C = rm.length;
     const tg = []; rm.forEach((h, c) => { for (let y = 0; y < h; y++) tg.push([c, y]); });
-    return clickQ(p('This top view shows the number of cubes on each square. <b>Draw the side view from the right</b>: click the squares you see. The row nearest to you (the <b>front</b>) goes on the <b>left</b>.') + stackSVG(g) +
+    return clickQ(p('This plan view shows the number of cubes on each square. <b>Draw the right side elevation</b>: click the squares you see. The row nearest to you (the <b>front</b>) goes on the <b>left</b>.') + stackSVG(g) +
       GR({ xmin: 0, xmax: C - 1, ymin: 0, ymax: H - 1, cells: true, click: true, u: 34 }), tg, { segs: [], pts: tg },
       'Looking from the right you see, for each row, the tallest stack in that row. The front row is on your left.',
       'Row maxima from front to back: ' + rm.join(', ') + '. Click that many squares in each column, starting at the bottom.');
   },
-  function viewsToTop(l) {   // front view and side view drawn as figures (Frank, 2026-10-29)
+  function viewsToTop(l) {   // front elevation and side view drawn as figures (Frank, 2026-10-29)
     const R = l === 2 ? 3 : 2, C = l === 0 ? 2 : 3; let g, cm, rm;
     do { g = randGrid(R, C, l === 0 ? 3 : 4); cm = colMax(g); rm = rowMaxFront(g); } while (new Set(cm).size < 2 || new Set(rm).size < 2);
     const mm = minMax(cm, rm), askMin = l === 2 && Math.random() < .5, ans = askMin ? mm[0] : mm[1];
     const view = (cols, title) => { const u = 22, H = Math.max(...cm, ...rm), w = cols.length * u + 20, h = H * u + 34; let b = '';
       cols.forEach((n, c) => { for (let k = 0; k < n; k++) b += '<rect x="' + (10 + c * u) + '" y="' + (10 + (H - 1 - k) * u) + '" width="' + u + '" height="' + u + '" fill="rgba(27,95,168,.16)" stroke="#1b5fa8" stroke-width="1.6"/>'; });
       return '<figure style="display:inline-block;margin:0 18px 0 0;text-align:center"><svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="' + title + '"><line x1="4" y1="' + (10 + H * u) + '" x2="' + (w - 4) + '" y2="' + (10 + H * u) + '" stroke="#223" stroke-width="2"/>' + b + '</svg><figcaption style="font-size:13px">' + title + '</figcaption></figure>'; };
-    const figs = '<div>' + view(cm, 'front view') + view(rm, 'side view (from the right)') + '</div>';
-    return nu(p('A building is made of cubes on a ' + R + ' by ' + C + ' grid. These are its <b>front view</b> and its <b>side view from the right</b>. What is the <b>' + (askMin ? 'smallest' : 'largest') + '</b> number of cubes the building can have?') + figs, ans,
-      askMin ? 'Every column of the front view and every column of the side view must be reached by at least one stack. Use as few stacks as possible: one stack can serve a front column and a side column at the same time.' : 'For every square, the stack cannot be higher than its column in the front view and also not higher than its row in the side view.',
+    const figs = '<div>' + view(cm, 'front elevation') + view(rm, 'right side elevation') + '</div>';
+    return nu(p('A building is made of cubes on a ' + R + ' by ' + C + ' grid. These are its <b>front elevation</b> and its <b>right side elevation</b>. What is the <b>' + (askMin ? 'smallest' : 'largest') + '</b> number of cubes the building can have?') + figs, ans,
+      askMin ? 'Every column of the front elevation and every column of the right side elevation must be reached by at least one stack. Use as few stacks as possible: one stack can serve a front column and a side column at the same time.' : 'For every square, the stack cannot be higher than its column in the front elevation and also not higher than its row in the right side elevation.',
       askMin ? 'Put each needed height where a front column and a side column with that height meet, so one stack counts for both. The smallest total is ' + ans + ' cubes.' : 'Each square gets the smaller of the two heights (front column and side column): ' + cm.map(a => '(' + rm.map(b => Math.min(a, b)).join(' + ') + ')').join(' + ') + ' = ' + ans + ' cubes.');
   }
 ];
@@ -805,11 +806,11 @@ XG['2.4'] = [
   function atLeastAtMost(l) {
     let f_, s_; do { f_ = [ri(1, 3), ri(1, 3), ri(1, 3)]; s_ = [ri(1, 3), ri(1, 3), ri(1, 3)]; } while (Math.max(...f_) !== Math.max(...s_) || minMax(f_, s_)[0] === minMax(f_, s_)[1]);
     const [mn, mx] = minMax(f_, s_); const askMax = Math.random() < .5;
-    return nu(p('A building of cubes has a <b>front view</b> with columns of ' + f_.join(', ') + ' cubes (left to right) and a <b>side view from the right</b> with columns of ' + s_.join(', ') + ' cubes (front to back). What is the ' + (askMax ? '<b>largest</b>' : '<b>smallest</b>') + ' number of cubes it can consist of?'), askMax ? mx : mn, askMax ? 'Fill every square with the smaller of its column number and its row number, then add.' : 'Place as few cubes as possible: every height that is seen must be built at least once in its column and once in its row, so share a cube whenever you can.', askMax ? 'Largest = ' + mx + ' cubes.' : 'Smallest = ' + mn + ' cubes (largest would be ' + mx + ').');
+    return nu(p('A building of cubes has a <b>front elevation</b> with columns of ' + f_.join(', ') + ' cubes (left to right) and a <b>right side elevation</b> with columns of ' + s_.join(', ') + ' cubes (front to back). What is the ' + (askMax ? '<b>largest</b>' : '<b>smallest</b>') + ' number of cubes it can consist of?'), askMax ? mx : mn, askMax ? 'Fill every square with the smaller of its column number and its row number, then add.' : 'Place as few cubes as possible: every height that is seen must be built at least once in its column and once in its row, so share a cube whenever you can.', askMax ? 'Largest = ' + mx + ' cubes.' : 'Smallest = ' + mn + ' cubes (largest would be ' + mx + ').');
   },
   function sameViews(l) {
     const f_ = pick([[3, 2, 1], [2, 3, 1], [3, 1, 2]]), s_ = [3, 2, 1]; const [mn, mx, all] = minMax(f_, s_);
-    return nu(p('Front view columns: <b>' + f_.join(', ') + '</b> cubes (left to right). Side view columns from the right (front to back): <b>' + s_.join(', ') + '</b>. How many <b>different numbers of cubes</b> can the building consist of?'), all.length, 'Find the smallest and the largest number of cubes. Then check which numbers in between are possible.', 'Possible totals: ' + all.join(', ') + '. That is ' + all.length + ' different numbers.');
+    return nu(p('Front elevation columns: <b>' + f_.join(', ') + '</b> cubes (left to right). Right side elevation columns (front to back): <b>' + s_.join(', ') + '</b>. How many <b>different numbers of cubes</b> can the building consist of?'), all.length, 'Find the smallest and the largest number of cubes. Then check which numbers in between are possible.', 'Possible totals: ' + all.join(', ') + '. That is ' + all.length + ' different numbers.');
   }
 ];
 
@@ -844,7 +845,7 @@ G['2.5'] = [
   },
   function surfSphere(l) {
     const r = ri(2, 9); if (l < 2) return ex_pi(p('A sphere has radius <b>' + r + '</b> cm. Give its exact surface area in cm².'), 4 * r * r, 1, 'Surface area of a sphere = 4 · π · r².', '4 · π · ' + r + '² = ' + piTxt(4 * r * r, 1) + ' cm².');
-    const rr = ri(3, 12) + .5; return r1q(p('A sphere has radius <b>' + String(rr).replace('.', ',') + '</b> cm. What is its surface area in cm²?' + ROUND), 4 * Math.PI * rr * rr, 'Use 4 · π · r² with the π button.', '4π · ' + rr + '² ≈ ' + fmtNum(rnd1(4 * Math.PI * rr * rr)) + ' cm².');
+    const rr = ri(3, 12) + .5; return r1q(p('A sphere has radius <b>' + String(rr) + '</b> cm. What is its surface area in cm²?' + ROUND), 4 * Math.PI * rr * rr, 'Use 4 · π · r² with the π button.', '4π · ' + rr + '² ≈ ' + fmtNum(rnd1(4 * Math.PI * rr * rr)) + ' cm².');
   },
   function wrapping(l) {
     const s = x => 2 * (x[0] * x[1] + x[0] * x[2] + x[1] * x[2]), v = x => x[0] * x[1] * x[2], srt = x => x.slice().sort((a, b) => a - b), dom = (x, y) => srt(x).every((a, i) => a >= srt(y)[i]);
@@ -933,10 +934,10 @@ G['2.5'].push(function clickNet(l) {
 });
 
 const SECTIONS = [
-  { id: '2.1', title: '2.1 Solids and their parts', sub: 'Names, faces, edges, vertices, diagonals' },
-  { id: '2.2', title: '2.2 Volume', sub: VT ? 'Prisms, cones, spheres, composite solids' : 'Prisms, cylinders, pyramids, cones, spheres' },
-  { id: '2.3', title: '2.3 Lines in space', sub: 'Parallel, intersecting, skew' },
-  { id: '2.4', title: '2.4 Views', sub: 'Front, side and top view of cube buildings' },
+  { id: '2.1', title: '2.1 Solids', sub: 'Cube and cuboid; pyramid, cone, prism, cylinder and sphere' },
+  { id: '2.2', title: '2.2 Volume of solids', sub: VT ? 'Cube and cuboid, prism and cylinder, pyramid and cone, sphere, composite solids' : 'Cube and cuboid, prism and cylinder, pyramid and cone, sphere' },
+  { id: '2.3', title: '2.3 Points, lines and cross sections', sub: 'Lines: intersecting, parallel or skew' },
+  { id: '2.4', title: '2.4 Plans and elevations of solids', sub: 'Plan view, front elevation and right side elevation of stacks of cubes' },
   { id: '2.5', title: '2.5 Nets and surface area', sub: VT ? 'Nets, surface area, cone nets' : 'Nets, surface area' }
 ];
 const ALL = sec => (G[sec] || []).map(fn => [sec, fn.name]), ALLX = sec => (XG[sec] || []).map(fn => [sec, fn.name]);
@@ -968,7 +969,7 @@ else LESSONS = [
 LESSONS.forEach(le => { le.gens = le.gens.filter(g => !SKIP.includes(g[1])); le.xg = le.xg.filter(g => !SKIP.includes(g[1])); });
 return { key: 'nx-' + P.cls.toLowerCase() + '-ch2-v1', SECTIONS, LESSONS, G, XG, TEST: { skip: ['totalCubes', 'solidName', 'lineKind', 'baseShape', 'countParallel', 'cylinderNet'] }, defaultMode: 'lesson' };
 }))(NX,{"cls": "2HT"}));
-window.Ch3.GOALS=[["2.1", "I can name solids and their parts (faces, edges, vertices)", ["solidName", "lineKind", "countParts", "baseShape", "isPrism"]], ["2.2", "I can calculate the volume of prisms and cylinders", ["volPrism", "volCylinder"], "Volume = area of the base × height. Check the units."], ["2.2", "I can calculate the volume of pyramids, cones and spheres", ["volPyramid", "volCone", "volSphere", "volHemisphere", "volComposite", "volReverse"], "Pyramid and cone have a factor ⅓."], ["2.3", "I can describe how two lines in space are related (parallel, intersecting, skew)", ["lineRelation", "countParallel", "pickSkew"]], ["2.4", "I can read front, side and top views of cube buildings", ["totalCubes", "frontView", "sideView", "viewsToTop"]], ["2.5", "I can recognise nets of cubes and dice", ["cubeNet", "diceNet", "clickNet"]], ["2.5", "I can calculate surface areas of solids", ["surfCuboid", "surfPrism", "surfCylinder", "surfSphere", "surfCone", "wrapping", "cylinderNet"], "Surface area is in square units (cm²)."]];
+window.Ch3.GOALS=[["2.1", "I know the properties of solids and can name their faces, edges, vertices, face diagonals and space diagonals", ["solidName", "lineKind", "countParts", "baseShape", "isPrism"]], ["2.2", "I can calculate the volume of a cube, cuboid, prism and cylinder", ["volPrism", "volCylinder"], "volume = area of the base × height. Check the units."], ["2.2", "I can calculate the volume of a pyramid, cone and sphere", ["volPyramid", "volCone", "volSphere", "volHemisphere", "volComposite", "volReverse"], "Pyramid and cone: ⅓ × area of the base × height."], ["2.3", "I know when two lines are parallel, skew or intersecting", ["lineRelation", "countParallel", "pickSkew"], "Skew lines do not lie in the same plane and do not intersect."], ["2.4", "I can draw and read the plan view and elevations of a stack of cubes", ["totalCubes", "frontView", "sideView", "viewsToTop"]], ["2.5", "I can recognise the net of a solid", ["cubeNet", "diceNet", "clickNet"]], ["2.5", "I can calculate the surface area of solids", ["surfCuboid", "surfPrism", "surfCylinder", "surfSphere", "surfCone", "wrapping", "cylinderNet"], "Surface area is in square units (cm²)."]];
 </script>
 <script>
 (function(){
@@ -1436,7 +1437,7 @@ function testNext(){
   const n=test.qs.length,g=Math.round((test.score/n*9+1)*10)/10;
   const wrong=test.log.filter(x=>!x.ok);st.tests.push({d:new Date().toISOString().slice(0,10),s:test.score,n:n});st.tests=st.tests.slice(-20);
   const bd=test.score>=20?award('test'):'';save();
-  $('#main').innerHTML='<div class="res"><h2>Your result</h2><div class="grade">'+test.score+' / '+n+'</div><p>That is a '+String(g).replace('.',',')+' on a scale of 1 to 10 (a rough guide only).'+bd+'</p>'+
+  $('#main').innerHTML='<div class="res"><h2>Your result</h2><div class="grade">'+test.score+' / '+n+'</div><p>That is a '+String(g)+' on a scale of 1 to 10 (a rough guide only).'+bd+'</p>'+
    (wrong.length?'<h3>Look at these again</h3>'+wrong.map(x=>{const gg=goalOfQ(x.q);return '<div class="rev"><div>'+x.q.html+'</div><div><b>Answer: '+E.answerText(x.q)+'</b></div><div class="st">'+x.q.steps+'</div>'+(gg?'<div class="st"><i>Learning goal: '+esc(gg.title)+'</i></div>':'')+'</div>'}).join(''):'<p><b>Everything correct. Great work!</b></p>')+
    '<div class="btns"><button class="btn" id="again">Try a new test</button></div></div>';
   $('#again').onclick=startTest;

@@ -47,7 +47,7 @@ svg.grid[data-click]{cursor:crosshair}
 .fb.show{display:block}.fb.ok{background:var(--okbg);border:1px solid #8fd1a8}.fb.no{background:var(--badbg);border:1px solid #eba8a3}.fb.hint{background:var(--warnbg);border:1px solid #e6c874}
 .fb b.h{display:block;margin-bottom:2px}
 .res h2{margin-top:0}.grade{font-size:44px;font-weight:700;color:var(--brand)}
-.rev{border-top:1px solid var(--line);padding:10px 0;font-size:17px}.rev .st{color:var(--mut)}
+.rev{border-top:1px solid var(--line);padding:10px 0;font-size:17px}.drawnote{background:var(--warnbg);border-radius:8px;padding:8px 12px;margin-top:8px}.rev .st{color:var(--mut)}
 @media(max-width:760px){.wrap{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr;gap:4px}nav .reset{grid-column:1/-1}}
 .sr{position:absolute;left:-9999px}
 
@@ -84,7 +84,7 @@ svg.fig{max-width:430px;width:100%;height:auto;display:block;margin:6px 0 10px}
 @media print{body.printing header,body.printing nav,body.printing .noprint,body.printing .goals{display:none!important}body.printing .wrap{display:block;margin:0;padding:0}body.printing main{border:0;padding:0}body{background:#fff}}
 .autoc{display:block;margin:.6rem 0 0;font-size:.9rem;color:var(--mut,#556)}.autoc input{margin-right:.4rem}
 .stp .stl{font-size:1.15rem;margin:.35rem 0;color:var(--ink,inherit)}.stp .eq{margin-left:.15rem;font-weight:700}
-.stp .stl{display:flex;gap:.6rem;align-items:flex-start}.ci{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid #22a050;color:#22a050;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1;margin-top:.1rem}.ci.open{color:transparent}.ci.full{background:#22a050;color:#fff}.fnote{font-size:.85rem;color:#16803c;margin-top:.1rem}.stepnote{margin:.5rem 0;padding:.45rem .7rem;border-left:4px solid #b7791f;background:#fff7e6;border-radius:6px;font-size:.92rem;color:#5a3d00}@media (prefers-color-scheme:dark){.stepnote{background:#3a2d12;color:#f3d9a4}}
+.stp .stl{display:flex;gap:.6rem;align-items:flex-start}.ci{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid #22a050;color:#22a050;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1;margin-top:.1rem}.ci.open{color:transparent}.ci.full{background:#22a050;color:#fff}.fnote{font-size:.85rem;color:#16803c;margin-top:.1rem}.bookref{margin:.35rem 0 0;font-size:.82rem;color:#5b6b7a}@media (prefers-color-scheme:dark){.bookref{color:#a9b6c2}}.stepnote{margin:.5rem 0;padding:.45rem .7rem;border-left:4px solid #b7791f;background:#fff7e6;border-radius:6px;font-size:.92rem;color:#5a3d00}@media (prefers-color-scheme:dark){.stepnote{background:#3a2d12;color:#f3d9a4}}
 </style>
 </head>
 <body>
@@ -356,7 +356,7 @@ function R(src, o) {
   function P(n, strip) {
     const w = (n.par && !strip) ? x => '(' + x + ')' : x => x;
     switch (n.t) {
-      case 'n': return w(esc(n.s !== undefined ? String(n.s).replace('.', ',') : n.v));
+      case 'n': return w(esc(n.s !== undefined ? String(n.s) : n.v));   // decimal point, as in the English books (2026-12-04)
       case 'v': return '<i>' + n.n + '</i>';
       case 'pi': return 'π';
       case 'neg': return w('−' + P(n.a));
@@ -404,7 +404,7 @@ function wordNum(s) {
 function parseNum(s) {
   if (s === null || s === undefined) return NaN;
   const wn = wordNum(s); if (!isNaN(wn)) return wn;
-  s = String(s).replace(/[−–—]/g, '-').replace(/\s*(?:°|degrees?)\s*$/i, '').replace(/\s+/g, '').replace(',', '.');
+  s = String(s).replace(/[−–—]/g, '-').replace(/\s*(?:°|degrees?|%)\s*$/i, '').replace(/\s+/g, '').replace(',', '.');
   const fr_ = s.match(/^([+-]?\d+\.?\d*)\/([+-]?\d+\.?\d*)$/);
   if (fr_ && parseFloat(fr_[2]) !== 0) return parseFloat(fr_[1]) / parseFloat(fr_[2]);
   if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
@@ -417,7 +417,7 @@ function parsePoint(s) {
 }
 function check(q, u) {                      // -> {ok, why?, msg?}
   if (typeof q.grade === 'function') { let r = false; try { r = q.grade(u); } catch (e) { } return r && typeof r === 'object' ? r : { ok: !!r }; }   // own grading (protractor questions, roots with letters): true/false or {ok, why, msg}
-  if (q.type === 'num') { const n = parseNum(u); if (isNaN(n)) return { ok: false, why: 'parse' }; const ok = Math.abs(n - q.ans) <= (q.tol || 1e-9); const rq = /round(?:ed)?\s+(?:your answers?\s+|it\s+)?to\s+(1|2|3|one|two|three)\s+decimal/i.exec(String(q.html || '').replace(/<[^>]+>/g, '')); if (ok && rq) { const want = { one: 1, two: 2, three: 3 }[rq[1].toLowerCase()] || +rq[1], got = (String(u).trim().split(/[.,]/)[1] || '').length; if (got > want) return { ok: false, why: 'form', msg: 'Round your answer to ' + want + ' decimal' + (want > 1 ? 's' : '') + '.' }; } return { ok }; }   // more decimals than asked: right value, not finished
+  if (q.type === 'num') { const n = parseNum(u); if (isNaN(n)) return { ok: false, why: 'parse' }; if (q.pct && !/%\s*$/.test(String(u))) return { ok: false, why: 'form', msg: 'This answer is a percentage: write the % sign after it (for example 12.5%).' }; const ok = Math.abs(n - q.ans) <= (q.tol || 1e-9); const rq = /round(?:ed)?\s+(?:your answers?\s+|it\s+)?to\s+(1|2|3|one|two|three)\s+decimal/i.exec(String(q.html || '').replace(/<[^>]+>/g, '')); if (ok && rq) { const want = { one: 1, two: 2, three: 3 }[rq[1].toLowerCase()] || +rq[1], got = (String(u).trim().replace(/\s*%$/, '').split(/[.,]/)[1] || '').length; if (got > want) return { ok: false, why: 'form', msg: 'Round your answer to ' + want + ' decimal' + (want > 1 ? 's' : '') + '.' }; } return { ok }; }   // more decimals than asked: right value, not finished
   if (q.type === 'multi') { const ok = Array.isArray(u) && u.length === q.ans.length && u.every((v, i) => { const n = parseNum(v); return !isNaN(n) && Math.abs(n - q.ans[i]) <= (q.tol || 1e-9); }); return { ok }; }
   if (q.type === 'point') { const p = parsePoint(u); return { ok: !!p && Math.abs(p[0] - q.ans[0]) < 1e-9 && Math.abs(p[1] - q.ans[1]) < 1e-9 }; }
   if (q.type === 'choice') return { ok: Number(u) === q.ans };
@@ -428,7 +428,7 @@ function check(q, u) {                      // -> {ok, why?, msg?}
 const grade = (q, u) => check(q, u).ok;
 function answerText(q) {
   if (q.ansText) return q.ansText;
-  if (q.type === 'num') return fmtNum(q.ans) + (isDeg(q) ? '°' : '');
+  if (q.type === 'num') return fmtNum(q.ans) + (isDeg(q) ? '°' : q.pct ? '%' : '');
   if (q.type === 'multi') return q.ans.map(fmtNum).join(' and ');
   if (q.type === 'point') return '(' + f(q.ans[0]) + ', ' + f(q.ans[1]) + ')';
   if (q.type === 'choice') return q.opts[q.ans];
@@ -441,6 +441,7 @@ function answerText(q) {
 function engine(def) {
   const { SECTIONS, LESSONS, G, XG } = def;
   const fnOf = (list, sec, name) => (list[sec] || []).find(x => x.name === name);
+  const BOOK = def.BOOK || (typeof window !== 'undefined' && window.__BOOK) || {};   // generator name -> matching book exercises, e.g. '4.1 ex. 10, 11' (Frank, 2026-12-03)
   function makeOne(key, lvl) {
     const mixq = lvl === 'mix'; if (mixq) lvl = pick([0, 1, 1, 2, 2, 3, 3]);
     const lesson = LESSONS.find(x => x.id === key);
@@ -451,7 +452,7 @@ function engine(def) {
     const easy = new Set(((def.TEST || {}).skip) || []), hard = gens.filter(g => !easy.has(g[0]));   // extra spicy never serves the trivial items that test prep skips (Frank, 2026-10-30)
     if (lvl === 3 && xgs.length && (Math.random() < 0.7 || !hard.length)) { e = pick(xgs); q = e[1](2); }
     else { e = pick(lvl === 3 && hard.length ? hard : gens); q = e[1](Math.min(lvl, 2)); }
-    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; return numOrder(q);
+    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; if (BOOK[q.gen]) q.book = BOOK[q.gen]; return numOrder(q);
   }
   function numOrder(q) {   // number options (2, 3, 1 or 120°, 60°) are shown from small to large
     if (!q || q.type !== 'choice' || !Array.isArray(q.opts) || q.opts.length < 2) return q;
@@ -953,7 +954,7 @@ const EQNOTE='<p class="stepnote"><b>Show the balance method.</b> Type each step
 const TRIGNOTE='<p class="stepnote"><b>Show your steps.</b> Type each step and press Check, for example <i>sin(60°) = x/8</i>, then <i>x = 8 · sin(60°)</i>. Finish with the rounded answer.</p>';
 const STEPNOTE='<p class="stepnote"><b>Steps count.</b> Showing your steps is part of a correct answer. '+'This page can only check the final answer of this question, so write your working on paper too (in a test you always must).</p>';
 function qHTML(q){
-  let h='<div class="q">'+q.html+'</div>'+(stepMode(q)==='note'?STEPNOTE:stepMode(q)==='eq'?EQNOTE:stepMode(q)==='trig'?TRIGNOTE:'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">';
+  let h='<div class="q">'+q.html+'</div>'+(q.book?'<p class="bookref">Like book '+q.book+'</p>':'')+(stepMode(q)==='note'?STEPNOTE:stepMode(q)==='eq'?EQNOTE:stepMode(q)==='trig'?TRIGNOTE:'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">';
   if(q.type==='num')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'your answer')+'">'+kpad(q);
   else if(q.type==='expr')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'type your answer')+'">'+kpad(q);
   else if(q.type==='point')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" autocomplete="off" placeholder="(x, y)">';
@@ -1066,7 +1067,7 @@ function hint(){if(cur.hint){hintUsed=true;fb('hint','<b class="h">Hint</b>'+cur
 function empty(q,u){if(q.type==='proto')return u===null;if(q.type==='num'||q.type==='point'||q.type==='expr')return !String(u).trim();if(q.type==='multi')return u.some(v=>!String(v).trim());if(q.type==='choice')return u===null;return u.length===0}
 function logAnswer(q,u,ok){
   let a=ansText(q,u);if(q.type==='num'&&!/°/.test(a)&&!isNaN(E.parseNum(a))&&/°$/.test(E.answerText(q)))a+='°';attempts.push({a,ok});
-  st.log.push({t:plain(q.html).slice(0,90),a:a.slice(0,60),ok,d:todayISO()});if(st.log.length>40)st.log.splice(0,st.log.length-40);
+  st.log.push({t:plain(String(q.html).replace(/<table[\s\S]*?<\/table>/g,' [table] ').replace(/<\/p>/g,' ')).replace(/\s+/g,' ').trim().slice(0,90),a:a.slice(0,60),ok,d:todayISO()});if(st.log.length>40)st.log.splice(0,st.log.length-40);
   const h=$('#hist');if(h)h.innerHTML='<div class="at">Your answers on this question: '+attempts.map(x=>'<span class="'+(x.ok?'ok':'no')+'">'+(x.ok?'✓':'✗')+' '+esc(x.a)+'</span>').join(' ')+'</div>';
 }
 const chk=(q,u)=>E.check?E.check(q,u):{ok:E.grade(q,u)};
@@ -1229,7 +1230,7 @@ function check(){
     const g=goalOfQ(q);if(g&&goalScore(g).key==='mastered')up+=award('goal');
     const dg=q.type==='num'&&/°$/.test(E.answerText(q));
     if(stepLines.length&&(q.type==='num'||q.type==='expr'))drawSteps((q.eqStep?q.eqStep+' = ':'')+String(u).trim().replace(/\s*°$/,'')+(dg?'°':''));save();fb('ok','<b class="h">Correct!'+(tries>1?' (second try)':'')+(dg?' The answer is: '+E.answerText(q):'')+'</b>'+q.steps+up);finish();
-    if(st.auto!==false){clearTimeout(autoT);autoT=setTimeout(()=>{if(done&&cur===q&&!test&&!view)next(false)},1000)}
+    if(st.auto!==false&&!q.construct){clearTimeout(autoT);autoT=setTimeout(()=>{if(done&&cur===q&&!test&&!view)next(false)},1000)}
   }else if(tries===1){
     row=0;if(counts||lift)streak=0;
     $('#sol').style.display='';
@@ -1262,8 +1263,10 @@ function revealQ(q){
   if(q.type!=='click')return;const sv=document.querySelector('svg.grid[data-click]');if(!sv||sv.querySelector('.rev'))return;
   const u=+sv.dataset.u,pad=+sv.dataset.pad,xmin=+sv.dataset.xmin,ymax=+sv.dataset.ymax,X=x=>pad+(x-xmin)*u,Y=y=>pad+(ymax-y)*u;
   const R=q.reveal||{segs:[],pts:q.targets};let h='';
-  (R.segs||[]).forEach(g=>{h+='<line x1="'+X(g.a[0])+'" y1="'+Y(g.a[1])+'" x2="'+X(g.b[0])+'" y2="'+Y(g.b[1])+'" stroke="#16803c" stroke-width="2.2" stroke-dasharray="6 4" opacity=".75"/>'});
+  (R.polys||[]).forEach(v=>{h+='<polygon points="'+v.map(p=>X(p[0])+','+Y(p[1])).join(' ')+'" fill="rgba(22,128,60,.12)" stroke="#16803c" stroke-width="2.2"/>'});
+  (R.segs||[]).forEach(g=>{h+='<line x1="'+X(g.a[0])+'" y1="'+Y(g.a[1])+'" x2="'+X(g.b[0])+'" y2="'+Y(g.b[1])+'" stroke="#16803c" stroke-width="'+(g.w||2.2)+'"'+(g.solid?' stroke-linecap="round"':' stroke-dasharray="6 4" opacity=".75"')+'/>'});
   (R.pts||[]).forEach(p=>{h+=sv.dataset.cell?'<rect x="'+(X(p[0])-u/2+1)+'" y="'+(Y(p[1])-u/2+1)+'" width="'+(u-2)+'" height="'+(u-2)+'" fill="#9be0b3" stroke="#16803c" stroke-width="2" opacity=".85"/>':'<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="5" fill="#16803c" stroke="#fff" stroke-width="1.5"/>'});
+  (R.texts||[]).forEach(t=>{h+='<text x="'+X(t.x)+'" y="'+(Y(t.y)+5)+'" font-size="14" font-weight="700" text-anchor="middle" fill="#16803c">'+t.t+'</text>'});
   sv.querySelector('.marks').insertAdjacentHTML('beforebegin','<g class="rev">'+h+'</g>');
 }
 let finT=0;function finish(){finT=Date.now();revealQ(cur);$('#chk').disabled=true;$('#hnt').disabled=true;$('#sol').style.display='none';$('#nxt').style.display='';$('#nxt').focus();document.querySelectorAll('.choice').forEach(b=>b.disabled=true);document.querySelectorAll('#ans input').forEach(i=>i.disabled=true);document.querySelectorAll('#kp button').forEach(i=>i.disabled=true);renderNavSoft();const lp=document.querySelector('details.hl');if(lp){const o=lp.open;lp.outerHTML=logPanel();const n=document.querySelector('details.hl');if(n)n.open=o}}
@@ -1285,7 +1288,7 @@ function testShow(){
 function testCheck(q,u){
   done=true;const ok=E.grade(q,u);if(ok)test.score++;revealQ(q);record(q,ok?1:0);
   test.log.push({q,ok,u});
-  fb(ok?'ok':'no',ok?'<b class="h">Correct</b>':'<b class="h">Not correct. The answer is: '+E.answerText(q)+'</b>'+q.steps);
+  fb(ok?'ok':'no',ok?'<b class="h">Correct</b>'+(q.construct?q.steps:''):'<b class="h">Not correct. The answer is: '+E.answerText(q)+'</b>'+q.steps);
   $('#chk').disabled=true;document.querySelectorAll('.choice').forEach(b=>b.disabled=true);document.querySelectorAll('#ans input').forEach(i=>i.disabled=true);document.querySelectorAll('#kp button').forEach(i=>i.disabled=true);
   $('#nxt').style.display='';$('#nxt').focus();
 }
@@ -1294,7 +1297,7 @@ function testNext(){
   const n=test.qs.length,g=Math.round((test.score/n*9+1)*10)/10;
   const wrong=test.log.filter(x=>!x.ok);st.tests.push({d:new Date().toISOString().slice(0,10),s:test.score,n:n});st.tests=st.tests.slice(-20);
   const bd=test.score>=20?award('test'):'';save();
-  $('#main').innerHTML='<div class="res"><h2>Your result</h2><div class="grade">'+test.score+' / '+n+'</div><p>That is a '+String(g).replace('.',',')+' on a scale of 1 to 10 (a rough guide only).'+bd+'</p>'+
+  $('#main').innerHTML='<div class="res"><h2>Your result</h2><div class="grade">'+test.score+' / '+n+'</div><p>That is a '+String(g)+' on a scale of 1 to 10 (a rough guide only).'+bd+'</p>'+
    (wrong.length?'<h3>Look at these again</h3>'+wrong.map(x=>{const gg=goalOfQ(x.q);return '<div class="rev"><div>'+x.q.html+'</div><div><b>Answer: '+E.answerText(x.q)+'</b></div><div class="st">'+x.q.steps+'</div>'+(gg?'<div class="st"><i>Learning goal: '+esc(gg.title)+'</i></div>':'')+'</div>'}).join(''):'<p><b>Everything correct. Great work!</b></p>')+
    '<div class="btns"><button class="btn" id="again">Try a new test</button></div></div>';
   $('#again').onclick=startTest;
