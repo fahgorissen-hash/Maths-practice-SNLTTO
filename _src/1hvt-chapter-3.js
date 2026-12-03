@@ -232,8 +232,8 @@
       if (lin) { const a = nz(-4, 4), b = ri(-5, 6); ys = xs.map(x => ev(a, b, x)); st = 'y changes by ' + f(a) + ' every step: the same each time. It is linear.'; }
       else { const c = ri(-3, 5), a = l === 2 ? -1 : 1; ys = xs.map(x => a * x * x + c); st = 'The steps are ' + ys.slice(1).map((v, i) => f(v - ys[i])).join(', ') + ': not the same. It is not linear.'; }
       return { type: 'choice', opts: ['Yes, linear', 'No, not linear'], ans: lin ? 0 : 1, correct: lin ? 0 : 1,
-        html: '<p>Is this a linear relation?</p>' + tbl(xs, ys),
-        hint: 'Look at how y changes from one column to the next. For a linear relation the change is always the same.', steps: st };
+        html: '<p>Is this a linear relationship?</p>' + tbl(xs, ys),
+        hint: 'Look at how y changes from one column to the next. For a linear relationship the change is always the same.', steps: st };
     },
     function nextValue(l) {
       const a = nz(-5, 5), b = ri(-6, 8);
@@ -243,7 +243,7 @@
       else { xs = [1, 2, 3]; ys = xs.map(x => ev(a, b, x)); ask = 10; }
       const answer = ev(a, b, ask);
       return { type: 'num', ans: answer, correct: String(answer),
-        html: '<p>The table shows a linear relation. ' + (l === 2 ? 'Calculate <b>y</b> when <b>x = 10</b>.' : 'Fill in the missing value (<b>?</b>).') + '</p>' + tbl(xs, ys),
+        html: '<p>The table shows a linear relationship. ' + (l === 2 ? 'Calculate <b>y</b> when <b>x = 10</b>.' : 'Fill in the missing value (<b>?</b>).') + '</p>' + tbl(xs, ys),
         hint: 'Find the gradient: the change in y for each step of 1 in x. ' + (l === 2 ? 'Then count on, or first find the formula y = mx + b.' : 'Use it to fill the gap.'),
         steps: 'Gradient: y changes by ' + f(a) + ' for each step of 1 in x. At x = ' + ask + ': y = ' + f(answer) + '.' };
     },
@@ -254,7 +254,7 @@
       const icpt = x0 === 0 ? 'y-intercept: at x = 0, y = ' + f(b) + ', so b = ' + f(b) + '.' :
         'y-intercept: put the point ' + pt(x0, y0) + ' in y = ' + linTxt(a, 0) + ' + b: ' + f(y0) + ' = ' + f(a * x0) + ' + b, so b = ' + f(y0) + ' − ' + par(a * x0) + ' = ' + f(b) + '.';
       return { type: 'multi', fields: ['gradient m', 'y-intercept b'], ans: [a, b], correct: [String(a), String(b)],
-        html: '<p>This table belongs to a linear relation <b>y = mx + b</b>. Find the <b>gradient m</b> and the <b>y-intercept b</b>.</p>' + tbl(xs, xs.map(x => ev(a, b, x))),
+        html: '<p>This table belongs to a linear relationship <b>y = mx + b</b>. Find the <b>gradient m</b> and the <b>y-intercept b</b>.</p>' + tbl(xs, xs.map(x => ev(a, b, x))),
         hint: 'Gradient m = change in y : change in x. y-intercept b = the y-value at x = 0' + (x0 === 0 ? '.' : '. x = 0 is not in the table: put one point in y = mx + b and calculate b.'),
         steps: grad + '<br>' + icpt + '<br>y = ' + linTxt(a, b) };
     },
@@ -449,12 +449,14 @@
     }
   ];
 
+  /* the book teaches parabolas (vertex, opens upwards/downwards) in 3.4 Linear and quadratic relationships (Kern 1HVTTO, Dec 2026) */
+  ['vertex', 'shape'].forEach(n => { const i = G['3.3'].findIndex(f => f.name === n); if (i >= 0) G['3.4'].push(G['3.3'].splice(i, 1)[0]); });
   const SECTIONS = [
-    { id: '3.1', title: '3.1 Coordinates', sub: 'Points, quadrants, shapes' },
-    { id: '3.2', title: '3.2 Formulas and tables', sub: 'Calculate y, fill in tables' },
-    { id: '3.3', title: '3.3 Graphs of formulas', sub: 'Read, draw and recognise graphs' },
-    { id: '3.4', title: '3.4 Linear or not?', sub: 'Patterns in tables' },
-    { id: '3.5', title: '3.5 Relations in context', sub: 'Formulas for real situations · extra, not in the ch3 test' }
+    { id: '3.1', title: '3.1 The coordinate system', sub: 'x- and y-coordinates, ordered pairs, plotting points, quadrants' },
+    { id: '3.2', title: '3.2 Relationships', sub: 'Relationships, formulas, table of values and graph' },
+    { id: '3.3', title: '3.3 Formulas and graphs', sub: 'Working with formulas, drawing graphs' },
+    { id: '3.4', title: '3.4 Linear and quadratic relationships', sub: 'Linear relationships (increasing, decreasing), quadratic relationships (parabola, vertex)' },
+    { id: '3.5', title: '3.5 Variables', sub: 'Other types of relationships, variables, tables of values and graphs · extra, not in the ch3 test' }
   ];
 
   /* ---------- NX glue ---------- */
@@ -486,28 +488,28 @@
   };
   const __wrap = L => { for (const k in L) L[k] = L[k].map(fn => { const g = l => __conv(fn(l), fn.name); Object.defineProperty(g, 'name', { value: fn.name }); return g; }); };
   __wrap(G); __wrap(XG);
-  const GOALS = [["3.1", "I can read and plot points in a coordinate system", ["readPoint", "quadrant", "clickPoint", "axisDist"]], ["3.1", "I can use coordinates in shapes", ["rectangle", "mirror", "parallelogram", "twoReflections"]], ["3.2", "I can use a formula and a table", ["substitute", "table", "solveX", "matchFormula", "solveNeg"]], ["3.2", "I can check whether a point is on a graph", ["onGraph", "howManyOn"]], ["3.3", "I can read, draw and describe graphs of formulas", ["readLineY", "lineFormula", "plotLine", "vertex", "shape", "yAxisCross", "formulaFromPoints", "whereCrossesX"]], ["3.4", "I can decide whether a relation is linear and find its gradient and y-intercept", ["isLinear", "nextValue", "findFormula", "changePer", "growth", "farValue", "whichIsLinear"]], ["3.5", "I can use formulas in context", ["formulaFromText", "valueAt", "timeFor", "meaning", "breakEven", "squareArea", "equalCost", "candle"]]];
+  const GOALS = [["3.1", "I can draw a coordinate system, plot points and read off the coordinates of a point", ["readPoint", "quadrant", "clickPoint", "axisDist"]], ["3.1", "I can plot all points that meet certain conditions in a coordinate system", ["rectangle", "mirror", "parallelogram", "twoReflections"]], ["3.2", "I can set up a formula for a relationship and fill in a table of values", ["substitute", "table", "solveX", "matchFormula", "solveNeg"]], ["3.2", "I can check whether a point lies on a graph", ["onGraph", "howManyOn"]], ["3.3", "I can work with formulas and draw their graphs", ["readLineY", "lineFormula", "plotLine", "yAxisCross", "formulaFromPoints", "whereCrossesX"]], ["3.4", "I can determine whether a relationship is linear, and whether its graph is increasing or decreasing", ["isLinear", "nextValue", "findFormula", "changePer", "growth", "farValue", "whichIsLinear"]], ["3.4", "I can recognise a quadratic relationship: a parabola that opens upwards or downwards, and its vertex", ["vertex", "shape"]], ["3.5", "I can set up and use formulas with variables in real-life situations", ["formulaFromText", "valueAt", "timeFor", "meaning", "breakEven", "squareArea", "equalCost", "candle"]]];
   /* ---------- lessons (generated from the 2026-27 study guides) ---------- */
   const __has = (L, g) => (L[g[0]] || []).some(f => f.name === g[1]);
   const __LESSONS = ({
     "1HVT": [
-      {"id": "D1", "title": "Lesson · 3.1 A Coordinates", "sub": "Wed 11 Nov · ex 5, 6, 7, 8, 9", "date": "2026-11-11", "gens": [["3.1", "readPoint"], ["3.1", "quadrant"], ["3.1", "clickPoint"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"]]},
-      {"id": "D2", "title": "Lesson · 3.1 B Coordinates", "sub": "Thu 12 Nov · ex 10, 11, 12, 13, 14, 15", "date": "2026-11-12", "gens": [["3.1", "quadrant"], ["3.1", "clickPoint"], ["3.1", "rectangle"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"]]},
-      {"id": "D3", "title": "Lesson · 3.1 C Coordinates", "sub": "Fri 13 Nov · ex 16, 17, 20", "date": "2026-11-13", "gens": [["3.1", "clickPoint"], ["3.1", "rectangle"], ["3.1", "axisDist"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"]]},
-      {"id": "D4", "title": "Lesson · 3.2 A Formulas and tables", "sub": "Tue 17 Nov · ex 22abc, 23, 24abce", "date": "2026-11-17", "gens": [["3.2", "substitute"], ["3.2", "table"], ["3.2", "solveX"]], "xg": [["3.2", "solveNeg"], ["3.2", "howManyOn"]]},
-      {"id": "D5", "title": "Lesson · 3.2 B Formulas and tables", "sub": "Wed 18 Nov · ex 27, 28", "date": "2026-11-18", "gens": [["3.2", "substitute"], ["3.2", "table"], ["3.2", "solveX"]], "xg": [["3.2", "solveNeg"], ["3.2", "howManyOn"]]},
-      {"id": "D6", "title": "Lesson · 3.2 C Formulas and tables", "sub": "Thu 19 Nov · ex 29a, 30abd", "date": "2026-11-19", "gens": [["3.2", "table"], ["3.2", "solveX"], ["3.2", "onGraph"]], "xg": [["3.2", "solveNeg"], ["3.2", "howManyOn"]]},
-      {"id": "D7", "title": "Lesson · 3.2 D Formulas and tables", "sub": "Fri 20 Nov · ex 35, 36", "date": "2026-11-20", "gens": [["3.2", "solveX"], ["3.2", "onGraph"], ["3.2", "matchFormula"]], "xg": [["3.2", "solveNeg"], ["3.2", "howManyOn"]]},
-      {"id": "D8", "title": "Lesson · 3.3 A Graphs of formulas", "sub": "Tue 24 Nov · ex 37, 38, 39, 40", "date": "2026-11-24", "gens": [["3.3", "readLineY"], ["3.3", "lineFormula"], ["3.3", "plotLine"]], "xg": [["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"]]},
-      {"id": "D9", "title": "Lesson · 3.3 B Graphs of formulas", "sub": "Wed 25 Nov · ex 41, 42, 43", "date": "2026-11-25", "gens": [["3.3", "readLineY"], ["3.3", "lineFormula"], ["3.3", "plotLine"]], "xg": [["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"]]},
-      {"id": "D10", "title": "Lesson · 3.3 C Graphs of formulas", "sub": "Thu 26 Nov · ex 44, 45, 46", "date": "2026-11-26", "gens": [["3.3", "lineFormula"], ["3.3", "plotLine"], ["3.3", "vertex"]], "xg": [["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"]]},
-      {"id": "D11", "title": "Lesson · 3.3 D Graphs of formulas", "sub": "Fri 27 Nov · ex 47, 48, 49, 50", "date": "2026-11-27", "gens": [["3.3", "plotLine"], ["3.3", "vertex"], ["3.3", "shape"]], "xg": [["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"]]},
-      {"id": "D12", "title": "Lesson · 3.4 A Linear or not?", "sub": "Wed 2 Dec · ex 54, 55, 56, 57", "date": "2026-12-02", "gens": [["3.4", "isLinear"], ["3.4", "nextValue"], ["3.4", "findFormula"]], "xg": [["3.4", "farValue"], ["3.4", "whichIsLinear"]]},
-      {"id": "D13", "title": "Lesson · 3.4 B Linear or not?", "sub": "Thu 3 Dec · ex 58, 59, 60", "date": "2026-12-03", "gens": [["3.4", "isLinear"], ["3.4", "nextValue"], ["3.4", "findFormula"]], "xg": [["3.4", "farValue"], ["3.4", "whichIsLinear"]]},
-      {"id": "D14", "title": "Lesson · 3.4 C Linear or not?", "sub": "Fri 4 Dec · ex 61, 62, 63, 64", "date": "2026-12-04", "gens": [["3.4", "nextValue"], ["3.4", "findFormula"], ["3.4", "changePer"]], "xg": [["3.4", "farValue"], ["3.4", "whichIsLinear"]]},
-      {"id": "D15", "title": "Lesson · 3.4 D Linear or not?", "sub": "Tue 8 Dec · ex 65, 66, 67", "date": "2026-12-08", "gens": [["3.4", "findFormula"], ["3.4", "changePer"], ["3.4", "growth"]], "xg": [["3.4", "farValue"], ["3.4", "whichIsLinear"]]},
-      {"id": "D16", "title": "Test prep A · chapter 3", "sub": "Wed 9 Dec", "date": "2026-12-09", "gens": [["3.1", "readPoint"], ["3.1", "quadrant"], ["3.1", "clickPoint"], ["3.1", "rectangle"], ["3.1", "axisDist"], ["3.2", "substitute"], ["3.2", "table"], ["3.2", "solveX"], ["3.2", "onGraph"], ["3.2", "matchFormula"], ["3.3", "readLineY"], ["3.3", "lineFormula"], ["3.3", "plotLine"], ["3.3", "vertex"], ["3.3", "shape"], ["3.3", "yAxisCross"], ["3.4", "isLinear"], ["3.4", "nextValue"], ["3.4", "findFormula"], ["3.4", "changePer"], ["3.4", "growth"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"], ["3.2", "solveNeg"], ["3.2", "howManyOn"], ["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"], ["3.4", "farValue"], ["3.4", "whichIsLinear"]], "rev": true},
-      {"id": "D17", "title": "Test prep B · chapter 3", "sub": "Thu 10 Dec", "date": "2026-12-10", "gens": [["3.1", "readPoint"], ["3.1", "quadrant"], ["3.1", "clickPoint"], ["3.1", "rectangle"], ["3.1", "axisDist"], ["3.2", "substitute"], ["3.2", "table"], ["3.2", "solveX"], ["3.2", "onGraph"], ["3.2", "matchFormula"], ["3.3", "readLineY"], ["3.3", "lineFormula"], ["3.3", "plotLine"], ["3.3", "vertex"], ["3.3", "shape"], ["3.3", "yAxisCross"], ["3.4", "isLinear"], ["3.4", "nextValue"], ["3.4", "findFormula"], ["3.4", "changePer"], ["3.4", "growth"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"], ["3.2", "solveNeg"], ["3.2", "howManyOn"], ["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"], ["3.4", "farValue"], ["3.4", "whichIsLinear"]], "rev": true}
+      {"id": "D1", "title": "Lesson · 3.1 A The coordinate system", "sub": "Wed 11 Nov · ex 5, 6, 7, 8, 9", "date": "2026-11-11", "gens": [["3.1", "readPoint"], ["3.1", "quadrant"], ["3.1", "clickPoint"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"]]},
+      {"id": "D2", "title": "Lesson · 3.1 B The coordinate system", "sub": "Thu 12 Nov · ex 10, 11, 12, 13, 14, 15", "date": "2026-11-12", "gens": [["3.1", "quadrant"], ["3.1", "clickPoint"], ["3.1", "rectangle"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"]]},
+      {"id": "D3", "title": "Lesson · 3.1 C The coordinate system", "sub": "Fri 13 Nov · ex 16, 17, 20", "date": "2026-11-13", "gens": [["3.1", "clickPoint"], ["3.1", "rectangle"], ["3.1", "axisDist"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"]]},
+      {"id": "D4", "title": "Lesson · 3.2 A Relationships", "sub": "Tue 17 Nov · ex 22abc, 23, 24abce", "date": "2026-11-17", "gens": [["3.2", "substitute"], ["3.2", "table"], ["3.2", "solveX"]], "xg": [["3.2", "solveNeg"], ["3.2", "howManyOn"]]},
+      {"id": "D5", "title": "Lesson · 3.2 B Relationships", "sub": "Wed 18 Nov · ex 27, 28", "date": "2026-11-18", "gens": [["3.2", "substitute"], ["3.2", "table"], ["3.2", "solveX"]], "xg": [["3.2", "solveNeg"], ["3.2", "howManyOn"]]},
+      {"id": "D6", "title": "Lesson · 3.2 C Relationships", "sub": "Thu 19 Nov · ex 29a, 30abd", "date": "2026-11-19", "gens": [["3.2", "table"], ["3.2", "solveX"], ["3.2", "onGraph"]], "xg": [["3.2", "solveNeg"], ["3.2", "howManyOn"]]},
+      {"id": "D7", "title": "Lesson · 3.2 D Relationships", "sub": "Fri 20 Nov · ex 35, 36", "date": "2026-11-20", "gens": [["3.2", "solveX"], ["3.2", "onGraph"], ["3.2", "matchFormula"]], "xg": [["3.2", "solveNeg"], ["3.2", "howManyOn"]]},
+      {"id": "D8", "title": "Lesson · 3.3 A Formulas and graphs", "sub": "Tue 24 Nov · ex 37, 38, 39, 40", "date": "2026-11-24", "gens": [["3.3", "readLineY"], ["3.3", "lineFormula"], ["3.3", "plotLine"]], "xg": [["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"]]},
+      {"id": "D9", "title": "Lesson · 3.3 B Formulas and graphs", "sub": "Wed 25 Nov · ex 41, 42, 43", "date": "2026-11-25", "gens": [["3.3", "readLineY"], ["3.3", "lineFormula"], ["3.3", "plotLine"]], "xg": [["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"]]},
+      {"id": "D10", "title": "Lesson · 3.3 C Formulas and graphs", "sub": "Thu 26 Nov · ex 44, 45, 46", "date": "2026-11-26", "gens": [["3.3", "lineFormula"], ["3.3", "plotLine"], ["3.4", "vertex"]], "xg": [["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"]]},
+      {"id": "D11", "title": "Lesson · 3.3 D Formulas and graphs", "sub": "Fri 27 Nov · ex 47, 48, 49, 50", "date": "2026-11-27", "gens": [["3.3", "plotLine"], ["3.4", "vertex"], ["3.4", "shape"]], "xg": [["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"]]},
+      {"id": "D12", "title": "Lesson · 3.4 A Linear and quadratic relationships", "sub": "Wed 2 Dec · ex 54, 55, 56, 57", "date": "2026-12-02", "gens": [["3.4", "isLinear"], ["3.4", "nextValue"], ["3.4", "growth"]], "xg": [["3.4", "farValue"], ["3.4", "whichIsLinear"]]},
+      {"id": "D13", "title": "Lesson · 3.4 B Linear and quadratic relationships", "sub": "Thu 3 Dec · ex 58, 59, 60", "date": "2026-12-03", "gens": [["3.4", "findFormula"], ["3.4", "changePer"], ["3.4", "growth"]], "xg": [["3.4", "farValue"], ["3.4", "whichIsLinear"]]},
+      {"id": "D14", "title": "Lesson · 3.4 C Linear and quadratic relationships", "sub": "Fri 4 Dec · ex 61, 62, 63, 64", "date": "2026-12-04", "gens": [["3.4", "shape"], ["3.4", "vertex"], ["3.4", "isLinear"]], "xg": [["3.4", "farValue"], ["3.4", "whichIsLinear"]]},
+      {"id": "D15", "title": "Lesson · 3.4 D Linear and quadratic relationships", "sub": "Tue 8 Dec · ex 65, 66, 67", "date": "2026-12-08", "gens": [["3.4", "vertex"], ["3.4", "shape"], ["3.3", "plotLine"]], "xg": [["3.4", "farValue"], ["3.4", "whichIsLinear"]]},
+      {"id": "D16", "title": "Test prep A · chapter 3", "sub": "Wed 9 Dec", "date": "2026-12-09", "gens": [["3.1", "readPoint"], ["3.1", "quadrant"], ["3.1", "clickPoint"], ["3.1", "rectangle"], ["3.1", "axisDist"], ["3.2", "substitute"], ["3.2", "table"], ["3.2", "solveX"], ["3.2", "onGraph"], ["3.2", "matchFormula"], ["3.3", "readLineY"], ["3.3", "lineFormula"], ["3.3", "plotLine"], ["3.4", "vertex"], ["3.4", "shape"], ["3.3", "yAxisCross"], ["3.4", "isLinear"], ["3.4", "nextValue"], ["3.4", "findFormula"], ["3.4", "changePer"], ["3.4", "growth"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"], ["3.2", "solveNeg"], ["3.2", "howManyOn"], ["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"], ["3.4", "farValue"], ["3.4", "whichIsLinear"]], "rev": true},
+      {"id": "D17", "title": "Test prep B · chapter 3", "sub": "Thu 10 Dec", "date": "2026-12-10", "gens": [["3.1", "readPoint"], ["3.1", "quadrant"], ["3.1", "clickPoint"], ["3.1", "rectangle"], ["3.1", "axisDist"], ["3.2", "substitute"], ["3.2", "table"], ["3.2", "solveX"], ["3.2", "onGraph"], ["3.2", "matchFormula"], ["3.3", "readLineY"], ["3.3", "lineFormula"], ["3.3", "plotLine"], ["3.4", "vertex"], ["3.4", "shape"], ["3.3", "yAxisCross"], ["3.4", "isLinear"], ["3.4", "nextValue"], ["3.4", "findFormula"], ["3.4", "changePer"], ["3.4", "growth"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"], ["3.2", "solveNeg"], ["3.2", "howManyOn"], ["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"], ["3.4", "farValue"], ["3.4", "whichIsLinear"]], "rev": true}
     ]
   }[P.cls] || []).map(o => Object.assign({}, o, { gens: o.gens.filter(g => __has(G, g)), xg: [...new Set(o.gens.map(g => g[0]))].reduce((a, s) => a.concat((XG[s] || []).map(f => [s, f.name])), []) })).filter(o => o.gens.length);
   /* ---------- end lessons ---------- */

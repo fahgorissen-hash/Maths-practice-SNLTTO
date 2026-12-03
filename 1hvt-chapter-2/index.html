@@ -84,7 +84,7 @@ svg.fig{max-width:430px;width:100%;height:auto;display:block;margin:6px 0 10px}
 @media print{body.printing header,body.printing nav,body.printing .noprint,body.printing .goals{display:none!important}body.printing .wrap{display:block;margin:0;padding:0}body.printing main{border:0;padding:0}body{background:#fff}}
 .autoc{display:block;margin:.6rem 0 0;font-size:.9rem;color:var(--mut,#556)}.autoc input{margin-right:.4rem}
 .stp .stl{font-size:1.15rem;margin:.35rem 0;color:var(--ink,inherit)}.stp .eq{margin-left:.15rem;font-weight:700}
-.stp .stl{display:flex;gap:.6rem;align-items:flex-start}.ci{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid #22a050;color:#22a050;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1;margin-top:.1rem}.ci.open{color:transparent}.ci.full{background:#22a050;color:#fff}.fnote{font-size:.85rem;color:#16803c;margin-top:.1rem}.stepnote{margin:.5rem 0;padding:.45rem .7rem;border-left:4px solid #b7791f;background:#fff7e6;border-radius:6px;font-size:.92rem;color:#5a3d00}@media (prefers-color-scheme:dark){.stepnote{background:#3a2d12;color:#f3d9a4}}
+.stp .stl{display:flex;gap:.6rem;align-items:flex-start}.ci{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid #22a050;color:#22a050;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1;margin-top:.1rem}.ci.open{color:transparent}.ci.full{background:#22a050;color:#fff}.fnote{font-size:.85rem;color:#16803c;margin-top:.1rem}.bookref{margin:.35rem 0 0;font-size:.82rem;color:#5b6b7a}@media (prefers-color-scheme:dark){.bookref{color:#a9b6c2}}.stepnote{margin:.5rem 0;padding:.45rem .7rem;border-left:4px solid #b7791f;background:#fff7e6;border-radius:6px;font-size:.92rem;color:#5a3d00}@media (prefers-color-scheme:dark){.stepnote{background:#3a2d12;color:#f3d9a4}}
 </style>
 </head>
 <body>
@@ -404,7 +404,7 @@ function wordNum(s) {
 function parseNum(s) {
   if (s === null || s === undefined) return NaN;
   const wn = wordNum(s); if (!isNaN(wn)) return wn;
-  s = String(s).replace(/[−–—]/g, '-').replace(/\s*(?:°|degrees?)\s*$/i, '').replace(/\s+/g, '').replace(',', '.');
+  s = String(s).replace(/[−–—]/g, '-').replace(/\s*(?:°|degrees?|%)\s*$/i, '').replace(/\s+/g, '').replace(',', '.');
   const fr_ = s.match(/^([+-]?\d+\.?\d*)\/([+-]?\d+\.?\d*)$/);
   if (fr_ && parseFloat(fr_[2]) !== 0) return parseFloat(fr_[1]) / parseFloat(fr_[2]);
   if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
@@ -417,7 +417,7 @@ function parsePoint(s) {
 }
 function check(q, u) {                      // -> {ok, why?, msg?}
   if (typeof q.grade === 'function') { let r = false; try { r = q.grade(u); } catch (e) { } return r && typeof r === 'object' ? r : { ok: !!r }; }   // own grading (protractor questions, roots with letters): true/false or {ok, why, msg}
-  if (q.type === 'num') { const n = parseNum(u); if (isNaN(n)) return { ok: false, why: 'parse' }; const ok = Math.abs(n - q.ans) <= (q.tol || 1e-9); const rq = /round(?:ed)?\s+(?:your answers?\s+|it\s+)?to\s+(1|2|3|one|two|three)\s+decimal/i.exec(String(q.html || '').replace(/<[^>]+>/g, '')); if (ok && rq) { const want = { one: 1, two: 2, three: 3 }[rq[1].toLowerCase()] || +rq[1], got = (String(u).trim().split(/[.,]/)[1] || '').length; if (got > want) return { ok: false, why: 'form', msg: 'Round your answer to ' + want + ' decimal' + (want > 1 ? 's' : '') + '.' }; } return { ok }; }   // more decimals than asked: right value, not finished
+  if (q.type === 'num') { const n = parseNum(u); if (isNaN(n)) return { ok: false, why: 'parse' }; if (q.pct && !/%\s*$/.test(String(u))) return { ok: false, why: 'form', msg: 'This answer is a percentage: write the % sign after it (for example 12.5%).' }; const ok = Math.abs(n - q.ans) <= (q.tol || 1e-9); const rq = /round(?:ed)?\s+(?:your answers?\s+|it\s+)?to\s+(1|2|3|one|two|three)\s+decimal/i.exec(String(q.html || '').replace(/<[^>]+>/g, '')); if (ok && rq) { const want = { one: 1, two: 2, three: 3 }[rq[1].toLowerCase()] || +rq[1], got = (String(u).trim().replace(/\s*%$/, '').split(/[.,]/)[1] || '').length; if (got > want) return { ok: false, why: 'form', msg: 'Round your answer to ' + want + ' decimal' + (want > 1 ? 's' : '') + '.' }; } return { ok }; }   // more decimals than asked: right value, not finished
   if (q.type === 'multi') { const ok = Array.isArray(u) && u.length === q.ans.length && u.every((v, i) => { const n = parseNum(v); return !isNaN(n) && Math.abs(n - q.ans[i]) <= (q.tol || 1e-9); }); return { ok }; }
   if (q.type === 'point') { const p = parsePoint(u); return { ok: !!p && Math.abs(p[0] - q.ans[0]) < 1e-9 && Math.abs(p[1] - q.ans[1]) < 1e-9 }; }
   if (q.type === 'choice') return { ok: Number(u) === q.ans };
@@ -428,7 +428,7 @@ function check(q, u) {                      // -> {ok, why?, msg?}
 const grade = (q, u) => check(q, u).ok;
 function answerText(q) {
   if (q.ansText) return q.ansText;
-  if (q.type === 'num') return fmtNum(q.ans) + (isDeg(q) ? '°' : '');
+  if (q.type === 'num') return fmtNum(q.ans) + (isDeg(q) ? '°' : q.pct ? '%' : '');
   if (q.type === 'multi') return q.ans.map(fmtNum).join(' and ');
   if (q.type === 'point') return '(' + f(q.ans[0]) + ', ' + f(q.ans[1]) + ')';
   if (q.type === 'choice') return q.opts[q.ans];
@@ -441,6 +441,7 @@ function answerText(q) {
 function engine(def) {
   const { SECTIONS, LESSONS, G, XG } = def;
   const fnOf = (list, sec, name) => (list[sec] || []).find(x => x.name === name);
+  const BOOK = def.BOOK || (typeof window !== 'undefined' && window.__BOOK) || {};   // generator name -> matching book exercises, e.g. '4.1 ex. 10, 11' (Frank, 2026-12-03)
   function makeOne(key, lvl) {
     const mixq = lvl === 'mix'; if (mixq) lvl = pick([0, 1, 1, 2, 2, 3, 3]);
     const lesson = LESSONS.find(x => x.id === key);
@@ -451,7 +452,7 @@ function engine(def) {
     const easy = new Set(((def.TEST || {}).skip) || []), hard = gens.filter(g => !easy.has(g[0]));   // extra spicy never serves the trivial items that test prep skips (Frank, 2026-10-30)
     if (lvl === 3 && xgs.length && (Math.random() < 0.7 || !hard.length)) { e = pick(xgs); q = e[1](2); }
     else { e = pick(lvl === 3 && hard.length ? hard : gens); q = e[1](Math.min(lvl, 2)); }
-    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; return numOrder(q);
+    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; if (BOOK[q.gen]) q.book = BOOK[q.gen]; return numOrder(q);
   }
   function numOrder(q) {   // number options (2, 3, 1 or 120°, 60°) are shown from small to large
     if (!q || q.type !== 'choice' || !Array.isArray(q.opts) || q.opts.length < 2) return q;
@@ -541,6 +542,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U; else ro
 
 </script>
 <script>
+window.__BOOK = {"alwaysSometimes": "2.3 ex. 39, 44", "angleReason": "2.2 ex. 21", "atDistance": "2.1 ex. 16, 17", "canMake": "2.4 ex. 57, 60", "circleConv": "2.3 ex. 46, 47", "circlesInRect": "2.3 ex. 49", "circlesMeet": "2.3 ex. 48", "clickParPerp": "2.1 ex. 11", "clock": "2.2 ex. 23", "compass": "2.2 ex. 25", "compassCircle": "2.4 ex. 56, 58", "diagonals": "2.3 ex. 43, 45", "diagonalsPattern": "2.3 ex. 51, 52", "distParallelPoints": "2.1 ex. 18", "distPointLine": "2.1 ex. 14, 15", "doubleReflect": "2.4 ex. 64, 68", "drawAngle": "2.2 ex. 26, 27", "fourthVertex": "2.3 ex. 38, 43", "isosceles": "2.3 ex. 37", "lineSymbols": "2.1 ex. 7, 9", "maxIntersect": "2.1 ex. 19", "maxIntersect5": "2.1 ex. 19", "midpoint": "2.4 ex. 62", "mirrorDist": "2.4 ex. 65", "nameIt": "2.1 ex. 5, 6", "parDist": "2.1 ex. 18", "pickReading": "2.2 ex. 22", "quadName": "2.3 ex. 43, 44", "radiiTriangle": "2.3 ex. 46", "readAngle": "2.2 ex. 22, 24", "reflectLine": "2.4 ex. 66, 67, 68", "reflectPoint": "2.4 ex. 62, 63, 64", "relation": "2.1 ex. 7, 8", "rhombusFacts": "2.4 ex. 58", "thirdAngle": "2.3 ex. 39", "thirdSide": "2.4 ex. 56", "throughPoint": "2.1 ex. 11, 12", "tools": "2.4 ex. 54, 56", "triBoth": "2.3 ex. 37", "triByAngles": "2.3 ex. 37", "triBySides": "2.3 ex. 36, 37", "triBySidesFromAngles": "2.3 ex. 37", "turnSequence": "2.2 ex. 25", "typeByDegrees": "2.2 ex. 21", "typeByPicture": "2.2 ex. 21", "vertexName": "2.2 ex. 27", "whereIsP": "2.4 ex. 62, 65"};
 /* 1HVT Chapter 2: plane figures.  */
 const __def = (function (NX, P) {
 /* 1hvt-chapter-2: moved from the older engine to NX on 2026-10-22. Generators unchanged; only the engine around them changed. */
@@ -899,7 +901,7 @@ const __def = (function (NX, P) {
     },
     function alwaysSometimes(l) {
       const S = [['A square is a rectangle.', 0], ['A rectangle is a square.', 1], ['A rhombus has four equal sides.', 0], ['A triangle has a right angle.', 1], ['A quadrilateral has four sides.', 0], ['A triangle has four sides.', 2],
-        ['An equilateral triangle is isosceles.', 0], ['An isosceles triangle is equilateral.', 1], ['A parallelogram has four right angles.', 1], ['The diameter of a circle is twice the radius.', 0], ['An obtuse triangle has two obtuse angles.', 2], ['A rectangle has four right angles.', 0], ['A square is a rhombus.', 0], ['A circle has corners.', 2]];
+        ['An equilateral triangle is isosceles.', 0], ['An isosceles triangle is equilateral.', 1], ['A parallelogram has four right angles.', 1], ['The diameter of a circle is twice the radius.', 0], ['An obtuse triangle has two obtuse angles.', 2], ['A rectangle has four right angles.', 0], ['A square is a rhombus.', 0], ['A circle has vertices.', 2]];
       const q = pick(S), opts = ['Always true', 'Sometimes true', 'Never true'];
       return { type: 'choice', opts, ans: q[1], correct: q[1], html: '<p>Is this statement always, sometimes or never true?</p><p><i>' + q[0] + '</i></p>',
         hint: 'Look for an example that makes it false, and an example that makes it true.', steps: opts[q[1]] + ': ' + q[0] };
@@ -922,13 +924,13 @@ const __def = (function (NX, P) {
       const others = L.slice(2, n - 1), list = [];
       for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) if (!(i === 0 && j === n - 1)) list.push(L[i] + L[j]);
       if (mode === 'fromA') return { type: 'num', ans: n - 3, correct: String(n - 3),
-        html: '<p>This is ' + shape + '. A <b>diagonal</b> is a line segment from one corner to another corner that is <b>not next to it</b>. How many diagonals start at corner <b>A</b>?</p>' + grp({ polys: [{ v: V }], texts: cornerLabels(V, L) }),
-        hint: 'The corners next to A are ' + L[1] + ' and ' + L[n - 1] + '. A line from A to them is a side, not a diagonal. Which corners are left?',
+        html: '<p>This is ' + shape + '. A <b>diagonal</b> is a line segment from one vertex to another vertex that is <b>not next to it</b>. How many diagonals start at vertex <b>A</b>?</p>' + grp({ polys: [{ v: V }], texts: cornerLabels(V, L) }),
+        hint: 'The vertices next to A are ' + L[1] + ' and ' + L[n - 1] + '. A line from A to them is a side, not a diagonal. Which vertices are left?',
         steps: 'From A you can go to ' + others.join(' and ') + ' (' + L[1] + ' and ' + L[n - 1] + ' are next to A). So ' + (n - 3) + ' diagonal' + (n - 3 > 1 ? 's' : '') + ' start at A: ' + others.map(c => 'A' + c).join(' and ') + '.' };
       return { type: 'num', ans, correct: String(ans),
-        html: '<p>This is ' + shape + '. A <b>diagonal</b> goes from one corner to another corner that is <b>not next to it</b>.' + (mode === 'shown' ? ' The diagonals from corner A are drawn (dashed).' : '') + ' How many diagonals does the ' + (n === 4 ? 'quadrilateral' : 'pentagon') + ' have <b>in total</b>?</p>' + grp({ polys: [{ v: V }], texts: cornerLabels(V, L), segs: mode === 'shown' ? fromA : [] }),
+        html: '<p>This is ' + shape + '. A <b>diagonal</b> goes from one vertex to another vertex that is <b>not next to it</b>.' + (mode === 'shown' ? ' The diagonals from vertex A are drawn (dashed).' : '') + ' How many diagonals does the ' + (n === 4 ? 'quadrilateral' : 'pentagon') + ' have <b>in total</b>?</p>' + grp({ polys: [{ v: V }], texts: cornerLabels(V, L), segs: mode === 'shown' ? fromA : [] }),
         hint: 'Start at A and count its diagonals. Then go to B, then C, and so on. Do not count a diagonal twice: AC and CA are the same diagonal.',
-        steps: 'The diagonals are ' + list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] + '. That is ' + ans + ' diagonals. (Check: ' + n + ' corners · ' + (n - 3) + ' diagonal' + (n > 4 ? 's' : '') + ' each = ' + n * (n - 3) + ', and every diagonal is counted twice: ' + n * (n - 3) + ' : 2 = ' + ans + '.)' };
+        steps: 'The diagonals are ' + list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] + '. That is ' + ans + ' diagonals. (Check: ' + n + ' vertices · ' + (n - 3) + ' diagonal' + (n > 4 ? 's' : '') + ' each = ' + n * (n - 3) + ', and every diagonal is counted twice: ' + n * (n - 3) + ' : 2 = ' + ans + '.)' };
     },
     function circlesInRect(l) {   // equal circles that fit exactly in a rectangle
       const rows = l === 2 && Math.random() < .5 ? 2 : 1, cols = rows === 2 ? pick([2, 3]) : pick([2, 3, 4]), r = pick([2, 2.5, 3, 4, 5, 6, 7.5]);
@@ -957,7 +959,7 @@ const __def = (function (NX, P) {
         else { v = [ri(2, 4), ri(-1, 1)]; w = [ri(1, 3) * pick([-1, 1]), ri(2, 4)]; if (v[0] * w[1] - v[1] * w[0] === 0) continue; }
         const P = [ri(-6, 3), ri(-6, 1)], Q = [P[0] + v[0], P[1] + v[1]], R = [Q[0] + w[0], Q[1] + w[1]], S = [P[0] + w[0], P[1] + w[1]];
         if (![P, Q, R, S].every(p => inR(p, 6))) continue;
-        return clickQ('<p>P, Q and R are three corners of <b>' + kind + ' PQRS</b>. Click the fourth corner <b>S</b>.</p>' + grp({ click: true, segs: [{ a: P, b: Q, color: ptc }, { a: Q, b: R, color: ptc }], pts: [{ x: P[0], y: P[1], label: 'P' }, { x: Q[0], y: Q[1], label: 'Q' }, { x: R[0], y: R[1], label: 'R' }] }), [S],
+        return clickQ('<p>P, Q and R are three vertices of <b>' + kind + ' PQRS</b>. Click the fourth vertex <b>S</b>.</p>' + grp({ click: true, segs: [{ a: P, b: Q, color: ptc }, { a: Q, b: R, color: ptc }], pts: [{ x: P[0], y: P[1], label: 'P' }, { x: Q[0], y: Q[1], label: 'Q' }, { x: R[0], y: R[1], label: 'R' }] }), [S],
           'In a ' + kind + ' the opposite sides are parallel and equally long. Count the steps from Q to R. Start at P and take the same steps.',
           'From Q to R is ' + [w[0] ? Math.abs(w[0]) + (w[0] > 0 ? ' right' : ' left') : '', w[1] ? Math.abs(w[1]) + (w[1] > 0 ? ' up' : ' down') : ''].filter(x => x).join(' and ') + '. Take the same steps from P to find S (marked in green). Then PS // QR and SR // PQ.');
       }
@@ -1030,7 +1032,7 @@ const __def = (function (NX, P) {
         const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);   // P outside the box around the shape, so the image never overlaps it
         if (tri && P[0] >= Math.min(...xs) && P[0] <= Math.max(...xs) && P[1] >= Math.min(...ys) && P[1] <= Math.max(...ys)) continue;
         const L = ['A', 'B', 'C', 'D'].slice(0, pts.length);
-        return clickQ('<p>Reflect ' + (quad ? 'quadrilateral <b>ABCD</b>' : tri ? 'triangle <b>ABC</b>' : 'point <b>A</b>') + ' in point <b>P</b>. Click ' + (quad ? 'the four corners of the image' : tri ? 'the three corners of the image' : 'the image A′') + '. (Click again to remove a point.)</p>' + grp({ click: true, polys: tri ? [{ v: pts }] : [], texts: tri ? outLabels(pts, L) : [], pts: (tri ? [] : [{ x: pts[0][0], y: pts[0][1], label: 'A' }]).concat([{ x: P[0], y: P[1], label: 'P', color: MIR }]) }), im,
+        return clickQ('<p>Reflect ' + (quad ? 'quadrilateral <b>ABCD</b>' : tri ? 'triangle <b>ABC</b>' : 'point <b>A</b>') + ' in point <b>P</b>. Click ' + (quad ? 'the four vertices of the image' : tri ? 'the three vertices of the image' : 'the image A′') + '. (Click again to remove a point.)</p>' + grp({ click: true, polys: tri ? [{ v: pts }] : [], texts: tri ? outLabels(pts, L) : [], pts: (tri ? [] : [{ x: pts[0][0], y: pts[0][1], label: 'A' }]).concat([{ x: P[0], y: P[1], label: 'P', color: MIR }]) }), im,
           'The image is at the same distance from P as the original, but on the other side of P. Go from A to P, and just as far again.',
           '<p>The image is marked in green. Every line from a point to its image goes through P, and P is exactly in the middle.</p>' + drawNote('point'),
           { construct: true, reveal: conReveal(pts, im, null, L) });
@@ -1055,7 +1057,7 @@ const __def = (function (NX, P) {
         if (im.some(q => pts.some(p => p[0] === q[0] && p[1] === q[1]))) continue;
         const L = ['A', 'B', 'C'].slice(0, pts.length), ends = clipLine(M.o, M.e);
         const mirror = { a: ends[0], b: ends[1], dash: true, color: MIR, label: 'n' };
-        return clickQ('<p>Reflect ' + (tri ? 'triangle <b>ABC</b>' : 'point <b>A</b>') + ' in the mirror line <b>n</b>. Click ' + (tri ? 'the three corners of the image' : 'the image A′') + '.</p>' + grp({ click: true, segs: [mirror], polys: tri ? [{ v: pts }] : [], texts: tri ? outLabels(pts, L) : [], pts: tri ? [] : [{ x: pts[0][0], y: pts[0][1], label: 'A' }] }), im,
+        return clickQ('<p>Reflect ' + (tri ? 'triangle <b>ABC</b>' : 'point <b>A</b>') + ' in the mirror line <b>n</b>. Click ' + (tri ? 'the three vertices of the image' : 'the image A′') + '.</p>' + grp({ click: true, segs: [mirror], polys: tri ? [{ v: pts }] : [], texts: tri ? outLabels(pts, L) : [], pts: tri ? [] : [{ x: pts[0][0], y: pts[0][1], label: 'A' }] }), im,
           'The image is at the same distance from the mirror line as the original, on the other side, and the line between them is at 90° to the mirror line.',
           '<p>The image is marked in green. Each line from a point to its image is at 90° to n, and n cuts it exactly in the middle.</p>' + drawNote('line'),
           { construct: true, reveal: conReveal(pts, im, M.e, L) });
@@ -1097,11 +1099,11 @@ const __def = (function (NX, P) {
     function compassCircle(l) {
       const r = ri(2, 8), mode = ri(0, 1);
       return mode === 0 ? { type: 'num', ans: r, correct: String(r),
-        html: '<p>You draw a circle with your compass. The compass is opened <b>' + r + ' cm</b>. What is the <b>radius</b> of the circle? (Give the number of cm.)</p>',
-        hint: 'The opening of the compass is the distance between the point and the pencil.', steps: 'The radius is ' + r + ' cm.' }
+        html: '<p>You draw a circle with your pair of compasses. The pair of compasses is opened <b>' + r + ' cm</b>. What is the <b>radius</b> of the circle? (Give the number of cm.)</p>',
+        hint: 'The opening of the pair of compasses is the distance between the point and the pencil.', steps: 'The radius is ' + r + ' cm.' }
         : { type: 'num', ans: r, correct: String(r),
-        html: '<p>You want to draw a circle with a <b>diameter of ' + 2 * r + ' cm</b>. How many cm do you open your compass?</p>',
-        hint: 'You open the compass to the radius. The radius is half of the diameter.', steps: 'Radius = ' + 2 * r + ' : 2 = ' + r + ' cm.' };
+        html: '<p>You want to draw a circle with a <b>diameter of ' + 2 * r + ' cm</b>. How wide (in cm) do you open your pair of compasses?</p>',
+        hint: 'You open the pair of compasses to the radius. The radius is half of the diameter.', steps: 'Radius = ' + 2 * r + ' : 2 = ' + r + ' cm.' };
     }
   ];
 
@@ -1210,7 +1212,7 @@ const __def = (function (NX, P) {
       const q = pick([['How many diagonals does the pentagon have?', 5, 'The diagonals are AC, AD, BD, BE and CE: 5 diagonals.'], ['Inside the pentagon, how many points are there where two diagonals cross?', 5, 'Each diagonal crosses two others. The crossing points form a small pentagon in the middle: 5 points.']]);
       return { type: 'num', ans: q[1], correct: String(q[1]),
         html: '<p>All diagonals of pentagon ABCDE are drawn. ' + q[0] + '</p>' + grp({ polys: [{ v: V }], texts: cornerLabels(V, 'ABCDE'.split('')), segs }),
-        hint: 'Count carefully and tick off each one you have counted. A diagonal goes from a corner to a corner that is not next to it.', steps: q[2] };
+        hint: 'Count carefully and tick off each one you have counted. A diagonal goes from a vertex to a vertex that is not next to it.', steps: q[2] };
     },
     function circlesMeet() {
       const r1 = ri(2, 5), r2 = ri(2, 5), mode = ri(0, 2), d = mode === 0 ? r1 + r2 : mode === 1 ? Math.abs(r1 - r2) + ri(1, Math.min(r1, r2) * 2 - 1) : r1 + r2 + ri(1, 3);
@@ -1256,27 +1258,27 @@ const __def = (function (NX, P) {
   ];
 
   const SECTIONS = [
-    { id: '2.1', title: '2.1 Lines and distances', sub: 'Parallel, perpendicular, distances' },
-    { id: '2.2', title: '2.2 Angles', sub: 'Types, reflex, clocks, compass' },
-    { id: '2.3', title: '2.3 Triangles and circles', sub: 'Triangles, quadrilaterals, circles' },
-    { id: '2.4', title: '2.4 Constructing and reflecting', sub: 'Can you make it? Reflect in a point or line' }
+    { id: '2.1', title: '2.1 Points and lines', sub: 'Points, lines, rays and line segments; intersecting, parallel and perpendicular; distance' },
+    { id: '2.2', title: '2.2 Angles', sub: 'Types of angles, measuring and drawing angles, clock and compass course' },
+    { id: '2.3', title: '2.3 Plane figures', sub: 'Triangles; quadrilaterals, rectangles and squares; circles' },
+    { id: '2.4', title: '2.4 Drawing and reflecting', sub: 'Drawing triangles and quadrilaterals; reflecting in a point or a line' }
   ];
 
   /* ---------- lessons (follow the study guide) ---------- */
   const ALL = (sec) => (G[sec] || []).map(f => [sec, f.name]);
   const LESSONS = [
-    { id: 'L1', title: 'Lesson 1 · 2.1 Lines and distances', sub: 'Thu 1 Oct', date: '2026-10-01', gens: ALL('2.1'), xg: [['2.1', 'distParallelPoints'], ['2.1', 'throughPoint'], ['2.1', 'maxIntersect5']] },
+    { id: 'L1', title: 'Lesson 1 · 2.1 Points and lines', sub: 'Thu 1 Oct', date: '2026-10-01', gens: ALL('2.1'), xg: [['2.1', 'distParallelPoints'], ['2.1', 'throughPoint'], ['2.1', 'maxIntersect5']] },
     { id: 'L2', title: 'Lesson 2 · 2.2 Angles', sub: 'Fri 2 Oct', date: '2026-10-02',
       gens: [['2.2', 'typeByDegrees'], ['2.2', 'typeByPicture'], ['2.2', 'clock'], ['2.2', 'compass'], ['2.2', 'vertexName']], xg: [['2.2', 'angleReason'], ['2.2', 'turnSequence']] },
     { id: 'L3', title: 'Lesson 3 · 2.2 Measuring and drawing angles', sub: 'Tue 6 Oct', date: '2026-10-06',
       gens: [['2.2', 'drawAngle'], ['2.2', 'readAngle'], ['2.2', 'pickReading'], ['2.4', 'tools']], xg: [['2.2', 'angleReason']] },
-    { id: 'L4', title: 'Lesson 4 · 2.3 Triangles', sub: 'Wed 7 Oct', date: '2026-10-07',
+    { id: 'L4', title: 'Lesson 4 · 2.3 Plane figures: triangles', sub: 'Wed 7 Oct', date: '2026-10-07',
       gens: [['2.3', 'triByAngles'], ['2.3', 'triBySidesFromAngles'], ['2.3', 'triBySides'], ['2.3', 'triBoth']], xg: [['2.3', 'thirdAngle'], ['2.3', 'isosceles'], ['2.4', 'thirdSide']] },
     { id: 'L5', title: 'Lesson 5 · 2.3 Quadrilaterals and circles', sub: 'Thu 8 Oct', date: '2026-10-08',
       gens: [['2.3', 'quadName'], ['2.3', 'alwaysSometimes'], ['2.3', 'circleConv'], ['2.3', 'circlesInRect'], ['2.3', 'fourthVertex'], ['2.3', 'diagonals']], xg: [['2.3', 'radiiTriangle'], ['2.3', 'circlesMeet'], ['2.3', 'diagonalsPattern']] },
-    { id: 'L6', title: 'Lesson 6 · 2.4 Constructing triangles', sub: 'Fri 9 Oct', date: '2026-10-09',
+    { id: 'L6', title: 'Lesson 6 · 2.4 Drawing triangles', sub: 'Fri 9 Oct', date: '2026-10-09',
       gens: [['2.4', 'tools'], ['2.4', 'compassCircle'], ['2.3', 'triBySides']], xg: [['2.4', 'canMake'], ['2.4', 'thirdSide']] },
-    { id: 'L7', title: 'Lesson 7 · 2.4 Constructing with a compass', sub: 'Tue 27 Oct', date: '2026-10-27',
+    { id: 'L7', title: 'Lesson 7 · 2.4 Drawing with a pair of compasses', sub: 'Tue 27 Oct', date: '2026-10-27',
       gens: [['2.4', 'tools'], ['2.4', 'compassCircle'], ['2.4', 'rhombusFacts']], xg: [['2.4', 'canMake'], ['2.3', 'circlesMeet'], ['2.4', 'thirdSide']] },
     { id: 'L8', title: 'Lesson 8 · 2.4 Reflecting in a point', sub: 'Wed 28 Oct', date: '2026-10-28',
       gens: [['2.4', 'reflectPoint'], ['2.4', 'midpoint'], ['2.4', 'whereIsP'], ['2.4', 'mirrorDist']], xg: [['2.4', 'doubleReflect']] },
@@ -1315,7 +1317,7 @@ const __def = (function (NX, P) {
   };
   const __wrap = L => { for (const k in L) L[k] = L[k].map(fn => { const g = l => __conv(fn(l), fn.name); Object.defineProperty(g, 'name', { value: fn.name }); return g; }); };
   __wrap(G); __wrap(XG);
-  const GOALS = [["2.1", "I can name lines, rays and segments and say how lines are related", ["nameIt", "relation", "lineSymbols", "maxIntersect", "maxIntersect5"]], ["2.1", "I can measure distances between points and lines, and draw parallel lines", ["distPointLine", "parDist", "atDistance", "clickParPerp", "distParallelPoints", "throughPoint"]], ["2.2", "I can name and classify angles", ["typeByDegrees", "typeByPicture", "vertexName", "angleReason"]], ["2.2", "I can work with clocks and compass directions", ["clock", "compass", "turnSequence"]], ["2.2", "I can read and draw angles with a protractor", ["drawAngle", "readAngle", "pickReading"]], ["2.3", "I can classify triangles and quadrilaterals", ["triByAngles", "triBySidesFromAngles", "triBySides", "triBoth", "quadName", "fourthVertex", "alwaysSometimes"]], ["2.3", "I can use circles and diagonals", [, "circleConv", "circlesInRect", "diagonals", "diagonalsPattern", "circlesMeet"]], ["2.4", "I can decide whether a triangle can be constructed and choose the right tool", ["canMake", "tools", "compassCircle", "thirdSide"]], ["2.4", "I can reflect points in a point or a line and find a midpoint", ["reflectPoint", "reflectLine", "midpoint", "whereIsP", "mirrorDist", "rhombusFacts", "doubleReflect"]]];
+  const GOALS = [["2.1", "I know what points, lines, rays and line segments are, and what intersect, parallel and perpendicular mean", ["nameIt", "relation", "lineSymbols", "maxIntersect", "maxIntersect5"]], ["2.1", "I can draw parallel and perpendicular lines and determine the distance between a point and a line", ["distPointLine", "parDist", "atDistance", "clickParPerp", "distParallelPoints", "throughPoint"]], ["2.2", "I know what angles are and what types of angles there are", ["typeByDegrees", "typeByPicture", "vertexName", "angleReason"]], ["2.2", "I can apply angles to real-life situations: a clock and a compass course", ["clock", "compass", "turnSequence"]], ["2.2", "I can measure and draw angles", ["drawAngle", "readAngle", "pickReading"]], ["2.3", "I know what triangles, quadrilaterals, rectangles and squares are", ["triByAngles", "triBySidesFromAngles", "triBySides", "triBoth", "quadName", "fourthVertex", "alwaysSometimes"]], ["2.3", "I know what circles and diagonals are", [, "circleConv", "circlesInRect", "diagonals", "diagonalsPattern", "circlesMeet"]], ["2.4", "I can draw plane figures when some sides and/or angles are given", ["canMake", "tools", "compassCircle", "thirdSide"]], ["2.4", "I can reflect plane figures in a point or a line", ["reflectPoint", "reflectLine", "midpoint", "whereIsP", "mirrorDist", "rhombusFacts", "doubleReflect"]]];
   /* test preparation: one-step recall items stay in practice only (compared with the 2026-27 test and book ex 91-104) */
   const TEST = { skip: ['diagonals', 'nameIt', 'relation', 'triByAngles', 'triBySidesFromAngles', 'typeByPicture', 'vertexName', 'pickReading', 'triBySides', 'circleConv', 'tools', 'midpoint', 'whereIsP', 'mirrorDist', 'rhombusFacts', 'compassCircle'] };
   return { key: 'ch2-1hvt-plane-figures-v1', SECTIONS, LESSONS: LESSONS, G, XG, GOALS, TEST };
@@ -1446,7 +1448,7 @@ const EQNOTE='<p class="stepnote"><b>Show the balance method.</b> Type each step
 const TRIGNOTE='<p class="stepnote"><b>Show your steps.</b> Type each step and press Check, for example <i>sin(60°) = x/8</i>, then <i>x = 8 · sin(60°)</i>. Finish with the rounded answer.</p>';
 const STEPNOTE='<p class="stepnote"><b>Steps count.</b> Showing your steps is part of a correct answer. '+'This page can only check the final answer of this question, so write your working on paper too (in a test you always must).</p>';
 function qHTML(q){
-  let h='<div class="q">'+q.html+'</div>'+(stepMode(q)==='note'?STEPNOTE:stepMode(q)==='eq'?EQNOTE:stepMode(q)==='trig'?TRIGNOTE:'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">';
+  let h='<div class="q">'+q.html+'</div>'+(q.book?'<p class="bookref">Like book '+q.book+'</p>':'')+(stepMode(q)==='note'?STEPNOTE:stepMode(q)==='eq'?EQNOTE:stepMode(q)==='trig'?TRIGNOTE:'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">';
   if(q.type==='num')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'your answer')+'">'+kpad(q);
   else if(q.type==='expr')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'type your answer')+'">'+kpad(q);
   else if(q.type==='point')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" autocomplete="off" placeholder="(x, y)">';
@@ -1559,7 +1561,7 @@ function hint(){if(cur.hint){hintUsed=true;fb('hint','<b class="h">Hint</b>'+cur
 function empty(q,u){if(q.type==='proto')return u===null;if(q.type==='num'||q.type==='point'||q.type==='expr')return !String(u).trim();if(q.type==='multi')return u.some(v=>!String(v).trim());if(q.type==='choice')return u===null;return u.length===0}
 function logAnswer(q,u,ok){
   let a=ansText(q,u);if(q.type==='num'&&!/°/.test(a)&&!isNaN(E.parseNum(a))&&/°$/.test(E.answerText(q)))a+='°';attempts.push({a,ok});
-  st.log.push({t:plain(q.html).slice(0,90),a:a.slice(0,60),ok,d:todayISO()});if(st.log.length>40)st.log.splice(0,st.log.length-40);
+  st.log.push({t:plain(String(q.html).replace(/<table[\s\S]*?<\/table>/g,' [table] ').replace(/<\/p>/g,' ')).replace(/\s+/g,' ').trim().slice(0,90),a:a.slice(0,60),ok,d:todayISO()});if(st.log.length>40)st.log.splice(0,st.log.length-40);
   const h=$('#hist');if(h)h.innerHTML='<div class="at">Your answers on this question: '+attempts.map(x=>'<span class="'+(x.ok?'ok':'no')+'">'+(x.ok?'✓':'✗')+' '+esc(x.a)+'</span>').join(' ')+'</div>';
 }
 const chk=(q,u)=>E.check?E.check(q,u):{ok:E.grade(q,u)};

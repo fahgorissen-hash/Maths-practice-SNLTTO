@@ -354,7 +354,7 @@
     },
     function alwaysSometimes(l) {
       const S = [['A square is a rectangle.', 0], ['A rectangle is a square.', 1], ['A rhombus has four equal sides.', 0], ['A triangle has a right angle.', 1], ['A quadrilateral has four sides.', 0], ['A triangle has four sides.', 2],
-        ['An equilateral triangle is isosceles.', 0], ['An isosceles triangle is equilateral.', 1], ['A parallelogram has four right angles.', 1], ['The diameter of a circle is twice the radius.', 0], ['An obtuse triangle has two obtuse angles.', 2], ['A rectangle has four right angles.', 0], ['A square is a rhombus.', 0], ['A circle has corners.', 2]];
+        ['An equilateral triangle is isosceles.', 0], ['An isosceles triangle is equilateral.', 1], ['A parallelogram has four right angles.', 1], ['The diameter of a circle is twice the radius.', 0], ['An obtuse triangle has two obtuse angles.', 2], ['A rectangle has four right angles.', 0], ['A square is a rhombus.', 0], ['A circle has vertices.', 2]];
       const q = pick(S), opts = ['Always true', 'Sometimes true', 'Never true'];
       return { type: 'choice', opts, ans: q[1], correct: q[1], html: '<p>Is this statement always, sometimes or never true?</p><p><i>' + q[0] + '</i></p>',
         hint: 'Look for an example that makes it false, and an example that makes it true.', steps: opts[q[1]] + ': ' + q[0] };
@@ -377,13 +377,13 @@
       const others = L.slice(2, n - 1), list = [];
       for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) if (!(i === 0 && j === n - 1)) list.push(L[i] + L[j]);
       if (mode === 'fromA') return { type: 'num', ans: n - 3, correct: String(n - 3),
-        html: '<p>This is ' + shape + '. A <b>diagonal</b> is a line segment from one corner to another corner that is <b>not next to it</b>. How many diagonals start at corner <b>A</b>?</p>' + grp({ polys: [{ v: V }], texts: cornerLabels(V, L) }),
-        hint: 'The corners next to A are ' + L[1] + ' and ' + L[n - 1] + '. A line from A to them is a side, not a diagonal. Which corners are left?',
+        html: '<p>This is ' + shape + '. A <b>diagonal</b> is a line segment from one vertex to another vertex that is <b>not next to it</b>. How many diagonals start at vertex <b>A</b>?</p>' + grp({ polys: [{ v: V }], texts: cornerLabels(V, L) }),
+        hint: 'The vertices next to A are ' + L[1] + ' and ' + L[n - 1] + '. A line from A to them is a side, not a diagonal. Which vertices are left?',
         steps: 'From A you can go to ' + others.join(' and ') + ' (' + L[1] + ' and ' + L[n - 1] + ' are next to A). So ' + (n - 3) + ' diagonal' + (n - 3 > 1 ? 's' : '') + ' start at A: ' + others.map(c => 'A' + c).join(' and ') + '.' };
       return { type: 'num', ans, correct: String(ans),
-        html: '<p>This is ' + shape + '. A <b>diagonal</b> goes from one corner to another corner that is <b>not next to it</b>.' + (mode === 'shown' ? ' The diagonals from corner A are drawn (dashed).' : '') + ' How many diagonals does the ' + (n === 4 ? 'quadrilateral' : 'pentagon') + ' have <b>in total</b>?</p>' + grp({ polys: [{ v: V }], texts: cornerLabels(V, L), segs: mode === 'shown' ? fromA : [] }),
+        html: '<p>This is ' + shape + '. A <b>diagonal</b> goes from one vertex to another vertex that is <b>not next to it</b>.' + (mode === 'shown' ? ' The diagonals from vertex A are drawn (dashed).' : '') + ' How many diagonals does the ' + (n === 4 ? 'quadrilateral' : 'pentagon') + ' have <b>in total</b>?</p>' + grp({ polys: [{ v: V }], texts: cornerLabels(V, L), segs: mode === 'shown' ? fromA : [] }),
         hint: 'Start at A and count its diagonals. Then go to B, then C, and so on. Do not count a diagonal twice: AC and CA are the same diagonal.',
-        steps: 'The diagonals are ' + list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] + '. That is ' + ans + ' diagonals. (Check: ' + n + ' corners · ' + (n - 3) + ' diagonal' + (n > 4 ? 's' : '') + ' each = ' + n * (n - 3) + ', and every diagonal is counted twice: ' + n * (n - 3) + ' : 2 = ' + ans + '.)' };
+        steps: 'The diagonals are ' + list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] + '. That is ' + ans + ' diagonals. (Check: ' + n + ' vertices · ' + (n - 3) + ' diagonal' + (n > 4 ? 's' : '') + ' each = ' + n * (n - 3) + ', and every diagonal is counted twice: ' + n * (n - 3) + ' : 2 = ' + ans + '.)' };
     },
     function circlesInRect(l) {   // equal circles that fit exactly in a rectangle
       const rows = l === 2 && Math.random() < .5 ? 2 : 1, cols = rows === 2 ? pick([2, 3]) : pick([2, 3, 4]), r = pick([2, 2.5, 3, 4, 5, 6, 7.5]);
@@ -412,7 +412,7 @@
         else { v = [ri(2, 4), ri(-1, 1)]; w = [ri(1, 3) * pick([-1, 1]), ri(2, 4)]; if (v[0] * w[1] - v[1] * w[0] === 0) continue; }
         const P = [ri(-6, 3), ri(-6, 1)], Q = [P[0] + v[0], P[1] + v[1]], R = [Q[0] + w[0], Q[1] + w[1]], S = [P[0] + w[0], P[1] + w[1]];
         if (![P, Q, R, S].every(p => inR(p, 6))) continue;
-        return clickQ('<p>P, Q and R are three corners of <b>' + kind + ' PQRS</b>. Click the fourth corner <b>S</b>.</p>' + grp({ click: true, segs: [{ a: P, b: Q, color: ptc }, { a: Q, b: R, color: ptc }], pts: [{ x: P[0], y: P[1], label: 'P' }, { x: Q[0], y: Q[1], label: 'Q' }, { x: R[0], y: R[1], label: 'R' }] }), [S],
+        return clickQ('<p>P, Q and R are three vertices of <b>' + kind + ' PQRS</b>. Click the fourth vertex <b>S</b>.</p>' + grp({ click: true, segs: [{ a: P, b: Q, color: ptc }, { a: Q, b: R, color: ptc }], pts: [{ x: P[0], y: P[1], label: 'P' }, { x: Q[0], y: Q[1], label: 'Q' }, { x: R[0], y: R[1], label: 'R' }] }), [S],
           'In a ' + kind + ' the opposite sides are parallel and equally long. Count the steps from Q to R. Start at P and take the same steps.',
           'From Q to R is ' + [w[0] ? Math.abs(w[0]) + (w[0] > 0 ? ' right' : ' left') : '', w[1] ? Math.abs(w[1]) + (w[1] > 0 ? ' up' : ' down') : ''].filter(x => x).join(' and ') + '. Take the same steps from P to find S (marked in green). Then PS // QR and SR // PQ.');
       }
@@ -485,7 +485,7 @@
         const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);   // P outside the box around the shape, so the image never overlaps it
         if (tri && P[0] >= Math.min(...xs) && P[0] <= Math.max(...xs) && P[1] >= Math.min(...ys) && P[1] <= Math.max(...ys)) continue;
         const L = ['A', 'B', 'C', 'D'].slice(0, pts.length);
-        return clickQ('<p>Reflect ' + (quad ? 'quadrilateral <b>ABCD</b>' : tri ? 'triangle <b>ABC</b>' : 'point <b>A</b>') + ' in point <b>P</b>. Click ' + (quad ? 'the four corners of the image' : tri ? 'the three corners of the image' : 'the image A′') + '. (Click again to remove a point.)</p>' + grp({ click: true, polys: tri ? [{ v: pts }] : [], texts: tri ? outLabels(pts, L) : [], pts: (tri ? [] : [{ x: pts[0][0], y: pts[0][1], label: 'A' }]).concat([{ x: P[0], y: P[1], label: 'P', color: MIR }]) }), im,
+        return clickQ('<p>Reflect ' + (quad ? 'quadrilateral <b>ABCD</b>' : tri ? 'triangle <b>ABC</b>' : 'point <b>A</b>') + ' in point <b>P</b>. Click ' + (quad ? 'the four vertices of the image' : tri ? 'the three vertices of the image' : 'the image A′') + '. (Click again to remove a point.)</p>' + grp({ click: true, polys: tri ? [{ v: pts }] : [], texts: tri ? outLabels(pts, L) : [], pts: (tri ? [] : [{ x: pts[0][0], y: pts[0][1], label: 'A' }]).concat([{ x: P[0], y: P[1], label: 'P', color: MIR }]) }), im,
           'The image is at the same distance from P as the original, but on the other side of P. Go from A to P, and just as far again.',
           '<p>The image is marked in green. Every line from a point to its image goes through P, and P is exactly in the middle.</p>' + drawNote('point'),
           { construct: true, reveal: conReveal(pts, im, null, L) });
@@ -510,7 +510,7 @@
         if (im.some(q => pts.some(p => p[0] === q[0] && p[1] === q[1]))) continue;
         const L = ['A', 'B', 'C'].slice(0, pts.length), ends = clipLine(M.o, M.e);
         const mirror = { a: ends[0], b: ends[1], dash: true, color: MIR, label: 'n' };
-        return clickQ('<p>Reflect ' + (tri ? 'triangle <b>ABC</b>' : 'point <b>A</b>') + ' in the mirror line <b>n</b>. Click ' + (tri ? 'the three corners of the image' : 'the image A′') + '.</p>' + grp({ click: true, segs: [mirror], polys: tri ? [{ v: pts }] : [], texts: tri ? outLabels(pts, L) : [], pts: tri ? [] : [{ x: pts[0][0], y: pts[0][1], label: 'A' }] }), im,
+        return clickQ('<p>Reflect ' + (tri ? 'triangle <b>ABC</b>' : 'point <b>A</b>') + ' in the mirror line <b>n</b>. Click ' + (tri ? 'the three vertices of the image' : 'the image A′') + '.</p>' + grp({ click: true, segs: [mirror], polys: tri ? [{ v: pts }] : [], texts: tri ? outLabels(pts, L) : [], pts: tri ? [] : [{ x: pts[0][0], y: pts[0][1], label: 'A' }] }), im,
           'The image is at the same distance from the mirror line as the original, on the other side, and the line between them is at 90° to the mirror line.',
           '<p>The image is marked in green. Each line from a point to its image is at 90° to n, and n cuts it exactly in the middle.</p>' + drawNote('line'),
           { construct: true, reveal: conReveal(pts, im, M.e, L) });
@@ -552,11 +552,11 @@
     function compassCircle(l) {
       const r = ri(2, 8), mode = ri(0, 1);
       return mode === 0 ? { type: 'num', ans: r, correct: String(r),
-        html: '<p>You draw a circle with your compass. The compass is opened <b>' + r + ' cm</b>. What is the <b>radius</b> of the circle? (Give the number of cm.)</p>',
-        hint: 'The opening of the compass is the distance between the point and the pencil.', steps: 'The radius is ' + r + ' cm.' }
+        html: '<p>You draw a circle with your pair of compasses. The pair of compasses is opened <b>' + r + ' cm</b>. What is the <b>radius</b> of the circle? (Give the number of cm.)</p>',
+        hint: 'The opening of the pair of compasses is the distance between the point and the pencil.', steps: 'The radius is ' + r + ' cm.' }
         : { type: 'num', ans: r, correct: String(r),
-        html: '<p>You want to draw a circle with a <b>diameter of ' + 2 * r + ' cm</b>. How many cm do you open your compass?</p>',
-        hint: 'You open the compass to the radius. The radius is half of the diameter.', steps: 'Radius = ' + 2 * r + ' : 2 = ' + r + ' cm.' };
+        html: '<p>You want to draw a circle with a <b>diameter of ' + 2 * r + ' cm</b>. How wide (in cm) do you open your pair of compasses?</p>',
+        hint: 'You open the pair of compasses to the radius. The radius is half of the diameter.', steps: 'Radius = ' + 2 * r + ' : 2 = ' + r + ' cm.' };
     }
   ];
 
@@ -665,7 +665,7 @@
       const q = pick([['How many diagonals does the pentagon have?', 5, 'The diagonals are AC, AD, BD, BE and CE: 5 diagonals.'], ['Inside the pentagon, how many points are there where two diagonals cross?', 5, 'Each diagonal crosses two others. The crossing points form a small pentagon in the middle: 5 points.']]);
       return { type: 'num', ans: q[1], correct: String(q[1]),
         html: '<p>All diagonals of pentagon ABCDE are drawn. ' + q[0] + '</p>' + grp({ polys: [{ v: V }], texts: cornerLabels(V, 'ABCDE'.split('')), segs }),
-        hint: 'Count carefully and tick off each one you have counted. A diagonal goes from a corner to a corner that is not next to it.', steps: q[2] };
+        hint: 'Count carefully and tick off each one you have counted. A diagonal goes from a vertex to a vertex that is not next to it.', steps: q[2] };
     },
     function circlesMeet() {
       const r1 = ri(2, 5), r2 = ri(2, 5), mode = ri(0, 2), d = mode === 0 ? r1 + r2 : mode === 1 ? Math.abs(r1 - r2) + ri(1, Math.min(r1, r2) * 2 - 1) : r1 + r2 + ri(1, 3);
@@ -711,27 +711,27 @@
   ];
 
   const SECTIONS = [
-    { id: '2.1', title: '2.1 Lines and distances', sub: 'Parallel, perpendicular, distances' },
-    { id: '2.2', title: '2.2 Angles', sub: 'Types, reflex, clocks, compass' },
-    { id: '2.3', title: '2.3 Triangles and circles', sub: 'Triangles, quadrilaterals, circles' },
-    { id: '2.4', title: '2.4 Constructing and reflecting', sub: 'Can you make it? Reflect in a point or line' }
+    { id: '2.1', title: '2.1 Points and lines', sub: 'Points, lines, rays and line segments; intersecting, parallel and perpendicular; distance' },
+    { id: '2.2', title: '2.2 Angles', sub: 'Types of angles, measuring and drawing angles, clock and compass course' },
+    { id: '2.3', title: '2.3 Plane figures', sub: 'Triangles; quadrilaterals, rectangles and squares; circles' },
+    { id: '2.4', title: '2.4 Drawing and reflecting', sub: 'Drawing triangles and quadrilaterals; reflecting in a point or a line' }
   ];
 
   /* ---------- lessons (follow the study guide) ---------- */
   const ALL = (sec) => (G[sec] || []).map(f => [sec, f.name]);
   const LESSONS = [
-    { id: 'L1', title: 'Lesson 1 · 2.1 Lines and distances', sub: 'Thu 1 Oct', date: '2026-10-01', gens: ALL('2.1'), xg: [['2.1', 'distParallelPoints'], ['2.1', 'throughPoint'], ['2.1', 'maxIntersect5']] },
+    { id: 'L1', title: 'Lesson 1 · 2.1 Points and lines', sub: 'Thu 1 Oct', date: '2026-10-01', gens: ALL('2.1'), xg: [['2.1', 'distParallelPoints'], ['2.1', 'throughPoint'], ['2.1', 'maxIntersect5']] },
     { id: 'L2', title: 'Lesson 2 · 2.2 Angles', sub: 'Fri 2 Oct', date: '2026-10-02',
       gens: [['2.2', 'typeByDegrees'], ['2.2', 'typeByPicture'], ['2.2', 'clock'], ['2.2', 'compass'], ['2.2', 'vertexName']], xg: [['2.2', 'angleReason'], ['2.2', 'turnSequence']] },
     { id: 'L3', title: 'Lesson 3 · 2.2 Measuring and drawing angles', sub: 'Tue 6 Oct', date: '2026-10-06',
       gens: [['2.2', 'drawAngle'], ['2.2', 'readAngle'], ['2.2', 'pickReading'], ['2.4', 'tools']], xg: [['2.2', 'angleReason']] },
-    { id: 'L4', title: 'Lesson 4 · 2.3 Triangles', sub: 'Wed 7 Oct', date: '2026-10-07',
+    { id: 'L4', title: 'Lesson 4 · 2.3 Plane figures: triangles', sub: 'Wed 7 Oct', date: '2026-10-07',
       gens: [['2.3', 'triByAngles'], ['2.3', 'triBySidesFromAngles'], ['2.3', 'triBySides'], ['2.3', 'triBoth']], xg: [['2.3', 'thirdAngle'], ['2.3', 'isosceles'], ['2.4', 'thirdSide']] },
     { id: 'L5', title: 'Lesson 5 · 2.3 Quadrilaterals and circles', sub: 'Thu 8 Oct', date: '2026-10-08',
       gens: [['2.3', 'quadName'], ['2.3', 'alwaysSometimes'], ['2.3', 'circleConv'], ['2.3', 'circlesInRect'], ['2.3', 'fourthVertex'], ['2.3', 'diagonals']], xg: [['2.3', 'radiiTriangle'], ['2.3', 'circlesMeet'], ['2.3', 'diagonalsPattern']] },
-    { id: 'L6', title: 'Lesson 6 · 2.4 Constructing triangles', sub: 'Fri 9 Oct', date: '2026-10-09',
+    { id: 'L6', title: 'Lesson 6 · 2.4 Drawing triangles', sub: 'Fri 9 Oct', date: '2026-10-09',
       gens: [['2.4', 'tools'], ['2.4', 'compassCircle'], ['2.3', 'triBySides']], xg: [['2.4', 'canMake'], ['2.4', 'thirdSide']] },
-    { id: 'L7', title: 'Lesson 7 · 2.4 Constructing with a compass', sub: 'Tue 27 Oct', date: '2026-10-27',
+    { id: 'L7', title: 'Lesson 7 · 2.4 Drawing with a pair of compasses', sub: 'Tue 27 Oct', date: '2026-10-27',
       gens: [['2.4', 'tools'], ['2.4', 'compassCircle'], ['2.4', 'rhombusFacts']], xg: [['2.4', 'canMake'], ['2.3', 'circlesMeet'], ['2.4', 'thirdSide']] },
     { id: 'L8', title: 'Lesson 8 · 2.4 Reflecting in a point', sub: 'Wed 28 Oct', date: '2026-10-28',
       gens: [['2.4', 'reflectPoint'], ['2.4', 'midpoint'], ['2.4', 'whereIsP'], ['2.4', 'mirrorDist']], xg: [['2.4', 'doubleReflect']] },
@@ -770,7 +770,7 @@
   };
   const __wrap = L => { for (const k in L) L[k] = L[k].map(fn => { const g = l => __conv(fn(l), fn.name); Object.defineProperty(g, 'name', { value: fn.name }); return g; }); };
   __wrap(G); __wrap(XG);
-  const GOALS = [["2.1", "I can name lines, rays and segments and say how lines are related", ["nameIt", "relation", "lineSymbols", "maxIntersect", "maxIntersect5"]], ["2.1", "I can measure distances between points and lines, and draw parallel lines", ["distPointLine", "parDist", "atDistance", "clickParPerp", "distParallelPoints", "throughPoint"]], ["2.2", "I can name and classify angles", ["typeByDegrees", "typeByPicture", "vertexName", "angleReason"]], ["2.2", "I can work with clocks and compass directions", ["clock", "compass", "turnSequence"]], ["2.2", "I can read and draw angles with a protractor", ["drawAngle", "readAngle", "pickReading"]], ["2.3", "I can classify triangles and quadrilaterals", ["triByAngles", "triBySidesFromAngles", "triBySides", "triBoth", "quadName", "fourthVertex", "alwaysSometimes"]], ["2.3", "I can use circles and diagonals", [, "circleConv", "circlesInRect", "diagonals", "diagonalsPattern", "circlesMeet"]], ["2.4", "I can decide whether a triangle can be constructed and choose the right tool", ["canMake", "tools", "compassCircle", "thirdSide"]], ["2.4", "I can reflect points in a point or a line and find a midpoint", ["reflectPoint", "reflectLine", "midpoint", "whereIsP", "mirrorDist", "rhombusFacts", "doubleReflect"]]];
+  const GOALS = [["2.1", "I know what points, lines, rays and line segments are, and what intersect, parallel and perpendicular mean", ["nameIt", "relation", "lineSymbols", "maxIntersect", "maxIntersect5"]], ["2.1", "I can draw parallel and perpendicular lines and determine the distance between a point and a line", ["distPointLine", "parDist", "atDistance", "clickParPerp", "distParallelPoints", "throughPoint"]], ["2.2", "I know what angles are and what types of angles there are", ["typeByDegrees", "typeByPicture", "vertexName", "angleReason"]], ["2.2", "I can apply angles to real-life situations: a clock and a compass course", ["clock", "compass", "turnSequence"]], ["2.2", "I can measure and draw angles", ["drawAngle", "readAngle", "pickReading"]], ["2.3", "I know what triangles, quadrilaterals, rectangles and squares are", ["triByAngles", "triBySidesFromAngles", "triBySides", "triBoth", "quadName", "fourthVertex", "alwaysSometimes"]], ["2.3", "I know what circles and diagonals are", [, "circleConv", "circlesInRect", "diagonals", "diagonalsPattern", "circlesMeet"]], ["2.4", "I can draw plane figures when some sides and/or angles are given", ["canMake", "tools", "compassCircle", "thirdSide"]], ["2.4", "I can reflect plane figures in a point or a line", ["reflectPoint", "reflectLine", "midpoint", "whereIsP", "mirrorDist", "rhombusFacts", "doubleReflect"]]];
   /* test preparation: one-step recall items stay in practice only (compared with the 2026-27 test and book ex 91-104) */
   const TEST = { skip: ['diagonals', 'nameIt', 'relation', 'triByAngles', 'triBySidesFromAngles', 'typeByPicture', 'vertexName', 'pickReading', 'triBySides', 'circleConv', 'tools', 'midpoint', 'whereIsP', 'mirrorDist', 'rhombusFacts', 'compassCircle'] };
   return { key: 'ch2-1hvt-plane-figures-v1', SECTIONS, LESSONS: LESSONS, G, XG, GOALS, TEST };
