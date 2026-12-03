@@ -690,7 +690,7 @@ XG['7.1'] = [
       const atE = Math.random() < .5, v = atE ? c : b, nmA = atE ? 'DEC' : 'BDE', nmB = atE ? 'AED' : 'ADE';
       return angQ(p('In triangle ABC, DE is parallel to BC (D on AB, E on AC). ' + A_('B') + ' = ' + deg(b) + ' and ' + A_('C') + ' = ' + deg(c) + '. Calculate ' + A_(nmA) + '.') + ptFig(b, c), 180 - v, 'First find ∠' + nmB + ' with F-angles. ∠' + nmA + ' lies next to it on a straight line.' + HINT_STEP.replace('180 − 36 − 119', '180 − ' + v), A_(nmB) + ' = ' + A_(atE ? 'C' : 'B') + ' = ' + deg(v) + ' (corresponding angles, DE ∥ BC)<br>' + A_(nmA) + ' = 180° − ' + deg(v) + ' = ' + deg(180 - v) + ' (straight angle)', true);
     }
-    return angQ(p('In triangle ABC, DE is parallel to BC (D on AB, E on AC). ' + A_('B') + ' = ' + deg(b) + ' and ' + A_('C') + ' = ' + deg(c) + '. Calculate ' + A_('ADE') + '.') + ptFig(b, c), b, '∠ADE and ∠B are corresponding angles (F-angles).', A_('ADE') + ' = ' + A_('B') + ' = ' + deg(b) + ' (corresponding angles, DE ∥ BC)', false);
+    return angQ(p('In triangle ABC, DE is parallel to BC (D on AB, E on AC). ' + A_('B') + ' = ' + deg(b) + ' and ' + A_('C') + ' = ' + deg(c) + '. Calculate ' + A_('ADE') + '.') + ptFig(b, c), b, '∠ADE and ∠B are corresponding angles.', A_('ADE') + ' = ' + A_('B') + ' = ' + deg(b) + ' (corresponding angles, DE ∥ BC)', false);
   },
   function isoParallel(l) {
     const q = 2 * ri(15, 60), pr = (180 - q) / 2;
@@ -718,14 +718,14 @@ G['7.2'] = [
     return nu(p('Quadrilaterals ' + n1 + ' and ' + n2 + ' are similar (the letters are in matching order). Calculate the side with the question mark.') + ratioTable(n1, n2, cols), rd(ans, 4), 'Find the scale factor from ' + n1 + ' to ' + n2 + ' with the pair of sides you know. Then multiply or divide.', 'scale factor = ' + sd(n2, known) + ' : ' + sd(n1, known) + ' = ' + dec(t[known]) + ' : ' + dec(s[known]) + ' = ' + f + '<br>' + (toBig ? sd(n2, ask) + ' = ' + f + ' · ' + dec(s[ask]) : sd(n1, ask) + ' = ' + dec(t[ask]) + ' : ' + f) + ' = ' + dec(ans), { noStep: true });
   },
   function whichTrue(l) {
-    const T = ['Similar figures have equal corresponding angles.', 'If a figure is enlarged with scale factor 1, it stays the same size.', 'A scale factor smaller than 1 makes a figure smaller.', 'All squares are similar to each other.', 'All circles are similar to each other.'];
+    const T = ['Similar figures have equal corresponding angles.', 'If a figure is enlarged by a scale factor of 1, it stays the same size.', 'A scale factor smaller than 1 makes a figure smaller.', 'All squares are similar to each other.', 'All circles are similar to each other.'];
     const F = ['Similar figures always have the same size.', 'A scale factor is always bigger than 1.', 'All rectangles are similar to each other.', 'In similar figures all sides are equal.', 'An enlargement changes the angles of a figure.', 'All isosceles triangles are similar to each other.'];
     const right = pick(T);
     return ch(p('Which statement is <b>true</b>?'), right, shuffle(F).slice(0, 3), 'Similar = same shape (equal angles), but not necessarily the same size.', right);
   },
   function rectSimilar(l) {
     const a = ri(2, 8), b = ri(a + 1, 12), k = kOf(l), sim = Math.random() < .5, c = a * k[0] / k[1], d = sim ? b * k[0] / k[1] : b * k[0] / k[1] + pick([1, 2, -1]);
-    if (d <= 0 || c === d) return G['7.2'][3](l);
+    if (d <= 0 || c === d) return rectSimilar(l);
     const right = sim ? 'Yes, they are similar' : 'No, they are not similar';
     return ch(p('Rectangle 1 is ' + a + ' by ' + b + ' cm. Rectangle 2 is ' + dec(c) + ' by ' + dec(d) + ' cm. Are the rectangles similar?'), right, [sim ? 'No, they are not similar' : 'Yes, they are similar', 'You cannot tell without the angles'], 'Rectangles always have 90° angles. Check if both sides are multiplied by the same factor.', 'short sides: ' + dec(c) + ' : ' + a + ' = ' + dec(c / a) + '<br>long sides: ' + dec(d) + ' : ' + b + ' = ' + dec(rd(d / b, 4)) + '<br>' + (sim ? 'The same factor, so the rectangles are similar.' : 'Not the same factor, so not similar.'));
   }
@@ -746,12 +746,12 @@ G['7.3'] = [
   function areaTimes(l) {
     const k = l === 0 ? ri(2, 5) : pick([2, 3, 4, 5, 10, 1.5, 2.5]), what = pick(['area', 'volume', 'perimeter']);
     const ans = what === 'area' ? k * k : what === 'volume' ? k ** 3 : k;
-    return nu(p('A figure is enlarged with scale factor <b>' + k + '</b>. How many times as large does the <b>' + what + '</b> become?'), rd(ans, 4), 'Lengths (and the perimeter): × k. Area: × k². Volume: × k³.', what + ': ' + (what === 'area' ? k + '² = ' : what === 'volume' ? k + '³ = ' : '') + dec(ans) + ' times as large', { noStep: true });
+    return nu(p('A figure is enlarged by a scale factor of <b>' + k + '</b>. How many times as large does the <b>' + what + '</b> become?'), rd(ans, 4), 'Lengths (and the perimeter): × k. Area: × k². Volume: × k³.', what + ': ' + (what === 'area' ? k + '² = ' : what === 'volume' ? k + '³ = ' : '') + dec(ans) + ' times as large', { noStep: true });
   },
   function newArea(l) {
     const k = l === 0 ? ri(2, 4) : pick([2, 3, 1.5, 0.5, 2.5, 4]), A = ri(3, 30) * 4, what = l === 2 ? pick(['area', 'volume']) : 'area';
     const f = what === 'area' ? k * k : k ** 3, ans = rd(A * f, 4), u = what === 'area' ? 'cm²' : 'cm³';
-    return nu(p('A solid has a ' + (what === 'area' ? 'surface area' : 'volume') + ' of <b>' + A + ' ' + u + '</b>. It is enlarged with scale factor <b>' + k + '</b>. Calculate the new ' + (what === 'area' ? 'surface area' : 'volume') + ' (in ' + u + ').'), ans, what === 'area' ? 'Area becomes k² times as large.' : 'Volume becomes k³ times as large.', (what === 'area' ? k + '² = ' : k + '³ = ') + dec(f) + '<br>new ' + what + ' = ' + dec(f) + ' · ' + A + ' = ' + dec(ans) + ' ' + u, { needStep: true });
+    return nu(p('A solid has a ' + (what === 'area' ? 'surface area' : 'volume') + ' of <b>' + A + ' ' + u + '</b>. It is enlarged by a scale factor of <b>' + k + '</b>. Calculate the new ' + (what === 'area' ? 'surface area' : 'volume') + ' (in ' + u + ').'), ans, what === 'area' ? 'Area becomes k² times as large.' : 'Volume becomes k³ times as large.', (what === 'area' ? k + '² = ' : k + '³ = ') + dec(f) + '<br>new ' + what + ' = ' + dec(f) + ' · ' + A + ' = ' + dec(ans) + ' ' + u, { needStep: true });
   },
   function findK(l) {
     const k = l === 0 ? ri(2, 6) : pick([2, 3, 4, 5, 1.5, 2.5, 10]), vol = l === 2 && Math.random() < .5, f = vol ? k ** 3 : k * k;
@@ -761,10 +761,10 @@ G['7.3'] = [
     const r = ri(2, 6), k = ri(2, 5), ask = pick(['area', 'volume']);
     if (l >= 2) {   // spicy: start from the surface area, end with the volume (or the other way round)
       const A0 = 6 * r * r, V0 = r ** 3, fromA = Math.random() < .5, ans2 = fromA ? V0 * k ** 3 : A0 * k * k;
-      return nu(p('A cube has a ' + (fromA ? 'surface area of ' + A0 + ' cm²' : 'volume of ' + V0 + ' cm³') + '. It is enlarged with scale factor ' + k + '. Calculate the <b>' + (fromA ? 'volume' : 'surface area') + '</b> of the enlarged cube (in ' + (fromA ? 'cm³' : 'cm²') + ').'), ans2, 'First find the edge of the original cube.', (fromA ? 'one face: ' + A0 + ' : 6 = ' + r * r + ' cm², so the edge is ' + r + ' cm' : 'edge: ' + r + ' cm, because ' + r + ' · ' + r + ' · ' + r + ' = ' + V0) + '<br>new edge: ' + k + ' · ' + r + ' = ' + k * r + ' cm<br>' + (fromA ? 'volume: ' + k * r + ' · ' + k * r + ' · ' + k * r + ' = ' + ans2 + ' cm³' : 'surface area: 6 · ' + k * r + ' · ' + k * r + ' = ' + ans2 + ' cm²'), { needStep: true });
+      return nu(p('A cube has a ' + (fromA ? 'surface area of ' + A0 + ' cm²' : 'volume of ' + V0 + ' cm³') + '. It is enlarged by a scale factor of ' + k + '. Calculate the <b>' + (fromA ? 'volume' : 'surface area') + '</b> of the enlarged cube (in ' + (fromA ? 'cm³' : 'cm²') + ').'), ans2, 'First find the edge of the original cube.', (fromA ? 'one face: ' + A0 + ' : 6 = ' + r * r + ' cm², so the edge is ' + r + ' cm' : 'edge: ' + r + ' cm, because ' + r + ' · ' + r + ' · ' + r + ' = ' + V0) + '<br>new edge: ' + k + ' · ' + r + ' = ' + k * r + ' cm<br>' + (fromA ? 'volume: ' + k * r + ' · ' + k * r + ' · ' + k * r + ' = ' + ans2 + ' cm³' : 'surface area: 6 · ' + k * r + ' · ' + k * r + ' = ' + ans2 + ' cm²'), { needStep: true });
     }
     const A = 6 * r * r, V = r ** 3, ans = ask === 'area' ? A * k * k : V * k ** 3;
-    return nu(p('A cube with edges of ' + r + ' cm is enlarged with scale factor ' + k + '. Calculate the ' + (ask === 'area' ? 'surface area' : 'volume') + ' of the enlarged cube (in ' + (ask === 'area' ? 'cm²' : 'cm³') + ').'), ans, 'First the ' + (ask === 'area' ? 'surface area' : 'volume') + ' of the original cube. Then multiply by k' + (ask === 'area' ? '²' : '³') + '. (Or first enlarge the edge.)', ask === 'area' ? 'original: 6 · ' + r + ' · ' + r + ' = ' + A + ' cm²<br>new: ' + k + '² · ' + A + ' = ' + ans + ' cm²' : 'original: ' + r + ' · ' + r + ' · ' + r + ' = ' + V + ' cm³<br>new: ' + k + '³ · ' + V + ' = ' + ans + ' cm³', { needStep: true });
+    return nu(p('A cube with edges of ' + r + ' cm is enlarged by a scale factor of ' + k + '. Calculate the ' + (ask === 'area' ? 'surface area' : 'volume') + ' of the enlarged cube (in ' + (ask === 'area' ? 'cm²' : 'cm³') + ').'), ans, 'First the ' + (ask === 'area' ? 'surface area' : 'volume') + ' of the original cube. Then multiply by k' + (ask === 'area' ? '²' : '³') + '. (Or first enlarge the edge.)', ask === 'area' ? 'original: 6 · ' + r + ' · ' + r + ' = ' + A + ' cm²<br>new: ' + k + '² · ' + A + ' = ' + ans + ' cm²' : 'original: ' + r + ' · ' + r + ' · ' + r + ' = ' + V + ' cm³<br>new: ' + k + '³ · ' + V + ' = ' + ans + ' cm³', { needStep: true });
   }
 ];
 XG['7.3'] = [
@@ -791,13 +791,13 @@ G['7.4'] = [
   function ratioCheck(l) {
     const k = kOf(l), s = [ri(2, 9), ri(2, 9), ri(2, 9)].map(x => x * k[1]), sim = Math.random() < .55, t = s.map(x => x * k[0] / k[1]);
     if (!sim) t[ri(0, 2)] += pick([1, 2]);
-    if (new Set(s).size < 3 && !sim) return G['7.4'][1](l);
+    if (new Set(s).size < 3 && !sim) return ratioCheck(l);
     const f = k[0] / k[1], right = sim ? 'Yes, scale factor ' + kTxt(k) : 'No, they are not similar';
     return ch(p('Triangle ABC has AB = ' + dec(s[0]) + ', BC = ' + dec(s[1]) + ', CA = ' + dec(s[2]) + '. Triangle DEF has DE = ' + dec(t[0]) + ', EF = ' + dec(t[1]) + ', FD = ' + dec(t[2]) + '. Are the triangles similar (ABC to DEF)?'), right, [sim ? 'No, they are not similar' : 'Yes, scale factor ' + kTxt(k), 'Yes, scale factor ' + dec(rd(1 / f, 3)), 'Yes, scale factor ' + dec(f + 1)].filter(x => x !== right), 'Make a ratio table. Similar means: every side is multiplied by the same number.', 'DE : AB = ' + dec(rd(t[0] / s[0], 4)) + ', EF : BC = ' + dec(rd(t[1] / s[1], 4)) + ', FD : CA = ' + dec(rd(t[2] / s[2], 4)) + '<br>' + (sim ? 'All the same: it is a ratio table, so the triangles are similar with scale factor ' + kTxt(k) + '.' : 'Not all the same: not a ratio table, so not similar.'));
   },
   function missingAngle(l) {
     const a = ri(60, 120), b = ri(60, 120), c = ri(60, 120), d = 360 - a - b - c;
-    if (d < 40 || d > 170) return G['7.4'][2](l);
+    if (d < 40 || d > 170) return missingAngle(l);
     if (l >= 2) {   // spicy: the letters do not match in the same order
       return angQ(p('Quadrilateral KLMN is similar to quadrilateral PQRS with <b>K ↔ Q, L ↔ R, M ↔ S, N ↔ P</b>. ' + A_('K') + ' = ' + deg(a) + ', ' + A_('L') + ' = ' + deg(b) + ' and ' + A_('S') + ' = ' + deg(c) + '. Calculate ' + A_('P') + '.'), d, 'Write down which angles are equal first: ∠Q = ∠K, ∠R = ∠L, ∠S = ∠M, ∠P = ∠N.' + HINT_STEP.replace('180 − 36 − 119', '360 − ' + a + ' − ' + b + ' − ' + c), A_('M') + ' = ' + A_('S') + ' = ' + deg(c) + '<br>' + A_('N') + ' = 360° − ' + deg(a) + ' − ' + deg(b) + ' − ' + deg(c) + ' = ' + deg(d) + ' (sum of the angles in a quadrilateral)<br>' + A_('P') + ' = ' + A_('N') + ' = ' + deg(d), true);
     }
@@ -833,8 +833,8 @@ function hourFig(labs) {   // AB parallel to DE, AE and BD cross at C
 G['7.5'] = [
   function nested(l) {
     const ad = ri(2, 8), db = ri(2, 8), ab = ad + db, de = ri(2, 9) * (l < 2 ? ad / gcd(ab, ad) : 1), bc = de * ab / ad;
-    if (l < 2 && !Number.isInteger(rd(bc * 100, 6))) return G['7.5'][0](l);
-    return nu(p('In triangle ABC, DE ∥ BC. AD = ' + ad + ', DB = ' + db + ' and DE = ' + dec(de) + '. Calculate <b>BC</b>' + (Number.isInteger(rd(bc * 100, 6)) ? '.' : ', rounded to 1 decimal place.')) + nestedFig(ad, ab, [['A', 'D', String(ad), 'in'], ['D', 'B', String(db)], ['D', 'E', dec(de), 'in'], ['B', 'C', '?']]), Number.isInteger(rd(bc * 100, 6)) ? rd(bc, 4) : rd(bc, 1), 'Triangles ADE and ABC are similar (F-angles). AB = AD + DB. Make a ratio table.', A_('ADE') + ' = ' + A_('B') + ' (corresponding angles) and ' + A_('A') + ' = ' + A_('A') + ' (same angle), so ΔADE ∼ ΔABC.<br>AB = ' + ad + ' + ' + db + ' = ' + ab + '<br>' + ratioTable('ΔADE', 'ΔABC', [['AD', ad, 'AB', ab], ['DE', dec(de), 'BC', '?']]) + 'scale factor = ' + ab + ' : ' + ad + (Number.isInteger(ab / ad) ? ' = ' + ab / ad : '') + '<br>BC = ' + (Number.isInteger(ab / ad) ? ab / ad : ab + '/' + ad) + ' · ' + dec(de) + ' = ' + dec(bc), Object.assign({ noStep: true }, Number.isInteger(rd(bc * 100, 6)) ? {} : { tol: .051 }));
+    if (l < 2 && !Number.isInteger(rd(bc * 100, 6))) return nested(l);
+    return nu(p('In triangle ABC, DE ∥ BC. AD = ' + ad + ', DB = ' + db + ' and DE = ' + dec(de) + '. Calculate <b>BC</b>' + (Number.isInteger(rd(bc * 100, 6)) ? '.' : ', rounded to 1 decimal place.')) + nestedFig(ad, ab, [['A', 'D', String(ad), 'in'], ['D', 'B', String(db)], ['D', 'E', dec(de), 'in'], ['B', 'C', '?']]), Number.isInteger(rd(bc * 100, 6)) ? rd(bc, 4) : rd(bc, 1), 'Triangles ADE and ABC are similar (corresponding angles, similarity postulate aa). AB = AD + DB. Make a ratio table.', A_('ADE') + ' = ' + A_('B') + ' (corresponding angles) and ' + A_('A') + ' = ' + A_('A') + ' (same angle), so ΔADE ∼ ΔABC.<br>AB = ' + ad + ' + ' + db + ' = ' + ab + '<br>' + ratioTable('ΔADE', 'ΔABC', [['AD', ad, 'AB', ab], ['DE', dec(de), 'BC', '?']]) + 'scale factor = ' + ab + ' : ' + ad + (Number.isInteger(ab / ad) ? ' = ' + ab / ad : '') + '<br>BC = ' + (Number.isInteger(ab / ad) ? ab / ad : ab + '/' + ad) + ' · ' + dec(de) + ' = ' + dec(bc), Object.assign({ noStep: true }, Number.isInteger(rd(bc * 100, 6)) ? {} : { tol: .051 }));
   },
   function hourglass(l) {
     const k = kOf(Math.max(l, 1)), ac = ri(2, 8) * k[1], ab = ri(2, 9) * k[1], ce = ac * k[0] / k[1], de = ab * k[0] / k[1], askDE = Math.random() < .5;
@@ -853,12 +853,12 @@ G['7.5'] = [
   function whySimilar(l) {
     const kind = pick(['aa', 'aa', 'sss', 'none']);
     let html, right;
-    if (kind === 'aa') { const a = ri(30, 80), b = ri(30, 80); html = 'Triangle ABC has ' + A_('A') + ' = ' + deg(a) + ' and ' + A_('B') + ' = ' + deg(b) + '. Triangle KLM has ' + A_('K') + ' = ' + deg(a) + ' and ' + A_('M') + ' = ' + deg(180 - a - b) + '.'; right = 'Similar: two pairs of equal angles'; }
-    else if (kind === 'sss') { const s = [ri(3, 9), ri(3, 9), ri(3, 9)], k = pick([2, 3, 1.5]); html = 'Triangle ABC has sides ' + s.join(', ') + '. Triangle KLM has sides ' + s.map(x => dec(x * k)).join(', ') + '.'; right = 'Similar: the sides form a ratio table'; }
+    if (kind === 'aa') { const a = ri(30, 80), b = ri(30, 80); html = 'Triangle ABC has ' + A_('A') + ' = ' + deg(a) + ' and ' + A_('B') + ' = ' + deg(b) + '. Triangle KLM has ' + A_('K') + ' = ' + deg(a) + ' and ' + A_('M') + ' = ' + deg(180 - a - b) + '.'; right = 'Similar (similarity postulate aa)'; }
+    else if (kind === 'sss') { const s = [ri(3, 9), ri(3, 9), ri(3, 9)], k = pick([2, 3, 1.5]); html = 'Triangle ABC has sides ' + s.join(', ') + '. Triangle KLM has sides ' + s.map(x => dec(x * k)).join(', ') + '.'; right = 'Similar (similarity postulate sss)'; }
     else { const a = ri(30, 70), b = ri(30, 70); html = 'Triangle ABC has ' + A_('A') + ' = ' + deg(a) + ' and ' + A_('B') + ' = ' + deg(b) + '. Triangle KLM has ' + A_('K') + ' = ' + deg(a) + ' and ' + A_('L') + ' = ' + deg(b + pick([5, 10])) + ' and ' + A_('M') + ' = ' + deg(180 - a - b - 5) + '.'; right = 'Not similar'; }
     if (kind === 'none') html = html.replace(/ and ∠M = \d+°\./, '.');
     const st = kind === 'aa' ? 'In triangle KLM: ' + A_('L') + ' = 180° − ' + html.match(/∠K = (\d+)/)[1] + '° − ' + html.match(/∠M = (\d+)/)[1] + '°, which equals ∠B. So two pairs of angles are equal: similar.' : kind === 'sss' ? 'Every side is multiplied by the same factor: it is a ratio table, so similar.' : 'The third angles are different (' + A_('C') + ' and ' + A_('M') + ' do not match), so the angles are not all equal: not similar.';
-    return ch(p(html + ' What can you say?'), right, ['Similar: two pairs of equal angles', 'Similar: the sides form a ratio table', 'Not similar'].filter(x => x !== right), 'Similar triangles: two pairs of equal angles, or all three pairs of sides in one ratio table.', st);
+    return ch(p(html + ' What can you say?'), right, ['Similar (similarity postulate aa)', 'Similar (similarity postulate sss)', 'Not similar'].filter(x => x !== right), 'Similarity postulate aa: two pairs of equal angles. Similarity postulate sss: all three pairs of corresponding sides have the same ratio.', st);
   },
   function nestedPart(l) {
     const sm = ri(3, 8), k = pick([1.4, 1.5, 2, 2.5, 3]), sq = rd(sm * k, 4), ml = ri(4, 12), qr = rd(ml * k, 4);
@@ -866,7 +866,7 @@ G['7.5'] = [
       const mq = rd(sq - sm, 4);
       return nu(p('In triangle SQR, line ML ∥ QR, with M on SQ and L on SR. MQ = ' + dec(mq) + ', ML = ' + ml + ' and QR = ' + dec(qr) + '. Calculate <b>SM</b>.'), sm, 'ΔSML ∼ ΔSQR. QR is ' + dec(qr - ml) + ' longer than ML: that difference belongs to MQ.', 'scale factor = ' + dec(qr) + ' : ' + ml + ' = ' + dec(k) + ', so SQ = ' + dec(k) + ' · SM<br>SQ − SM = MQ: ' + dec(rd(k - 1, 4)) + ' · SM = ' + dec(mq) + '<br>SM = ' + dec(mq) + ' : ' + dec(rd(k - 1, 4)) + ' = ' + sm, { needStep: true });
     }
-    return nu(p('In triangle SQR, line ML ∥ QR, with M on SQ and L on SR. SM = ' + sm + ', ML = ' + ml + ' and QR = ' + dec(qr) + '. Calculate <b>MQ</b>.'), rd(sq - sm, 4), 'ΔSML ∼ ΔSQR (F-angles). Use the scale factor to find SQ first, then MQ = SQ − SM.', ratioTable('ΔSML', 'ΔSQR', [['SM', sm, 'SQ', '?'], ['ML', ml, 'QR', dec(qr)]]) + 'scale factor = ' + dec(qr) + ' : ' + ml + ' = ' + dec(k) + '<br>SQ = ' + dec(k) + ' · ' + sm + ' = ' + dec(sq) + '<br>MQ = ' + dec(sq) + ' − ' + sm + ' = ' + dec(rd(sq - sm, 4)), { needStep: true });
+    return nu(p('In triangle SQR, line ML ∥ QR, with M on SQ and L on SR. SM = ' + sm + ', ML = ' + ml + ' and QR = ' + dec(qr) + '. Calculate <b>MQ</b>.'), rd(sq - sm, 4), 'ΔSML ∼ ΔSQR (corresponding angles, similarity postulate aa). Use the scale factor to find SQ first, then MQ = SQ − SM.', ratioTable('ΔSML', 'ΔSQR', [['SM', sm, 'SQ', '?'], ['ML', ml, 'QR', dec(qr)]]) + 'scale factor = ' + dec(qr) + ' : ' + ml + ' = ' + dec(k) + '<br>SQ = ' + dec(k) + ' · ' + sm + ' = ' + dec(sq) + '<br>MQ = ' + dec(sq) + ' − ' + sm + ' = ' + dec(rd(sq - sm, 4)), { needStep: true });
   }
 ];
 XG['7.5'] = [
@@ -1039,6 +1039,30 @@ if (P.cls === '3VT') {
     ['7.5', 'I can find the centre of an inscribed or circumscribed circle', ['whichCentre', 'rightCircumcentre', 'circumRadius'], 'Right-angled triangle: the centre is the midpoint of the hypotenuse.']);
 }
 /* ======================= 1HVT chapter 7: triangles, quadrilaterals, angle reasons, F- and Z-angles, area ======================= */
+/* 2HT / 2VT: follow the book's paragraphs (Kern 2HVTTO 7.1-7.5) */
+const HT = P.cls === '2HT', SKIP7 = ['angleName', 'whichTrue', 'straightVert', 'corrSide', 'triFacts', 'quadProperty', 'reasonName', 'areaParallelogram', 'defOrTheorem', 'congruentFactor', 'whichLocus', 'whichLine', 'whichCentre'];
+if (P.cls === '2HT' || P.cls === '2VT') {
+  const take = (arr, n) => arr.splice(arr.findIndex(f => f.name === n), 1)[0];
+  G['7.2'].push(take(G['7.4'], 'polySide'));
+  G['7.4'].push(take(G['7.2'], 'rectSimilar'));
+  XG['7.4'].unshift(take(G['7.5'], 'shadow'));
+  SECTIONS.splice(0, SECTIONS.length,
+    { id: '7.1', title: '7.1 Calculating angles', sub: 'Calculating angles, corresponding angles and alternate angles' },
+    { id: '7.2', title: '7.2 Similarity', sub: 'Similarity, corresponding angles and sides, the scale factor, calculating sides' },
+    { id: '7.3', title: '7.3 Area and volume of enlargements', sub: 'Area of an enlargement (k²), volume of an enlargement (k³)' },
+    { id: '7.4', title: '7.4 Proving similarity', sub: 'Proving similarity, similar triangles' },
+    { id: '7.5', title: '7.5 (VWO) Similarity postulates', sub: HT ? 'Extra practice only: this paragraph is not in your study guide' : 'Similarity postulate aa, parallel lines in triangles' });
+  GOALS.splice(0, GOALS.length, ...[
+    ['7.1', 'I can calculate the sizes of angles in a figure and give the reason', ['triSum', 'isoTri', 'quadAngles', 'straightVert'], 'Write the reason after every step, like (sum of the angles in a triangle).'],
+    ['7.1', 'I can use corresponding angles and alternate angles', ['parallel', 'angleName'], 'With parallel lines, corresponding angles (F) and alternate angles (Z) are equal.'],
+    ['7.2', 'I know what the properties of similar figures are and I know what corresponding angles and sides are', ['whichTrue', 'scaleFactor'], 'Similar: corresponding angles are equal and every side is multiplied by the same scale factor.'],
+    ['7.2', 'I can calculate the lengths of sides of similar figures', ['missingSide', 'polySide'], 'scale factor = length in the image ÷ corresponding length in the original.'],
+    ['7.3', 'I can calculate the area and volume of an enlargement', ['areaTimes', 'newArea', 'findK', 'cubeEnlarge'], 'Area × k², volume × k³.'],
+    ['7.4', 'I know when two figures are similar and I can prove that two figures are similar', ['corrSide', 'ratioCheck', 'rectSimilar', 'missingAngle'], 'Check the corresponding angles and the ratios of the corresponding sides.']
+  ].concat(HT ? [] : [['7.5', 'I can use the similarity postulate aa to prove that two triangles are similar and calculate sides', ['whySimilar', 'nested', 'hourglass', 'nestedPart'], 'Look for corresponding angles, alternate angles, vertically opposite angles or a shared angle.']]));
+  if (HT) SKIP7.push(...G['7.5'].map(f => f.name));
+}
+
 if (P.cls === '1HVT') {
   const ORIG = G['7.1'].slice();
   const safe = f => { const g = function (l) { const sv = G['7.1']; G['7.1'] = ORIG; try { return f(l); } finally { G['7.1'] = sv; } }; Object.defineProperty(g, 'name', { value: f.name }); return g; };
@@ -1261,22 +1285,22 @@ if (P.cls === '1HVT') {
       {"id": "D13", "title": "Test prep · chapter 7", "sub": "Thu 17 Jun", "date": "2027-06-17", "gens": [["7.1", "triSum"], ["7.1", "isoTri"], ["7.1", "isIsosceles"], ["7.1", "triFacts"], ["7.2", "quadAngles"], ["7.2", "quadSum"], ["7.2", "quadProperty"], ["7.2", "polygonSum"], ["7.3", "straightVert"], ["7.3", "bisector"], ["7.3", "crossing"], ["7.3", "reasonName"], ["7.4", "parallel"], ["7.4", "angleName"], ["7.4", "parallelTriangle"], ["7.4", "parallelQuad"], ["7.5", "areaParallelogram"], ["7.5", "heightFromArea"], ["7.5", "areaKite"], ["7.5", "areaTrapezium"], ["7.5", "otherHeight"]], "xg": [["7.1", "isoExterior"], ["7.1", "anglesWithX"], ["7.2", "regularAngle"], ["7.2", "sidesFromSum"], ["7.3", "twoBisectors"], ["7.3", "threeOnLine"], ["7.4", "zigzag"], ["7.4", "diagonalPar"], ["7.5", "wallArea"], ["7.5", "trapHeight"], ["7.5", "frameArea"]], "rev": true}
     ],
     "2HT": [
-      {"id": "D1", "title": "Lesson · 7.1 A Angles", "sub": "Wed 2 Jun · ex 6, 7, 9, 10, 12", "date": "2027-06-02", "gens": [["7.1", "triSum"], ["7.1", "isoTri"], ["7.1", "quadAngles"]], "xg": [["7.1", "parallelTriangle"], ["7.1", "isoParallel"]]},
-      {"id": "D2", "title": "Lesson · 7.1 B Angles", "sub": "Thu 3 Jun · ex 13, 14, 15, 16", "date": "2027-06-03", "gens": [["7.1", "quadAngles"], ["7.1", "straightVert"], ["7.1", "parallel"]], "xg": [["7.1", "parallelTriangle"], ["7.1", "isoParallel"]]},
-      {"id": "D3", "title": "Lesson · 7.2 A Similar figures", "sub": "Fri 4 Jun · ex 22, 23, 24, 25, 26", "date": "2027-06-04", "gens": [["7.2", "scaleFactor"], ["7.2", "missingSide"], ["7.2", "whichTrue"]], "xg": [["7.2", "twoWays"], ["7.2", "copyTwice"]]},
-      {"id": "D4", "title": "Lesson · 7.2 B Similar figures", "sub": "Wed 9 Jun · ex 27, 28, 29, 30, 31", "date": "2027-06-09", "gens": [["7.2", "scaleFactor"], ["7.2", "missingSide"], ["7.2", "whichTrue"]], "xg": [["7.2", "twoWays"], ["7.2", "copyTwice"]]},
-      {"id": "D5", "title": "Lesson · 7.3 A Area and volume", "sub": "Thu 10 Jun · ex 37, 38, 39, 40, 41", "date": "2027-06-10", "gens": [["7.3", "areaTimes"], ["7.3", "newArea"], ["7.3", "findK"]], "xg": [["7.3", "mapArea"], ["7.3", "heavier"]]},
-      {"id": "D6", "title": "Lesson · 7.3 B Area and volume", "sub": "Fri 11 Jun · ex 42, 43, 44, 45, 47", "date": "2027-06-11", "gens": [["7.3", "areaTimes"], ["7.3", "newArea"], ["7.3", "findK"]], "xg": [["7.3", "mapArea"], ["7.3", "heavier"]]},
-      {"id": "D7", "title": "Lesson · 7.4 Similar polygons", "sub": "Wed 16 Jun · ex 53, 54, 55, 56, 57", "date": "2027-06-16", "gens": [["7.4", "corrSide"], ["7.4", "ratioCheck"], ["7.4", "missingAngle"]], "xg": [["7.4", "perimeterSide"], ["7.4", "sideFromArea"]]},
-      {"id": "D8", "title": "Test prep · chapter 7", "sub": "Thu 17 Jun · ex 58, 59, 60, 61, 62", "date": "2027-06-17", "gens": [["7.1", "triSum"], ["7.1", "isoTri"], ["7.1", "quadAngles"], ["7.1", "straightVert"], ["7.1", "parallel"], ["7.1", "angleName"], ["7.2", "scaleFactor"], ["7.2", "missingSide"], ["7.2", "whichTrue"], ["7.2", "rectSimilar"], ["7.3", "areaTimes"], ["7.3", "newArea"], ["7.3", "findK"], ["7.3", "cubeEnlarge"], ["7.4", "corrSide"], ["7.4", "ratioCheck"], ["7.4", "missingAngle"], ["7.4", "polySide"]], "xg": [["7.1", "parallelTriangle"], ["7.1", "isoParallel"], ["7.2", "twoWays"], ["7.2", "copyTwice"], ["7.3", "mapArea"], ["7.3", "heavier"], ["7.4", "perimeterSide"], ["7.4", "sideFromArea"]], "rev": true}
+      {"id": "D1", "title": "Lesson · 7.1 A Calculating angles", "sub": "Wed 2 Jun · ex 6, 7, 9, 10, 12", "date": "2027-06-02", "gens": [["7.1", "triSum"], ["7.1", "isoTri"], ["7.1", "quadAngles"], ["7.1", "parallel"]], "xg": [["7.1", "parallelTriangle"], ["7.1", "isoParallel"]]},
+      {"id": "D2", "title": "Lesson · 7.1 B Calculating angles", "sub": "Thu 3 Jun · ex 13, 14, 15, 16", "date": "2027-06-03", "gens": [["7.1", "parallel"], ["7.1", "angleName"], ["7.1", "quadAngles"], ["7.1", "straightVert"]], "xg": [["7.1", "parallelTriangle"], ["7.1", "isoParallel"]]},
+      {"id": "D3", "title": "Lesson · 7.2 A Similarity", "sub": "Fri 4 Jun · ex 22, 23, 24, 25, 26", "date": "2027-06-04", "gens": [["7.2", "whichTrue"], ["7.2", "scaleFactor"], ["7.2", "missingSide"], ["7.4", "corrSide"]], "xg": [["7.2", "twoWays"], ["7.2", "copyTwice"]]},
+      {"id": "D4", "title": "Lesson · 7.2 B Similarity", "sub": "Wed 9 Jun · ex 27, 28, 29, 30, 31", "date": "2027-06-09", "gens": [["7.2", "missingSide"], ["7.2", "polySide"]], "xg": [["7.2", "twoWays"], ["7.2", "copyTwice"]]},
+      {"id": "D5", "title": "Lesson · 7.3 A Area and volume of enlargements", "sub": "Thu 10 Jun · ex 37, 38, 39, 40, 41", "date": "2027-06-10", "gens": [["7.3", "areaTimes"], ["7.3", "newArea"], ["7.3", "findK"]], "xg": [["7.3", "mapArea"], ["7.3", "heavier"]]},
+      {"id": "D6", "title": "Lesson · 7.3 B Area and volume of enlargements", "sub": "Fri 11 Jun · ex 42, 43, 44, 45, 47", "date": "2027-06-11", "gens": [["7.3", "cubeEnlarge"], ["7.3", "newArea"], ["7.3", "findK"]], "xg": [["7.3", "mapArea"], ["7.3", "heavier"]]},
+      {"id": "D7", "title": "Lesson · 7.4 Proving similarity", "sub": "Wed 16 Jun · ex 53, 54, 55, 56, 57", "date": "2027-06-16", "gens": [["7.4", "ratioCheck"], ["7.4", "rectSimilar"]], "xg": [["7.4", "perimeterSide"], ["7.4", "sideFromArea"]]},
+      {"id": "D8", "title": "Test prep · chapter 7", "sub": "Thu 17 Jun · ex 58, 59, 60, 61, 62", "date": "2027-06-17", "gens": [["7.1", "triSum"], ["7.1", "isoTri"], ["7.1", "quadAngles"], ["7.1", "straightVert"], ["7.1", "parallel"], ["7.1", "angleName"], ["7.2", "whichTrue"], ["7.2", "scaleFactor"], ["7.2", "missingSide"], ["7.2", "polySide"], ["7.3", "areaTimes"], ["7.3", "newArea"], ["7.3", "findK"], ["7.3", "cubeEnlarge"], ["7.4", "corrSide"], ["7.4", "ratioCheck"], ["7.4", "rectSimilar"], ["7.4", "missingAngle"]], "xg": [["7.1", "parallelTriangle"], ["7.1", "isoParallel"], ["7.2", "twoWays"], ["7.2", "copyTwice"], ["7.3", "mapArea"], ["7.3", "heavier"], ["7.4", "perimeterSide"], ["7.4", "sideFromArea"]], "rev": true}
     ],
     "2VT": [
-      {"id": "D1", "title": "Lesson · 7.1 Angles", "sub": "Fri 4 Jun · ex 6, 7, 8, 9, 10, 13", "date": "2027-06-04", "gens": [["7.1", "triSum"], ["7.1", "isoTri"], ["7.1", "quadAngles"]], "xg": [["7.1", "parallelTriangle"], ["7.1", "isoParallel"]]},
-      {"id": "D2", "title": "Lesson · 7.1 Angles + 7.2 Similar figures", "sub": "Tue 8 Jun · ex 16, 22, 23, 25, 27, 28", "date": "2027-06-08", "gens": [["7.1", "isoTri"], ["7.1", "quadAngles"], ["7.1", "straightVert"], ["7.2", "scaleFactor"], ["7.2", "missingSide"], ["7.2", "whichTrue"]], "xg": [["7.1", "parallelTriangle"], ["7.1", "isoParallel"], ["7.2", "twoWays"], ["7.2", "copyTwice"]]},
-      {"id": "D3", "title": "Lesson · 7.3 Area and volume", "sub": "Wed 9 Jun · ex 37, 38, 39, 40, 41, 43", "date": "2027-06-09", "gens": [["7.3", "areaTimes"], ["7.3", "newArea"], ["7.3", "findK"]], "xg": [["7.3", "mapArea"], ["7.3", "heavier"]]},
-      {"id": "D4", "title": "Lesson · 7.4 Similar polygons", "sub": "Fri 11 Jun · ex 53, 55, 56, 57, 58, 59", "date": "2027-06-11", "gens": [["7.4", "corrSide"], ["7.4", "ratioCheck"], ["7.4", "missingAngle"]], "xg": [["7.4", "perimeterSide"], ["7.4", "sideFromArea"]]},
-      {"id": "D5", "title": "Lesson · 7.5 Similar triangles", "sub": "Tue 15 Jun · ex 69, 70, 71, 72, 73, 74", "date": "2027-06-15", "gens": [["7.5", "nested"], ["7.5", "hourglass"], ["7.5", "shadow"]], "xg": [["7.5", "similarPyth"], ["7.5", "towerShadow"]]},
-      {"id": "D6", "title": "Test prep · chapter 7", "sub": "Wed 16 Jun", "date": "2027-06-16", "gens": [["7.1", "triSum"], ["7.1", "isoTri"], ["7.1", "quadAngles"], ["7.1", "straightVert"], ["7.1", "parallel"], ["7.1", "angleName"], ["7.2", "scaleFactor"], ["7.2", "missingSide"], ["7.2", "whichTrue"], ["7.2", "rectSimilar"], ["7.3", "areaTimes"], ["7.3", "newArea"], ["7.3", "findK"], ["7.3", "cubeEnlarge"], ["7.4", "corrSide"], ["7.4", "ratioCheck"], ["7.4", "missingAngle"], ["7.4", "polySide"], ["7.5", "nested"], ["7.5", "hourglass"], ["7.5", "shadow"], ["7.5", "whySimilar"], ["7.5", "nestedPart"]], "xg": [["7.1", "parallelTriangle"], ["7.1", "isoParallel"], ["7.2", "twoWays"], ["7.2", "copyTwice"], ["7.3", "mapArea"], ["7.3", "heavier"], ["7.4", "perimeterSide"], ["7.4", "sideFromArea"], ["7.5", "similarPyth"], ["7.5", "towerShadow"]], "rev": true}
+      {"id": "D1", "title": "Lesson · 7.1 Calculating angles", "sub": "Fri 4 Jun · ex 6, 7, 8, 9, 10, 13", "date": "2027-06-04", "gens": [["7.1", "triSum"], ["7.1", "isoTri"], ["7.1", "quadAngles"], ["7.1", "parallel"], ["7.1", "angleName"]], "xg": [["7.1", "parallelTriangle"], ["7.1", "isoParallel"]]},
+      {"id": "D2", "title": "Lesson · 7.1 Calculating angles + 7.2 Similarity", "sub": "Tue 8 Jun · ex 16, 22, 23, 25, 27, 28", "date": "2027-06-08", "gens": [["7.1", "parallel"], ["7.2", "whichTrue"], ["7.2", "scaleFactor"], ["7.2", "missingSide"], ["7.4", "corrSide"]], "xg": [["7.1", "parallelTriangle"], ["7.1", "isoParallel"], ["7.2", "twoWays"], ["7.2", "copyTwice"]]},
+      {"id": "D3", "title": "Lesson · 7.3 Area and volume of enlargements", "sub": "Wed 9 Jun · ex 37, 38, 39, 40, 41, 43", "date": "2027-06-09", "gens": [["7.3", "areaTimes"], ["7.3", "newArea"], ["7.3", "findK"], ["7.3", "cubeEnlarge"]], "xg": [["7.3", "mapArea"], ["7.3", "heavier"]]},
+      {"id": "D4", "title": "Lesson · 7.4 Proving similarity", "sub": "Fri 11 Jun · ex 53, 55, 56, 57, 58, 59", "date": "2027-06-11", "gens": [["7.4", "rectSimilar"], ["7.4", "ratioCheck"], ["7.4", "corrSide"], ["7.4", "missingAngle"]], "xg": [["7.4", "perimeterSide"], ["7.4", "sideFromArea"]]},
+      {"id": "D5", "title": "Lesson · 7.5 Similarity postulates", "sub": "Tue 15 Jun · ex 69, 70, 71, 72, 73, 74", "date": "2027-06-15", "gens": [["7.5", "whySimilar"], ["7.5", "nested"], ["7.5", "hourglass"], ["7.5", "nestedPart"]], "xg": [["7.5", "similarPyth"], ["7.5", "towerShadow"]]},
+      {"id": "D6", "title": "Test prep · chapter 7", "sub": "Wed 16 Jun", "date": "2027-06-16", "gens": [["7.1", "triSum"], ["7.1", "isoTri"], ["7.1", "quadAngles"], ["7.1", "straightVert"], ["7.1", "parallel"], ["7.1", "angleName"], ["7.2", "whichTrue"], ["7.2", "scaleFactor"], ["7.2", "missingSide"], ["7.2", "polySide"], ["7.3", "areaTimes"], ["7.3", "newArea"], ["7.3", "findK"], ["7.3", "cubeEnlarge"], ["7.4", "corrSide"], ["7.4", "ratioCheck"], ["7.4", "rectSimilar"], ["7.4", "missingAngle"], ["7.5", "whySimilar"], ["7.5", "nested"], ["7.5", "hourglass"], ["7.5", "nestedPart"]], "xg": [["7.1", "parallelTriangle"], ["7.1", "isoParallel"], ["7.2", "twoWays"], ["7.2", "copyTwice"], ["7.3", "mapArea"], ["7.3", "heavier"], ["7.4", "perimeterSide"], ["7.4", "sideFromArea"], ["7.5", "similarPyth"], ["7.5", "towerShadow"]], "rev": true}
     ],
     "3VT": [
       {"id": "D1", "title": "Lesson · 7.1 A Reasoning with angles", "sub": "Tue 25 May · ex 1, 2, 7, 8, 9, 10", "date": "2027-05-25", "gens": [["7.1", "triSum"], ["7.1", "isoTri"], ["7.1", "quadAngles"]], "xg": [["7.1", "parallelTriangle"], ["7.1", "isoParallel"]]},
@@ -1293,7 +1317,7 @@ if (P.cls === '1HVT') {
     ]
   }[P.cls] || []).map(o => Object.assign({}, o, { gens: o.gens.filter(g => __has(G, g)), xg: [...new Set(o.gens.map(g => g[0]))].reduce((a, s) => a.concat((XG[s] || []).map(f => [s, f.name])), []) })).filter(o => o.gens.length);
   /* ---------- end lessons ---------- */
-return { key: 'nx-' + P.cls.toLowerCase() + '-ch7-v1', SECTIONS, LESSONS: __LESSONS, G, XG, TEST: { skip: ['angleName', 'whichTrue', 'straightVert', 'corrSide', 'triFacts', 'quadProperty', 'reasonName', 'areaParallelogram', 'defOrTheorem', 'congruentFactor', 'whichLocus', 'whichLine', 'whichCentre'] }, defaultMode: __LESSONS.length ? 'lesson' : 'para', GOALS };
+return { key: 'nx-' + P.cls.toLowerCase() + '-ch7-v1', SECTIONS, LESSONS: __LESSONS, G, XG, TEST: { skip: SKIP7 }, defaultMode: __LESSONS.length ? 'lesson' : 'para', GOALS };
 
 })(NX, {"cls": "3VT"});
 window.Ch3 = NX.engine(__def); window.Ch3.GOALS = __def.GOALS;
