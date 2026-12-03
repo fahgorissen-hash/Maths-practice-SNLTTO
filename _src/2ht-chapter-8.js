@@ -418,7 +418,7 @@ if (P.cls === '1HVT') {
       else if (kind === 2) { s = 'x^2' + (b < 0 ? '-' : '+') + Math.abs(b) + 'x'; ans = x * x + b * x; st = [Pa(x) + '² ' + (b < 0 ? '− ' + -b : '+ ' + b) + ' · ' + Pa(x), x * x + ' + ' + Pa(b * x), N_(ans)]; }
       else if (kind === 3) { const c = nz(-5, 5), k = ri(2, 3); s = '(' + k + 'x' + (c < 0 ? '-' + -c : '+' + c) + ')^2'; const in_ = k * x + c; ans = in_ * in_; st = ['(' + k + ' · ' + Pa(x) + (c < 0 ? ' − ' + -c : ' + ' + c) + ')²', Pa(in_) + '²', N_(ans)]; }
       else { const c = ri(2, 12); s = a + 'x^2-' + c; ans = a * x * x - c; st = [a + ' · ' + Pa(x) + '² − ' + c, a + ' · ' + x * x + ' − ' + c, N_(ans)]; }
-      return nu(p('Calculate the value of ' + mt(s) + ' for ' + mt('x = ' + x) + '.'), ans, 'Replace <i>x</i> by ' + Pa(x) + '. Powers first, then multiply, then add and subtract.' + (x < 0 ? ' Put a negative number in brackets: (−2)² = 4.' : ''), st.join(' = '));
+      return nu(p('Substitute ' + mt('x = ' + x) + ' into ' + mt(s) + ' and calculate the result.'), ans, 'Replace <i>x</i> by ' + Pa(x) + '. Powers first, then multiply, then add and subtract.' + (x < 0 ? ' Put a negative number in brackets: (−2)² = 4.' : ''), st.join(' = '));
     },
     function likeTerms(l) {
       const [v, w] = V2(); let kinds = l === 0 ? [v, w] : l === 1 ? [v + '^2', v, ''] : [v + w, v, '', v + '^2'];
@@ -505,7 +505,7 @@ if (P.cls === '1HVT') {
       const right = kind === 'diff' ? '(' + A + '+' + b + ')(' + A + '-' + b + ')' : '(' + A + (kind === 'sq+' ? '+' : '-') + b + ')^2', expr = C(right);
       const wr = kind === 'diff' ? ['(' + A + '-' + b + ')^2', '(' + A + '+' + b + ')^2', '(' + A + '-' + b * b + ')(' + A + '+1)'] : kind === 'sq+' ? ['(' + A + '+' + b * b + ')^2', '(' + A + '+' + b + ')(' + A + '-' + b + ')', '(' + A + '+' + 2 * b + ')^2'] : ['(' + A + '+' + b + ')^2', '(' + A + '+' + b + ')(' + A + '-' + b + ')', '(' + A + '-' + b * b + ')^2'];
       const why = kind === 'diff' ? mt(expr) + ' = ' + mt(br(A) + '^2-' + b + '^2') + ', so a = ' + mt(A) + ' and b = ' + b + '. Use a² − b² = (a + b)(a − b).' : mt(expr) + ' = ' + mt(br(A) + '^2' + (kind === 'sq+' ? '+' : '-') + '2*' + A + '*' + b + '+' + b + '^2') + ', so a = ' + mt(A) + ' and b = ' + b + '. Use a² ' + (kind === 'sq+' ? '+' : '−') + ' 2ab + b² = (a ' + (kind === 'sq+' ? '+' : '−') + ' b)².';
-      return ch(p('Factorise with a special product: ' + mt(expr) + '.'), mt(right), wr.filter(w => C(w) !== expr).map(mt), 'Two squares with a minus between them: a² − b² = (a + b)(a − b). Three terms with two squares: (a + b)² or (a − b)².', why + '<br>' + mt(expr) + ' = ' + mt(right));
+      return ch(p('Factorise with a special binomial product: ' + mt(expr) + '.'), mt(right), wr.filter(w => C(w) !== expr).map(mt), 'Two squares with a minus between them: a² − b² = (a + b)(a − b). Three terms with two squares: (a + b)² or (a − b)².', why + '<br>' + mt(expr) + ' = ' + mt(right));
     }
   ];
   const XH3 = [
@@ -520,7 +520,7 @@ if (P.cls === '1HVT') {
   const XH1 = [
     function substituteTwo(l) {
       const a = pick([-1, -2, -3, 2, 3]), b = pick([-2, -4, 2, 3, 5]), c1 = ri(2, 5), c2 = pick([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]), c3 = ri(2, 9), sx = c1 + 'a^2' + (c2 < 0 ? '-' : '+') + Math.abs(c2) + 'ab-' + c3 + 'b', v = c1 * a * a + c2 * a * b - c3 * b;
-      return nu(p('Calculate the value of ' + mt(sx) + ' for ' + mt('a = ' + a) + ' and ' + mt('b = ' + b) + '.'), v, 'Replace every letter by its number, in brackets. Powers first, then multiply, then add and subtract.', c1 + ' · ' + Pa(a) + '² ' + (c2 < 0 ? '− ' : '+ ') + Math.abs(c2) + ' · ' + Pa(a) + ' · ' + Pa(b) + ' − ' + c3 + ' · ' + Pa(b) + ' = ' + c1 * a * a + ' ' + (c2 * a * b < 0 ? '− ' + -c2 * a * b : '+ ' + c2 * a * b) + ' ' + (c3 * b < 0 ? '+ ' + -c3 * b : '− ' + c3 * b) + ' = ' + N_(v));
+      return nu(p('Substitute ' + mt('a = ' + a) + ' and ' + mt('b = ' + b) + ' into ' + mt(sx) + ' and calculate the result.'), v, 'Replace every letter by its number, in brackets. Powers first, then multiply, then add and subtract.', c1 + ' · ' + Pa(a) + '² ' + (c2 < 0 ? '− ' : '+ ') + Math.abs(c2) + ' · ' + Pa(a) + ' · ' + Pa(b) + ' − ' + c3 + ' · ' + Pa(b) + ' = ' + c1 * a * a + ' ' + (c2 * a * b < 0 ? '− ' + -c2 * a * b : '+ ' + c2 * a * b) + ' ' + (c3 * b < 0 ? '+ ' + -c3 * b : '− ' + c3 * b) + ' = ' + N_(v));
     },
     function lShape(l) {
       const a = ri(3, 7), b = ri(1, a - 1), c = ri(2, 6), d = ri(1, c - 1), v = 'x';
@@ -554,36 +554,36 @@ if (P.cls === '1HVT') {
   G['8.1'] = H1; G['8.2'] = H2; G['8.3'] = H3; G['8.4'] = H4; delete G['8.5'];
   XG['8.1'] = XH1; XG['8.2'] = XH2; XG['8.3'] = XH3; XG['8.4'] = XH4; delete XG['8.5'];
   SECTIONS.splice(0, SECTIONS.length,
-    { id: '8.1', title: '8.1 Substituting and simplifying', sub: 'Calculating values, like terms, multiplying terms' },
-    { id: '8.2', title: '8.2 Expanding brackets', sub: 'One bracket, two brackets, equations with brackets' },
-    { id: '8.3', title: '8.3 Factorising', sub: 'Highest common factor, product-sum method' },
-    { id: '8.4', title: '8.4 Special products', sub: '(a + b)², (a − b)², (a + b)(a − b)' });
+    { id: '8.1', title: '8.1 Calculations with variables', sub: 'Substitution, collecting like terms, multiplying' },
+    { id: '8.2', title: '8.2 Expanding brackets', sub: 'Single brackets, the area model, double brackets' },
+    { id: '8.3', title: '8.3 Factorising expressions', sub: 'Factorising expressions, binomials, trinomials' },
+    { id: '8.4', title: '8.4 (VWO) Special binomial products', sub: 'Special binomial products, factorising' });
   GOALS.splice(0, GOALS.length,
-    ['8.1', 'I can calculate the value of an expression', ['substitute'], 'Put a negative number in brackets.'],
-    ['8.1', 'I can add like terms and multiply terms', ['likeTerms', 'multiplyTerms', 'rectExpr'], 'Like terms: the same letters with the same powers.'],
-    ['8.2', 'I can expand brackets and simplify', ['singleBracket', 'bracketsSimplify', 'doubleBracket', 'areaExpr'], 'Every term times every term.'],
-    ['8.2', 'I can solve an equation with brackets', ['bracketEq'], 'First expand, then use the balance method.'],
-    ['8.3', 'I can factorise with a common factor', ['hcf', 'commonFactor'], 'Put the highest common factor in front of the brackets.'],
-    ['8.3', 'I can factorise with the product-sum method', ['productSum'], 'Two numbers: product c and sum b.'],
-    ['8.4', 'I can expand and factorise with special products', ['special', 'identifyForm', 'factorSpecial'], '(a + b)² = a² + 2ab + b²; (a − b)² = a² − 2ab + b²; (a + b)(a − b) = a² − b².']);
+    ['8.1', 'I can substitute a number into an expression and calculate the result', ['substitute'], 'Put a negative number in brackets.'],
+    ['8.1', 'I can collect like terms and simplify a multiplication', ['likeTerms', 'multiplyTerms', 'rectExpr'], 'Like terms have the same letters with the same powers.'],
+    ['8.2', 'I can expand single and double brackets and simplify', ['singleBracket', 'bracketsSimplify', 'doubleBracket', 'areaExpr'], 'Double brackets (FOIL): every term times every term.'],
+    ['8.2', 'I can solve an equation with brackets', ['bracketEq'], 'First expand the brackets, then maintain the balance.'],
+    ['8.3', 'I can factorise a binomial by taking out the highest common factor', ['hcf', 'commonFactor'], 'Put the highest common factor in front of the brackets.'],
+    ['8.3', 'I can factorise a trinomial with the product-sum method', ['productSum'], 'x² + bx + c: find two numbers with product c and sum b.'],
+    ['8.4', 'I can use the special binomial products to expand brackets and to factorise', ['special', 'identifyForm', 'factorSpecial'], '(a + b)² = a² + 2ab + b²; (a − b)² = a² − 2ab + b²; (a + b)(a − b) = a² − b².']);
 }
   /* ---------- lessons (generated from the 2026-27 study guides) ---------- */
   const __has = (L, g) => (L[g[0]] || []).some(f => f.name === g[1]);
   const __LESSONS = ({
     "1HVT": [
-      {"id": "D1", "title": "Lesson · 8.1 A Substituting and simplifying", "sub": "Thu 8 Apr · ex 1, 2, 7, 8, 9, 10", "date": "2027-04-08", "gens": [["8.1", "substitute"], ["8.1", "likeTerms"], ["8.1", "multiplyTerms"]], "xg": [["8.1", "substituteTwo"], ["8.1", "lShape"]]},
-      {"id": "D2", "title": "Lesson · 8.1 B Substituting and simplifying", "sub": "Fri 9 Apr · ex 11, 12, 13, 14, 15", "date": "2027-04-09", "gens": [["8.1", "substitute"], ["8.1", "likeTerms"], ["8.1", "multiplyTerms"]], "xg": [["8.1", "substituteTwo"], ["8.1", "lShape"]]},
-      {"id": "D3", "title": "Lesson · 8.1 C Substituting and simplifying", "sub": "Tue 13 Apr · ex 16, 17, 18, 19, 20", "date": "2027-04-13", "gens": [["8.1", "substitute"], ["8.1", "likeTerms"], ["8.1", "multiplyTerms"]], "xg": [["8.1", "substituteTwo"], ["8.1", "lShape"]]},
-      {"id": "D4", "title": "Lesson · 8.1 D Substituting and simplifying", "sub": "Wed 14 Apr · ex 21, 23, 25, 26", "date": "2027-04-14", "gens": [["8.1", "likeTerms"], ["8.1", "multiplyTerms"], ["8.1", "rectExpr"]], "xg": [["8.1", "substituteTwo"], ["8.1", "lShape"]]},
-      {"id": "D5", "title": "Lesson · 8.2 A Expanding brackets", "sub": "Thu 15 Apr · ex 31, 32, 33, 34, 35", "date": "2027-04-15", "gens": [["8.2", "singleBracket"], ["8.2", "bracketsSimplify"], ["8.2", "doubleBracket"]], "xg": [["8.2", "expandSimplify"], ["8.2", "twoBracketsEq"]]},
-      {"id": "D6", "title": "Lesson · 8.2 B Expanding brackets", "sub": "Fri 16 Apr · ex 36, 38, 39, 40, 41", "date": "2027-04-16", "gens": [["8.2", "singleBracket"], ["8.2", "bracketsSimplify"], ["8.2", "doubleBracket"]], "xg": [["8.2", "expandSimplify"], ["8.2", "twoBracketsEq"]]},
-      {"id": "D7", "title": "Lesson · 8.2 C Expanding brackets", "sub": "Tue 11 May · ex 42, 43, 44a, 45", "date": "2027-05-11", "gens": [["8.2", "bracketsSimplify"], ["8.2", "doubleBracket"], ["8.2", "bracketEq"]], "xg": [["8.2", "expandSimplify"], ["8.2", "twoBracketsEq"]]},
-      {"id": "D8", "title": "Lesson · 8.3 A Factorising", "sub": "Wed 12 May · ex 54, 55, 56, 57, 58, 59", "date": "2027-05-12", "gens": [["8.3", "hcf"], ["8.3", "commonFactor"], ["8.3", "productSum"]], "xg": [["8.3", "primeFactor"], ["8.3", "factorTwice"]]},
-      {"id": "D9", "title": "Lesson · 8.3 B Factorising", "sub": "Thu 13 May · ex 60, 61, 63, 64, 65", "date": "2027-05-13", "gens": [["8.3", "hcf"], ["8.3", "commonFactor"], ["8.3", "productSum"]], "xg": [["8.3", "primeFactor"], ["8.3", "factorTwice"]]},
-      {"id": "D10", "title": "Lesson · 8.3 C Factorising", "sub": "Fri 14 May · ex 66, 67, 68, 69, 70, 71", "date": "2027-05-14", "gens": [["8.3", "hcf"], ["8.3", "commonFactor"], ["8.3", "productSum"]], "xg": [["8.3", "primeFactor"], ["8.3", "factorTwice"]]},
-      {"id": "D11", "title": "Lesson · 8.4 A Special products", "sub": "Tue 18 May · ex 77, 78, 79, 80, 81", "date": "2027-05-18", "gens": [["8.4", "special"], ["8.4", "identifyForm"], ["8.4", "factorSpecial"]], "xg": [["8.4", "squaresDiff"], ["8.4", "squareHole"]]},
-      {"id": "D12", "title": "Lesson · 8.4 B Special products", "sub": "Wed 19 May · ex 82, 83, 84, 85, 86", "date": "2027-05-19", "gens": [["8.4", "special"], ["8.4", "identifyForm"], ["8.4", "factorSpecial"]], "xg": [["8.4", "squaresDiff"], ["8.4", "squareHole"]]},
-      {"id": "D13", "title": "Lesson · 8.4 C Special products", "sub": "Thu 20 May · ex 87, 88, 89, 90, 91", "date": "2027-05-20", "gens": [["8.4", "special"], ["8.4", "identifyForm"], ["8.4", "factorSpecial"]], "xg": [["8.4", "squaresDiff"], ["8.4", "squareHole"]]},
+      {"id": "D1", "title": "Lesson · 8.1 A Calculations with variables", "sub": "Thu 8 Apr · ex 1, 2, 7, 8, 9, 10", "date": "2027-04-08", "gens": [["8.1", "substitute"]], "xg": [["8.1", "substituteTwo"], ["8.1", "lShape"]]},
+      {"id": "D2", "title": "Lesson · 8.1 B Calculations with variables", "sub": "Fri 9 Apr · ex 11, 12, 13, 14, 15", "date": "2027-04-09", "gens": [["8.1", "substitute"], ["8.1", "likeTerms"]], "xg": [["8.1", "substituteTwo"], ["8.1", "lShape"]]},
+      {"id": "D3", "title": "Lesson · 8.1 C Calculations with variables", "sub": "Tue 13 Apr · ex 16, 17, 18, 19, 20", "date": "2027-04-13", "gens": [["8.1", "likeTerms"], ["8.1", "substitute"], ["8.1", "multiplyTerms"]], "xg": [["8.1", "substituteTwo"], ["8.1", "lShape"]]},
+      {"id": "D4", "title": "Lesson · 8.1 D Calculations with variables", "sub": "Wed 14 Apr · ex 21, 23, 25, 26", "date": "2027-04-14", "gens": [["8.1", "multiplyTerms"], ["8.1", "rectExpr"], ["8.1", "likeTerms"]], "xg": [["8.1", "substituteTwo"], ["8.1", "lShape"]]},
+      {"id": "D5", "title": "Lesson · 8.2 A Expanding brackets", "sub": "Thu 15 Apr · ex 31, 32, 33, 34, 35", "date": "2027-04-15", "gens": [["8.2", "singleBracket"], ["8.2", "bracketsSimplify"]], "xg": [["8.2", "expandSimplify"], ["8.2", "twoBracketsEq"]]},
+      {"id": "D6", "title": "Lesson · 8.2 B Expanding brackets", "sub": "Fri 16 Apr · ex 36, 38, 39, 40, 41", "date": "2027-04-16", "gens": [["8.2", "areaExpr"], ["8.2", "singleBracket"], ["8.2", "doubleBracket"]], "xg": [["8.2", "expandSimplify"], ["8.2", "twoBracketsEq"]]},
+      {"id": "D7", "title": "Lesson · 8.2 C Expanding brackets", "sub": "Tue 11 May · ex 42, 43, 44a, 45", "date": "2027-05-11", "gens": [["8.2", "doubleBracket"], ["8.2", "bracketsSimplify"], ["8.2", "bracketEq"]], "xg": [["8.2", "expandSimplify"], ["8.2", "twoBracketsEq"]]},
+      {"id": "D8", "title": "Lesson · 8.3 A Factorising expressions", "sub": "Wed 12 May · ex 54, 55, 56, 57, 58, 59", "date": "2027-05-12", "gens": [["8.3", "hcf"], ["8.3", "commonFactor"]], "xg": [["8.3", "primeFactor"], ["8.3", "factorTwice"]]},
+      {"id": "D9", "title": "Lesson · 8.3 B Factorising expressions", "sub": "Thu 13 May · ex 60, 61, 63, 64, 65", "date": "2027-05-13", "gens": [["8.3", "commonFactor"], ["8.3", "hcf"], ["8.3", "productSum"]], "xg": [["8.3", "primeFactor"], ["8.3", "factorTwice"]]},
+      {"id": "D10", "title": "Lesson · 8.3 C Factorising expressions", "sub": "Fri 14 May · ex 66, 67, 68, 69, 70, 71", "date": "2027-05-14", "gens": [["8.3", "productSum"]], "xg": [["8.3", "primeFactor"], ["8.3", "factorTwice"]]},
+      {"id": "D11", "title": "Lesson · 8.4 A Special binomial products", "sub": "Tue 18 May · ex 77, 78, 79, 80, 81", "date": "2027-05-18", "gens": [["8.4", "identifyForm"], ["8.4", "special"]], "xg": [["8.4", "squaresDiff"], ["8.4", "squareHole"]]},
+      {"id": "D12", "title": "Lesson · 8.4 B Special binomial products", "sub": "Wed 19 May · ex 82, 83, 84, 85, 86", "date": "2027-05-19", "gens": [["8.4", "special"], ["8.4", "factorSpecial"]], "xg": [["8.4", "squaresDiff"], ["8.4", "squareHole"]]},
+      {"id": "D13", "title": "Lesson · 8.4 C Special binomial products", "sub": "Thu 20 May · ex 87, 88, 89, 90, 91", "date": "2027-05-20", "gens": [["8.4", "factorSpecial"], ["8.3", "commonFactor"]], "xg": [["8.4", "squaresDiff"], ["8.4", "squareHole"]]},
       {"id": "D14", "title": "Test prep A · chapter 8", "sub": "Fri 21 May", "date": "2027-05-21", "gens": [["8.1", "substitute"], ["8.1", "likeTerms"], ["8.1", "multiplyTerms"], ["8.1", "rectExpr"], ["8.2", "singleBracket"], ["8.2", "bracketsSimplify"], ["8.2", "doubleBracket"], ["8.2", "bracketEq"], ["8.2", "areaExpr"], ["8.3", "hcf"], ["8.3", "commonFactor"], ["8.3", "productSum"], ["8.4", "special"], ["8.4", "identifyForm"], ["8.4", "factorSpecial"]], "xg": [["8.1", "substituteTwo"], ["8.1", "lShape"], ["8.2", "expandSimplify"], ["8.2", "twoBracketsEq"], ["8.3", "primeFactor"], ["8.3", "factorTwice"], ["8.4", "squaresDiff"], ["8.4", "squareHole"]], "rev": true},
       {"id": "D15", "title": "Test prep B · chapter 8", "sub": "Tue 25 May", "date": "2027-05-25", "gens": [["8.1", "substitute"], ["8.1", "likeTerms"], ["8.1", "multiplyTerms"], ["8.1", "rectExpr"], ["8.2", "singleBracket"], ["8.2", "bracketsSimplify"], ["8.2", "doubleBracket"], ["8.2", "bracketEq"], ["8.2", "areaExpr"], ["8.3", "hcf"], ["8.3", "commonFactor"], ["8.3", "productSum"], ["8.4", "special"], ["8.4", "identifyForm"], ["8.4", "factorSpecial"]], "xg": [["8.1", "substituteTwo"], ["8.1", "lShape"], ["8.2", "expandSimplify"], ["8.2", "twoBracketsEq"], ["8.3", "primeFactor"], ["8.3", "factorTwice"], ["8.4", "squaresDiff"], ["8.4", "squareHole"]], "rev": true}
     ],

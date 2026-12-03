@@ -84,7 +84,7 @@ svg.fig{max-width:430px;width:100%;height:auto;display:block;margin:6px 0 10px}
 @media print{body.printing header,body.printing nav,body.printing .noprint,body.printing .goals{display:none!important}body.printing .wrap{display:block;margin:0;padding:0}body.printing main{border:0;padding:0}body{background:#fff}}
 .autoc{display:block;margin:.6rem 0 0;font-size:.9rem;color:var(--mut,#556)}.autoc input{margin-right:.4rem}
 .stp .stl{font-size:1.15rem;margin:.35rem 0;color:var(--ink,inherit)}.stp .eq{margin-left:.15rem;font-weight:700}
-.stp .stl{display:flex;gap:.6rem;align-items:flex-start}.ci{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid #22a050;color:#22a050;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1;margin-top:.1rem}.ci.open{color:transparent}.ci.full{background:#22a050;color:#fff}.fnote{font-size:.85rem;color:#16803c;margin-top:.1rem}.stepnote{margin:.5rem 0;padding:.45rem .7rem;border-left:4px solid #b7791f;background:#fff7e6;border-radius:6px;font-size:.92rem;color:#5a3d00}@media (prefers-color-scheme:dark){.stepnote{background:#3a2d12;color:#f3d9a4}}
+.stp .stl{display:flex;gap:.6rem;align-items:flex-start}.ci{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid #22a050;color:#22a050;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1;margin-top:.1rem}.ci.open{color:transparent}.ci.full{background:#22a050;color:#fff}.fnote{font-size:.85rem;color:#16803c;margin-top:.1rem}.bookref{margin:.35rem 0 0;font-size:.82rem;color:#5b6b7a}@media (prefers-color-scheme:dark){.bookref{color:#a9b6c2}}.stepnote{margin:.5rem 0;padding:.45rem .7rem;border-left:4px solid #b7791f;background:#fff7e6;border-radius:6px;font-size:.92rem;color:#5a3d00}@media (prefers-color-scheme:dark){.stepnote{background:#3a2d12;color:#f3d9a4}}
 </style>
 </head>
 <body>
@@ -441,6 +441,7 @@ function answerText(q) {
 function engine(def) {
   const { SECTIONS, LESSONS, G, XG } = def;
   const fnOf = (list, sec, name) => (list[sec] || []).find(x => x.name === name);
+  const BOOK = def.BOOK || (typeof window !== 'undefined' && window.__BOOK) || {};   // generator name -> matching book exercises, e.g. '4.1 ex. 10, 11' (Frank, 2026-12-03)
   function makeOne(key, lvl) {
     const mixq = lvl === 'mix'; if (mixq) lvl = pick([0, 1, 1, 2, 2, 3, 3]);
     const lesson = LESSONS.find(x => x.id === key);
@@ -451,7 +452,7 @@ function engine(def) {
     const easy = new Set(((def.TEST || {}).skip) || []), hard = gens.filter(g => !easy.has(g[0]));   // extra spicy never serves the trivial items that test prep skips (Frank, 2026-10-30)
     if (lvl === 3 && xgs.length && (Math.random() < 0.7 || !hard.length)) { e = pick(xgs); q = e[1](2); }
     else { e = pick(lvl === 3 && hard.length ? hard : gens); q = e[1](Math.min(lvl, 2)); }
-    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; return numOrder(q);
+    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; if (BOOK[q.gen]) q.book = BOOK[q.gen]; return numOrder(q);
   }
   function numOrder(q) {   // number options (2, 3, 1 or 120°, 60°) are shown from small to large
     if (!q || q.type !== 'choice' || !Array.isArray(q.opts) || q.opts.length < 2) return q;
@@ -541,6 +542,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U; else ro
 
 </script>
 <script>
+window.__BOOK = {"angleName": "7.4 ex. 55, 60, 62", "anglesWithX": "7.1 ex. 8", "areaKite": "7.5 ex. 74, 75, 76", "areaParallelogram": "7.5 ex. 70, 71", "areaTrapezium": "7.5 ex. 77, 78, 79", "bisector": "7.3 ex. 38, 39, 40", "crossing": "7.3 ex. 41, 42, 43", "diagonalPar": "7.4 ex. 61", "frameArea": "7.5 ex. 80", "heightFromArea": "7.5 ex. 73", "isIsosceles": "7.1 ex. 10, 11", "isoExterior": "7.1 ex. 15", "isoTri": "7.1 ex. 13, 14", "otherHeight": "7.5 ex. 70b", "parallel": "7.4 ex. 56, 61", "parallelQuad": "7.4 ex. 63, 65", "parallelTriangle": "7.4 ex. 57, 58", "polygonSum": "7.2 ex. 34", "quadAngles": "7.2 ex. 26, 29", "quadProperty": "7.2 ex. 27, 31, 33", "quadSum": "7.2 ex. 21, 22, 23, 24", "reasonName": "7.3 ex. 41a, 49b", "regularAngle": "7.2 ex. 34", "sidesFromSum": "7.2 ex. 34", "straightVert": "7.3 ex. 44, 45", "threeOnLine": "7.3 ex. 44", "trapHeight": "7.5 ex. 77", "triFacts": "7.1 ex. 9", "triSum": "7.1 ex. 4, 5, 6", "twoBisectors": "7.3 ex. 47, 48", "wallArea": "7.5 ex. 81", "zigzag": "7.4 ex. 64"};
 /* 1HVT Chapter 7: geometric reasoning.  */
 const __def = (function (NX, P) {
 const { ri, pick, shuffle, gcd, M, fr, ratText } = NX;
@@ -636,11 +638,11 @@ G['7.1'] = [
     const n = pick(LET), top = 2 * ri(10, 70), base = (180 - top) / 2, askBase = Math.random() < .5;
     if (l >= 2) {   // spicy: the angle outside the triangle at a base corner is given
       const ext = 180 - base;
-      return angQ(p('Triangle ' + n + ' is isosceles with ' + n[0] + n[1] + ' = ' + n[0] + n[2] + '. Side ' + n[2] + n[1] + ' is extended beyond ' + n[1] + '. The angle outside the triangle at ' + n[1] + ' is ' + deg(ext) + '. Calculate the top angle ' + A_(n[0]) + '.'), top, 'First the angle inside at ' + n[1] + ' (straight angle). The base angles are equal.' + HINT_STEP.replace('180 − 36 − 119', '180 − 2 · ' + base), A_(n[1]) + ' = 180° − ' + deg(ext) + ' = ' + deg(base) + ' (straight angle)<br>' + A_(n[2]) + ' = ' + A_(n[1]) + ' = ' + deg(base) + ' (isosceles triangle)<br>' + A_(n[0]) + ' = 180° − ' + deg(base) + ' − ' + deg(base) + ' = ' + deg(top) + ' (sum of the angles in a triangle)', true);
+      return angQ(p('Triangle ' + n + ' is isosceles with ' + n[0] + n[1] + ' = ' + n[0] + n[2] + '. Side ' + n[2] + n[1] + ' is extended beyond ' + n[1] + '. The angle outside the triangle at ' + n[1] + ' is ' + deg(ext) + '. Calculate the vertex angle ' + A_(n[0]) + '.'), top, 'First the angle inside at ' + n[1] + ' (straight angle). The base angles are equal.' + HINT_STEP.replace('180 − 36 − 119', '180 − 2 · ' + base), A_(n[1]) + ' = 180° − ' + deg(ext) + ' = ' + deg(base) + ' (straight angle)<br>' + A_(n[2]) + ' = ' + A_(n[1]) + ' = ' + deg(base) + ' (isosceles triangle)<br>' + A_(n[0]) + ' = 180° − ' + deg(base) + ' − ' + deg(base) + ' = ' + deg(top) + ' (sum of the angles in a triangle)', true);
     }
     const fig = triFig(n.slice(1) + n[0], base, base, askBase ? ['?', '', deg(top)] : [deg(base), '', '?'], { ticks: [[n[0], n[1]], [n[0], n[2]]] });
-    if (askBase) return angQ(p('Triangle ' + n + ' is isosceles with ' + n[0] + n[1] + ' = ' + n[0] + n[2] + '. The top angle ' + A_(n[0]) + ' = ' + deg(top) + '. Calculate ' + A_(n[1]) + '.') + fig, base, 'The two base angles are equal. Together they are 180° − ' + deg(top) + '.' + HINT_STEP.replace('180 − 36 − 119', '(180 − ' + top + ') / 2'), A_(n[1]) + ' + ' + A_(n[2]) + ' = 180° − ' + deg(top) + ' = ' + deg(180 - top) + ' (sum of the angles in a triangle)<br>' + A_(n[1]) + ' = ' + A_(n[2]) + ' = ' + deg(180 - top) + ' : 2 = ' + deg(base) + ' (isosceles triangle)', true);
-    return angQ(p('Triangle ' + n + ' is isosceles with ' + n[0] + n[1] + ' = ' + n[0] + n[2] + '. The base angle ' + A_(n[1]) + ' = ' + deg(base) + '. Calculate the top angle ' + A_(n[0]) + '.') + fig, top, 'In an isosceles triangle the base angles are equal.' + HINT_STEP.replace('180 − 36 − 119', '180 − 2 · ' + base), A_(n[2]) + ' = ' + A_(n[1]) + ' = ' + deg(base) + ' (isosceles triangle)<br>' + A_(n[0]) + ' = 180° − ' + deg(base) + ' − ' + deg(base) + ' = ' + deg(top) + ' (sum of the angles in a triangle)', true);
+    if (askBase) return angQ(p('Triangle ' + n + ' is isosceles with ' + n[0] + n[1] + ' = ' + n[0] + n[2] + '. The vertex angle ' + A_(n[0]) + ' = ' + deg(top) + '. Calculate ' + A_(n[1]) + '.') + fig, base, 'The two base angles are equal. Together they are 180° − ' + deg(top) + '.' + HINT_STEP.replace('180 − 36 − 119', '(180 − ' + top + ') / 2'), A_(n[1]) + ' + ' + A_(n[2]) + ' = 180° − ' + deg(top) + ' = ' + deg(180 - top) + ' (sum of the angles in a triangle)<br>' + A_(n[1]) + ' = ' + A_(n[2]) + ' = ' + deg(180 - top) + ' : 2 = ' + deg(base) + ' (isosceles triangle)', true);
+    return angQ(p('Triangle ' + n + ' is isosceles with ' + n[0] + n[1] + ' = ' + n[0] + n[2] + '. The base angle ' + A_(n[1]) + ' = ' + deg(base) + '. Calculate the vertex angle ' + A_(n[0]) + '.') + fig, top, 'In an isosceles triangle the base angles are equal.' + HINT_STEP.replace('180 − 36 − 119', '180 − 2 · ' + base), A_(n[2]) + ' = ' + A_(n[1]) + ' = ' + deg(base) + ' (isosceles triangle)<br>' + A_(n[0]) + ' = 180° − ' + deg(base) + ' − ' + deg(base) + ' = ' + deg(top) + ' (sum of the angles in a triangle)', true);
   },
   function quadAngles(l) {
     const kind = pick(l === 0 ? ['parallelogram', 'kite'] : ['parallelogram', 'kite', 'rhombus', 'any']);
@@ -1056,7 +1058,7 @@ if (P.cls === '1HVT') {
       return ch(p('In triangle ' + n + ', ' + A_(n[0]) + ' = ' + deg(a) + ' and ' + A_(n[1]) + ' = ' + deg(b) + '. Is the triangle isosceles?'), right, opts.filter(o => o !== right), 'First calculate the third angle. A triangle with two equal angles is isosceles. The apex is the angle that is different.', A_(n[2]) + ' = 180° − ' + deg(a) + ' − ' + deg(b) + ' = ' + deg(c) + ' (sum of the angles in a triangle)<br>' + (iso ? 'Two angles are equal, so the triangle is isosceles. The apex is ' + A_(apex) + '.' : 'All angles are different, so the triangle is not isosceles.'));
     },
     function triFacts(l) {
-      const S = [['An equilateral triangle has three lines of symmetry.', 'true'], ['Every angle of an equilateral triangle is 60°.', 'true'], ['The base angles of an isosceles triangle are equal.', 'true'], ['A triangle can have two right angles.', 'false'], ['An equilateral triangle is also isosceles.', 'true'], ['An isosceles triangle always has three equal angles.', 'false'], ['A right-angled triangle can also be isosceles.', 'true'], ['A triangle can have an angle of 90° and an angle of 100°.', 'false'], ['An isosceles triangle has exactly one line of symmetry (if it is not equilateral).', 'true'], ['The angles of a triangle add up to 360°.', 'false']];
+      const S = [['An equilateral triangle has three lines of symmetry.', 'true'], ['Every angle of an equilateral triangle is 60°.', 'true'], ['The base angles of an isosceles triangle are equal.', 'true'], ['A triangle can have two right angles.', 'false'], ['An equilateral triangle is also isosceles.', 'true'], ['A scalene triangle has no equal sides.', 'true'], ['A scalene triangle can have two equal angles.', 'false'], ['An isosceles triangle always has three equal angles.', 'false'], ['A right-angled triangle can also be isosceles.', 'true'], ['A triangle can have an angle of 90° and an angle of 100°.', 'false'], ['An isosceles triangle has exactly one line of symmetry (if it is not equilateral).', 'true'], ['The angles of a triangle add up to 360°.', 'false']];
       const s = pick(S);
       return ch(p('True or false?') + p('<i>' + s[0] + '</i>'), s[1], [s[1] === 'true' ? 'false' : 'true'], 'Think of the angle sum (180°) and the properties of isosceles and equilateral triangles.', s[1] === 'true' ? 'This is true.' : 'This is false.');
     }
@@ -1109,7 +1111,7 @@ if (P.cls === '1HVT') {
       return angQ(p('Two lines cross at point S and make four angles: ' + A_('S') + '<sub>1</sub>, ' + A_('S') + '<sub>2</sub>, ' + A_('S') + '<sub>3</sub> and ' + A_('S') + '<sub>4</sub> (in this order, going around). ' + A_('S') + '<sub>1</sub> = ' + deg(s1) + '. Calculate ' + A_('S') + '<sub>' + j + '</sub>.'), ans, 'Neighbouring angles make a straight angle (180°). Opposite angles are vertically opposite angles: they are equal.' + (j === 3 ? '' : HS('180 − ' + s1)), st, j !== 3);
     },
     function reasonName(l) {
-      const R = [['∠S<sub>1</sub> = ∠S<sub>3</sub>, where S<sub>1</sub> and S<sub>3</sub> are opposite angles of two crossing lines.', 'vertically opposite angles'], ['∠A<sub>1</sub> + ∠A<sub>2</sub> = 180°, where the two angles lie next to each other on a line.', 'straight angle'], ['∠A + ∠B + ∠C = 180° in triangle ABC.', 'sum of the angles in a triangle'], ['∠B<sub>1</sub> = ∠B<sub>2</sub>, because BD divides ∠B into two equal parts.', 'equal angles (angle bisector)'], ['∠B = ∠C in triangle ABC with AB = AC.', 'isosceles triangle']];
+      const R = [['∠S<sub>1</sub> = ∠S<sub>3</sub>, where S<sub>1</sub> and S<sub>3</sub> are opposite angles where two lines intersect.', 'vertically opposite angles'], ['∠A<sub>1</sub> + ∠A<sub>2</sub> = 180°, where the two angles lie next to each other on a line.', 'straight angle'], ['∠A + ∠B + ∠C = 180° in triangle ABC.', 'sum of the angles in a triangle'], ['∠B<sub>1</sub> = ∠B<sub>2</sub>, because BD divides ∠B into two equal parts.', 'equal angles (angle bisector)'], ['∠B = ∠C in triangle ABC with AB = AC.', 'isosceles triangle']];
       const r = pick(R);
       return ch(p('Which reason belongs to this step?') + p(r[0]), r[1], R.map(x => x[1]).filter(x => x !== r[1]).slice(0, 3), 'Every step in a calculation with angles needs a reason in brackets.', 'The reason is: (' + r[1] + ').');
     }
@@ -1224,38 +1226,39 @@ if (P.cls === '1HVT') {
       const w = ri(4, 12) * 5, h = ri(3, 10) * 5, f = ri(2, 6), A = (w + 2 * f) * (h + 2 * f) - w * h;
       return nu(p('A photo of ' + w + ' cm by ' + h + ' cm has a frame around it. The frame is ' + f + ' cm wide on every side. Calculate the area of the <b>frame</b> (in cm²).'), A, 'The outside of the frame is a bigger rectangle. Area of the frame = big rectangle − photo.', 'outside: (' + w + ' + 2 × ' + f + ') by (' + h + ' + 2 × ' + f + ') = ' + (w + 2 * f) + ' by ' + (h + 2 * f) + '<br>' + (w + 2 * f) * (h + 2 * f) + ' − ' + w * h + ' = ' + A + ' cm²', { needStep: true });
     });
+  { const i = T2.findIndex(f => f.name === 'polygonSum'); if (i >= 0) XT2.unshift(T2.splice(i, 1)[0]); }   // polygons are only an exploring exercise in the book (7.2 ex. 34)
   G['7.1'] = T1; G['7.2'] = T2; G['7.3'] = T3; G['7.4'] = T4; G['7.5'] = T5;
   XG['7.1'] = XT1; XG['7.2'] = XT2; XG['7.3'] = XT3; XG['7.4'] = XT4; XG['7.5'] = XT5;
   SECTIONS.splice(0, SECTIONS.length,
-    { id: '7.1', title: '7.1 Triangles', sub: 'Sum of the angles, isosceles and equilateral triangles' },
-    { id: '7.2', title: '7.2 Quadrilaterals', sub: 'Sum of the angles, special quadrilaterals, polygons' },
-    { id: '7.3', title: '7.3 Reasoning with angles', sub: 'Angle bisector, vertically opposite angles, straight angle' },
-    { id: '7.4', title: '7.4 Parallel lines', sub: 'Corresponding (F) and alternate (Z) angles' },
-    { id: '7.5', title: '7.5 Area', sub: 'Parallelogram, rhombus, kite, trapezium' });
+    { id: '7.1', title: '7.1 Triangles', sub: 'Calculating the angles in a triangle; equilateral, isosceles and scalene' },
+    { id: '7.2', title: '7.2 Quadrilaterals', sub: 'Calculating the angles in a quadrilateral, types of quadrilaterals' },
+    { id: '7.3', title: '7.3 Calculating angles', sub: 'Angle bisector, vertically opposite angles, calculating angles' },
+    { id: '7.4', title: '7.4 Corresponding and alternate angles', sub: 'Corresponding angles, alternate angles' },
+    { id: '7.5', title: '7.5 Calculating areas', sub: 'Parallelogram, rhombus and kite, trapezium' });
   GOALS.splice(0, GOALS.length,
-    ['7.1', 'I can calculate angles in a triangle', ['triSum', 'isoTri', 'isIsosceles', 'triFacts'], 'The angles of a triangle add up to 180°.'],
-    ['7.2', 'I can calculate angles in quadrilaterals and polygons', ['quadAngles', 'quadSum', 'polygonSum'], 'The angles of a quadrilateral add up to 360°.'],
-    ['7.2', 'I know the special quadrilaterals', ['quadProperty'], 'Square, rectangle, rhombus, parallelogram, kite, trapezium.'],
-    ['7.3', 'I can reason with angles and give the reason', ['straightVert', 'bisector', 'crossing', 'reasonName'], 'Write the reason after every step.'],
-    ['7.4', 'I can use corresponding (F) and alternate (Z) angles', ['parallel', 'angleName', 'parallelTriangle', 'parallelQuad'], 'With parallel lines: F-angles and Z-angles are equal.'],
-    ['7.5', 'I can calculate the area of a parallelogram, rhombus, kite and trapezium', ['areaParallelogram', 'heightFromArea', 'areaKite', 'areaTrapezium', 'otherHeight'], 'Trapezium: ½ × (a + b) × height.']);
+    ['7.1', 'I can calculate the size of an angle in a triangle and tell equilateral, isosceles and scalene triangles apart', ['triSum', 'isoTri', 'isIsosceles', 'triFacts'], 'The sum of the angles in a triangle is 180°.'],
+    ['7.2', 'I can calculate the size of an angle in a quadrilateral', ['quadAngles', 'quadSum'], 'The sum of the angles in a quadrilateral is 360°.'],
+    ['7.2', 'I know the properties of a trapezium, parallelogram, rhombus and kite', ['quadProperty'], 'Square, rectangle, rhombus, parallelogram, kite, trapezium.'],
+    ['7.3', 'I can use angle bisectors and vertically opposite angles to calculate angles, and give the reason', ['straightVert', 'bisector', 'crossing', 'reasonName'], 'Write the reason after every step.'],
+    ['7.4', 'I can calculate the size of an angle using corresponding and alternate angles', ['parallel', 'angleName', 'parallelTriangle', 'parallelQuad'], 'With parallel lines, corresponding angles (F) and alternate angles (Z) are equal.'],
+    ['7.5', 'I can calculate the area of a parallelogram, a rhombus, a kite and a trapezium', ['areaParallelogram', 'heightFromArea', 'areaKite', 'areaTrapezium', 'otherHeight'], 'area of a trapezium = ½ × (sum of the parallel sides) × height']);
 }
   /* ---------- lessons (generated from the 2026-27 study guides) ---------- */
   const __has = (L, g) => (L[g[0]] || []).some(f => f.name === g[1]);
   const __LESSONS = ({
     "1HVT": [
-      {"id": "D1", "title": "Lesson · 7.1 A Triangles", "sub": "Thu 27 May · ex 1, 4, 5, 6, 8", "date": "2027-05-27", "gens": [["7.1", "triSum"], ["7.1", "isoTri"], ["7.1", "isIsosceles"]], "xg": [["7.1", "isoExterior"], ["7.1", "anglesWithX"]]},
-      {"id": "D2", "title": "Lesson · 7.1 B Triangles", "sub": "Fri 28 May · ex 9, 10, 11, 12, 14", "date": "2027-05-28", "gens": [["7.1", "triSum"], ["7.1", "isoTri"], ["7.1", "isIsosceles"]], "xg": [["7.1", "isoExterior"], ["7.1", "anglesWithX"]]},
+      {"id": "D1", "title": "Lesson · 7.1 A Triangles", "sub": "Thu 27 May · ex 1, 4, 5, 6, 8", "date": "2027-05-27", "gens": [["7.1", "triSum"], ["7.1", "isoTri"]], "xg": [["7.1", "isoExterior"], ["7.1", "anglesWithX"]]},
+      {"id": "D2", "title": "Lesson · 7.1 B Triangles", "sub": "Fri 28 May · ex 9, 10, 11, 12, 14", "date": "2027-05-28", "gens": [["7.1", "triFacts"], ["7.1", "isIsosceles"], ["7.1", "isoTri"]], "xg": [["7.1", "isoExterior"], ["7.1", "anglesWithX"]]},
       {"id": "D3", "title": "Lesson · 7.1 Triangles + 7.2 Quadrilaterals", "sub": "Tue 1 Jun · ex 15, 16, 21, 22, 23", "date": "2027-06-01", "gens": [["7.1", "isoTri"], ["7.1", "isIsosceles"], ["7.1", "triFacts"], ["7.2", "quadAngles"], ["7.2", "quadSum"], ["7.2", "quadProperty"]], "xg": [["7.1", "isoExterior"], ["7.1", "anglesWithX"], ["7.2", "regularAngle"], ["7.2", "sidesFromSum"]]},
       {"id": "D4", "title": "Lesson · 7.2 A Quadrilaterals", "sub": "Wed 2 Jun · ex 24, 26, 27, 28, 29", "date": "2027-06-02", "gens": [["7.2", "quadAngles"], ["7.2", "quadSum"], ["7.2", "quadProperty"]], "xg": [["7.2", "regularAngle"], ["7.2", "sidesFromSum"]]},
-      {"id": "D5", "title": "Lesson · 7.2 B Quadrilaterals", "sub": "Thu 3 Jun · ex 30, 31, 32, 33", "date": "2027-06-03", "gens": [["7.2", "quadSum"], ["7.2", "quadProperty"], ["7.2", "polygonSum"]], "xg": [["7.2", "regularAngle"], ["7.2", "sidesFromSum"]]},
-      {"id": "D6", "title": "Lesson · 7.3 A Reasoning with angles", "sub": "Fri 4 Jun · ex 37, 38, 39, 40, 41", "date": "2027-06-04", "gens": [["7.3", "straightVert"], ["7.3", "bisector"], ["7.3", "crossing"]], "xg": [["7.3", "twoBisectors"], ["7.3", "threeOnLine"]]},
-      {"id": "D7", "title": "Lesson · 7.3 B Reasoning with angles", "sub": "Tue 8 Jun · ex 42, 43, 44, 45, 46", "date": "2027-06-08", "gens": [["7.3", "straightVert"], ["7.3", "bisector"], ["7.3", "crossing"]], "xg": [["7.3", "twoBisectors"], ["7.3", "threeOnLine"]]},
-      {"id": "D8", "title": "Lesson · 7.3 C Reasoning with angles", "sub": "Wed 9 Jun · ex 47, 48, 49, 50, 51", "date": "2027-06-09", "gens": [["7.3", "bisector"], ["7.3", "crossing"], ["7.3", "reasonName"]], "xg": [["7.3", "twoBisectors"], ["7.3", "threeOnLine"]]},
-      {"id": "D9", "title": "Lesson · 7.4 A Parallel lines", "sub": "Thu 10 Jun · ex 55, 56, 57, 58, 59", "date": "2027-06-10", "gens": [["7.4", "parallel"], ["7.4", "angleName"], ["7.4", "parallelTriangle"]], "xg": [["7.4", "zigzag"], ["7.4", "diagonalPar"]]},
-      {"id": "D10", "title": "Lesson · 7.4 B Parallel lines", "sub": "Fri 11 Jun · ex 60, 61, 62, 63, 64", "date": "2027-06-11", "gens": [["7.4", "angleName"], ["7.4", "parallelTriangle"], ["7.4", "parallelQuad"]], "xg": [["7.4", "zigzag"], ["7.4", "diagonalPar"]]},
-      {"id": "D11", "title": "Lesson · 7.5 A Area", "sub": "Tue 15 Jun · ex 70, 71, 72, 73, 74", "date": "2027-06-15", "gens": [["7.5", "areaParallelogram"], ["7.5", "heightFromArea"], ["7.5", "areaKite"], ["7.5", "areaTrapezium"], ["7.5", "otherHeight"]], "xg": [["7.5", "wallArea"], ["7.5", "trapHeight"], ["7.5", "frameArea"]]},
-      {"id": "D12", "title": "Lesson · 7.5 B Area", "sub": "Wed 16 Jun · ex 75, 76, 77, 78", "date": "2027-06-16", "gens": [["7.5", "areaKite"], ["7.5", "areaTrapezium"], ["7.5", "otherHeight"]], "xg": [["7.5", "wallArea"], ["7.5", "trapHeight"], ["7.5", "frameArea"]]},
+      {"id": "D5", "title": "Lesson · 7.2 B Quadrilaterals", "sub": "Thu 3 Jun · ex 30, 31, 32, 33", "date": "2027-06-03", "gens": [["7.2", "quadAngles"], ["7.2", "quadProperty"], ["7.2", "quadSum"]], "xg": [["7.2", "regularAngle"], ["7.2", "sidesFromSum"]]},
+      {"id": "D6", "title": "Lesson · 7.3 A Calculating angles", "sub": "Fri 4 Jun · ex 37, 38, 39, 40, 41", "date": "2027-06-04", "gens": [["7.3", "bisector"], ["7.3", "crossing"], ["7.3", "straightVert"]], "xg": [["7.3", "twoBisectors"], ["7.3", "threeOnLine"]]},
+      {"id": "D7", "title": "Lesson · 7.3 B Calculating angles", "sub": "Tue 8 Jun · ex 42, 43, 44, 45, 46", "date": "2027-06-08", "gens": [["7.3", "crossing"], ["7.3", "straightVert"], ["7.3", "reasonName"]], "xg": [["7.3", "twoBisectors"], ["7.3", "threeOnLine"]]},
+      {"id": "D8", "title": "Lesson · 7.3 C Calculating angles", "sub": "Wed 9 Jun · ex 47, 48, 49, 50, 51", "date": "2027-06-09", "gens": [["7.3", "bisector"], ["7.3", "crossing"], ["7.3", "reasonName"]], "xg": [["7.3", "twoBisectors"], ["7.3", "threeOnLine"]]},
+      {"id": "D9", "title": "Lesson · 7.4 A Corresponding and alternate angles", "sub": "Thu 10 Jun · ex 55, 56, 57, 58, 59", "date": "2027-06-10", "gens": [["7.4", "parallel"], ["7.4", "angleName"], ["7.4", "parallelTriangle"]], "xg": [["7.4", "zigzag"], ["7.4", "diagonalPar"]]},
+      {"id": "D10", "title": "Lesson · 7.4 B Corresponding and alternate angles", "sub": "Fri 11 Jun · ex 60, 61, 62, 63, 64", "date": "2027-06-11", "gens": [["7.4", "angleName"], ["7.4", "parallel"], ["7.4", "parallelQuad"]], "xg": [["7.4", "zigzag"], ["7.4", "diagonalPar"]]},
+      {"id": "D11", "title": "Lesson · 7.5 A Calculating areas", "sub": "Tue 15 Jun · ex 70, 71, 72, 73, 74", "date": "2027-06-15", "gens": [["7.5", "areaParallelogram"], ["7.5", "heightFromArea"], ["7.5", "areaKite"], ["7.5", "areaTrapezium"], ["7.5", "otherHeight"]], "xg": [["7.5", "wallArea"], ["7.5", "trapHeight"], ["7.5", "frameArea"]]},
+      {"id": "D12", "title": "Lesson · 7.5 B Calculating areas", "sub": "Wed 16 Jun · ex 75, 76, 77, 78", "date": "2027-06-16", "gens": [["7.5", "areaKite"], ["7.5", "areaTrapezium"], ["7.5", "otherHeight"]], "xg": [["7.5", "wallArea"], ["7.5", "trapHeight"], ["7.5", "frameArea"]]},
       {"id": "D13", "title": "Test prep · chapter 7", "sub": "Thu 17 Jun", "date": "2027-06-17", "gens": [["7.1", "triSum"], ["7.1", "isoTri"], ["7.1", "isIsosceles"], ["7.1", "triFacts"], ["7.2", "quadAngles"], ["7.2", "quadSum"], ["7.2", "quadProperty"], ["7.2", "polygonSum"], ["7.3", "straightVert"], ["7.3", "bisector"], ["7.3", "crossing"], ["7.3", "reasonName"], ["7.4", "parallel"], ["7.4", "angleName"], ["7.4", "parallelTriangle"], ["7.4", "parallelQuad"], ["7.5", "areaParallelogram"], ["7.5", "heightFromArea"], ["7.5", "areaKite"], ["7.5", "areaTrapezium"], ["7.5", "otherHeight"]], "xg": [["7.1", "isoExterior"], ["7.1", "anglesWithX"], ["7.2", "regularAngle"], ["7.2", "sidesFromSum"], ["7.3", "twoBisectors"], ["7.3", "threeOnLine"], ["7.4", "zigzag"], ["7.4", "diagonalPar"], ["7.5", "wallArea"], ["7.5", "trapHeight"], ["7.5", "frameArea"]], "rev": true}
     ],
     "2HT": [
@@ -1419,7 +1422,7 @@ const EQNOTE='<p class="stepnote"><b>Show the balance method.</b> Type each step
 const TRIGNOTE='<p class="stepnote"><b>Show your steps.</b> Type each step and press Check, for example <i>sin(60°) = x/8</i>, then <i>x = 8 · sin(60°)</i>. Finish with the rounded answer.</p>';
 const STEPNOTE='<p class="stepnote"><b>Steps count.</b> Showing your steps is part of a correct answer. '+'This page can only check the final answer of this question, so write your working on paper too (in a test you always must).</p>';
 function qHTML(q){
-  let h='<div class="q">'+q.html+'</div>'+(stepMode(q)==='note'?STEPNOTE:stepMode(q)==='eq'?EQNOTE:stepMode(q)==='trig'?TRIGNOTE:'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">';
+  let h='<div class="q">'+q.html+'</div>'+(q.book?'<p class="bookref">Like book '+q.book+'</p>':'')+(stepMode(q)==='note'?STEPNOTE:stepMode(q)==='eq'?EQNOTE:stepMode(q)==='trig'?TRIGNOTE:'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">';
   if(q.type==='num')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'your answer')+'">'+kpad(q);
   else if(q.type==='expr')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'type your answer')+'">'+kpad(q);
   else if(q.type==='point')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" autocomplete="off" placeholder="(x, y)">';

@@ -538,36 +538,36 @@ if (P.cls === '1HVT') {
   G['6.1'] = E1; G['6.2'] = E2; G['6.3'] = E3; G['6.4'] = E4; G['6.5'] = E5;
   XG['6.1'] = X1; XG['6.2'] = X2; XG['6.3'] = X3; XG['6.4'] = X4; XG['6.5'] = X5;
   SECTIONS.splice(0, SECTIONS.length,
-    { id: '6.1', title: '6.1 Linear formulas', sub: 'Gradient, y-intercept, tables' },
-    { id: '6.2', title: '6.2 The balance method', sub: 'Solving equations, brackets' },
-    { id: '6.3', title: '6.3 Gradient and formula of a line', sub: 'Gradient from two points or a graph, the formula' },
-    { id: '6.4', title: '6.4 Simplifying and solving', sub: 'Like terms, x on both sides, fractions' },
-    { id: '6.5', title: '6.5 Equations and graphs', sub: 'Intersections, checking a solution, word problems' });
+    { id: '6.1', title: '6.1 Linear formulas', sub: 'Linear relationships, deriving a formula from a graph, a table or a description' },
+    { id: '6.2', title: '6.2 Equations', sub: 'Equations, the balance model, solving equations' },
+    { id: '6.3', title: '6.3 Lines', sub: 'Types of lines, setting up a formula for a line' },
+    { id: '6.4', title: '6.4 Solving equations', sub: 'Simplifying expressions, unknown variable on both sides, equations with fractions' },
+    { id: '6.5', title: '6.5 Applying equations', sub: 'When does a formula have a certain result? When do two formulas have the same result? Setting up equations' });
   GOALS.splice(0, GOALS.length,
-    ['6.1', 'I can read the gradient and y-intercept of a linear formula', ['gradIntercept', 'tableValue', 'formulaFromTable', 'upDown'], 'y = mx + b: m is the gradient, b the y-intercept.'],
-    ['6.2', 'I can solve an equation with the balance method', ['oneStep', 'solveFromY', 'bracketOne'], 'Do the same on both sides.'],
-    ['6.3', 'I can find the gradient and the formula of a line', ['gradTwoPoints', 'lineTwoPoints', 'gradFromGraph', 'onLine'], 'gradient = rise / run'],
-    ['6.4', 'I can simplify and solve equations with x on both sides or fractions', ['collect', 'bothSides', 'brackets', 'withFractions', 'lcmFractions', 'collectSolve'], 'Multiply by the LCM to get rid of fractions.'],
-    ['6.5', 'I can solve problems with equations and graphs', ['intersect', 'rectangleEq', 'checkSol', 'patternEq'], 'Make the formulas equal.']);
+    ['6.1', 'I know the gradient-intercept form y = mx + b and I can set up a formula from a graph, a table or a description', ['gradIntercept', 'tableValue', 'formulaFromTable', 'upDown'], 'y = mx + b: m is the gradient, b is the y-intercept.'],
+    ['6.2', 'I can solve an equation by rearranging it, also with brackets', ['oneStep', 'solveFromY', 'bracketOne'], 'Maintain the balance: do the same on both sides.'],
+    ['6.3', 'I can tell increasing, decreasing, horizontal and vertical lines apart and set up a formula for a line through two points', ['gradTwoPoints', 'lineTwoPoints', 'gradFromGraph', 'onLine'], 'gradient = rise over run'],
+    ['6.4', 'I can simplify expressions and solve equations with the unknown variable on both sides or with fractions', ['collect', 'bothSides', 'brackets', 'withFractions', 'lcmFractions', 'collectSolve'], 'Multiply both sides by the LCM to get rid of the fractions.'],
+    ['6.5', 'I can calculate when a formula has a certain result and when two formulas have the same result (the point of intersection)', ['intersect', 'checkSol', 'patternEq'], 'Two formulas have the same result: make them equal.']);
 }
   /* ---------- lessons (generated from the 2026-27 study guides) ---------- */
   const __has = (L, g) => (L[g[0]] || []).some(f => f.name === g[1]);
   const __LESSONS = ({
     "1HVT": [
-      {"id": "D1", "title": "Lesson · 6.1 A Linear formulas", "sub": "Thu 28 Jan · ex 1, 2, 6, 7, 8", "date": "2027-01-28", "gens": [["6.1", "gradIntercept"], ["6.1", "tableValue"], ["6.1", "formulaFromTable"]], "xg": [["6.1", "taxiStart"], ["6.1", "tableFar"]]},
-      {"id": "D2", "title": "Lesson · 6.1 B Linear formulas", "sub": "Fri 29 Jan · ex 9, 10, 11, 12", "date": "2027-01-29", "gens": [["6.1", "gradIntercept"], ["6.1", "tableValue"], ["6.1", "formulaFromTable"]], "xg": [["6.1", "taxiStart"], ["6.1", "tableFar"]]},
-      {"id": "D3", "title": "Lesson · 6.1 C Linear formulas", "sub": "Tue 2 Feb · ex 13, 14, 15, 16", "date": "2027-02-02", "gens": [["6.1", "gradIntercept"], ["6.1", "tableValue"], ["6.1", "formulaFromTable"]], "xg": [["6.1", "taxiStart"], ["6.1", "tableFar"]]},
-      {"id": "D4", "title": "Lesson · 6.1 D Linear formulas", "sub": "Wed 3 Feb · ex 17, 18, 20", "date": "2027-02-03", "gens": [["6.1", "tableValue"], ["6.1", "formulaFromTable"], ["6.1", "upDown"]], "xg": [["6.1", "taxiStart"], ["6.1", "tableFar"]]},
-      {"id": "D5", "title": "Lesson · 6.2 A The balance method", "sub": "Thu 4 Feb · ex 23, 24, 25, 26, 27", "date": "2027-02-04", "gens": [["6.2", "oneStep"], ["6.2", "solveFromY"], ["6.2", "bracketOne"]], "xg": [["6.2", "bracketsBoth"], ["6.2", "ageEq"]]},
-      {"id": "D6", "title": "Lesson · 6.2 B The balance method", "sub": "Fri 5 Feb · ex 28, 29, 30, 31, 32", "date": "2027-02-05", "gens": [["6.2", "oneStep"], ["6.2", "solveFromY"], ["6.2", "bracketOne"]], "xg": [["6.2", "bracketsBoth"], ["6.2", "ageEq"]]},
-      {"id": "D7", "title": "Lesson · 6.2 C The balance method", "sub": "Tue 9 Feb · ex 33, 34, 35", "date": "2027-02-09", "gens": [["6.2", "oneStep"], ["6.2", "solveFromY"], ["6.2", "bracketOne"]], "xg": [["6.2", "bracketsBoth"], ["6.2", "ageEq"]]},
-      {"id": "D8", "title": "Lesson · 6.3 A Gradient and formula of a line", "sub": "Wed 10 Feb · ex 41, 42, 43, 44, 46", "date": "2027-02-10", "gens": [["6.3", "gradTwoPoints"], ["6.3", "lineTwoPoints"], ["6.3", "gradFromGraph"]], "xg": [["6.3", "parallelThrough"], ["6.3", "threePoints"]]},
-      {"id": "D9", "title": "Lesson · 6.3 B Gradient and formula of a line", "sub": "Thu 11 Feb · ex 47, 48, 49", "date": "2027-02-11", "gens": [["6.3", "gradTwoPoints"], ["6.3", "lineTwoPoints"], ["6.3", "gradFromGraph"]], "xg": [["6.3", "parallelThrough"], ["6.3", "threePoints"]]},
-      {"id": "D10", "title": "Lesson · 6.3 C Gradient and formula of a line", "sub": "Fri 12 Feb · ex 50, 51, 52", "date": "2027-02-12", "gens": [["6.3", "lineTwoPoints"], ["6.3", "gradFromGraph"], ["6.3", "onLine"]], "xg": [["6.3", "parallelThrough"], ["6.3", "threePoints"]]},
-      {"id": "D11", "title": "Lesson · 6.4 A Simplifying and solving", "sub": "Tue 16 Feb · ex 58, 59, 60, 61, 62, 63", "date": "2027-02-16", "gens": [["6.4", "collect"], ["6.4", "bothSides"], ["6.4", "brackets"]], "xg": [["6.4", "fracBothSides"], ["6.4", "twoFractions"]]},
-      {"id": "D12", "title": "Lesson · 6.4 B Simplifying and solving", "sub": "Wed 17 Feb · ex 64, 65, 66, 67, 68", "date": "2027-02-17", "gens": [["6.4", "brackets"], ["6.4", "withFractions"], ["6.4", "lcmFractions"]], "xg": [["6.4", "fracBothSides"], ["6.4", "twoFractions"]]},
-      {"id": "D13", "title": "Lesson · 6.5 A Equations and graphs", "sub": "Thu 18 Feb · ex 75, 76, 77, 78", "date": "2027-02-18", "gens": [["6.5", "intersect"], ["6.5", "checkSol"], ["6.5", "patternEq"]], "xg": [["6.5", "costCompare"], ["6.5", "rectangleEq"], ["6.5", "candles"]]},
-      {"id": "D14", "title": "Lesson · 6.5 B Equations and graphs", "sub": "Fri 19 Feb · ex 79, 80, 81", "date": "2027-02-19", "gens": [["6.5", "intersect"], ["6.5", "checkSol"], ["6.5", "patternEq"]], "xg": [["6.5", "costCompare"], ["6.5", "rectangleEq"], ["6.5", "candles"]]},
+      {"id": "D1", "title": "Lesson · 6.1 A Linear formulas", "sub": "Thu 28 Jan · ex 1, 2, 6, 7, 8", "date": "2027-01-28", "gens": [["6.1", "gradIntercept"], ["6.1", "upDown"]], "xg": [["6.1", "taxiStart"], ["6.1", "tableFar"]]},
+      {"id": "D2", "title": "Lesson · 6.1 B Linear formulas", "sub": "Fri 29 Jan · ex 9, 10, 11, 12", "date": "2027-01-29", "gens": [["6.1", "tableValue"], ["6.1", "gradIntercept"], ["6.1", "upDown"]], "xg": [["6.1", "taxiStart"], ["6.1", "tableFar"]]},
+      {"id": "D3", "title": "Lesson · 6.1 C Linear formulas", "sub": "Tue 2 Feb · ex 13, 14, 15, 16", "date": "2027-02-02", "gens": [["6.3", "gradFromGraph"], ["6.1", "formulaFromTable"], ["6.1", "tableValue"]], "xg": [["6.1", "taxiStart"], ["6.1", "tableFar"]]},
+      {"id": "D4", "title": "Lesson · 6.1 D Linear formulas", "sub": "Wed 3 Feb · ex 17, 18, 20", "date": "2027-02-03", "gens": [["6.1", "formulaFromTable"], ["6.1", "tableValue"]], "xg": [["6.1", "taxiStart"], ["6.1", "tableFar"]]},
+      {"id": "D5", "title": "Lesson · 6.2 A Equations", "sub": "Thu 4 Feb · ex 23, 24, 25, 26, 27", "date": "2027-02-04", "gens": [["6.5", "checkSol"], ["6.2", "solveFromY"], ["6.2", "oneStep"]], "xg": [["6.2", "bracketsBoth"], ["6.2", "ageEq"]]},
+      {"id": "D6", "title": "Lesson · 6.2 B Equations", "sub": "Fri 5 Feb · ex 28, 29, 30, 31, 32", "date": "2027-02-05", "gens": [["6.2", "oneStep"], ["6.2", "solveFromY"]], "xg": [["6.2", "bracketsBoth"], ["6.2", "ageEq"]]},
+      {"id": "D7", "title": "Lesson · 6.2 C Equations", "sub": "Tue 9 Feb · ex 33, 34, 35", "date": "2027-02-09", "gens": [["6.2", "oneStep"], ["6.2", "bracketOne"]], "xg": [["6.2", "bracketsBoth"], ["6.2", "ageEq"]]},
+      {"id": "D8", "title": "Lesson · 6.3 A Lines", "sub": "Wed 10 Feb · ex 41, 42, 43, 44, 46", "date": "2027-02-10", "gens": [["6.1", "upDown"], ["6.1", "gradIntercept"], ["6.3", "gradFromGraph"]], "xg": [["6.3", "parallelThrough"], ["6.3", "threePoints"]]},
+      {"id": "D9", "title": "Lesson · 6.3 B Lines", "sub": "Thu 11 Feb · ex 47, 48, 49", "date": "2027-02-11", "gens": [["6.3", "gradTwoPoints"], ["6.3", "lineTwoPoints"]], "xg": [["6.3", "parallelThrough"], ["6.3", "threePoints"]]},
+      {"id": "D10", "title": "Lesson · 6.3 C Lines", "sub": "Fri 12 Feb · ex 50, 51, 52", "date": "2027-02-12", "gens": [["6.3", "gradFromGraph"], ["6.3", "lineTwoPoints"], ["6.3", "onLine"]], "xg": [["6.3", "parallelThrough"], ["6.3", "threePoints"]]},
+      {"id": "D11", "title": "Lesson · 6.4 A Solving equations", "sub": "Tue 16 Feb · ex 58, 59, 60, 61, 62, 63", "date": "2027-02-16", "gens": [["6.4", "collect"], ["6.4", "collectSolve"], ["6.4", "bothSides"]], "xg": [["6.4", "fracBothSides"], ["6.4", "twoFractions"]]},
+      {"id": "D12", "title": "Lesson · 6.4 B Solving equations", "sub": "Wed 17 Feb · ex 64, 65, 66, 67, 68", "date": "2027-02-17", "gens": [["6.4", "bothSides"], ["6.4", "withFractions"], ["6.4", "lcmFractions"]], "xg": [["6.4", "fracBothSides"], ["6.4", "twoFractions"]]},
+      {"id": "D13", "title": "Lesson · 6.5 A Applying equations", "sub": "Thu 18 Feb · ex 75, 76, 77, 78", "date": "2027-02-18", "gens": [["6.2", "solveFromY"], ["6.5", "intersect"], ["6.5", "patternEq"]], "xg": [["6.5", "costCompare"], ["6.5", "rectangleEq"], ["6.5", "candles"]]},
+      {"id": "D14", "title": "Lesson · 6.5 B Applying equations", "sub": "Fri 19 Feb · ex 79, 80, 81", "date": "2027-02-19", "gens": [["6.5", "intersect"], ["6.2", "solveFromY"], ["6.5", "checkSol"]], "xg": [["6.5", "costCompare"], ["6.5", "rectangleEq"], ["6.5", "candles"]]},
       {"id": "D15", "title": "Test prep · chapter 6", "sub": "Tue 2 Mar", "date": "2027-03-02", "gens": [["6.1", "gradIntercept"], ["6.1", "tableValue"], ["6.1", "formulaFromTable"], ["6.1", "upDown"], ["6.2", "oneStep"], ["6.2", "solveFromY"], ["6.2", "bracketOne"], ["6.3", "gradTwoPoints"], ["6.3", "lineTwoPoints"], ["6.3", "gradFromGraph"], ["6.3", "onLine"], ["6.4", "collect"], ["6.4", "bothSides"], ["6.4", "brackets"], ["6.4", "withFractions"], ["6.4", "lcmFractions"], ["6.4", "collectSolve"], ["6.5", "intersect"], ["6.5", "checkSol"], ["6.5", "patternEq"]], "xg": [["6.1", "taxiStart"], ["6.1", "tableFar"], ["6.2", "bracketsBoth"], ["6.2", "ageEq"], ["6.3", "parallelThrough"], ["6.3", "threePoints"], ["6.4", "fracBothSides"], ["6.4", "twoFractions"], ["6.5", "costCompare"], ["6.5", "rectangleEq"], ["6.5", "candles"]], "rev": true}
     ],
     "2HT": [
