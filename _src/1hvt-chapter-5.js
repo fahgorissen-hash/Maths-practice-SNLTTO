@@ -130,7 +130,7 @@ XG['5.3'] = [
     while (Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1])) < 4 || ![A, B, C].some(q => (q[0] === x0 || q[0] === x1) && (q[1] === y0 || q[1] === y1)));
     const box = (x1 - x0) * (y1 - y0), area = Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1])) / 2;
     const tri = [[A, B], [B, C], [C, A]].map(e => [Math.abs(e[0][0] - e[1][0]), Math.abs(e[0][1] - e[1][1])]).filter(t => t[0] && t[1]), cut = rd(tri.reduce((s_, t) => s_ + t[0] * t[1] / 2, 0));
-    if (cut !== box - area) return XG['5.3'][0](l);
+    if (cut !== box - area || (l === 0 && tri.length !== 2) || (l >= 2 && tri.length !== 3)) return boxMethod(l);   // Mild: one side on a grid line; Spicy: no side on a grid line
     const fig = '<div style="max-width:260px">' + NX.gridSVG({ xmin: 0, xmax: 8, ymin: 0, ymax: 7, u: 26, noAxes: true, polys: [{ pts: [A, B, C], fill: 'rgba(27,95,168,.15)', stroke: '#1b5fa8' }] }) + '</div>';
     return nu(p('The vertices of the triangle are on grid points. Each square is 1 by 1. Calculate the area with the box method.') + fig, area, 'Draw a rectangle (box) around the triangle. Subtract the right-angled triangles around it.', 'box: ' + (x1 - x0) + ' × ' + (y1 - y0) + ' = ' + box + '<br>right-angled triangles around it: ' + tri.map(t => '½ × ' + t[0] + ' × ' + t[1] + ' = ' + rd(t[0] * t[1] / 2)).join(', ') + '<br>together: ' + cut + '<br>area = ' + box + ' − ' + cut + ' = ' + area, { needStep: true });
   }
@@ -269,36 +269,37 @@ XG['5.5'].push(function waterHeight(l) {
   return nu(p('An aquarium is ' + a + ' cm long, ' + b + ' cm wide and ' + H + ' cm high. You pour in ' + sp(V) + ' litres of water. How high is the water in the aquarium (in cm)?'), hh, '1 litre = 1 dm³ = 1000 cm³. Volume = length · width · height of the water.', sp(V) + ' litres = ' + sp(V * 1000) + ' cm³<br>' + a + ' · ' + b + ' = ' + a * b + ' cm²<br>' + sp(V * 1000) + ' : ' + a * b + ' = ' + hh + ' cm', { needStep: true });
 });
 
+{ const i = XG['5.3'].findIndex(f => f.name === 'boxMethod'); if (i >= 0) G['5.3'].push(XG['5.3'].splice(i, 1)[0]); }   // the box method is regular practice in the book (5.3 ex. 52-55)
 const SECTIONS = [
-  { id: '5.1', title: '5.1 Length, time and speed', sub: 'Metric units, converting time, km/h and m/s' },
-  { id: '5.2', title: '5.2 Perimeter and area', sub: 'Rectangles, area units, are and hectare' },
-  { id: '5.3', title: '5.3 Area of a triangle', sub: '½ × base × height' },
-  { id: '5.4', title: '5.4 Circles', sub: 'Circumference and area, with π' },
-  { id: '5.5', title: '5.5 Volume', sub: 'Cube, cuboid, volume units, litres, mass' }
+  { id: '5.1', title: '5.1 Length, time and speed', sub: 'Length, converting units of length, time, speed' },
+  { id: '5.2', title: '5.2 Perimeter and area', sub: 'Perimeter, area, converting units of area' },
+  { id: '5.3', title: '5.3 Area of a triangle', sub: 'Area of a triangle, the box method' },
+  { id: '5.4', title: '5.4 Circumference and area of a circle', sub: 'Circumference, area of a circle' },
+  { id: '5.5', title: '5.5 Volume', sub: 'Volume, converting units of volume, litres, weight' }
 ];
 const GOALS = [
-  ['5.1', 'I can convert units of length and time', ['lengthUnit', 'prefix', 'timeConvert'], 'mm – cm – dm – m – dam – hm – km: × 10 each step.'],
-  ['5.1', 'I can calculate with speed', ['speedConvert', 'avgSpeed'], 'km/h : 3.6 = m/s'],
-  ['5.2', 'I can calculate perimeter and area and convert area units', ['perimeterRect', 'areaRect', 'areaUnit', 'areHectare', 'mixedPerimeter'], 'Area units: × 100 each step.'],
-  ['5.3', 'I can calculate the area of a triangle', ['triArea', 'rightTriArea', 'whichHeight', 'heightFromArea'], 'area = ½ × base × height'],
-  ['5.4', 'I can calculate the circumference and area of a circle', ['circumference', 'circleArea', 'exactPi', 'radiusBack'], 'C = π × d, A = π × r²'],
-  ['5.5', 'I can calculate volume and convert volume units', ['cubeVolume', 'cuboidVolume', 'surfaceArea', 'volumeUnit', 'litres', 'massUnit'], '1 dm³ = 1 L; volume units: × 1000 each step.']
+  ['5.1', 'I can convert units of length and units of time', ['lengthUnit', 'prefix', 'timeConvert'], 'mm – cm – dm – m – dam – hm – km: × 10 each step.'],
+  ['5.1', 'I know the formula for calculating speed and I can calculate an average speed', ['speedConvert', 'avgSpeed'], 'speed = distance : time; km/h : 3.6 = m/s'],
+  ['5.2', 'I can calculate the perimeter and the area of shapes and I can convert units of area', ['perimeterRect', 'areaRect', 'areaUnit', 'areHectare', 'mixedPerimeter'], 'Units of area: × 100 each step.'],
+  ['5.3', 'I can find the base and height of a triangle and calculate its area, also with the box method', ['triArea', 'rightTriArea', 'whichHeight', 'heightFromArea', 'boxMethod'], 'area of a triangle = ½ × base × height'],
+  ['5.4', 'I can calculate the circumference and area of a circle when its radius or diameter is given, and the other way round', ['circumference', 'circleArea', 'exactPi', 'radiusBack'], 'circumference = π × diameter, area = π × radius²'],
+  ['5.5', 'I can calculate the volume of a cube and a cuboid and convert units of volume and weight', ['cubeVolume', 'cuboidVolume', 'surfaceArea', 'volumeUnit', 'litres', 'massUnit'], '1 dm³ = 1 L; units of volume: × 1000 each step.']
 ];
   /* ---------- lessons (generated from the 2026-27 study guides) ---------- */
   const __has = (L, g) => (L[g[0]] || []).some(f => f.name === g[1]);
   const __LESSONS = ({
     "1HVT": [
-      {"id": "D1", "title": "Lesson · 5.1 A Length, time and speed", "sub": "Thu 4 Mar · ex 1, 2, 5, 6, 7, 8", "date": "2027-03-04", "gens": [["5.1", "lengthUnit"], ["5.1", "prefix"], ["5.1", "timeConvert"]], "xg": [["5.1", "runnerSpeed"], ["5.1", "trainTimes"]]},
-      {"id": "D2", "title": "Lesson · 5.1 B Length, time and speed", "sub": "Fri 5 Mar · ex 9, 10, 11, 14, 15, 16", "date": "2027-03-05", "gens": [["5.1", "lengthUnit"], ["5.1", "prefix"], ["5.1", "timeConvert"]], "xg": [["5.1", "runnerSpeed"], ["5.1", "trainTimes"]]},
-      {"id": "D3", "title": "Lesson · 5.1 C Length, time and speed", "sub": "Tue 9 Mar · ex 18, 20, 21, 22", "date": "2027-03-09", "gens": [["5.1", "timeConvert"], ["5.1", "speedConvert"], ["5.1", "avgSpeed"]], "xg": [["5.1", "runnerSpeed"], ["5.1", "trainTimes"]]},
+      {"id": "D1", "title": "Lesson · 5.1 A Length, time and speed", "sub": "Thu 4 Mar · ex 1, 2, 5, 6, 7, 8", "date": "2027-03-04", "gens": [["5.1", "lengthUnit"], ["5.1", "prefix"]], "xg": [["5.1", "runnerSpeed"], ["5.1", "trainTimes"]]},
+      {"id": "D2", "title": "Lesson · 5.1 B Length, time and speed", "sub": "Fri 5 Mar · ex 9, 10, 11, 14, 15, 16", "date": "2027-03-05", "gens": [["5.1", "lengthUnit"], ["5.2", "mixedPerimeter"], ["5.1", "timeConvert"]], "xg": [["5.1", "runnerSpeed"], ["5.1", "trainTimes"]]},
+      {"id": "D3", "title": "Lesson · 5.1 C Length, time and speed", "sub": "Tue 9 Mar · ex 18, 20, 21, 22", "date": "2027-03-09", "gens": [["5.1", "avgSpeed"], ["5.1", "speedConvert"], ["5.1", "timeConvert"]], "xg": [["5.1", "runnerSpeed"], ["5.1", "trainTimes"]]},
       {"id": "D4", "title": "Lesson · 5.2 A Perimeter and area", "sub": "Thu 11 Mar · ex 27, 28, 30, 32, 33", "date": "2027-03-11", "gens": [["5.2", "perimeterRect"], ["5.2", "areaRect"], ["5.2", "areaUnit"]], "xg": [["5.2", "tilesFloor"], ["5.2", "paintWall"]]},
       {"id": "D5", "title": "Lesson · 5.2 B Perimeter and area", "sub": "Fri 12 Mar · ex 34, 36, 38, 40", "date": "2027-03-12", "gens": [["5.2", "areaRect"], ["5.2", "areaUnit"], ["5.2", "areHectare"]], "xg": [["5.2", "tilesFloor"], ["5.2", "paintWall"]]},
       {"id": "D6", "title": "Lesson · 5.3 A Area of a triangle", "sub": "Tue 16 Mar · ex 46, 47, 48, 49, 50", "date": "2027-03-16", "gens": [["5.3", "triArea"], ["5.3", "rightTriArea"], ["5.3", "whichHeight"]], "xg": [["5.3", "boxMethod"], ["5.3", "baseTimesHeight"]]},
-      {"id": "D7", "title": "Lesson · 5.3 B Area of a triangle", "sub": "Tue 30 Mar · ex 52, 53, 54, 55, 56", "date": "2027-03-30", "gens": [["5.3", "triArea"], ["5.3", "rightTriArea"], ["5.3", "whichHeight"]], "xg": [["5.3", "boxMethod"], ["5.3", "baseTimesHeight"]]},
-      {"id": "D8", "title": "Lesson · 5.4 Circles", "sub": "Wed 31 Mar · ex 61, 62, 63, 66, 67, 68", "date": "2027-03-31", "gens": [["5.4", "circumference"], ["5.4", "circleArea"], ["5.4", "exactPi"]], "xg": [["5.4", "semicircle"], ["5.4", "ringArea"], ["5.4", "compositeArea"]]},
-      {"id": "D9", "title": "Lesson · 5.4 Circles + 5.5 Volume", "sub": "Thu 1 Apr · ex 69, 70, 72, 75, 76", "date": "2027-04-01", "gens": [["5.4", "circleArea"], ["5.4", "exactPi"], ["5.4", "radiusBack"], ["5.5", "cubeVolume"], ["5.5", "cuboidVolume"], ["5.5", "surfaceArea"], ["5.5", "volumeUnit"], ["5.5", "litres"], ["5.5", "massUnit"]], "xg": [["5.4", "semicircle"], ["5.4", "ringArea"], ["5.4", "compositeArea"], ["5.5", "fillTime"], ["5.5", "waterHeight"]]},
-      {"id": "D10", "title": "Lesson · 5.5 Volume", "sub": "Fri 2 Apr · ex 77, 79, 80, 81, 82, 83", "date": "2027-04-02", "gens": [["5.5", "cuboidVolume"], ["5.5", "surfaceArea"], ["5.5", "volumeUnit"], ["5.5", "litres"], ["5.5", "massUnit"]], "xg": [["5.5", "fillTime"], ["5.5", "waterHeight"]]},
-      {"id": "D11", "title": "Test prep · chapter 5", "sub": "Tue 6 Apr · ex 86, 87, 88", "date": "2027-04-06", "gens": [["5.1", "lengthUnit"], ["5.1", "prefix"], ["5.1", "timeConvert"], ["5.1", "speedConvert"], ["5.1", "avgSpeed"], ["5.2", "perimeterRect"], ["5.2", "areaRect"], ["5.2", "areaUnit"], ["5.2", "areHectare"], ["5.2", "mixedPerimeter"], ["5.3", "triArea"], ["5.3", "rightTriArea"], ["5.3", "whichHeight"], ["5.3", "heightFromArea"], ["5.4", "circumference"], ["5.4", "circleArea"], ["5.4", "exactPi"], ["5.4", "radiusBack"], ["5.5", "cubeVolume"], ["5.5", "cuboidVolume"], ["5.5", "surfaceArea"], ["5.5", "volumeUnit"], ["5.5", "litres"], ["5.5", "massUnit"]], "xg": [["5.1", "runnerSpeed"], ["5.1", "trainTimes"], ["5.2", "tilesFloor"], ["5.2", "paintWall"], ["5.3", "boxMethod"], ["5.3", "baseTimesHeight"], ["5.4", "semicircle"], ["5.4", "ringArea"], ["5.4", "compositeArea"], ["5.5", "fillTime"], ["5.5", "waterHeight"]], "rev": true}
+      {"id": "D7", "title": "Lesson · 5.3 B Area of a triangle", "sub": "Tue 30 Mar · ex 52, 53, 54, 55, 56", "date": "2027-03-30", "gens": [["5.3", "boxMethod"], ["5.3", "triArea"], ["5.3", "heightFromArea"]], "xg": [["5.3", "boxMethod"], ["5.3", "baseTimesHeight"]]},
+      {"id": "D8", "title": "Lesson · 5.4 Circumference and area of a circle", "sub": "Wed 31 Mar · ex 61, 62, 63, 66, 67, 68", "date": "2027-03-31", "gens": [["5.4", "circumference"], ["5.4", "exactPi"], ["5.4", "circleArea"], ["5.4", "radiusBack"]], "xg": [["5.4", "semicircle"], ["5.4", "ringArea"], ["5.4", "compositeArea"]]},
+      {"id": "D9", "title": "Lesson · 5.4 Area of a circle + 5.5 Volume", "sub": "Thu 1 Apr · ex 69, 70, 72, 75, 76", "date": "2027-04-01", "gens": [["5.4", "circleArea"], ["5.4", "radiusBack"], ["5.5", "cubeVolume"], ["5.5", "cuboidVolume"]], "xg": [["5.4", "semicircle"], ["5.4", "ringArea"], ["5.4", "compositeArea"], ["5.5", "fillTime"], ["5.5", "waterHeight"]]},
+      {"id": "D10", "title": "Lesson · 5.5 Volume", "sub": "Fri 2 Apr · ex 77, 79, 80, 81, 82, 83", "date": "2027-04-02", "gens": [["5.5", "cuboidVolume"], ["5.5", "surfaceArea"], ["5.5", "volumeUnit"], ["5.5", "litres"]], "xg": [["5.5", "fillTime"], ["5.5", "waterHeight"]]},
+      {"id": "D11", "title": "Test prep · chapter 5", "sub": "Tue 6 Apr · ex 86, 87, 88", "date": "2027-04-06", "gens": [["5.1", "lengthUnit"], ["5.1", "prefix"], ["5.1", "timeConvert"], ["5.1", "speedConvert"], ["5.1", "avgSpeed"], ["5.2", "perimeterRect"], ["5.2", "areaRect"], ["5.2", "areaUnit"], ["5.2", "areHectare"], ["5.2", "mixedPerimeter"], ["5.3", "triArea"], ["5.3", "rightTriArea"], ["5.3", "whichHeight"], ["5.3", "heightFromArea"], ["5.3", "boxMethod"], ["5.4", "circumference"], ["5.4", "circleArea"], ["5.4", "exactPi"], ["5.4", "radiusBack"], ["5.5", "cubeVolume"], ["5.5", "cuboidVolume"], ["5.5", "surfaceArea"], ["5.5", "volumeUnit"], ["5.5", "litres"], ["5.5", "massUnit"]], "xg": [["5.1", "runnerSpeed"], ["5.1", "trainTimes"], ["5.2", "tilesFloor"], ["5.2", "paintWall"], ["5.3", "boxMethod"], ["5.3", "baseTimesHeight"], ["5.4", "semicircle"], ["5.4", "ringArea"], ["5.4", "compositeArea"], ["5.5", "fillTime"], ["5.5", "waterHeight"]], "rev": true}
     ]
   }[P.cls] || []).map(o => Object.assign({}, o, { gens: o.gens.filter(g => __has(G, g)), xg: [...new Set(o.gens.map(g => g[0]))].reduce((a, s) => a.concat((XG[s] || []).map(f => [s, f.name])), []) })).filter(o => o.gens.length);
   /* ---------- end lessons ---------- */
