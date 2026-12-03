@@ -84,7 +84,7 @@ svg.fig{max-width:430px;width:100%;height:auto;display:block;margin:6px 0 10px}
 @media print{body.printing header,body.printing nav,body.printing .noprint,body.printing .goals{display:none!important}body.printing .wrap{display:block;margin:0;padding:0}body.printing main{border:0;padding:0}body{background:#fff}}
 .autoc{display:block;margin:.6rem 0 0;font-size:.9rem;color:var(--mut,#556)}.autoc input{margin-right:.4rem}
 .stp .stl{font-size:1.15rem;margin:.35rem 0;color:var(--ink,inherit)}.stp .eq{margin-left:.15rem;font-weight:700}
-.stp .stl{display:flex;gap:.6rem;align-items:flex-start}.ci{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid #22a050;color:#22a050;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1;margin-top:.1rem}.ci.open{color:transparent}.ci.full{background:#22a050;color:#fff}.fnote{font-size:.85rem;color:#16803c;margin-top:.1rem}.stepnote{margin:.5rem 0;padding:.45rem .7rem;border-left:4px solid #b7791f;background:#fff7e6;border-radius:6px;font-size:.92rem;color:#5a3d00}@media (prefers-color-scheme:dark){.stepnote{background:#3a2d12;color:#f3d9a4}}
+.stp .stl{display:flex;gap:.6rem;align-items:flex-start}.ci{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid #22a050;color:#22a050;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1;margin-top:.1rem}.ci.open{color:transparent}.ci.full{background:#22a050;color:#fff}.fnote{font-size:.85rem;color:#16803c;margin-top:.1rem}.bookref{margin:.35rem 0 0;font-size:.82rem;color:#5b6b7a}@media (prefers-color-scheme:dark){.bookref{color:#a9b6c2}}.stepnote{margin:.5rem 0;padding:.45rem .7rem;border-left:4px solid #b7791f;background:#fff7e6;border-radius:6px;font-size:.92rem;color:#5a3d00}@media (prefers-color-scheme:dark){.stepnote{background:#3a2d12;color:#f3d9a4}}
 </style>
 </head>
 <body>
@@ -441,6 +441,7 @@ function answerText(q) {
 function engine(def) {
   const { SECTIONS, LESSONS, G, XG } = def;
   const fnOf = (list, sec, name) => (list[sec] || []).find(x => x.name === name);
+  const BOOK = def.BOOK || (typeof window !== 'undefined' && window.__BOOK) || {};   // generator name -> matching book exercises, e.g. '4.1 ex. 10, 11' (Frank, 2026-12-03)
   function makeOne(key, lvl) {
     const mixq = lvl === 'mix'; if (mixq) lvl = pick([0, 1, 1, 2, 2, 3, 3]);
     const lesson = LESSONS.find(x => x.id === key);
@@ -451,7 +452,7 @@ function engine(def) {
     const easy = new Set(((def.TEST || {}).skip) || []), hard = gens.filter(g => !easy.has(g[0]));   // extra spicy never serves the trivial items that test prep skips (Frank, 2026-10-30)
     if (lvl === 3 && xgs.length && (Math.random() < 0.7 || !hard.length)) { e = pick(xgs); q = e[1](2); }
     else { e = pick(lvl === 3 && hard.length ? hard : gens); q = e[1](Math.min(lvl, 2)); }
-    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; return numOrder(q);
+    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; if (BOOK[q.gen]) q.book = BOOK[q.gen]; return numOrder(q);
   }
   function numOrder(q) {   // number options (2, 3, 1 or 120°, 60°) are shown from small to large
     if (!q || q.type !== 'choice' || !Array.isArray(q.opts) || q.opts.length < 2) return q;
@@ -541,6 +542,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U; else ro
 
 </script>
 <script>
+window.__BOOK = {"angleToCount": "4.4 ex. 74c", "axisChoice": "4.5 ex. 84a, 87", "backToWhole": "4.3 ex. 62", "barGrowth": "4.4 ex. 77", "barRead": "4.4 ex. 69, 77", "connectPoints": "4.5 ex. 86, 88", "discount": "4.3 ex. 57, 60", "doubleDiscount": "4.3 ex. 64", "findScale": "4.2 ex. 38, 41", "fracToPercent": "4.3 ex. 50, 51, 54", "listMean": "4.1 ex. 8, 9", "maxRise": "4.5 ex. 82", "meanFixError": "4.1 ex. 21", "meanFromGraph": "4.4 ex. 72c", "missingValue": "4.1 ex. 20", "monthsAbove": "4.5 ex. 82", "neededMark": "4.1 ex. 20", "partWhole": "4.2 ex. 29, 30, 39", "percentAngle": "4.4 ex. 73", "percentOf": "4.3 ex. 55, 56", "percentToRatio": "4.3 ex. 46, 48", "pieAngle": "4.4 ex. 73, 75c", "pieMissing": "4.4 ex. 75, 78", "ratioAdd": "4.2 ex. 30", "readLine": "4.4 ex. 71, 72", "riseFall": "4.5 ex. 82, 83", "roundBounds": "4.1 ex. 18", "roundContext": "4.1 ex. 15, 16, 17, 19", "roundNumber": "4.1 ex. 12, 13", "scaleMap": "4.2 ex. 35, 36, 37", "share": "4.2 ex. 30, 40", "simplifyRatio": "4.2 ex. 25, 28", "tableMean": "4.1 ex. 6, 7, 10, 11", "totalFreq": "4.1 ex. 6, 7, 14a", "vat": "4.3 ex. 58", "weightedMean": "4.1 ex. 14b, 22", "whatPercent": "4.3 ex. 52, 59, 61", "whichDiagram": "4.4 ex. 70, 78", "whichSweeter": "4.2 ex. 31", "zigzag": "4.5 ex. 84b, 85"};
 /* 1HVT Chapter 4: processing data.  */
 const __def = (function (NX, P) {
 const { ri, pick, shuffle, gcd } = NX;
@@ -576,34 +578,34 @@ function lineGraph(vals, step, unit) {
 }
 const roundTo = (x, d) => d >= 0 ? rd(x, d) : Math.round(x / Math.pow(10, -d)) * Math.pow(10, -d);
 
-/* ======================= 4.1 Frequency tables and the mean ======================= */
+/* ======================= 4.1 Frequency tables and the average ======================= */
 G['4.1'] = [
   function tableMean(l) {
     const xs = l === 0 ? [4, 5, 6, 7, 8, 9, 10] : (() => { const a = ri(18, 26); return [a, a + 1, a + 2, a + 3, a + 4, a + 5]; })();
     let fs, tot, N; do { fs = xs.map(() => ri(0, 6)); N = sum(fs); tot = sum(xs.map((x, i) => x * fs[i])); } while (N < 8 || (l === 0 && tot % N !== 0));
     const m = rd(tot / N, 1), exact = rd(tot / N) === m;
-    return nu(p('The table shows the ' + (l === 0 ? 'marks of a test' : 'number of students per class') + '. Calculate the mean. <small>(Round to 1 decimal.)</small>') + tbl(l === 0 ? 'mark' : 'students', 'frequency', xs, fs), m, 'Multiply every value by its frequency and add. Then divide by the total frequency.', p('total = ' + xs.map((x, i) => fs[i] ? fs[i] + ' · ' + x : null).filter(Boolean).join(' + ') + ' = ' + tot) + p('total frequency = ' + fs.join(' + ') + ' = ' + N) + p('mean = ' + tot + ' : ' + N + (exact ? ' = ' : ' ≈ ') + m), { tol: .051, needStep: true });
+    return nu(p('The table shows the ' + (l === 0 ? 'marks of a test' : 'number of students per class') + '. Calculate the average. <small>(Round to 1 decimal.)</small>') + tbl(l === 0 ? 'mark' : 'students', 'frequency', xs, fs), m, 'Multiply every value by its frequency and add. Then divide by the total frequency.', p('total = ' + xs.map((x, i) => fs[i] ? fs[i] + ' · ' + x : null).filter(Boolean).join(' + ') + ' = ' + tot) + p('total frequency = ' + fs.join(' + ') + ' = ' + N) + p('average = ' + tot + ' : ' + N + (exact ? ' = ' : ' ≈ ') + m), { tol: .051, needStep: true });
   },
   function listMean(l) {
     const n = ri(4, 7), dec = l > 0, xs = Array.from({ length: n }, () => dec ? rd(ri(120, 140) / 10, 1) : ri(2, 30)), tot = rd(sum(xs)), m = rd(tot / n, 2);
-    return nu(p('Calculate the mean of these numbers: ' + xs.join('; ') + '. <small>(Round to 2 decimals if needed.)</small>'), m, 'Add all numbers. Divide by how many numbers there are.', '(' + xs.join(' + ') + ') : ' + n + ' = ' + tot + ' : ' + n + (rd(tot / n) === m ? ' = ' : ' ≈ ') + m, { tol: .0051, needStep: true });
+    return nu(p('Calculate the average of these numbers: ' + xs.join('; ') + '. <small>(Round to 2 decimals if needed.)</small>'), m, 'Add all numbers. Divide by how many numbers there are.', '(' + xs.join(' + ') + ') : ' + n + ' = ' + tot + ' : ' + n + (rd(tot / n) === m ? ' = ' : ' ≈ ') + m, { tol: .0051, needStep: true });
   },
   function totalFreq(l) {
-    const xs = [1, 2, 3, 4, 5], fs = xs.map(() => ri(1, 9)), ask = l === 0 ? 'n' : l === 1 ? pick(['n', 'max', 'atleast']) : pick(['max', 'mean', 'mean']);
+    const xs = [1, 2, 3, 4, 5], fs = xs.map(() => ri(1, 9)), ask = l === 0 ? 'n' : l === 1 ? pick(['n', 'max', 'atleast']) : pick(['max', 'average', 'average']);
     const t = tbl('goals', 'matches', xs, fs);
     if (ask === 'n') return nu(p('A football team kept a frequency table of the number of goals in a match. How many matches did they play?') + t, sum(fs), 'Add all the frequencies.', fs.join(' + ') + ' = ' + sum(fs));
     if (ask === 'max') { const tot = sum(xs.map((x, i) => x * fs[i])); return nu(p('How many goals did the team score in total?') + t, tot, 'Multiply every number of goals by its frequency and add.', xs.map((x, i) => fs[i] + ' · ' + x).join(' + ') + ' = ' + tot, { needStep: true }); }
-    if (ask === 'mean') { const tot = sum(xs.map((x, i) => x * fs[i])), N = sum(fs), m = rd(tot / N, 1); return nu(p('A football team kept a frequency table of the number of goals in a match. Calculate the <b>mean</b> number of goals per match. <small>(Round to 1 decimal.)</small>') + t, m, 'First calculate the total number of goals and the number of matches.', 'goals: ' + xs.map((x, i) => fs[i] + ' · ' + x).join(' + ') + ' = ' + tot + '<br>matches: ' + fs.join(' + ') + ' = ' + N + '<br>mean = ' + tot + ' : ' + N + (rd(tot / N) === m ? ' = ' : ' ≈ ') + m, { needStep: true, tol: .051 }); }
+    if (ask === 'average') { const tot = sum(xs.map((x, i) => x * fs[i])), N = sum(fs), m = rd(tot / N, 1); return nu(p('A football team kept a frequency table of the number of goals in a match. Calculate the <b>average</b> number of goals per match. <small>(Round to 1 decimal.)</small>') + t, m, 'First calculate the total number of goals and the number of matches.', 'goals: ' + xs.map((x, i) => fs[i] + ' · ' + x).join(' + ') + ' = ' + tot + '<br>matches: ' + fs.join(' + ') + ' = ' + N + '<br>average = ' + tot + ' : ' + N + (rd(tot / N) === m ? ' = ' : ' ≈ ') + m, { needStep: true, tol: .051 }); }
     const k = ri(3, 4), c = sum(fs.slice(k - 1)); return nu(p('In how many matches did the team score at least ' + k + ' goals?') + t, c, 'At least ' + k + ' means ' + k + ' or more.', fs.slice(k - 1).join(' + ') + ' = ' + c);
   },
   function missingValue(l) {
     const n = ri(4, 6), m = ri(5, 15), xs = Array.from({ length: n - 1 }, () => ri(m - 4, m + 4)), last = n * m - sum(xs);
     if (last < 0) return missingValue(l);
-    if (l >= 2) {   // spicy: one number is added and the mean changes
+    if (l >= 2) {   // spicy: one number is added and the average changes
       const m2 = m + pick([-2, -1, 1, 2, 3]), x = (n + 1) * m2 - n * m; if (x < 0) return missingValue(l);
-      return nu(p('The mean of ' + n + ' test scores is ' + m + '. One more score is added. Now the mean of the ' + (n + 1) + ' scores is ' + m2 + '. Which score was added?'), x, 'Calculate the total of the ' + n + ' scores and the total of the ' + (n + 1) + ' scores.', 'total before = ' + n + ' · ' + m + ' = ' + n * m + '<br>total after = ' + (n + 1) + ' · ' + m2 + ' = ' + (n + 1) * m2 + '<br>added score = ' + (n + 1) * m2 + ' − ' + n * m + ' = ' + x, { needStep: true });
+      return nu(p('The average of ' + n + ' test scores is ' + m + '. One more score is added. Now the average of the ' + (n + 1) + ' scores is ' + m2 + '. Which score was added?'), x, 'Calculate the total of the ' + n + ' scores and the total of the ' + (n + 1) + ' scores.', 'total before = ' + n + ' · ' + m + ' = ' + n * m + '<br>total after = ' + (n + 1) + ' · ' + m2 + ' = ' + (n + 1) * m2 + '<br>added score = ' + (n + 1) * m2 + ' − ' + n * m + ' = ' + x, { needStep: true });
     }
-    return nu(p('The mean of ' + n + ' numbers is ' + m + '. Four' .replace('Four', n - 1 === 4 ? 'Four' : String(n - 1)) + ' of the numbers are ' + xs.join(', ') + '. What is the last number?'), last, 'The total of all ' + n + ' numbers is ' + n + ' · ' + m + '.', 'total = ' + n + ' · ' + m + ' = ' + n * m + '<br>' + n * m + ' − (' + xs.join(' + ') + ') = ' + n * m + ' − ' + sum(xs) + ' = ' + last, { needStep: true });
+    return nu(p('The average of ' + n + ' numbers is ' + m + '. Four' .replace('Four', n - 1 === 4 ? 'Four' : String(n - 1)) + ' of the numbers are ' + xs.join(', ') + '. What is the last number?'), last, 'The total of all ' + n + ' numbers is ' + n + ' · ' + m + '.', 'total = ' + n + ' · ' + m + ' = ' + n * m + '<br>' + n * m + ' − (' + xs.join(' + ') + ') = ' + n * m + ' − ' + sum(xs) + ' = ' + last, { needStep: true });
   }
 ];
 XG['4.1'] = [];
@@ -637,20 +639,20 @@ G['4.2'] = [
     return nu(p('After rounding to hundreds, a newspaper says ' + sp(r) + ' visitors came. What is the ' + (ask ? 'smallest' : 'largest') + ' possible real number of visitors?'), ask ? lo : hi, 'Which whole numbers round to ' + sp(r) + '?', 'All numbers from ' + sp(lo) + ' to ' + sp(hi) + ' round to ' + sp(r) + '. The ' + (ask ? 'smallest is ' + sp(lo) : 'largest is ' + sp(hi)) + '.');
   },
   function weightedMean(l) {
-    if (l >= 2) {   // spicy: the mean of two groups together
+    if (l >= 2) {   // spicy: the average of two groups together
       const n1 = ri(8, 20), n2 = ri(8, 20), m1 = rd(ri(40, 90) / 10, 1), m2 = rd(ri(40, 90) / 10, 1), t1 = rd(n1 * m1, 1), t2 = rd(n2 * m2, 1), m = rd((t1 + t2) / (n1 + n2), 1);
       if (m1 === m2) return weightedMean(l);
-      return nu(p('Class A has ' + n1 + ' students. Their mean mark is ' + m1 + '. Class B has ' + n2 + ' students. Their mean mark is ' + m2 + '. Calculate the mean mark of all ' + (n1 + n2) + ' students together. <small>(Round to 1 decimal.)</small>'), m, 'You cannot just take the mean of ' + m1 + ' and ' + m2 + '. First calculate the total of all marks in each class.', p('class A: ' + n1 + ' · ' + m1 + ' = ' + t1) + p('class B: ' + n2 + ' · ' + m2 + ' = ' + t2) + p('mean = (' + t1 + ' + ' + t2 + ') : ' + (n1 + n2) + ' = ' + rd(t1 + t2, 1) + ' : ' + (n1 + n2) + (rd((t1 + t2) / (n1 + n2)) === m ? ' = ' : ' ≈ ') + m), { tol: .051, needStep: true });
+      return nu(p('Class A has ' + n1 + ' students. Their average mark is ' + m1 + '. Class B has ' + n2 + ' students. Their average mark is ' + m2 + '. Calculate the average mark of all ' + (n1 + n2) + ' students together. <small>(Round to 1 decimal.)</small>'), m, 'You cannot just take the average of ' + m1 + ' and ' + m2 + '. First calculate the total of all marks in each class.', p('class A: ' + n1 + ' · ' + m1 + ' = ' + t1) + p('class B: ' + n2 + ' · ' + m2 + ' = ' + t2) + p('average = (' + t1 + ' + ' + t2 + ') : ' + (n1 + n2) + ' = ' + rd(t1 + t2, 1) + ' : ' + (n1 + n2) + (rd((t1 + t2) / (n1 + n2)) === m ? ' = ' : ' ≈ ') + m), { tol: .051, needStep: true });
     }
     const v = [ri(1, 4), ri(5, 9), ri(10, 14)], f = v.map(() => ri(2, 15)), tot = sum(v.map((x, i) => x * f[i])), N = sum(f), m = rd(tot / N, 1);
-    return nu(p('In a bird count, ' + f[0] + ' people counted ' + v[0] + ' birds, ' + f[1] + ' people counted ' + v[1] + ' birds and ' + f[2] + ' people counted ' + v[2] + ' birds. Calculate the mean number of birds per person. <small>(Round to 1 decimal.)</small>'), m, 'Multiply each number by how many people counted it. Divide by the total number of people.', p(f.map((x, i) => x + ' · ' + v[i]).join(' + ') + ' = ' + tot) + p(f.join(' + ') + ' = ' + N) + p(tot + ' : ' + N + (rd(tot / N) === m ? ' = ' : ' ≈ ') + m), { tol: .051, needStep: true });
+    return nu(p('In a bird count, ' + f[0] + ' people counted ' + v[0] + ' birds, ' + f[1] + ' people counted ' + v[1] + ' birds and ' + f[2] + ' people counted ' + v[2] + ' birds. Calculate the average number of birds per person. <small>(Round to 1 decimal.)</small>'), m, 'Multiply each number by how many people counted it. Divide by the total number of people.', p(f.map((x, i) => x + ' · ' + v[i]).join(' + ') + ' = ' + tot) + p(f.join(' + ') + ' = ' + N) + p(tot + ' : ' + N + (rd(tot / N) === m ? ' = ' : ' ≈ ') + m), { tol: .051, needStep: true });
   }
 ];
 XG['4.2'] = [
   function neededMark(l) {
     const n = 5, marks = Array.from({ length: n - 1 }, () => rd(ri(10, 18) / 2, 1)), target = 6.5, need = rd(n * target - sum(marks), 1);
     if (need < 1 || need > 10) return neededMark(l);
-    return nu(p('A student has the marks ' + marks.join(', ') + '. There is one more test. The mean of the five marks must be at least 6.5 (so it rounds to a 7). What is the lowest mark needed on the last test?'), need, 'The five marks together must be at least 5 · 6.5.', '5 · 6.5 = 32.5<br>' + marks.join(' + ') + ' = ' + rd(sum(marks)) + '<br>32.5 − ' + rd(sum(marks)) + ' = ' + need, { needStep: true });
+    return nu(p('A student has the marks ' + marks.join(', ') + '. There is one more test. The average of the five marks must be at least 6.5 (so it rounds to a 7). What is the lowest mark needed on the last test?'), need, 'The five marks together must be at least 5 · 6.5.', '5 · 6.5 = 32.5<br>' + marks.join(' + ') + ' = ' + rd(sum(marks)) + '<br>32.5 − ' + rd(sum(marks)) + ' = ' + need, { needStep: true });
   }
 ];
 
@@ -694,6 +696,13 @@ XG['4.3'] = [
 
 /* ======================= 4.4 Percentages ======================= */
 G['4.4'] = [
+  function percentToRatio(l) {
+    const P = l === 0 ? [10, 20, 25, 50, 75, 5, 40] : l === 1 ? [2, 4, 16, 30, 35, 45, 65, 84, 12, 8] : [12.5, 62.5, 2.5, 37.5, 7.5, 17.5, 0.5];
+    const pc = pick(P), den = pc % 1 ? 1000 : 100, num = Math.round(pc * den / 100), g = gcd(num, den), a = num / g, b = den / g;
+    if (b === den) return percentToRatio(l);
+    const right = a + ' : ' + b;
+    return ch(p('Which part-to-whole ratio belongs to ' + pc + '%? Simplify as much as possible.'), right, [a + ' : ' + (b - a), num + ' : ' + den === right ? b + ' : ' + a : num + ' : ' + den, b + ' : ' + a], pc + '% means ' + pc + ' out of 100.' + (den === 1000 ? ' Multiply by 10 to get rid of the decimal.' : ''), pc + '% = ' + pc + '/100' + (den === 1000 ? ' = ' + num + '/1000' : '') + ' = ' + a + '/' + b + ', so the part-to-whole ratio is ' + right + '.');
+  },
   function fracToPercent(l) {
     const d = pick(l === 0 ? [2, 4, 5, 10, 20, 25, 50] : [8, 20, 25, 40, 50, 3]), n = ri(1, d - 1); const v = rd(n / d * 100, 2);
     if (d === 3) return ch(p('Write ' + n + '/3 as a percentage.'), n === 1 ? '33⅓%' : '66⅔%', n === 1 ? ['30%', '33%', '3%'] : ['60%', '66%', '23%'], 'n/3: divide by 3, then × 100%.', n + '/3 = ' + (n === 1 ? '33⅓' : '66⅔') + '/100 = ' + (n === 1 ? '33⅓%' : '66⅔%'));
@@ -790,6 +799,28 @@ G['4.6'] = [
     const C = [['month', 'number of flip-flops sold'], ['time in hours', 'distance travelled'], ['year', 'number of inhabitants'], ['age of a child', 'height of the child']];
     const opts = pick(C), c = ['the ' + opts[0] + ' and the ' + opts[1]];
     return ch(p('You draw a graph of ' + c[0] + '. What goes on the <b>horizontal</b> axis?'), 'the ' + opts[0], ['the ' + opts[1]], 'Time (or the thing you choose) goes on the horizontal axis. What you measure goes on the vertical axis.', 'The ' + opts[0] + ' goes on the horizontal axis.');
+  },
+  function connectPoints(l) {
+    const C = {
+      curve: [['the temperature of a cup of tea while it cools down', 0], ['the height of a growing sunflower', 0], ['the water level in a bath while it fills up', 1], ['the temperature outside during one day', 1], ['the weight of a baby in its first year', 2]],
+      seg: [['the number of visitors to a museum on each day of one week', 0], ['the number of rainy days in each month of a year', 1], ['the number of students who are ill on five Mondays in a row', 1], ['the number of ice days per year over the last ten years', 2]],
+      none: [['the price you pay for a number of cinema tickets', 0], ['the total weight of a number of bags of sugar of 1 kg', 1], ['the number of wheels on a number of bicycles', 2]],
+      step: [['the money in a piggy bank when you add £5 every Saturday', 1], ['the price of a parking ticket for each started hour', 2], ['the cost of sending a letter, depending on its weight', 2], ['the minimum wage for each age', 2]]
+    };
+    const NAME = { curve: 'a smooth curve', seg: 'line segments', none: 'do not connect the points', step: 'horizontal line segments' };
+    const WHY = { curve: 'the change is gradual: there are no sudden jumps.', seg: 'you do not know what happens between the points, but you want to show the development.', none: 'only certain values are possible on the horizontal axis (you cannot buy half a ticket).', step: 'the value jumps suddenly and stays the same between the jumps.' };
+    const kinds = l === 0 ? ['curve', 'none'] : l === 1 ? ['curve', 'seg', 'none', 'step'] : ['seg', 'step', 'curve', 'none'];
+    const k = pick(kinds), pool = C[k].filter(c => l >= 2 ? c[1] >= 1 : c[1] <= 1), c = pick(pool.length ? pool : C[k]);
+    const opts = (l === 0 ? ['curve', 'none'] : ['curve', 'seg', 'none', 'step']).filter(x => x !== k).map(x => NAME[x]);
+    return ch(p('You draw a graph of ' + c[0] + '. How should you connect the points?'), NAME[k], opts, 'Ask yourself: is the change gradual, do you not know what happens in between, are only some values possible, or does the value jump and then stay the same?', 'Use ' + NAME[k].replace('do not connect the points', 'no connections') + ', because ' + WHY[k]);
+  },
+  function zigzag(l) {
+    const S = [['body temperature (°C)', 36.8, 39.2, 'the temperature'], ['height of a tree (cm)', 32, 41, 'the height'], ['flip-flops sold (× 1000)', 3.3, 6.4, 'the sales'], ['price of a magazine (£)', 100, 161, 'the price']];
+    const s = pick(S);
+    if (l === 0) return ch(p('You draw a graph of the ' + s[0] + '. All values are between ' + s[1] + ' and ' + s[2] + '. Why is a <b>zigzag</b> on the vertical axis convenient?'), 'you can start the axis just below ' + s[1] + ', so the graph is not squashed', ['the zigzag shows that the values go up and down', 'a zigzag is always needed on the vertical axis', 'the zigzag shows that you may not connect the points'], 'A zigzag shows that part of the axis has been left out.', 'Without a zigzag the axis starts at 0 and all points are squashed together near the top. With a zigzag you leave out the part from 0 to about ' + s[1] + '.');
+    const lo = s[2] - s[1] < 5 ? Math.floor(s[1]) : Math.floor(s[1] / 10) * 10, st = [0.5, 1, 2, 5, 10, 20].find(x => lo + 10 * x >= s[2]), rngs = [st, st * 10];
+    const right = 'zigzag, start at ' + lo + ', steps of ' + rngs[0];
+    return ch(p('The values of the ' + s[0] + ' are between ' + s[1] + ' and ' + s[2] + '. You draw the vertical axis on a grid that is 10 squares high. Which choice is best?'), right, ['no zigzag, start at 0, steps of ' + rngs[1], 'zigzag, start at ' + lo + ', steps of ' + rngs[1], 'no zigzag, start at ' + lo + ', steps of ' + rngs[0]], 'Leave out the empty part with a zigzag. Then choose a step size so that all values fit but the graph still uses most of the grid.', 'The values go from ' + s[1] + ' to ' + s[2] + '. A zigzag lets you start at ' + lo + '. With steps of ' + rngs[0] + ' the axis goes up to ' + rd(lo + 10 * rngs[0], 2) + ', so everything fits and the graph is not squashed. Without a zigzag the axis must start at 0.');
   }
 ];
 XG['4.6'] = [];
@@ -798,7 +829,7 @@ XG['4.6'] = [];
 XG['4.9'] = [
   function meanFixError(l) {
     const n = ri(6, 12), m = rd(ri(55, 75) / 10, 1), tot = rd(n * m, 1), wrong = ri(2, 4), right = ri(7, 10), nt = rd(tot - wrong + right, 1), nm = rd(nt / n, 2);
-    return nu(p('The mean of ' + n + ' test marks is ' + m + '. Later the teacher sees that one mark was typed in wrong: it is not a ' + wrong + ' but a ' + right + '. What is the correct mean? <small>(Round to 2 decimals.)</small>'), nm, 'First calculate the total of all marks. Then correct the total.', 'total = ' + n + ' · ' + m + ' = ' + tot + '<br>new total = ' + tot + ' − ' + wrong + ' + ' + right + ' = ' + nt + '<br>mean = ' + nt + ' : ' + n + ' ≈ ' + nm, { needStep: true, tol: .0051 });
+    return nu(p('The average of ' + n + ' test marks is ' + m + '. Later the teacher sees that one mark was typed in wrong: it is not a ' + wrong + ' but a ' + right + '. What is the correct average? <small>(Round to 2 decimals.)</small>'), nm, 'First calculate the total of all marks. Then correct the total.', 'total = ' + n + ' · ' + m + ' = ' + tot + '<br>new total = ' + tot + ' − ' + wrong + ' + ' + right + ' = ' + nt + '<br>average = ' + nt + ' : ' + n + ' ≈ ' + nm, { needStep: true, tol: .0051 });
   },
   function ratioAdd(l) {
     let a, b; do { a = ri(1, 4); b = ri(2, 7); } while (gcd(a, b) !== 1 || a >= b); const k = ri(3, 8), r = a * k, bl = b * k, c = pick([[1, 1], [2, 3], [3, 4], [1, 2]].filter(q => q[0] * b > q[1] * a && (q[0] * bl) % q[1] === 0 && q[0] * bl / q[1] > r));
@@ -820,7 +851,7 @@ XG['4.9'] = [
   },
   function meanFromGraph(l) {
     const v = temps(), s = ri(0, 8), m = rd((v[s] + v[s + 1] + v[s + 2] + v[s + 3]) / 4, 2);
-    return nu(p('The line graph shows the average temperature (°C) in a town. Calculate the mean temperature of the four months ' + MON[s] + ' to ' + MON[s + 3] + '. <small>(Round to 2 decimals.)</small>') + lineGraph(v, 2, '°C'), m, 'Read the four values. Add them and divide by 4.', v.slice(s, s + 4).join(' + ') + ' = ' + (v[s] + v[s + 1] + v[s + 2] + v[s + 3]) + '<br>' + (v[s] + v[s + 1] + v[s + 2] + v[s + 3]) + ' : 4 = ' + m, { needStep: true, tol: .0051 });
+    return nu(p('The line graph shows the average temperature (°C) in a town. Calculate the average temperature of the four months ' + MON[s] + ' to ' + MON[s + 3] + '. <small>(Round to 2 decimals.)</small>') + lineGraph(v, 2, '°C'), m, 'Read the four values. Add them and divide by 4.', v.slice(s, s + 4).join(' + ') + ' = ' + (v[s] + v[s + 1] + v[s + 2] + v[s + 3]) + '<br>' + (v[s] + v[s + 1] + v[s + 2] + v[s + 3]) + ' : 4 = ' + m, { needStep: true, tol: .0051 });
   },
   function monthsAbove(l) {
     const v = temps(), t = ri(Math.min(...v) + 3, Math.max(...v) - 3), n = v.filter(x => x > t).length, d = Math.max(...v) - Math.min(...v);
@@ -834,47 +865,47 @@ const by = (L, names) => names.map(n => L.find(f => f.name === n));
 const ALL = [].concat(...Object.values(G)), ALLX = [].concat(...Object.values(XG));
 G['4.1'] = by(ALL, ['tableMean', 'listMean', 'totalFreq', 'missingValue', 'roundNumber', 'roundContext', 'roundBounds', 'weightedMean']);
 G['4.2'] = by(ALL, ['simplifyRatio', 'partWhole', 'share', 'scaleMap', 'findScale']);
-G['4.3'] = by(ALL, ['fracToPercent', 'percentOf', 'discount', 'vat', 'whatPercent']);
+G['4.3'] = by(ALL, ['percentToRatio', 'fracToPercent', 'percentOf', 'discount', 'vat', 'whatPercent']);
 G['4.4'] = by(ALL, ['pieAngle', 'percentAngle', 'angleToCount', 'barRead', 'whichDiagram', 'readLine']);
-G['4.5'] = by(ALL, ['maxRise', 'riseFall', 'axisChoice']); delete G['4.6'];
+G['4.5'] = by(ALL, ['maxRise', 'riseFall', 'axisChoice', 'zigzag', 'connectPoints']); delete G['4.6'];
 XG['4.1'] = by(ALLX, ['neededMark', 'meanFixError']); XG['4.2'] = by(ALLX, ['whichSweeter', 'ratioAdd']); XG['4.3'] = by(ALLX, ['backToWhole', 'doubleDiscount']); XG['4.4'] = by(ALLX, ['pieMissing', 'barGrowth']); XG['4.5'] = by(ALLX, ['meanFromGraph', 'monthsAbove']); delete XG['4.6']; delete XG['4.9'];
 const SECTIONS = [
-  { id: '4.1', title: '4.1 Data', sub: 'Frequency tables, the mean, rounding' },
-  { id: '4.2', title: '4.2 Ratios', sub: 'Simplifying, part-to-whole ratio, sharing, scale' },
-  { id: '4.3', title: '4.3 Percentages', sub: 'Fractions as percentages, discount, VAT' },
-  { id: '4.4', title: '4.4 Graphs and charts', sub: 'Bar charts, pie charts, line graphs' },
-  { id: '4.5', title: '4.5 Relationships and graphs', sub: 'Rising and falling, which axis' }
+  { id: '4.1', title: '4.1 Data', sub: 'Data, average, rounding, rounding in real-life situations' },
+  { id: '4.2', title: '4.2 Ratios', sub: 'Ratios, scale' },
+  { id: '4.3', title: '4.3 Percentages', sub: 'Percentages, calculating with percentages' },
+  { id: '4.4', title: '4.4 Graphs and charts', sub: 'Graphs and charts, pie charts' },
+  { id: '4.5', title: '4.5 Relationships and graphs', sub: 'Graphs of relationships, coordinate system, connecting points' }
 ];
 const GOALS = [
-  ['4.1', 'I can use a frequency table and calculate the mean', ['tableMean', 'listMean', 'totalFreq', 'missingValue', 'weightedMean'], 'mean = total : number of values'],
-  ['4.1', 'I can round numbers and decide to round up or down', ['roundNumber', 'roundContext', 'roundBounds'], '5 or more: round up.'],
-  ['4.2', 'I can calculate with ratios and scale', ['simplifyRatio', 'partWhole', 'share', 'scaleMap', 'findScale'], 'Scale 1 : 100 000 means 1 cm is 1 km.'],
-  ['4.3', 'I can calculate with percentages', ['fracToPercent', 'percentOf', 'discount', 'vat', 'whatPercent'], 'percentage = part / whole × 100%'],
-  ['4.4', 'I can read and make bar charts, pie charts and line graphs', ['pieAngle', 'percentAngle', 'angleToCount', 'barRead', 'whichDiagram', 'readLine'], '1% of a pie chart is 3.6°.'],
-  ['4.5', 'I can describe a relationship with a graph', ['maxRise', 'riseFall', 'axisChoice'], 'Time goes on the horizontal axis.']
+  ['4.1', 'I can present data in a frequency table and calculate the average', ['tableMean', 'listMean', 'totalFreq', 'missingValue', 'weightedMean'], 'average = total : number of values'],
+  ['4.1', 'I can round off numbers, also in real-life situations, and I can say how large or small the unrounded number can be', ['roundNumber', 'roundContext', 'roundBounds'], '5 or more: round up.'],
+  ['4.2', 'I know what part-to-part and part-to-whole ratios are and I can calculate with ratios and scales', ['simplifyRatio', 'partWhole', 'share', 'scaleMap', 'findScale'], 'Scale 1 : 100 000 means 1 cm is 1 km.'],
+  ['4.3', 'I can calculate the percentage that corresponds to an amount and vice versa', ['percentToRatio', 'fracToPercent', 'percentOf', 'discount', 'vat', 'whatPercent'], 'percentage = part / whole × 100%'],
+  ['4.4', 'I can read off information from a bar chart, line graph and pie chart, and create one', ['pieAngle', 'percentAngle', 'angleToCount', 'barRead', 'whichDiagram', 'readLine'], '1% of a pie chart is 3.6°.'],
+  ['4.5', 'I can draw the graph that belongs to a table, use a zigzag if necessary, and know when and how to connect the points', ['maxRise', 'riseFall', 'axisChoice', 'zigzag', 'connectPoints'], 'Time goes on the horizontal axis.']
 ];
   /* ---------- lessons (generated from the 2026-27 study guides) ---------- */
   const __has = (L, g) => (L[g[0]] || []).some(f => f.name === g[1]);
   const __LESSONS = ({
     "1HVT": [
       {"id": "D1", "title": "Lesson · 4.1 A Data", "sub": "Tue 15 Dec · ex 1, 2, 6, 7, 8, 9", "date": "2026-12-15", "gens": [["4.1", "tableMean"], ["4.1", "listMean"], ["4.1", "totalFreq"]], "xg": [["4.1", "neededMark"], ["4.1", "meanFixError"]]},
-      {"id": "D2", "title": "Lesson · 4.1 B Data", "sub": "Wed 16 Dec · ex 10, 11, 12, 13, 14", "date": "2026-12-16", "gens": [["4.1", "listMean"], ["4.1", "totalFreq"], ["4.1", "missingValue"]], "xg": [["4.1", "neededMark"], ["4.1", "meanFixError"]]},
-      {"id": "D3", "title": "Lesson · 4.1 C Data", "sub": "Thu 17 Dec · ex 15, 16, 17, 18, 19", "date": "2026-12-17", "gens": [["4.1", "missingValue"], ["4.1", "roundNumber"], ["4.1", "roundContext"]], "xg": [["4.1", "neededMark"], ["4.1", "meanFixError"]]},
+      {"id": "D2", "title": "Lesson · 4.1 B Data", "sub": "Wed 16 Dec · ex 10, 11, 12, 13, 14", "date": "2026-12-16", "gens": [["4.1", "tableMean"], ["4.1", "roundNumber"], ["4.1", "weightedMean"]], "xg": [["4.1", "neededMark"], ["4.1", "meanFixError"]]},
+      {"id": "D3", "title": "Lesson · 4.1 C Data", "sub": "Thu 17 Dec · ex 15, 16, 17, 18, 19", "date": "2026-12-17", "gens": [["4.1", "roundContext"], ["4.1", "roundBounds"], ["4.1", "roundNumber"]], "xg": [["4.1", "neededMark"], ["4.1", "meanFixError"]]},
       {"id": "D4", "title": "Lesson · 4.2 A Ratios", "sub": "Tue 5 Jan · ex 25, 26, 27, 28, 29, 30", "date": "2027-01-05", "gens": [["4.2", "simplifyRatio"], ["4.2", "partWhole"], ["4.2", "share"]], "xg": [["4.2", "whichSweeter"], ["4.2", "ratioAdd"]]},
-      {"id": "D5", "title": "Lesson · 4.2 B Ratios", "sub": "Wed 6 Jan · ex 32, 33, 34, 35, 36, 37, 38", "date": "2027-01-06", "gens": [["4.2", "partWhole"], ["4.2", "share"], ["4.2", "scaleMap"]], "xg": [["4.2", "whichSweeter"], ["4.2", "ratioAdd"]]},
-      {"id": "D6", "title": "Lesson · 4.3 A Percentages", "sub": "Thu 7 Jan · ex 43, 44, 45, 46, 47", "date": "2027-01-07", "gens": [["4.3", "fracToPercent"], ["4.3", "percentOf"], ["4.3", "discount"]], "xg": [["4.3", "backToWhole"], ["4.3", "doubleDiscount"]]},
-      {"id": "D7", "title": "Lesson · 4.3 B Percentages", "sub": "Fri 8 Jan · ex 48, 49, 50, 51", "date": "2027-01-08", "gens": [["4.3", "fracToPercent"], ["4.3", "percentOf"], ["4.3", "discount"]], "xg": [["4.3", "backToWhole"], ["4.3", "doubleDiscount"]]},
-      {"id": "D8", "title": "Lesson · 4.3 C Percentages", "sub": "Tue 12 Jan · ex 52, 53, 54, 55, 56", "date": "2027-01-12", "gens": [["4.3", "fracToPercent"], ["4.3", "percentOf"], ["4.3", "discount"]], "xg": [["4.3", "backToWhole"], ["4.3", "doubleDiscount"]]},
-      {"id": "D9", "title": "Lesson · 4.3 D Percentages", "sub": "Wed 13 Jan · ex 57, 58, 59, 60, 61", "date": "2027-01-13", "gens": [["4.3", "percentOf"], ["4.3", "discount"], ["4.3", "vat"]], "xg": [["4.3", "backToWhole"], ["4.3", "doubleDiscount"]]},
-      {"id": "D10", "title": "Lesson · 4.3 Percentages + 4.4 Graphs and charts", "sub": "Fri 15 Jan · ex 68, 69, 70, 71, 72", "date": "2027-01-15", "gens": [["4.3", "discount"], ["4.3", "vat"], ["4.3", "whatPercent"], ["4.4", "pieAngle"], ["4.4", "percentAngle"], ["4.4", "angleToCount"]], "xg": [["4.3", "backToWhole"], ["4.3", "doubleDiscount"], ["4.4", "pieMissing"], ["4.4", "barGrowth"]]},
-      {"id": "D11", "title": "Lesson · 4.4 Graphs and charts", "sub": "Tue 19 Jan · ex 73, 74, 75, 76", "date": "2027-01-19", "gens": [["4.4", "percentAngle"], ["4.4", "angleToCount"], ["4.4", "barRead"]], "xg": [["4.4", "pieMissing"], ["4.4", "barGrowth"]]},
-      {"id": "D12", "title": "Lesson · 4.5 A Relationships and graphs", "sub": "Wed 20 Jan · ex 82, 83, 84, 85", "date": "2027-01-20", "gens": [["4.5", "maxRise"], ["4.5", "riseFall"], ["4.5", "axisChoice"]], "xg": [["4.5", "meanFromGraph"], ["4.5", "monthsAbove"]]},
-      {"id": "D13", "title": "Lesson · 4.5 B Relationships and graphs", "sub": "Thu 21 Jan · ex 86, 87, 88, 89, 90, 91", "date": "2027-01-21", "gens": [["4.5", "maxRise"], ["4.5", "riseFall"], ["4.5", "axisChoice"]], "xg": [["4.5", "meanFromGraph"], ["4.5", "monthsAbove"]]},
-      {"id": "D14", "title": "Test prep · chapter 4", "sub": "Tue 26 Jan", "date": "2027-01-26", "gens": [["4.1", "tableMean"], ["4.1", "listMean"], ["4.1", "totalFreq"], ["4.1", "missingValue"], ["4.1", "roundNumber"], ["4.1", "roundContext"], ["4.1", "roundBounds"], ["4.1", "weightedMean"], ["4.2", "simplifyRatio"], ["4.2", "partWhole"], ["4.2", "share"], ["4.2", "scaleMap"], ["4.2", "findScale"], ["4.3", "fracToPercent"], ["4.3", "percentOf"], ["4.3", "discount"], ["4.3", "vat"], ["4.3", "whatPercent"], ["4.4", "pieAngle"], ["4.4", "percentAngle"], ["4.4", "angleToCount"], ["4.4", "barRead"], ["4.4", "whichDiagram"], ["4.4", "readLine"], ["4.5", "maxRise"], ["4.5", "riseFall"], ["4.5", "axisChoice"]], "xg": [["4.1", "neededMark"], ["4.1", "meanFixError"], ["4.2", "whichSweeter"], ["4.2", "ratioAdd"], ["4.3", "backToWhole"], ["4.3", "doubleDiscount"], ["4.4", "pieMissing"], ["4.4", "barGrowth"], ["4.5", "meanFromGraph"], ["4.5", "monthsAbove"]], "rev": true}
+      {"id": "D5", "title": "Lesson · 4.2 B Ratios", "sub": "Wed 6 Jan · ex 32, 33, 34, 35, 36, 37, 38", "date": "2027-01-06", "gens": [["4.2", "scaleMap"], ["4.2", "findScale"], ["4.2", "share"]], "xg": [["4.2", "whichSweeter"], ["4.2", "ratioAdd"]]},
+      {"id": "D6", "title": "Lesson · 4.3 A Percentages", "sub": "Thu 7 Jan · ex 43, 44, 45, 46, 47", "date": "2027-01-07", "gens": [["4.3", "percentToRatio"], ["4.3", "fracToPercent"], ["4.3", "whatPercent"]], "xg": [["4.3", "backToWhole"], ["4.3", "doubleDiscount"]]},
+      {"id": "D7", "title": "Lesson · 4.3 B Percentages", "sub": "Fri 8 Jan · ex 48, 49, 50, 51", "date": "2027-01-08", "gens": [["4.3", "percentToRatio"], ["4.3", "fracToPercent"], ["4.3", "whatPercent"]], "xg": [["4.3", "backToWhole"], ["4.3", "doubleDiscount"]]},
+      {"id": "D8", "title": "Lesson · 4.3 C Percentages", "sub": "Tue 12 Jan · ex 52, 53, 54, 55, 56", "date": "2027-01-12", "gens": [["4.3", "whatPercent"], ["4.3", "fracToPercent"], ["4.3", "percentOf"]], "xg": [["4.3", "backToWhole"], ["4.3", "doubleDiscount"]]},
+      {"id": "D9", "title": "Lesson · 4.3 D Percentages", "sub": "Wed 13 Jan · ex 57, 58, 59, 60, 61", "date": "2027-01-13", "gens": [["4.3", "discount"], ["4.3", "vat"], ["4.3", "whatPercent"]], "xg": [["4.3", "backToWhole"], ["4.3", "doubleDiscount"]]},
+      {"id": "D10", "title": "Lesson · 4.3 Percentages + 4.4 Graphs and charts", "sub": "Fri 15 Jan · ex 68, 69, 70, 71, 72", "date": "2027-01-15", "gens": [["4.3", "whatPercent"], ["4.4", "barRead"], ["4.4", "readLine"], ["4.4", "whichDiagram"]], "xg": [["4.3", "backToWhole"], ["4.3", "doubleDiscount"], ["4.4", "pieMissing"], ["4.4", "barGrowth"]]},
+      {"id": "D11", "title": "Lesson · 4.4 Graphs and charts", "sub": "Tue 19 Jan · ex 73, 74, 75, 76", "date": "2027-01-19", "gens": [["4.4", "pieAngle"], ["4.4", "percentAngle"], ["4.4", "angleToCount"]], "xg": [["4.4", "pieMissing"], ["4.4", "barGrowth"]]},
+      {"id": "D12", "title": "Lesson · 4.5 A Relationships and graphs", "sub": "Wed 20 Jan · ex 82, 83, 84, 85", "date": "2027-01-20", "gens": [["4.5", "maxRise"], ["4.5", "riseFall"], ["4.5", "axisChoice"], ["4.5", "zigzag"]], "xg": [["4.5", "meanFromGraph"], ["4.5", "monthsAbove"]]},
+      {"id": "D13", "title": "Lesson · 4.5 B Relationships and graphs", "sub": "Thu 21 Jan · ex 86, 87, 88, 89, 90, 91", "date": "2027-01-21", "gens": [["4.5", "connectPoints"], ["4.5", "axisChoice"], ["4.5", "zigzag"]], "xg": [["4.5", "meanFromGraph"], ["4.5", "monthsAbove"]]},
+      {"id": "D14", "title": "Test prep · chapter 4", "sub": "Tue 26 Jan", "date": "2027-01-26", "gens": [["4.1", "tableMean"], ["4.1", "listMean"], ["4.1", "totalFreq"], ["4.1", "missingValue"], ["4.1", "roundNumber"], ["4.1", "roundContext"], ["4.1", "roundBounds"], ["4.1", "weightedMean"], ["4.2", "simplifyRatio"], ["4.2", "partWhole"], ["4.2", "share"], ["4.2", "scaleMap"], ["4.2", "findScale"], ["4.3", "fracToPercent"], ["4.3", "percentOf"], ["4.3", "discount"], ["4.3", "vat"], ["4.3", "whatPercent"], ["4.4", "pieAngle"], ["4.4", "percentAngle"], ["4.4", "angleToCount"], ["4.4", "barRead"], ["4.4", "whichDiagram"], ["4.4", "readLine"], ["4.5", "maxRise"], ["4.5", "riseFall"], ["4.5", "axisChoice"], ["4.5", "zigzag"], ["4.5", "connectPoints"]], "xg": [["4.1", "neededMark"], ["4.1", "meanFixError"], ["4.2", "whichSweeter"], ["4.2", "ratioAdd"], ["4.3", "backToWhole"], ["4.3", "doubleDiscount"], ["4.4", "pieMissing"], ["4.4", "barGrowth"], ["4.5", "meanFromGraph"], ["4.5", "monthsAbove"]], "rev": true}
     ]
   }[P.cls] || []).map(o => Object.assign({}, o, { gens: o.gens.filter(g => __has(G, g)), xg: [...new Set(o.gens.map(g => g[0]))].reduce((a, s) => a.concat((XG[s] || []).map(f => [s, f.name])), []) })).filter(o => o.gens.length);
   /* ---------- end lessons ---------- */
-return { key: 'nx-1hvt-ch4-v1', SECTIONS, LESSONS: __LESSONS, G, XG, TEST: { skip: ['roundNumber', 'whichDiagram', 'axisChoice', 'percentAngle', 'fracToPercent', 'simplifyRatio', 'readLine'] }, defaultMode: __LESSONS.length ? 'lesson' : 'para', GOALS };
+return { key: 'nx-1hvt-ch4-v1', SECTIONS, LESSONS: __LESSONS, G, XG, TEST: { skip: ['roundNumber', 'percentToRatio', 'whichDiagram', 'axisChoice', 'percentAngle', 'fracToPercent', 'simplifyRatio', 'readLine'] }, defaultMode: __LESSONS.length ? 'lesson' : 'para', GOALS };
 
 })(NX, {"cls": "1HVT"});
 window.Ch3 = NX.engine(__def); window.Ch3.GOALS = __def.GOALS;
@@ -1002,7 +1033,7 @@ const EQNOTE='<p class="stepnote"><b>Show the balance method.</b> Type each step
 const TRIGNOTE='<p class="stepnote"><b>Show your steps.</b> Type each step and press Check, for example <i>sin(60°) = x/8</i>, then <i>x = 8 · sin(60°)</i>. Finish with the rounded answer.</p>';
 const STEPNOTE='<p class="stepnote"><b>Steps count.</b> Showing your steps is part of a correct answer. '+'This page can only check the final answer of this question, so write your working on paper too (in a test you always must).</p>';
 function qHTML(q){
-  let h='<div class="q">'+q.html+'</div>'+(stepMode(q)==='note'?STEPNOTE:stepMode(q)==='eq'?EQNOTE:stepMode(q)==='trig'?TRIGNOTE:'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">';
+  let h='<div class="q">'+q.html+'</div>'+(q.book?'<p class="bookref">Like book '+q.book+'</p>':'')+(stepMode(q)==='note'?STEPNOTE:stepMode(q)==='eq'?EQNOTE:stepMode(q)==='trig'?TRIGNOTE:'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">';
   if(q.type==='num')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'your answer')+'">'+kpad(q);
   else if(q.type==='expr')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'type your answer')+'">'+kpad(q);
   else if(q.type==='point')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" autocomplete="off" placeholder="(x, y)">';
