@@ -542,6 +542,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U; else ro
 
 </script>
 <script>
+window.__BOOK = {"abcExact": "5.3 ex. 38, 39", "abcRearrange": "5.3 ex. 43", "abcRounded": "5.3 ex. 40", "alwaysNever": "5.4 ex. 61", "areaEq": "5.2 ex. 34", "ballHeight": "5.4 ex. 63", "bothSides": "5.1 ex. 8", "boxVolume": "5.5 ex. 76", "bracketSq": "5.2 ex. 23", "brackets": "5.1 ex. 7", "commonFactor": "5.2 ex. 28", "commonFactorEq": "5.2 ex. 28", "costCompare": "5.1 ex. 15", "cubeArea": "5.2 ex. 36", "decimals": "5.1 ex. 8", "discriminant": "5.3 ex. 46, 47", "evenPower": "5.5 ex. 71", "exactSq": "5.2 ex. 24", "factorTrinomial": "5.2 ex. 29", "fracBothSides": "5.1 ex. 8", "howMany": "5.2 ex. 20, 21", "howManyPower": "5.5 ex. 72", "ineqBoth": "5.1 ex. 12, 14", "ineqContext": "5.1 ex. 15", "ineqFrac": "5.1 ex. 14", "ineqGraph": "5.1 ex. 13", "ineqSimple": "5.1 ex. 14", "intersect": "5.1 ex. 9", "lcmFractions": "5.1 ex. 8", "negSquare": "5.2 ex. 23", "numSolutions": "5.3 ex. 48", "oddPower": "5.5 ex. 71", "oneSolution": "5.3 ex. 48", "oneStep": "5.1 ex. 8", "parabolaLine": "5.3 ex. 52", "powerGraph": "5.5 ex. 67, 68, 69", "powerRounded": "5.5 ex. 74, 75", "powerTable": "5.5 ex. 65", "productSum": "5.2 ex. 29", "productZero": "5.2 ex. 26", "profitIneq": "5.4 ex. 62", "readABC": "5.3 ex. 38", "readIneq": "5.4 ex. 55, 56", "rearrange": "5.2 ex. 30, 32", "rearrangeIneq": "5.4 ex. 60", "rectangleEq": "5.1 ex. 16", "roundedSq": "5.2 ex. 24", "shiftedPower": "5.5 ex. 77", "signTurn": "5.1 ex. 14", "solveIneq": "5.4 ex. 60", "sphereRadius": "5.5 ex. 79", "squareEq": "5.2 ex. 22", "squareIneq": "5.4 ex. 59", "vertexFromZeros": "5.2 ex. 27", "withFractions": "5.1 ex. 8"};
 /* 3HT Chapter 5: equations and inequalities.  */
 const __def = (function (NX, P) {
 const { ri, pick, shuffle, gcd, M, fr, ratText } = NX;
@@ -604,7 +605,7 @@ H.a1 = [
   function oneStep(l) {
     let a, b, rhs; do { a = nz(-9, 9); b = nz(-15, 15); rhs = l === 0 ? a * ri(-9, 12) + b : nz(-30, 30); } while (a === 1 || (l === 0 && a < 0));
     const s = solveLin(a, b, 0, rhs);
-    return solQ(p('Solve: ' + lin(a, b) + ' = ' + neg(rhs)), s.n, s.d, 'x', 'Use the balance method: first get rid of the number on the left (do the same on the right), then divide by the number in front of ' + X() + '.', bal(s.rows));
+    return solQ(p('Solve: ' + lin(a, b) + ' = ' + neg(rhs)), s.n, s.d, 'x', 'Rearrange the equation: first get rid of the number on the left (do the same on the right), then divide by the number in front of ' + X() + '.', bal(s.rows));
   },
   function bothSides(l) {
     let a, c, b, d; do { a = nz(-9, 12); c = nz(-9, 12); b = ri(-15, 15); d = ri(-15, 15); } while (a === c || (l === 0 && (d - b) % (a - c) !== 0));
@@ -632,14 +633,14 @@ H.a1 = [
     const A = a * m / q1, C = c * m / q2; if (A === C) return H.a1[4](l);
     const s = solveLin(A, b * m, C, d * m);
     const head = [fr(a, q1) + X() + ' ' + (b < 0 ? '− ' + -b : '+ ' + b) + ' = ' + fr(c, q2) + X() + ' ' + (d < 0 ? '− ' + -d : '+ ' + d), '× ' + m];
-    return solQ(p('Solve: ' + head[0]), s.n, s.d, 'x', 'Multiply both sides by ' + m + ', the lowest common multiple of ' + q1 + ' and ' + q2 + '. Then use the balance method.', p('Multiply by ' + m + ' (the LCM of ' + q1 + ' and ' + q2 + ').') + bal([head].concat(s.rows)));
+    return solQ(p('Solve: ' + head[0]), s.n, s.d, 'x', 'Multiply both sides by ' + m + ', the lowest common multiple of ' + q1 + ' and ' + q2 + '. Then rearrange the equation.', p('Multiply by ' + m + ' (the LCM of ' + q1 + ' and ' + q2 + ').') + bal([head].concat(s.rows)));
   },
   function brackets(l) {
     const k = nz(-6, 6), h = nz(-9, 9), b = ri(-10, 10), c = nz(-5, 5), d = ri(-12, 12);
     if (k === c) return H.a1[5](l);
     const s = solveLin(k, k * h + b, c, d);
     const first = (k === -1 ? '−' : neg(k)) + '(' + lin(1, h) + ')' + (b === 0 ? '' : b < 0 ? ' − ' + -b : ' + ' + b) + ' = ' + lin(c, d);
-    return solQ(p('Solve: ' + first), s.n, s.d, 'x', 'First remove the brackets: multiply ' + neg(k) + ' by both terms inside. Then use the balance method.', bal([[first, 'remove brackets']].concat(s.rows)));
+    return solQ(p('Solve: ' + first), s.n, s.d, 'x', 'First remove the brackets: multiply ' + neg(k) + ' by both terms inside. Then rearrange the equation.', bal([[first, 'remove brackets']].concat(s.rows)));
   },
   function intersect(l) {
     let x0 = ri(-5, 5), y0 = ri(-6, 6), m1, m2; do { m1 = nz(-4, 4); m2 = nz(-4, 4); } while (m1 === m2 || (l >= 2 && (m1 - m2) % 2 !== 0));
@@ -676,16 +677,16 @@ H.b1 = [
   function ineqSimple(l) {
     let a, b, c, sym = pick(['<', '>', '≤', '≥']); do { a = l === 0 ? ri(2, 9) : nz(-9, 9); b = ri(-10, 10); c = ri(-12, 15); } while (a === 1 || a === -1 || (l === 0 && (c - b) % a !== 0));
     const rows = [[lin(a, b) + ' ' + ineqSym[sym] + ' ' + neg(c), b === 0 ? '' : b > 0 ? '− ' + b : '+ ' + -b]];
-    if (b !== 0) rows.push([lin(a, 0) + ' ' + ineqSym[sym] + ' ' + neg(c - b), ': ' + (a < 0 ? '(' + neg(a) + ')' : a) + (a < 0 ? ' — the sign turns around!' : '')]); else rows[0][1] = ': ' + (a < 0 ? '(' + neg(a) + ') — the sign turns around!' : a);
+    if (b !== 0) rows.push([lin(a, 0) + ' ' + ineqSym[sym] + ' ' + neg(c - b), ': ' + (a < 0 ? '(' + neg(a) + ')' : a) + (a < 0 ? ' — reverse the inequality sign!' : '')]); else rows[0][1] = ': ' + (a < 0 ? '(' + neg(a) + ') — reverse the inequality sign!' : a);
     const s2 = a < 0 ? flip(sym) : sym; rows.push([X() + ' ' + ineqSym[s2] + ' ' + fv(c - b, a, true)]);
-    return ineqChoice(p('Solve the inequality: ' + rows[0][0]), s2, c - b, a, 'Solve it like an equation. When you multiply or divide by a <b>negative</b> number, the inequality sign turns around.', bal(rows));
+    return ineqChoice(p('Solve the inequality: ' + rows[0][0]), s2, c - b, a, 'Solve it like an equation. When you multiply or divide by a <b>negative</b> number, you reverse the inequality sign.', bal(rows));
   },
   function ineqBoth(l) {
     let a, b, c, d; do { a = nz(-8, 10); c = nz(-8, 10); b = ri(-12, 12); d = ri(-12, 12); } while (a === c || (l === 0 && ((d - b) % (a - c) !== 0 || a - c < 0)));
     const sym = pick(['<', '>', '≤', '≥']), s = solveLin(a, b, c, d), A = a - c;
     const rows = s.rows.map((r, i) => [r[0].replace(' = ', ' ' + ineqSym[i === s.rows.length - 1 && A < 0 ? flip(sym) : sym] + ' '), r[1]]);
-    if (A < 0 && rows.length > 1) rows[rows.length - 2][1] += ' — the sign turns around!';
-    return ineqChoice(p('Solve the inequality: ' + rows[0][0]), A < 0 ? flip(sym) : sym, s.n, s.d, 'Get the ' + X() + '-terms on one side. Watch out: dividing by a negative number turns the sign around.', bal(rows));
+    if (A < 0 && rows.length > 1) rows[rows.length - 2][1] += ' — reverse the inequality sign!';
+    return ineqChoice(p('Solve the inequality: ' + rows[0][0]), A < 0 ? flip(sym) : sym, s.n, s.d, 'Get the ' + X() + '-terms on one side. Watch out: dividing by a negative number reverses the sign around.', bal(rows));
   },
   function ineqGraph(l) {
     const x0 = ri(-4, 4), y0 = ri(-4, 4); let m1, m2; do { m1 = nz(-3, 3); m2 = nz(-3, 3); } while (m1 === m2);
@@ -698,13 +699,13 @@ H.b1 = [
     const f1 = pick([20, 25, 30, 40, 50]), r1 = pick([.3, .35, .4, .45]), f2 = f1 + pick([10, 15, 20, 25]), r2 = Math.round((r1 - pick([.1, .15, .2])) * 100) / 100;
     if (r2 <= 0) return H.b1[3](l);
     const t = (f2 - f1) / (r1 - r2), ans = Number.isInteger(Math.round(t * 1e6) / 1e6) ? Math.round(t) + 1 : Math.ceil(t);
-    return nu(p('Car rental A: €' + f1 + ' plus €' + r1.toFixed(2) + ' per km. Car rental B: €' + f2 + ' plus €' + r2.toFixed(2) + ' per km. From how many km (whole number) is B <b>cheaper</b> than A?'), ans, 'Solve ' + f2 + ' + ' + r2 + X('k') + ' &lt; ' + f1 + ' + ' + r1 + X('k') + '.', bal([[f2 + ' + ' + r2 + X('k') + ' &lt; ' + f1 + ' + ' + r1 + X('k'), '− ' + r1 + X('k')], [f2 + ' − ' + Math.round((r1 - r2) * 100) / 100 + X('k') + ' &lt; ' + f1, '− ' + f2], ['−' + Math.round((r1 - r2) * 100) / 100 + X('k') + ' &lt; ' + neg(f1 - f2), ': (−' + Math.round((r1 - r2) * 100) / 100 + ') — the sign turns around!'], [X('k') + ' &gt; ' + Math.round(t * 1000) / 1000]]) + p('So B is cheaper from ' + ans + ' km.'), { noStep: true });
+    return nu(p('Car rental A: €' + f1 + ' plus €' + r1.toFixed(2) + ' per km. Car rental B: €' + f2 + ' plus €' + r2.toFixed(2) + ' per km. From how many km (whole number) is B <b>cheaper</b> than A?'), ans, 'Solve ' + f2 + ' + ' + r2 + X('k') + ' &lt; ' + f1 + ' + ' + r1 + X('k') + '.', bal([[f2 + ' + ' + r2 + X('k') + ' &lt; ' + f1 + ' + ' + r1 + X('k'), '− ' + r1 + X('k')], [f2 + ' − ' + Math.round((r1 - r2) * 100) / 100 + X('k') + ' &lt; ' + f1, '− ' + f2], ['−' + Math.round((r1 - r2) * 100) / 100 + X('k') + ' &lt; ' + neg(f1 - f2), ': (−' + Math.round((r1 - r2) * 100) / 100 + ') — reverse the inequality sign!'], [X('k') + ' &gt; ' + Math.round(t * 1000) / 1000]]) + p('So B is cheaper from ' + ans + ' km.'), { noStep: true });
   },
   function signTurn(l) {
     const a = nz(-6, 6), sym = pick(['<', '>', '≤', '≥']), c = nz(-20, 20) * Math.abs(a);
     if (l >= 2) {   // spicy: the whole inequality, x on both sides
       const a1 = ri(1, 5), a2 = a1 + ri(1, 5), x0 = ri(-8, 8), b1 = nz(-12, 12), b2 = b1 + (a1 - a2) * x0, L = lin(a1, b1) + ' ' + ineqSym[sym] + ' ' + lin(a2, b2), R2 = X() + ' ' + ineqSym[flip(sym)] + ' ' + neg(x0);
-      return ch(p('Solve: ' + L + '. Which answer is correct?'), R2, [X() + ' ' + ineqSym[sym] + ' ' + neg(x0), X() + ' ' + ineqSym[flip(sym)] + ' ' + neg(-x0)], 'Bring the ' + X() + '-terms to the left. You will divide by a negative number: the sign turns around.', bal([[L, '− ' + lin(a2, 0)], [lin(a1 - a2, b1) + ' ' + ineqSym[sym] + ' ' + neg(b2), b1 > 0 ? '− ' + b1 : '+ ' + -b1], [lin(a1 - a2, 0) + ' ' + ineqSym[sym] + ' ' + neg(b2 - b1), ': (' + neg(a1 - a2) + ') — the sign turns around!'], [R2]]));
+      return ch(p('Solve: ' + L + '. Which answer is correct?'), R2, [X() + ' ' + ineqSym[sym] + ' ' + neg(x0), X() + ' ' + ineqSym[flip(sym)] + ' ' + neg(-x0)], 'Bring the ' + X() + '-terms to the left. You will divide by a negative number: the sign turns around.', bal([[L, '− ' + lin(a2, 0)], [lin(a1 - a2, b1) + ' ' + ineqSym[sym] + ' ' + neg(b2), b1 > 0 ? '− ' + b1 : '+ ' + -b1], [lin(a1 - a2, 0) + ' ' + ineqSym[sym] + ' ' + neg(b2 - b1), ': (' + neg(a1 - a2) + ') — reverse the inequality sign!'], [R2]]));
     }
     return ch(p('You solve ' + lin(a, 0) + ' ' + ineqSym[sym] + ' ' + neg(c) + ' by dividing both sides by ' + neg(a) + '. Which answer is correct?'), X() + ' ' + ineqSym[a < 0 ? flip(sym) : sym] + ' ' + neg(c / a), [X() + ' ' + ineqSym[a < 0 ? sym : flip(sym)] + ' ' + neg(c / a), X() + ' ' + ineqSym[a < 0 ? flip(sym) : sym] + ' ' + neg(-c / a)], 'Dividing by a negative number turns the inequality sign around. Dividing by a positive number does not.', neg(c) + ' : ' + (a < 0 ? '(' + neg(a) + ')' : a) + ' = ' + neg(c / a) + '. ' + (a < 0 ? 'You divide by a negative number, so ' + ineqSym[sym] + ' becomes ' + ineqSym[flip(sym)] + '.' : 'You divide by a positive number, so the sign stays the same.'));
   }
@@ -714,7 +715,7 @@ HX.b1 = [
     const q = pick([2, 3, 4]), b = nz(-6, 6), c = nz(-6, 6), sym = pick(['<', '≥']), k = nz(-3, 3);
     // (1/q)(x + b) sym c  -> x + b sym qc -> x sym qc - b ; or with negative factor k: k/q ... keep: −(1/q)x
     const negA = Math.random() < .5, A = negA ? -1 : 1;
-    const rows = [[(negA ? '−' : '') + fr(1, q) + X() + ' ' + (b < 0 ? '− ' + -b : '+ ' + b) + ' ' + ineqSym[sym] + ' ' + neg(c), '× ' + q], [lin(A, b * q) + ' ' + ineqSym[sym] + ' ' + neg(c * q), b > 0 ? '− ' + b * q : '+ ' + -b * q], [lin(A, 0) + ' ' + ineqSym[sym] + ' ' + neg(c * q - b * q), negA ? ': (−1) — the sign turns around!' : '']];
+    const rows = [[(negA ? '−' : '') + fr(1, q) + X() + ' ' + (b < 0 ? '− ' + -b : '+ ' + b) + ' ' + ineqSym[sym] + ' ' + neg(c), '× ' + q], [lin(A, b * q) + ' ' + ineqSym[sym] + ' ' + neg(c * q), b > 0 ? '− ' + b * q : '+ ' + -b * q], [lin(A, 0) + ' ' + ineqSym[sym] + ' ' + neg(c * q - b * q), negA ? ': (−1) — reverse the inequality sign!' : '']];
     const fs = negA ? flip(sym) : sym, val = (c * q - b * q) * A; if (negA) rows.push([X() + ' ' + ineqSym[fs] + ' ' + neg(val)]);
     return ineqChoice(p('Solve the inequality: ' + rows[0][0]), fs, val, 1, 'Multiply both sides by ' + q + ' first (a positive number, so the sign stays).', bal(rows));
   }
@@ -723,7 +724,7 @@ HX.b1 = [
 /* ======================= 6.3 Quadratic equations x² = c ======================= */
 const fields2 = ['smallest solution: x =', 'largest solution: x ='];
 const multi = (html, a, b, hint, steps, extra) => Object.assign({ type: 'multi', fields: fields2, ans: [Math.min(a, b), Math.max(a, b)], html: html + p('<small>Type the smallest solution first.</small>'), hint, steps, noStep: true, ansText: X() + ' = ' + neg(Math.min(a, b)) + ' or ' + X() + ' = ' + neg(Math.max(a, b)) }, extra || {});
-const r2 = x => Math.round(x * 100) / 100;
+const r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000;
 H.a2 = [
   function howMany(l) {
     const kind = pick(['pos', 'zero', 'neg']), a = l === 0 ? 1 : pick([1, 2, 3, -1, -2]), q = ri(1, 10);
@@ -759,7 +760,7 @@ H.a2 = [
     const rows = [[sq + ' = ' + c, '±√'], [(pp === 0 ? X() : lin(1, pp)) + ' = −√' + c + ' or ' + (pp === 0 ? X() : lin(1, pp)) + ' = √' + c, pp === 0 ? '' : pp > 0 ? '− ' + pp : '+ ' + -pp]];
     if (pp !== 0) rows.push([X() + ' = −√' + c + ' ' + (pp > 0 ? '− ' + pp : '+ ' + -pp) + ' or ' + X() + ' = √' + c + ' ' + (pp > 0 ? '− ' + pp : '+ ' + -pp)]);
     rows.push([X() + ' ≈ ' + r2(a) + ' or ' + X() + ' ≈ ' + r2(b)]);
-    return multi(p('Solve: ' + sq + ' = ' + c + '. Round your answers <b>to 2 decimal places</b>.'), r2(a), r2(b), 'Take the square root on both sides: ± √' + c + '. Use your calculator at the end.', bal(rows), { tol: .0051, ansText: X() + ' ≈ ' + r2(a) + ' or ' + X() + ' ≈ ' + r2(b) });
+    return multi(p('Solve: ' + sq + ' = ' + c + '. Round your answers <b>to the nearest hundredth</b>.'), r2(a), r2(b), 'Take the square root on both sides: ± √' + c + '. Use your calculator at the end.', bal(rows), { tol: .0051, ansText: X() + ' ≈ ' + r2(a) + ' or ' + X() + ' ≈ ' + r2(b) });
   },
   function exactSq(l) {
     let c; do { c = ri(2, 30); } while (Number.isInteger(Math.sqrt(c)));
@@ -871,21 +872,21 @@ G['5.3'] = [
     let a, r1, r2_; do { a = l === 0 ? 1 : pick([1, 2, 3, 4, -1, -2]); const dn = l === 0 ? 1 : pick([1, 2, a]); r1 = nz(-6, 6) / dn; r2_ = nz(-6, 6) / (l === 2 ? pick([1, 2, 3]) : 1); } while (r1 === r2_ || !Number.isInteger(a * (r1 + r2_)) || !Number.isInteger(a * r1 * r2_));
     const b = nice(-a * (r1 + r2_)), c = nice(a * r1 * r2_), D = b * b - 4 * a * c, rs = [r1, r2_].sort((x, y) => x - y);
     must(a * r1 * r1 + b * r1 + c, 0);
-    return multi(p('Solve with the quadratic formula: ' + quad(a, b, c) + ' = 0. <small>(Fractions like 1/2 are fine.)</small>'), rs[0], rs[1], X('x') + ' = (−' + X('b') + ' ± √' + X('D') + ') / 2' + X('a') + ' with ' + X('D') + ' = ' + X('b') + '² − 4' + X('a') + X('c') + '.', solveSteps(a, b, c, [(-b - Math.sqrt(D)) / (2 * a), (-b + Math.sqrt(D)) / (2 * a)].map(fracTxt), true), { ansText: X() + ' = ' + fracTxt(rs[0]) + ' or ' + X() + ' = ' + fracTxt(rs[1]) });
+    return multi(p('Solve by using the quadratic formula: ' + quad(a, b, c) + ' = 0. <small>(Fractions like 1/2 are fine.)</small>'), rs[0], rs[1], X('x') + ' = (−' + X('b') + ' ± √' + X('D') + ') / 2' + X('a') + ' with ' + X('D') + ' = ' + X('b') + '² − 4' + X('a') + X('c') + '.', solveSteps(a, b, c, [(-b - Math.sqrt(D)) / (2 * a), (-b + Math.sqrt(D)) / (2 * a)].map(fracTxt), true), { ansText: X() + ' = ' + fracTxt(rs[0]) + ' or ' + X() + ' = ' + fracTxt(rs[1]) });
   },
   function abcRounded(l) {
     let a, b, c, D; do { a = l === 0 ? 1 : nz(-4, 5); b = ri(-9, 9); c = nz(-9, 9); D = b * b - 4 * a * c; } while (D <= 0 || Number.isInteger(Math.sqrt(D)));
-    const x1 = (-b - Math.sqrt(D)) / (2 * a), x2 = (-b + Math.sqrt(D)) / (2 * a), rs = [x1, x2].map(r2);
-    return multi(p('Solve with the quadratic formula: ' + quad(a, b, c) + ' = 0. Round your answers <b>to 2 decimal places</b>.'), rs[0], rs[1], 'Write down ' + X('a') + ', ' + X('b') + ', ' + X('c') + ', calculate ' + X('D') + ', then use ' + X() + ' = (−' + X('b') + ' ± √' + X('D') + ') / 2' + X('a') + '.', solveSteps(a, b, c, rs, false), { tol: .0051, ansText: X() + ' ≈ ' + Math.min(...rs) + ' or ' + X() + ' ≈ ' + Math.max(...rs) });
+    const x1 = (-b - Math.sqrt(D)) / (2 * a), x2 = (-b + Math.sqrt(D)) / (2 * a), rs = [x1, x2].map(r3);
+    return multi(p('Solve by using the quadratic formula: ' + quad(a, b, c) + ' = 0. Round your answers <b>to the nearest thousandth</b>.'), rs[0], rs[1], 'Write down ' + X('a') + ', ' + X('b') + ', ' + X('c') + ', calculate ' + X('D') + ', then use ' + X() + ' = (−' + X('b') + ' ± √' + X('D') + ') / 2' + X('a') + '.', solveSteps(a, b, c, rs, false), { tol: .00051, ansText: X() + ' ≈ ' + Math.min(...rs) + ' or ' + X() + ' ≈ ' + Math.max(...rs) });
   },
   function abcRearrange(l) {
     let a, b, c, D; do { a = nz(-4, 5); b = ri(-9, 9); c = nz(-9, 9); D = b * b - 4 * a * c; } while (D <= 0 || Number.isInteger(Math.sqrt(D)));
     const m = nz(-3, 3), k = ri(-6, 6), e = l >= 2 ? nz(-2, 2) : 0;   // a x² + b x + c = 0 written as (a+e) x² + (b+m) x + (c+k) = e x² + m x + k; spicy: x² on both sides
     if (a + e === 0) return abcRearrange(l);
     const left = quad(a + e, b + m, c + k), right = e ? quad(e, m, k) : lin(m, k);
-    const x1 = (-b - Math.sqrt(D)) / (2 * a), x2 = (-b + Math.sqrt(D)) / (2 * a), rs = [x1, x2].map(r2);
+    const x1 = (-b - Math.sqrt(D)) / (2 * a), x2 = (-b + Math.sqrt(D)) / (2 * a), rs = [x1, x2].map(r3);
     must((a + e) * x1 * x1 + (b + m) * x1 + c + k, e * x1 * x1 + m * x1 + k);
-    return multi(p('Solve: ' + left + ' = ' + right + '. Round your answers <b>to 2 decimal places</b>.'), rs[0], rs[1], 'First make the right side 0. Then use the quadratic formula.', p(left + ' = ' + right) + p(quad(a, b, c) + ' = 0') + solveSteps(a, b, c, rs, false), { tol: .0051, ansText: X() + ' ≈ ' + Math.min(...rs) + ' or ' + X() + ' ≈ ' + Math.max(...rs) });
+    return multi(p('Solve: ' + left + ' = ' + right + '. Round your answers <b>to the nearest thousandth</b>.'), rs[0], rs[1], 'First rearrange the equation to the form ' + X('a') + X() + '² + ' + X('b') + X() + ' + ' + X('c') + ' = 0. Then use the quadratic formula.', p(left + ' = ' + right) + p(quad(a, b, c) + ' = 0') + solveSteps(a, b, c, rs, false), { tol: .00051, ansText: X() + ' ≈ ' + Math.min(...rs) + ' or ' + X() + ' ≈ ' + Math.max(...rs) });
   }
 ];
 XG['5.3'] = [
@@ -896,8 +897,8 @@ XG['5.3'] = [
   function parabolaLine(l) {
     let b, c, D; do { b = nz(-8, 8); c = nz(-12, 12); D = b * b + 4 * c; } while (D <= 0 || Number.isInteger(Math.sqrt(D)));
     // y = x² and y = b x + c  ->  x² − b x − c = 0
-    const x1 = (b - Math.sqrt(D)) / 2, x2 = (b + Math.sqrt(D)) / 2, rs = [x1, x2].map(r2);
-    return multi(p('Calculate the ' + X() + '-coordinates of the points of intersection of ' + X('y') + ' = ' + X() + '² and ' + X('y') + ' = ' + lin(b, c) + '. Round to 2 decimal places.'), rs[0], rs[1], 'Make the formulas equal and make one side 0. Then use the quadratic formula.', p(X() + '² = ' + lin(b, c)) + p(quad(1, -b, -c) + ' = 0') + solveSteps(1, -b, -c, rs, false), { tol: .0051, fields: ['smallest x =', 'largest x ='] });
+    const x1 = (b - Math.sqrt(D)) / 2, x2 = (b + Math.sqrt(D)) / 2, rs = [x1, x2].map(r3);
+    return multi(p('Calculate the ' + X() + '-coordinates of the points of intersection of ' + X('y') + ' = ' + X() + '² and ' + X('y') + ' = ' + lin(b, c) + '. Round to the nearest thousandth.'), rs[0], rs[1], 'Make the formulas equal and make one side 0. Then use the quadratic formula.', p(X() + '² = ' + lin(b, c)) + p(quad(1, -b, -c) + ' = 0') + solveSteps(1, -b, -c, rs, false), { tol: .00051, fields: ['smallest x =', 'largest x ='] });
   }
 ];
 const rd = (x, d) => Math.round(x * Math.pow(10, d === undefined ? 6 : d)) / Math.pow(10, d === undefined ? 6 : d);
@@ -966,7 +967,7 @@ G['5.5'] = [
     let n, r; do { n = pick([3, 3, 5]); r = n === 3 ? nz(-9, 9) : nz(-4, 4); } while (Math.abs(r) < 2); const c = Math.pow(r, n);
     if (l >= 2) {   // spicy: a number in front and a number added
       const k = pick([2, 3, 4, -2]), d = nz(-20, 20), rhs = k * c + d, e2 = neg(k) + X() + sup(n) + (d < 0 ? ' − ' + -d : ' + ' + d);
-      return nu(p('Solve: ' + e2 + ' = ' + neg(rhs)), r, 'First get ' + X() + sup(n) + ' on its own with the balance method. Then take the ' + n + 'th root.', bal([[e2 + ' = ' + neg(rhs), d > 0 ? '− ' + d : '+ ' + -d], [neg(k) + X() + sup(n) + ' = ' + neg(k * c), ': ' + (k < 0 ? '(' + neg(k) + ')' : k)], [X() + sup(n) + ' = ' + neg(c), '<sup>' + n + '</sup>√'], [X() + ' = ' + neg(r)]]), { noStep: true, ansText: X() + ' = ' + neg(r) });
+      return nu(p('Solve: ' + e2 + ' = ' + neg(rhs)), r, 'First get ' + X() + sup(n) + ' on its own by rearranging the equation. Then take the ' + n + 'th root.', bal([[e2 + ' = ' + neg(rhs), d > 0 ? '− ' + d : '+ ' + -d], [neg(k) + X() + sup(n) + ' = ' + neg(k * c), ': ' + (k < 0 ? '(' + neg(k) + ')' : k)], [X() + sup(n) + ' = ' + neg(c), '<sup>' + n + '</sup>√'], [X() + ' = ' + neg(r)]]), { noStep: true, ansText: X() + ' = ' + neg(r) });
     }
     return nu(p('Solve: ' + X() + sup(n) + ' = ' + neg(c)), r, 'For an odd power there is exactly one solution: ' + X() + ' = <sup>' + n + '</sup>√(' + neg(c) + ').', p('Check: ' + (r < 0 ? '(' + neg(r) + ')' : r) + sup(n) + ' = ' + neg(c) + '.') + p(X() + ' = <sup>' + n + '</sup>√(' + neg(c) + ') = ' + neg(r)), { noStep: true, ansText: X() + ' = ' + neg(r) });
   },
@@ -986,8 +987,8 @@ G['5.5'] = [
     const n = pick([3, 4, 5]), k = pick([2, 3, 4, 5]); let c; do { c = k * ri(3, 60); } while (Number.isInteger(rd(Math.pow(c / k, 1 / n), 6)));
     const d = l >= 2 ? nz(-15, 15) : 0, cc = c + d, lhs = k + X() + sup(n) + (d ? (d < 0 ? ' − ' + -d : ' + ' + d) : '');   // spicy: a number added on the left
     const v = c / k, r = rd(Math.pow(v, 1 / n), 2), first = d ? p(k + X() + sup(n) + ' = ' + cc + (d > 0 ? ' − ' + d : ' + ' + -d) + ' = ' + c) : '';
-    if (n % 2) return nu(p('Solve: ' + lhs + ' = ' + cc + '. Round to 2 decimals.'), r, (d ? 'Get ' + k + X() + sup(n) + ' on its own first. ' : '') + 'Divide by ' + k + ' first. Then take the ' + n + 'th root.', first + p(X() + sup(n) + ' = ' + c + ' : ' + k + ' = ' + rd(v, 4)) + p(X() + ' = <sup>' + n + '</sup>√' + rd(v, 4) + ' ≈ ' + r), { tol: .0051, ansText: X() + ' ≈ ' + r });
-    return multi(p('Solve: ' + lhs + ' = ' + cc + '. Round to 2 decimals.'), -r, r, (d ? 'Get ' + k + X() + sup(n) + ' on its own first. ' : '') + 'Divide by ' + k + ' first. The power is even: two solutions.', first + p(X() + sup(n) + ' = ' + c + ' : ' + k + ' = ' + rd(v, 4)) + p(X() + ' = −<sup>' + n + '</sup>√' + rd(v, 4) + ' or ' + X() + ' = <sup>' + n + '</sup>√' + rd(v, 4)) + p(X() + ' ≈ ' + neg(-r) + ' or ' + X() + ' ≈ ' + r), { tol: .0051, ansText: X() + ' ≈ ' + neg(-r) + ' or ' + X() + ' ≈ ' + r });
+    if (n % 2) return nu(p('Solve: ' + lhs + ' = ' + cc + '. Round to the nearest hundredth.'), r, (d ? 'Get ' + k + X() + sup(n) + ' on its own first. ' : '') + 'Divide by ' + k + ' first. Then take the ' + n + 'th root.', first + p(X() + sup(n) + ' = ' + c + ' : ' + k + ' = ' + rd(v, 4)) + p(X() + ' = <sup>' + n + '</sup>√' + rd(v, 4) + ' ≈ ' + r), { tol: .0051, ansText: X() + ' ≈ ' + r });
+    return multi(p('Solve: ' + lhs + ' = ' + cc + '. Round to the nearest hundredth.'), -r, r, (d ? 'Get ' + k + X() + sup(n) + ' on its own first. ' : '') + 'Divide by ' + k + ' first. The power is even: two solutions.', first + p(X() + sup(n) + ' = ' + c + ' : ' + k + ' = ' + rd(v, 4)) + p(X() + ' = −<sup>' + n + '</sup>√' + rd(v, 4) + ' or ' + X() + ' = <sup>' + n + '</sup>√' + rd(v, 4)) + p(X() + ' ≈ ' + neg(-r) + ' or ' + X() + ' ≈ ' + r), { tol: .0051, ansText: X() + ' ≈ ' + neg(-r) + ' or ' + X() + ' ≈ ' + r });
   },
   function shiftedPower(l) {
     const h = nz(-8, 8), n = pick([3, 3, 4]), r = n === 3 ? nz(-4, 4) : ri(1, 3), c = Math.pow(r, n), base = '(' + lin(1, h) + ')' + sup(n);
@@ -1006,12 +1007,26 @@ XG['5.5'] = [
   },
   function sphereRadius(l) {
     const V = pick([500, 1000, 2000, 4000, 300]), r = rd(Math.pow(3 * V / (4 * Math.PI), 1 / 3), 1);
-    return nu(p('The volume of a ball is ' + X('V') + ' = ' + fr(4, 3) + 'π' + X('r') + '³. A ball has a volume of ' + V + ' cm³. Calculate the radius. Round to 1 decimal.'), r, 'Solve ' + fr(4, 3) + 'π' + X('r') + '³ = ' + V + ': divide by ' + fr(4, 3) + 'π first.', p(X('r') + '³ = ' + V + ' : (' + fr(4, 3) + 'π) ≈ ' + rd(3 * V / (4 * Math.PI), 2)) + p(X('r') + ' = <sup>3</sup>√' + rd(3 * V / (4 * Math.PI), 2) + ' ≈ ' + r + ' cm'), { tol: .051 });
+    return nu(p('The volume of a ball is ' + X('V') + ' = ' + fr(4, 3) + 'π' + X('r') + '³. A ball has a volume of ' + V + ' cm³. Calculate the radius. Round your answer to 1 decimal place.'), r, 'Solve ' + fr(4, 3) + 'π' + X('r') + '³ = ' + V + ': divide by ' + fr(4, 3) + 'π first.', p(X('r') + '³ = ' + V + ' : (' + fr(4, 3) + 'π) ≈ ' + rd(3 * V / (4 * Math.PI), 2)) + p(X('r') + ' = <sup>3</sup>√' + rd(3 * V / (4 * Math.PI), 2) + ' ≈ ' + r + ' cm'), { tol: .051 });
   }
 ];
 
 /* ======================= 3VT: systems of equations, completing the square, root and fractional equations ======================= */
 const VT = P.cls === '3VT';
+/* 3HT book 5.5 starts with relationships with powers and their graphs (ex. 65-69) */
+if (!VT) G['5.5'].unshift(
+  function powerTable(l) {
+    const n = l === 0 ? pick([2, 3]) : pick([3, 4, 5]), a = l === 0 ? pick([1, 2, 3]) : pick([2, 3, -2, -3, 0.5]), x0 = l === 0 ? nz(-3, 3) : nz(-4, 4) * (l >= 2 ? 1 : 1);
+    const y = a * Math.pow(x0, n), fa = a === 1 ? '' : a === -1 ? '−' : neg(a), xs = x0 < 0 ? '(' + neg(x0) + ')' : String(x0);
+    return nu(p('The formula ' + X('y') + ' = ' + fa + X() + sup(n) + ' is given. Calculate ' + X('y') + ' for ' + X() + ' = ' + neg(x0) + '.'), y, 'Put a negative number in brackets. First the power, then multiply by ' + neg(a) + '.', p(X('y') + ' = ' + (a === 1 ? '' : neg(a) + ' · ') + xs + sup(n) + ' = ' + (a === 1 ? neg(Math.pow(x0, n)) : neg(a) + ' · ' + (Math.pow(x0, n) < 0 ? '(' + neg(Math.pow(x0, n)) + ')' : neg(Math.pow(x0, n)))) + (a === 1 ? '' : ' = ' + neg(y))), { needStep: a !== 1 });
+  },
+  function powerGraph(l) {
+    const n = l === 0 ? pick([2, 3, 4]) : pick([3, 4, 5, 6]), a = pick(l === 0 ? [1, 2, -1, -2] : [2, 3, -2, -3, 0.5, -0.5]), fa = a === 1 ? '' : a === -1 ? '−' : neg(a);
+    const O = ['The graph has a vertex: a minimum at (0, 0).', 'The graph has a vertex: a maximum at (0, 0).', 'The graph has no vertex and rises from left to right.', 'The graph has no vertex and falls from left to right.'];
+    const right = n % 2 === 0 ? (a > 0 ? O[0] : O[1]) : (a > 0 ? O[2] : O[3]);
+    return ch(p('What is true about the graph of ' + X('y') + ' = ' + fa + X() + sup(n) + '?'), right, O.filter(o => o !== right), 'Even exponent: a vertex (like a parabola). Odd exponent: no vertex. A negative number in front turns the graph upside down.', p('The exponent ' + n + ' is ' + (n % 2 ? 'odd' : 'even') + ' and the number in front is ' + (a > 0 ? 'positive' : 'negative') + '.') + p(right));
+  }
+);
 if (VT) {
   const mu2 = (html, fields, ans, hint, steps, extra) => Object.assign({ type: 'multi', fields, ans, html, hint, steps, noStep: true }, extra || {});
   const rn = x => neg(rd(x));
@@ -1057,7 +1072,7 @@ if (VT) {
     function completeSquare(l) {
       const h = l === 0 ? nz(-5, 5) : nz(-9, 9), r = l === 2 ? null : ri(1, 8), c = r === null ? ri(-20, h * h - 1) : h * h - r * r, R2 = h * h - c, s = Math.sqrt(R2);
       const a1 = rd(-h - s, 2), a2 = rd(-h + s, 2), exact = Number.isInteger(s);
-      return multi(p('Solve by completing the square: ' + quad(1, 2 * h, c) + ' = 0.' + (exact ? '' : ' <small>Round to 2 decimals.</small>')), a1, a2, X() + '² ' + (h < 0 ? '−' : '+') + ' ' + Math.abs(2 * h) + X() + ' = (' + lin(1, h) + ')² − ' + h * h + '.', p('(' + lin(1, h) + ')² − ' + h * h + (c < 0 ? ' − ' + -c : ' + ' + c) + ' = 0') + p('(' + lin(1, h) + ')² = ' + R2) + p(lin(1, h) + ' = −' + (exact ? s : '√' + R2) + ' or ' + lin(1, h) + ' = ' + (exact ? s : '√' + R2)) + p(exact ? X() + ' = ' + neg(a1) + ' or ' + X() + ' = ' + neg(a2) : X() + ' = ' + neg(-h) + ' − √' + R2 + ' ≈ ' + a1 + ' or ' + X() + ' = ' + neg(-h) + ' + √' + R2 + ' ≈ ' + a2), exact ? {} : { tol: .006 });
+      return multi(p('Solve by completing the square: ' + quad(1, 2 * h, c) + ' = 0.' + (exact ? '' : ' <small>Round to the nearest hundredth.</small>')), a1, a2, X() + '² ' + (h < 0 ? '−' : '+') + ' ' + Math.abs(2 * h) + X() + ' = (' + lin(1, h) + ')² − ' + h * h + '.', p('(' + lin(1, h) + ')² − ' + h * h + (c < 0 ? ' − ' + -c : ' + ' + c) + ' = 0') + p('(' + lin(1, h) + ')² = ' + R2) + p(lin(1, h) + ' = −' + (exact ? s : '√' + R2) + ' or ' + lin(1, h) + ' = ' + (exact ? s : '√' + R2)) + p(exact ? X() + ' = ' + neg(a1) + ' or ' + X() + ' = ' + neg(a2) : X() + ' = ' + neg(-h) + ' − √' + R2 + ' ≈ ' + a1 + ' or ' + X() + ' = ' + neg(-h) + ' + √' + R2 + ' ≈ ' + a2), exact ? {} : { tol: .006 });
     }
   ];
   const V4 = [
@@ -1129,18 +1144,18 @@ const SECTIONS = VT ? [
   { id: '5.4', title: '5.4 Power and root equations', sub: 'xⁿ = c, √ equations' },
   { id: '5.5', title: '5.5 Fractional equations', sub: 'Cross-multiplying, conditions' }
 ] : [
-  { id: '5.1', title: '5.1 Linear equations and inequalities', sub: 'Balance method, intersections, inequalities' },
-  { id: '5.2', title: '5.2 Quadratic equations', sub: 'x² = c, (x + p)² = c, factorising' },
-  { id: '5.3', title: '5.3 The quadratic formula', sub: 'a, b, c, the discriminant and the formula' },
-  { id: '5.4', title: '5.4 Quadratic inequalities', sub: 'Solve the equation, sketch, read off' },
-  { id: '5.5', title: '5.5 Higher powers', sub: 'x³ = c, x⁴ = c and roots' }
+  { id: '5.1', title: '5.1 Linear equations and inequalities', sub: 'Solving equations by rearranging, point of intersection, linear inequalities' },
+  { id: '5.2', title: '5.2 Quadratic equations', sub: 'Quadratic equations, zero product property, factorising, product-sum method' },
+  { id: '5.3', title: '5.3 The quadratic formula', sub: 'Quadratic formula, discriminant' },
+  { id: '5.4', title: '5.4 Quadratic inequalities', sub: 'Solving quadratic inequalities' },
+  { id: '5.5', title: '5.5 Relationships and equations with powers', sub: 'Relationships with powers, equations with powers' }
 ];
 const GOALS = [
-  ['5.1', 'I can solve linear equations and inequalities', ['oneStep', 'bothSides', 'decimals', 'withFractions', 'lcmFractions', 'brackets', 'intersect', 'rectangleEq', 'ineqSimple', 'ineqBoth', 'ineqGraph', 'ineqContext', 'signTurn'], 'Dividing by a negative number turns the inequality sign around.'],
-  ['5.2', 'I can solve quadratic equations by taking roots and by factorising', ['howMany', 'squareEq', 'bracketSq', 'roundedSq', 'exactSq', 'productZero', 'commonFactor', 'commonFactorEq', 'productSum', 'factorTrinomial', 'rearrange'], 'A · B = 0 gives A = 0 or B = 0.'],
-  ['5.3', 'I can use the quadratic formula', ['readABC', 'discriminant', 'numSolutions', 'abcExact', 'abcRounded', 'abcRearrange'], 'x = (−b ± √D) / 2a with D = b² − 4ac'],
+  ['5.1', 'I can solve linear equations and inequalities by rearranging and by using graphs', ['oneStep', 'bothSides', 'decimals', 'withFractions', 'lcmFractions', 'brackets', 'intersect', 'rectangleEq', 'ineqSimple', 'ineqBoth', 'ineqGraph', 'ineqContext', 'signTurn'], 'Multiplying or dividing both sides by a negative number: reverse the inequality sign.'],
+  ['5.2', 'I can solve quadratic equations, also by using the zero product property and factorising', ['howMany', 'squareEq', 'bracketSq', 'roundedSq', 'exactSq', 'productZero', 'commonFactor', 'commonFactorEq', 'productSum', 'factorTrinomial', 'rearrange'], 'Zero product property: A · B = 0 gives A = 0 or B = 0.'],
+  ['5.3', 'I can solve quadratic equations using the quadratic formula and use the discriminant to determine the number of solutions', ['readABC', 'discriminant', 'numSolutions', 'abcExact', 'abcRounded', 'abcRearrange'], 'x = (−b ± √D) / 2a with D = b² − 4ac'],
   ['5.4', 'I can solve quadratic inequalities', ['readIneq', 'solveIneq', 'squareIneq', 'rearrangeIneq', 'alwaysNever'], 'Solve the equation, sketch the graph, read off.'],
-  ['5.5', 'I can solve equations with higher powers', ['oddPower', 'evenPower', 'howManyPower', 'powerRounded', 'shiftedPower'], 'Odd power: one solution. Even power: 0, 1 or 2.']
+  ['5.5', 'I know relationships with powers and I can solve equations that contain powers', ['powerTable', 'powerGraph', 'oddPower', 'evenPower', 'howManyPower', 'powerRounded', 'shiftedPower'], 'Odd power: one solution. Even power: 0, 1 or 2.']
 ];
 const GV = [
   ['5.1', 'I can solve systems of linear equations', ['slopeForm', 'axisIntercepts', 'substitution', 'elimination', 'checkSolution', 'intersect'], 'Make one variable the subject and substitute, or add multiples of the equations.'],
@@ -1153,17 +1168,17 @@ const GV = [
   const __has = (L, g) => (L[g[0]] || []).some(f => f.name === g[1]);
   const __LESSONS = ({
     "3HT": [
-      {"id": "D1", "title": "Lesson · 5.1 A Linear equations and inequalities", "sub": "Fri 8 Jan · ex 5, 6, 7, 8, 9, 10", "date": "2027-01-08", "gens": [["5.1", "oneStep"], ["5.1", "bothSides"], ["5.1", "decimals"], ["5.1", "withFractions"], ["5.1", "lcmFractions"], ["5.1", "brackets"]], "xg": [["5.1", "fracBothSides"], ["5.1", "costCompare"], ["5.1", "ineqFrac"]]},
-      {"id": "D2", "title": "Lesson · 5.1 B Linear equations and inequalities", "sub": "Wed 13 Jan · ex 11, 12, 13, 14, 15", "date": "2027-01-13", "gens": [["5.1", "brackets"], ["5.1", "intersect"], ["5.1", "rectangleEq"], ["5.1", "ineqSimple"], ["5.1", "ineqBoth"]], "xg": [["5.1", "fracBothSides"], ["5.1", "costCompare"], ["5.1", "ineqFrac"]]},
-      {"id": "D3", "title": "Lesson · 5.2 A Quadratic equations", "sub": "Fri 15 Jan · ex 20, 22, 23, 24, 25", "date": "2027-01-15", "gens": [["5.2", "howMany"], ["5.2", "squareEq"], ["5.2", "bracketSq"], ["5.2", "roundedSq"]], "xg": [["5.2", "cubeArea"], ["5.2", "negSquare"], ["5.2", "areaEq"], ["5.2", "vertexFromZeros"]]},
-      {"id": "D4", "title": "Lesson · 5.2 B Quadratic equations", "sub": "Wed 20 Jan · ex 26, 27, 28, 29, 30, 31", "date": "2027-01-20", "gens": [["5.2", "roundedSq"], ["5.2", "exactSq"], ["5.2", "productZero"], ["5.2", "commonFactor"], ["5.2", "commonFactorEq"]], "xg": [["5.2", "cubeArea"], ["5.2", "negSquare"], ["5.2", "areaEq"], ["5.2", "vertexFromZeros"]]},
-      {"id": "D5", "title": "Lesson · 5.3 A The quadratic formula", "sub": "Thu 21 Jan · ex 37, 38, 39, 40, 41", "date": "2027-01-21", "gens": [["5.3", "readABC"], ["5.3", "discriminant"], ["5.3", "numSolutions"]], "xg": [["5.3", "oneSolution"], ["5.3", "parabolaLine"]]},
-      {"id": "D6", "title": "Lesson · 5.3 B The quadratic formula", "sub": "Wed 27 Jan · ex 43, 45, 46, 47, 49, 50", "date": "2027-01-27", "gens": [["5.3", "numSolutions"], ["5.3", "abcExact"], ["5.3", "abcRounded"]], "xg": [["5.3", "oneSolution"], ["5.3", "parabolaLine"]]},
-      {"id": "D7", "title": "Lesson · 5.4 A Quadratic inequalities", "sub": "Thu 28 Jan · ex 55, 56, 57", "date": "2027-01-28", "gens": [["5.4", "readIneq"], ["5.4", "solveIneq"], ["5.4", "squareIneq"]], "xg": [["5.4", "ballHeight"], ["5.4", "profitIneq"]]},
-      {"id": "D8", "title": "Lesson · 5.4 B Quadratic inequalities", "sub": "Fri 29 Jan · ex 58, 59, 60", "date": "2027-01-29", "gens": [["5.4", "readIneq"], ["5.4", "solveIneq"], ["5.4", "squareIneq"]], "xg": [["5.4", "ballHeight"], ["5.4", "profitIneq"]]},
-      {"id": "D9", "title": "Lesson · 5.5 A Higher powers", "sub": "Wed 3 Feb · ex 65, 66, 67, 69", "date": "2027-02-03", "gens": [["5.5", "oddPower"], ["5.5", "evenPower"], ["5.5", "howManyPower"], ["5.5", "powerRounded"], ["5.5", "shiftedPower"]], "xg": [["5.5", "boxVolume"], ["5.5", "sphereRadius"]]},
-      {"id": "D10", "title": "Lesson · 5.5 B Higher powers", "sub": "Thu 4 Feb · ex 70, 71, 72, 73, 74", "date": "2027-02-04", "gens": [["5.5", "howManyPower"], ["5.5", "powerRounded"], ["5.5", "shiftedPower"]], "xg": [["5.5", "boxVolume"], ["5.5", "sphereRadius"]]},
-      {"id": "D11", "title": "Lesson · 5.5 C Higher powers", "sub": "Fri 5 Feb · ex 75, 76", "date": "2027-02-05", "gens": [["5.5", "howManyPower"], ["5.5", "powerRounded"], ["5.5", "shiftedPower"]], "xg": [["5.5", "boxVolume"], ["5.5", "sphereRadius"]]},
+      {"id": "D1", "title": "Lesson · 5.1 A Linear equations and inequalities", "sub": "Fri 8 Jan · ex 5, 6, 7, 8, 9, 10", "date": "2027-01-08", "gens": [["5.1", "oneStep"], ["5.1", "bothSides"], ["5.1", "brackets"], ["5.1", "intersect"]], "xg": [["5.1", "fracBothSides"], ["5.1", "costCompare"], ["5.1", "ineqFrac"]]},
+      {"id": "D2", "title": "Lesson · 5.1 B Linear equations and inequalities", "sub": "Wed 13 Jan · ex 11, 12, 13, 14, 15", "date": "2027-01-13", "gens": [["5.1", "ineqGraph"], ["5.1", "ineqSimple"], ["5.1", "ineqBoth"], ["5.1", "signTurn"], ["5.1", "ineqContext"]], "xg": [["5.1", "fracBothSides"], ["5.1", "costCompare"], ["5.1", "ineqFrac"]]},
+      {"id": "D3", "title": "Lesson · 5.2 A Quadratic equations", "sub": "Fri 15 Jan · ex 20, 22, 23, 24, 25", "date": "2027-01-15", "gens": [["5.2", "howMany"], ["5.2", "squareEq"], ["5.2", "bracketSq"], ["5.2", "roundedSq"], ["5.2", "exactSq"]], "xg": [["5.2", "cubeArea"], ["5.2", "negSquare"], ["5.2", "areaEq"], ["5.2", "vertexFromZeros"]]},
+      {"id": "D4", "title": "Lesson · 5.2 B Quadratic equations", "sub": "Wed 20 Jan · ex 26, 27, 28, 29, 30, 31", "date": "2027-01-20", "gens": [["5.2", "productZero"], ["5.2", "commonFactorEq"], ["5.2", "productSum"], ["5.2", "rearrange"]], "xg": [["5.2", "cubeArea"], ["5.2", "negSquare"], ["5.2", "areaEq"], ["5.2", "vertexFromZeros"]]},
+      {"id": "D5", "title": "Lesson · 5.3 A The quadratic formula", "sub": "Thu 21 Jan · ex 37, 38, 39, 40, 41", "date": "2027-01-21", "gens": [["5.3", "readABC"], ["5.3", "discriminant"], ["5.3", "abcExact"], ["5.3", "abcRounded"]], "xg": [["5.3", "oneSolution"], ["5.3", "parabolaLine"]]},
+      {"id": "D6", "title": "Lesson · 5.3 B The quadratic formula", "sub": "Wed 27 Jan · ex 43, 45, 46, 47, 49, 50", "date": "2027-01-27", "gens": [["5.3", "abcRearrange"], ["5.3", "discriminant"], ["5.3", "numSolutions"]], "xg": [["5.3", "oneSolution"], ["5.3", "parabolaLine"]]},
+      {"id": "D7", "title": "Lesson · 5.4 A Quadratic inequalities", "sub": "Thu 28 Jan · ex 55, 56, 57", "date": "2027-01-28", "gens": [["5.4", "readIneq"]], "xg": [["5.4", "ballHeight"], ["5.4", "profitIneq"]]},
+      {"id": "D8", "title": "Lesson · 5.4 B Quadratic inequalities", "sub": "Fri 29 Jan · ex 58, 59, 60", "date": "2027-01-29", "gens": [["5.4", "solveIneq"], ["5.4", "squareIneq"], ["5.4", "rearrangeIneq"]], "xg": [["5.4", "ballHeight"], ["5.4", "profitIneq"]]},
+      {"id": "D9", "title": "Lesson · 5.5 A Relationships with powers", "sub": "Wed 3 Feb · ex 65, 66, 67, 69", "date": "2027-02-03", "gens": [["5.5", "powerTable"], ["5.5", "powerGraph"]], "xg": [["5.5", "boxVolume"], ["5.5", "sphereRadius"]]},
+      {"id": "D10", "title": "Lesson · 5.5 B Equations with powers", "sub": "Thu 4 Feb · ex 70, 71, 72, 73, 74", "date": "2027-02-04", "gens": [["5.5", "oddPower"], ["5.5", "evenPower"], ["5.5", "howManyPower"]], "xg": [["5.5", "boxVolume"], ["5.5", "sphereRadius"]]},
+      {"id": "D11", "title": "Lesson · 5.5 C Equations with powers", "sub": "Fri 5 Feb · ex 75, 76", "date": "2027-02-05", "gens": [["5.5", "powerRounded"], ["5.5", "shiftedPower"]], "xg": [["5.5", "boxVolume"], ["5.5", "sphereRadius"]]},
       {"id": "D12", "title": "Test prep · chapter 5", "sub": "Thu 11 Feb", "date": "2027-02-11", "gens": [["5.1", "oneStep"], ["5.1", "bothSides"], ["5.1", "decimals"], ["5.1", "withFractions"], ["5.1", "lcmFractions"], ["5.1", "brackets"], ["5.1", "intersect"], ["5.1", "rectangleEq"], ["5.1", "ineqSimple"], ["5.1", "ineqBoth"], ["5.1", "ineqGraph"], ["5.1", "ineqContext"], ["5.1", "signTurn"], ["5.2", "howMany"], ["5.2", "squareEq"], ["5.2", "bracketSq"], ["5.2", "roundedSq"], ["5.2", "exactSq"], ["5.2", "productZero"], ["5.2", "commonFactor"], ["5.2", "commonFactorEq"], ["5.2", "productSum"], ["5.2", "factorTrinomial"], ["5.2", "rearrange"], ["5.3", "readABC"], ["5.3", "discriminant"], ["5.3", "numSolutions"], ["5.3", "abcExact"], ["5.3", "abcRounded"], ["5.3", "abcRearrange"], ["5.4", "readIneq"], ["5.4", "solveIneq"], ["5.4", "squareIneq"], ["5.4", "rearrangeIneq"], ["5.4", "alwaysNever"], ["5.5", "oddPower"], ["5.5", "evenPower"], ["5.5", "howManyPower"], ["5.5", "powerRounded"], ["5.5", "shiftedPower"]], "xg": [["5.1", "fracBothSides"], ["5.1", "costCompare"], ["5.1", "ineqFrac"], ["5.2", "cubeArea"], ["5.2", "negSquare"], ["5.2", "areaEq"], ["5.2", "vertexFromZeros"], ["5.3", "oneSolution"], ["5.3", "parabolaLine"], ["5.4", "ballHeight"], ["5.4", "profitIneq"], ["5.5", "boxVolume"], ["5.5", "sphereRadius"]], "rev": true}
     ],
     "3VT": [
