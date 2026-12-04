@@ -541,6 +541,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U; else ro
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script><script>
+window.__BOOK = {"aaOrSss": "2.2 ex. 30, 32", "altitudeArea": "2.4 ex. 54", "altitudeHyp": "2.4 ex. 53", "anglePair": "2.2 ex. 20", "areaFactor": "2.1 ex. 8", "aspectRatio": "2.9 ex. 77", "bisectAngle": "2.3 ex. 36", "bisectedFull": "2.3 ex. 36", "circumEqual": "2.5 ex. 69", "circumPlace": "2.5 ex. 73", "circumRadius": "2.5 ex. 69", "circumWhich": "2.5 ex. 67", "clickAngleBisector": "2.3 ex. 36", "clickCircumcentre": "2.5 ex. 68", "clickPerpBisector": "2.3 ex. 41", "clickSimilarRect": "2.1 ex. 8", "closerTo": "2.3 ex. 46", "equidistantPoint": "2.3 ex. 36, 40", "insideRect": "2.1 ex. 14", "matchingOrder": "2.2 ex. 21", "missingAngle": "2.2 ex. 26", "nestedTri": "2.2 ex. 27, 28", "orthoPlace": "2.4 ex. 51", "polySide": "2.1 ex. 13", "pythSimilar": "2.2 ex. 22", "quadAngle": "2.1 ex. 9", "ratioTable": "2.2 ex. 26, 28", "rightCircumcentre": "2.5 ex. 71", "scaleFactor": "2.1 ex. 8", "shadow": "2.2 ex. 33", "sidesNotSimilar": "2.2 ex. 30", "similarFigures": "2.1 ex. 7, 8", "similarSide": "2.2 ex. 22", "triangleBis": "2.3 ex. 39", "trueFalseBis": "2.3 ex. 41", "twoAltitudes": "2.4 ex. 53", "twoBisectors": "2.5 ex. 67", "twoFactors": "2.1 ex. 8", "whichLine": "2.4 ex. 50", "whichWord": "2.3 ex. 41"};
 window.Ch3=NX.engine((/* 3HT Chapter 2: geometric reasoning (book: H3-TTO ch 2). */
 (function (NX, P) {
 const { ri, pick, shuffle, nz, f, gcd, M, fmtNum } = NX;
@@ -581,7 +582,7 @@ G['2.1'] = [
     return ch(p('Rectangle 1 is ' + w + ' by ' + h + '. Rectangle 2 is ' + (sw ? f(h2) + ' by ' + f(w2) : f(w2) + ' by ' + f(h2)) + '. Are the rectangles similar?'), yes ? 'Yes' : 'No', [yes ? 'No' : 'Yes'], 'All angles are 90°. Check whether both pairs of sides are enlarged by the same factor.', 'Width: ' + f(w2) + ' ÷ ' + w + ' = ' + k + '. Height: ' + f(h2) + ' ÷ ' + h + ' = ' + f(h2 / h) + '. ' + (yes ? 'Same factor: similar.' : 'Different factors: not similar.'), { keys: [] });
   },
   function aspectRatio(l) {
-    const r = PL(l, [[4, 3], [3, 2], [5, 4], [16, 9], [16, 10]]); const m = ri(2, 6) * 100; const wNew = r[0] * ri(2, 9) * 10; return nu(p('A photo has ratio width : height = ' + r[0] + ' : ' + r[1] + '. It is printed with a width of ' + wNew + ' mm and keeps the same shape. How high is the print (in mm, 1 decimal)?'), Math.round(wNew * r[1] / r[0] * 10) / 10, 'The printed photo is similar to the original: height = width × ' + r[1] + '/' + r[0] + '.', wNew + ' × ' + r[1] + ' ÷ ' + r[0] + ' = ' + f(Math.round(wNew * r[1] / r[0] * 10) / 10) + ' mm.', { tol: .06 });
+    const r = PL(l, [[4, 3], [3, 2], [5, 4], [16, 9], [16, 10]]); const m = ri(2, 6) * 100; const wNew = r[0] * ri(2, 9) * 10; return nu(p('A photo has ratio width : height = ' + r[0] + ' : ' + r[1] + '. It is printed with a width of ' + wNew + ' mm and keeps the same shape. How high is the print (in mm)? Round your answer to 1 decimal place.'), Math.round(wNew * r[1] / r[0] * 10) / 10, 'The printed photo is similar to the original: height = width × ' + r[1] + '/' + r[0] + '.', wNew + ' × ' + r[1] + ' ÷ ' + r[0] + ' = ' + f(Math.round(wNew * r[1] / r[0] * 10) / 10) + ' mm.', { tol: .06 });
   }
 ];
 XG['2.1'] = [
@@ -613,20 +614,20 @@ G['2.2'] = [
     const a = ri(40, 80), b = ri(40, 80), c = 180 - a - b; const s = ri(0, 2);
     const tr = ri(2, 4); const sides = [3, 4, 5].map(x => x * tr), sides2 = [3, 4, 5].map(x => x * (tr + 1));
     const cases = [
-      { q: 'Triangle 1 has angles ' + a + '° and ' + b + '°. Triangle 2 has angles ' + b + '° and ' + c + '°.', r: 'Yes, aa' },
+      { q: 'Triangle 1 has angles ' + a + '° and ' + b + '°. Triangle 2 has angles ' + b + '° and ' + c + '°.', r: 'Yes, similarity postulate aa' },
       { q: 'Triangle 1 has sides ' + sides.join(', ') + ' cm. Triangle 2 has sides ' + sides2.join(', ') + ' cm.', r: 'No' },
-      { q: 'Triangle 1 has sides ' + sides.join(', ') + ' cm. Triangle 2 has sides ' + sides.map(x => x * 2).join(', ') + ' cm.', r: 'Yes, sss' },
+      { q: 'Triangle 1 has sides ' + sides.join(', ') + ' cm. Triangle 2 has sides ' + sides.map(x => x * 2).join(', ') + ' cm.', r: 'Yes, similarity postulate sss' },
       { q: 'Triangle 1 has angles ' + a + '° and ' + b + '°. Triangle 2 has angles ' + (a + 10) + '° and ' + b + '°.', r: 'No' }
     ];
     if (l >= 2 && Math.abs(a - b) === 5) return aaOrSss(l);
     const sh = shuffle(sides.map(x => x * 1.5)), bad = sides.map(x => x * 1.5); bad[2] += 1.5;
     const cases2 = [   // spicy: calculate the third angle first, or the sides are in another order
-      { q: 'Triangle 1 has angles ' + a + '° and ' + b + '°. Triangle 2 has angles ' + c + '° and ' + a + '°.', r: 'Yes, aa' },
+      { q: 'Triangle 1 has angles ' + a + '° and ' + b + '°. Triangle 2 has angles ' + c + '° and ' + a + '°.', r: 'Yes, similarity postulate aa' },
       { q: 'Triangle 1 has angles ' + a + '° and ' + b + '°. Triangle 2 has angles ' + c + '° and ' + (b + 5) + '°.', r: 'No' },
-      { q: 'Triangle 1 has sides ' + sides.join(', ') + ' cm. Triangle 2 has sides ' + sh.map(f).join(', ') + ' cm.', r: 'Yes, sss' },
+      { q: 'Triangle 1 has sides ' + sides.join(', ') + ' cm. Triangle 2 has sides ' + sh.map(f).join(', ') + ' cm.', r: 'Yes, similarity postulate sss' },
       { q: 'Triangle 1 has sides ' + sides.join(', ') + ' cm. Triangle 2 has sides ' + shuffle(bad).map(f).join(', ') + ' cm.', r: 'No' }
     ];
-    const cs = pick(l >= 2 ? cases2 : cases); return ch(p('Are the two triangles similar? ' + cs.q), cs.r, ['Yes, aa', 'Yes, sss', 'No'].filter(x => x !== cs.r), 'aa: two equal angles are enough (the third is then equal too). sss: all three sides must have the same ratio.', cs.r === 'No' ? 'The angles or the ratios of the sides are not all equal: not similar.' : 'This is a ' + cs.r.slice(5) + ' case: similar.');
+    const cs = pick(l >= 2 ? cases2 : cases); return ch(p('Are the two triangles similar? ' + cs.q), cs.r, ['Yes, similarity postulate aa', 'Yes, similarity postulate sss', 'No'].filter(x => x !== cs.r), 'aa: two equal angles are enough (the third is then equal too). sss: all three sides must have the same ratio.', cs.r === 'No' ? 'The angles or the ratios of the sides are not all equal: not similar.' : 'This is a ' + cs.r.slice(5) + ' case: similar.');
   },
   function anglePair(l) {
     const right = pick(['vertically opposite angles', 'alternate angles (Z-angles)', 'corresponding angles (F-angles)']);
@@ -650,7 +651,7 @@ XG['2.2'] = [
   },
   function shadow(l) {
     const h = pick([1.5, 1.8, 2, 1.6]), s = pick([2, 3, 2.5]), d = pick([10, 12, 15, 20]), S = s + d, H = Math.round(h / s * S * 100) / 100;
-    return nu(p('A person of ' + h + ' m casts a shadow of ' + s + ' m. At the same moment the shadow of a tree is <b>' + d + ' m longer</b> than the shadow of the person. How tall is the tree (in m)? <small>(Round to 2 decimals if needed.)</small>'), H, 'First the length of the tree\'s shadow. The sun makes two similar triangles: use the ratio height : shadow.', 'Shadow of the tree = ' + s + ' + ' + d + ' = ' + f(S) + ' m. Height = ' + h + ' ÷ ' + s + ' × ' + f(S) + ' = ' + f(H) + ' m.', { tol: .01 });
+    return nu(p('A person of ' + h + ' m casts a shadow of ' + s + ' m. At the same moment the shadow of a tree is <b>' + d + ' m longer</b> than the shadow of the person. How tall is the tree (in m)? <small>(Round your answer to 2 decimal places if needed.)</small>'), H, 'First the length of the tree\'s shadow. The sun makes two similar triangles: use the ratio height : shadow.', 'Shadow of the tree = ' + s + ' + ' + d + ' = ' + f(S) + ' m. Height = ' + h + ' ÷ ' + s + ' × ' + f(S) + ' = ' + f(H) + ' m.', { tol: .01 });
   },
   function nestedTri(l) {
     const a = 2 * ri(1, 4), k = pick([1.5, 2.5, 3, 4]), w = 2 * ri(2, 5), db = a * (k - 1);
@@ -764,7 +765,7 @@ XG['2.5'] = [
   function circumRadius(l) {
     const M2 = [ri(-3, 3), ri(-3, 3)], d = pick([[3, 4], [4, 3], [2, 3], [1, 3], [3, 1], [2, 1], [1, 2], [4, 1], [6, 8], [5, 5]]), A = [M2[0] + d[0] * pick([1, -1]), M2[1] + d[1] * pick([1, -1])];
     const q = d[0] * d[0] + d[1] * d[1], rr = Math.sqrt(q), exact = Number.isInteger(rr), ans = Math.round(rr * 10) / 10;
-    return nu(p('M(' + M2.join(', ') + ') is the centre of the circumscribed circle of triangle ABC, and A is (' + A.join(', ') + '). Calculate the radius of the circle.' + (exact ? '' : ' Round to 1 decimal.')), exact ? rr : ans, 'The radius is the length of MA. Make a right-angled triangle with horizontal and vertical sides and use Pythagoras.', 'Horizontal ' + d[0] + ', vertical ' + d[1] + '. MA = √(' + d[0] + '² + ' + d[1] + '²) = √' + q + (exact ? ' = ' + rr : ' ≈ ' + f(ans)) + '.', exact ? {} : { tol: .051 });
+    return nu(p('M(' + M2.join(', ') + ') is the centre of the circumscribed circle of triangle ABC, and A is (' + A.join(', ') + '). Calculate the radius of the circle.' + (exact ? '' : ' Round your answer to 1 decimal place.')), exact ? rr : ans, 'The radius is the length of MA. Make a right-angled triangle with horizontal and vertical sides and use Pythagoras.', 'Horizontal ' + d[0] + ', vertical ' + d[1] + '. MA = √(' + d[0] + '² + ' + d[1] + '²) = √' + q + (exact ? ' = ' + rr : ' ≈ ' + f(ans)) + '.', exact ? {} : { tol: .051 });
   }
 ];
 
@@ -781,9 +782,9 @@ G['2.2'].push(function sidesNotSimilar(l) {
   if (l >= 2) {   // spicy: sometimes they are similar, the factor is a decimal and the sides are in another order
     const A2 = pick([[4, 6, 7], [5, 8, 10], [6, 9, 12], [8, 10, 14]]), k2_ = pick([1.5, 2.5, 0.5, 1.25]), sim = Math.random() < .5, B2 = A2.map(x => x * k2_); if (!sim) B2[ri(0, 2)] += pick([0.5, 1, -1]);
     const B2s = shuffle(B2.slice()), srt = B2.slice().sort((x, y) => x - y);
-    return ch(p('Triangle 1 has sides ' + A2.join(', ') + ' cm. Triangle 2 has sides ' + B2s.map(f).join(', ') + ' cm. Are they similar?'), sim ? 'Yes, sss' : 'No', [sim ? 'No' : 'Yes, sss'], 'Put the sides of both triangles in order from short to long. Divide each side of triangle 2 by the matching side of triangle 1.', srt.map((x, i) => f(x) + ' ÷ ' + A2[i] + ' = ' + f(Math.round(x / A2[i] * 1000) / 1000)).join(', ') + (sim ? ': all equal, so similar (sss).' : ': not all equal, so not similar.'));
+    return ch(p('Triangle 1 has sides ' + A2.join(', ') + ' cm. Triangle 2 has sides ' + B2s.map(f).join(', ') + ' cm. Are they similar?'), sim ? 'Yes, similarity postulate sss' : 'No', [sim ? 'No' : 'Yes, similarity postulate sss'], 'Put the sides of both triangles in order from short to long. Divide each side of triangle 2 by the matching side of triangle 1.', srt.map((x, i) => f(x) + ' ÷ ' + A2[i] + ' = ' + f(Math.round(x / A2[i] * 1000) / 1000)).join(', ') + (sim ? ': all equal, so similar (sss).' : ': not all equal, so not similar.'));
   }
-  const same = false; return ch(p('Triangle 1 has sides ' + A.join(', ') + ' cm. Triangle 2 has sides ' + B.join(', ') + ' cm. Are they similar?'), 'No', ['Yes, sss'], 'Divide each side of triangle 2 by the corresponding side of triangle 1. If the three ratios are not equal, the triangles are not similar.', B.map((x, i) => f(x) + '/' + A[i] + ' = ' + f(x / A[i])).join(', ') + ': not all equal, so not similar.');
+  const same = false; return ch(p('Triangle 1 has sides ' + A.join(', ') + ' cm. Triangle 2 has sides ' + B.join(', ') + ' cm. Are they similar?'), 'No', ['Yes, similarity postulate sss'], 'Divide each side of triangle 2 by the corresponding side of triangle 1. If the three ratios are not equal, the triangles are not similar.', B.map((x, i) => f(x) + '/' + A[i] + ' = ' + f(x / A[i])).join(', ') + ': not all equal, so not similar.');
 });
 
 
@@ -838,29 +839,29 @@ G['2.3'].push(function clickAngleBisector(l) {
 });
 
 const SECTIONS = [
-  { id: '2.1', title: '2.1 Similar figures', sub: 'Corresponding angles and sides, scale factor' },
-  { id: '2.2', title: '2.2 Similar triangles', sub: 'aa, sss, proofs, scale factor' },
-  { id: '2.3', title: '2.3 Bisectors', sub: 'Angle bisector and perpendicular bisector' },
-  { id: '2.4', title: '2.4 Altitudes', sub: 'Altitudes, area and the orthocentre' },
-  { id: '2.5', title: '2.5 Circumscribed circle', sub: 'Perpendicular bisectors and the centre of the circle' }
+  { id: '2.1', title: '2.1 Similarity', sub: 'Proving similarity, the scale factor, calculating sides' },
+  { id: '2.2', title: '2.2 Similarity postulates', sub: 'Similarity postulate aa, similarity postulate sss' },
+  { id: '2.3', title: '2.3 Angle bisectors and perpendicular bisectors', sub: 'Angle bisector, perpendicular bisector' },
+  { id: '2.4', title: '2.4 Altitudes and medians', sub: 'Altitudes and the orthocentre (medians are not in your study guide)' },
+  { id: '2.5', title: '2.5 Inscribed and circumscribed circles', sub: 'Circumscribed circle (the inscribed circle is not in your study guide)' }
 ];
 const ALL = sec => (G[sec] || []).map(fn => [sec, fn.name]), ALLX = sec => (XG[sec] || []).map(fn => [sec, fn.name]);
 const nm = (sec, names) => names.map(n => [sec, n]);
 const L = (id, title, sub, date, gens, xg, extra) => Object.assign({ id, title, sub, date, gens, xg }, extra || {});
 const LESSONS = [
-  L('L0', 'Lesson · 2.1 A Similar figures', '2.1 A', null, nm('2.1', ['quadAngle', 'polySide', 'similarFigures', 'aspectRatio', 'clickSimilarRect']), nm('2.1', ['insideRect', 'twoFactors'])),
-  L('L1', 'Lesson · 2.1 B Similar figures', 'Thu 1 Oct', '2026-10-01', nm('2.1', ['quadAngle', 'polySide', 'similarFigures']).concat(nm('2.2', ['scaleFactor', 'similarSide', 'anglePair'])), nm('2.1', ['insideRect', 'twoFactors']).concat(nm('2.2', ['ratioTable', 'areaFactor']))),
-  L('L2', 'Lesson · 2.2 A Similar triangles', 'Fri 2 Oct', '2026-10-02', nm('2.2', ['missingAngle', 'similarSide', 'matchingOrder', 'aaOrSss', 'sidesNotSimilar']), nm('2.2', ['ratioTable', 'shadow'])),
-  L('L3', 'Lesson · 2.2 B Proving similarity', 'Wed 7 Oct', '2026-10-07', nm('2.2', ['anglePair', 'aaOrSss', 'matchingOrder', 'similarSide', 'pythSimilar']), nm('2.2', ['nestedTri', 'shadow', 'areaFactor'])),
+  L('L0', 'Lesson · 2.1 A Similarity', '2.1 A', null, nm('2.1', ['quadAngle', 'polySide', 'similarFigures', 'aspectRatio', 'clickSimilarRect']), nm('2.1', ['insideRect', 'twoFactors'])),
+  L('L1', 'Lesson · 2.1 B Similarity', 'Thu 1 Oct', '2026-10-01', nm('2.1', ['quadAngle', 'polySide', 'similarFigures']).concat(nm('2.2', ['scaleFactor', 'similarSide', 'anglePair'])), nm('2.1', ['insideRect', 'twoFactors']).concat(nm('2.2', ['ratioTable', 'areaFactor']))),
+  L('L2', 'Lesson · 2.2 A Similarity postulates', 'Fri 2 Oct', '2026-10-02', nm('2.2', ['missingAngle', 'similarSide', 'matchingOrder', 'aaOrSss', 'sidesNotSimilar']), nm('2.2', ['ratioTable', 'shadow'])),
+  L('L3', 'Lesson · 2.2 B Similarity postulates', 'Wed 7 Oct', '2026-10-07', nm('2.2', ['anglePair', 'aaOrSss', 'matchingOrder', 'similarSide', 'pythSimilar']), nm('2.2', ['nestedTri', 'shadow', 'areaFactor'])),
   L('L4', 'Lesson · 2.3 A Angle bisector', 'Thu 8 Oct', '2026-10-08', nm('2.3', ['bisectAngle', 'whichWord', 'equidistantPoint', 'clickAngleBisector']), nm('2.3', ['bisectedFull', 'triangleBis'])),
   L('L5', 'Lesson · 2.3 B Perpendicular bisector', 'Fri 9 Oct', '2026-10-09', nm('2.3', ['whichWord', 'equidistantPoint', 'closerTo', 'trueFalseBis', 'clickPerpBisector']), nm('2.3', ['triangleBis'])),
   L('L6', 'Lesson · 2.4 A Altitudes', 'Wed 28 Oct', '2026-10-28', nm('2.4', ['orthoPlace', 'altitudeArea', 'twoAltitudes', 'whichLine']), nm('2.4', ['altitudeHyp'])),
-  L('L7', 'Lesson · 2.5 Circumscribed circle', 'Thu 29 Oct', '2026-10-29', nm('2.5', ['circumWhich', 'circumEqual', 'twoBisectors', 'circumPlace', 'clickCircumcentre']), nm('2.5', ['rightCircumcentre', 'circumRadius'])),
+  L('L7', 'Lesson · 2.5 Circumscribed circles', 'Thu 29 Oct', '2026-10-29', nm('2.5', ['circumWhich', 'circumEqual', 'twoBisectors', 'circumPlace', 'clickCircumcentre']), nm('2.5', ['rightCircumcentre', 'circumRadius'])),
   L('L8', 'Revision · mock test chapters 1 and 2', 'Fri 30 Oct', '2026-10-30', [].concat(...['2.1', '2.2', '2.3', '2.4', '2.5'].map(ALL)), [].concat(...['2.1', '2.2', '2.3', '2.4', '2.5'].map(ALLX)), { rev: true })
 ];
 return { key: 'nx-3ht-ch2-v1', SECTIONS, LESSONS, G, XG, TEST: { skip: ['closerTo', 'twoBisectors', 'whichWord', 'trueFalseBis', 'whichLine', 'circumWhich', 'orthoPlace', 'anglePair', 'matchingOrder', 'equidistantPoint', 'circumEqual', 'bisectAngle', 'missingAngle'] }, defaultMode: 'lesson' };
 }))(NX,{"cls": "3HT"}));
-window.Ch3.GOALS=[["2.1", "I can tell whether figures are similar and find missing angles and sides", ["quadAngle", "polySide", "similarFigures", "aspectRatio", "insideRect", "twoFactors", "clickSimilarRect"]], ["2.2", "I can find a scale factor and a missing side of similar triangles", ["scaleFactor", "similarSide", "pythSimilar", "ratioTable", "areaFactor", "shadow", "nestedTri"], "Match corresponding sides: same position in the figure."], ["2.2", "I can prove that triangles are similar (aa, sss)", ["missingAngle", "aaOrSss", "anglePair", "matchingOrder", "sidesNotSimilar"]], ["2.3", "I can use angle bisectors and perpendicular bisectors", ["bisectAngle", "whichWord", "equidistantPoint", "closerTo", "trueFalseBis", "bisectedFull", "triangleBis", "clickPerpBisector", "clickAngleBisector"]], ["2.4", "I can work with altitudes and the orthocentre", ["orthoPlace", "altitudeArea", "twoAltitudes", "whichLine", "altitudeHyp"]], ["2.5", "I can find the centre of the circumscribed circle of a triangle", ["circumWhich", "circumEqual", "twoBisectors", "circumPlace", "clickCircumcentre", "rightCircumcentre", "circumRadius"], "The centre is where the perpendicular bisectors meet: the same distance from all three vertices."]];
+window.Ch3.GOALS=[["2.1", "I know when two figures are similar and what a scale factor is. I can calculate missing angles and sides", ["quadAngle", "polySide", "similarFigures", "aspectRatio", "insideRect", "twoFactors", "clickSimilarRect"]], ["2.2", "I can use similarity to calculate the lengths of sides", ["scaleFactor", "similarSide", "pythSimilar", "ratioTable", "areaFactor", "shadow", "nestedTri"], "Match corresponding sides: same position in the figure."], ["2.2", "I know the similarity postulates aa and sss and I can use them to prove that two triangles are similar", ["missingAngle", "aaOrSss", "anglePair", "matchingOrder", "sidesNotSimilar"]], ["2.3", "I know what an angle bisector and a perpendicular bisector are and I can use them", ["bisectAngle", "whichWord", "equidistantPoint", "closerTo", "trueFalseBis", "bisectedFull", "triangleBis", "clickPerpBisector", "clickAngleBisector"]], ["2.4", "I know what an altitude and the orthocentre of a triangle are", ["orthoPlace", "altitudeArea", "twoAltitudes", "whichLine", "altitudeHyp"]], ["2.5", "I can find the centre of the circumscribed circle of a triangle", ["circumWhich", "circumEqual", "twoBisectors", "circumPlace", "clickCircumcentre", "rightCircumcentre", "circumRadius"], "The centre is where the perpendicular bisectors meet: the same distance from all three vertices."]];
 </script><script>
 (function(){
 'use strict';
