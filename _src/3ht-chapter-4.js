@@ -59,7 +59,7 @@ G['4.1'] = [
   },
   function relativeFreq(l) {
     const cats = shuffle(pick([['blue', 'brown', 'green', 'grey'], ['football', 'hockey', 'tennis', 'swimming'], ['bike', 'bus', 'car', 'on foot']])).slice(0, l === 0 ? 3 : 4), f = cats.map(() => ri(2, l === 0 ? 10 : 25)), i = ri(0, cats.length - 1), tot = sum(f), r = rd(f[i] / tot * 100, 1);
-    return nu(p('The table shows the results of a survey. Calculate the relative frequency of <b>' + cats[i] + '</b>. Round to 1 decimal.') + vtbl(['answer', 'frequency'], cats.map((c, k) => [c, f[k]])), r, 'Relative frequency = frequency / total · 100%.', p('total = ' + f.join(' + ') + ' = ' + tot) + p(f[i] + ' / ' + tot + ' · 100%' + ap(f[i] / tot * 100, 1) + '%'), { tol: .051 });
+    return nu(p('The table shows the results of a survey. Calculate the relative frequency of <b>' + cats[i] + '</b>. Round your answer to 1 decimal place.') + vtbl(['answer', 'frequency'], cats.map((c, k) => [c, f[k]])), r, 'Relative frequency = frequency / total · 100%.', p('total = ' + f.join(' + ') + ' = ' + tot) + p(f[i] + ' / ' + tot + ' · 100%' + ap(f[i] / tot * 100, 1) + '%'), { tol: .051 });
   },
   function fromRelative(l) {
     let tot, pc; do { tot = pick([25, 40, 50, 75, 80, 120, 150, 200, 240, 300, 360]); pc = pick([4, 5, 8, 10, 12, 15, 20, 24, 25, 28, 30, 35, 40, 45, 56, 60]); } while (!Number.isInteger(tot * pc / 100));
@@ -70,9 +70,9 @@ G['4.1'] = [
     const gA = ri(14, 32), gB = ri(14, 32), fA = ri(2, gA - 4), fB = ri(2, gB - 4), which = pick(['A', 'B']), f = which === 'A' ? fA : fB, g = which === 'A' ? gA : gB;
     if (l >= 2) {   // spicy: a percentage of a column, not of a row
       const F = fA + fB, inA = Math.random() < .5, x = inA ? fA : fB;
-      return nu(p('Two classes did the same test.') + vtbl(['', 'passed', 'failed', 'total'], [['class A', gA - fA, fA, gA], ['class B', gB - fB, fB, gB]]) + p('What percentage of all students who <b>failed</b> is in class ' + (inA ? 'A' : 'B') + '? Round to 1 decimal.'), rd(x / F * 100, 1), 'Now the whole is the number of students who failed, in both classes together.', p('failed in total: ' + fA + ' + ' + fB + ' = ' + F) + p(x + ' / ' + F + ' · 100%' + ap(x / F * 100, 1) + '%'), { tol: .051 });
+      return nu(p('Two classes did the same test. The contingency table shows the results.') + vtbl(['', 'passed', 'failed', 'total'], [['class A', gA - fA, fA, gA], ['class B', gB - fB, fB, gB]]) + p('What percentage of all students who <b>failed</b> is in class ' + (inA ? 'A' : 'B') + '? Round your answer to 1 decimal place.'), rd(x / F * 100, 1), 'Now the whole is the number of students who failed, in both classes together.', p('failed in total: ' + fA + ' + ' + fB + ' = ' + F) + p(x + ' / ' + F + ' · 100%' + ap(x / F * 100, 1) + '%'), { tol: .051 });
     }
-    return nu(p('Two classes did the same test.') + vtbl(['', 'passed', 'failed', 'total'], [['class A', gA - fA, fA, gA], ['class B', gB - fB, fB, gB]]) + p('What percentage of class ' + which + ' failed? Round to 1 decimal.'), rd(f / g * 100, 1), 'Use the total of class ' + which + ', not the total of both classes.', f + ' / ' + g + ' · 100%' + ap(f / g * 100, 1) + '%', { tol: .051 });
+    return nu(p('Two classes did the same test. The contingency table shows the results.') + vtbl(['', 'passed', 'failed', 'total'], [['class A', gA - fA, fA, gA], ['class B', gB - fB, fB, gB]]) + p('What percentage of class ' + which + ' failed? Round your answer to 1 decimal place.'), rd(f / g * 100, 1), 'Use the total of class ' + which + ', not the total of both classes.', f + ' / ' + g + ' · 100%' + ap(f / g * 100, 1) + '%', { tol: .051 });
   },
   function relativelyMost(l) {
     let a, b, A, B; do { A = ri(20, 60); B = ri(20, 60); a = ri(5, A - 5); b = ri(5, B - 5); } while (Math.abs(a / A - b / B) < .03 || (a > b) === (a / A > b / B));
@@ -84,7 +84,7 @@ XG['4.1'] = [
   function holidaySurvey(l) {
     const W = pick([40, 50, 60, 80]), M = pick([25, 35, 40, 50]), pw = pick([70, 75, 80, 85]), pm = pick([60, 72, 76, 80]);
     const home = rd((100 - pw) / 100 * W + (100 - pm) / 100 * M), r = rd(home / (W + M) * 100, 1);
-    return nu(p('In a survey, ' + pw + '% of the ' + W + ' women and ' + pm + '% of the ' + M + ' men prefer a holiday abroad. The others prefer a holiday at home. What percentage of <b>all</b> respondents prefer a holiday at home? Round to 1 decimal.'), r, 'First the numbers of women and men who prefer a holiday at home. Then divide by the total.', p('women: ' + (100 - pw) + ' / 100 · ' + W + ' = ' + rd((100 - pw) / 100 * W)) + p('men: ' + (100 - pm) + ' / 100 · ' + M + ' = ' + rd((100 - pm) / 100 * M)) + p(home + ' / ' + (W + M) + ' · 100%' + ap(home / (W + M) * 100, 1) + '%'), { tol: .051 });
+    return nu(p('In a survey, ' + pw + '% of the ' + W + ' women and ' + pm + '% of the ' + M + ' men prefer a holiday abroad. The others prefer a holiday at home. What percentage of <b>all</b> respondents prefer a holiday at home? Round your answer to 1 decimal place.'), r, 'First the numbers of women and men who prefer a holiday at home. Then divide by the total.', p('women: ' + (100 - pw) + ' / 100 · ' + W + ' = ' + rd((100 - pw) / 100 * W)) + p('men: ' + (100 - pm) + ' / 100 · ' + M + ' = ' + rd((100 - pm) / 100 * M)) + p(home + ' / ' + (W + M) + ' · 100%' + ap(home / (W + M) * 100, 1) + '%'), { tol: .051 });
   }
 ];
 
@@ -93,7 +93,7 @@ G['4.2'] = [
   function pieAngle(l) {
     let tot, n; do { tot = pick([20, 24, 30, 36, 40, 45, 60, 72, 90, 120]); n = ri(1, tot - 1); } while (l < 2 && !Number.isInteger(n / tot * 360));
     const what = pick(['students chose C&S', 'people voted for party A', 'trips were made by the ambulance']);
-    return nu(p('Out of ' + tot + ', ' + n + ' ' + what + '. Calculate the angle of this sector in a pie chart. Round to whole degrees.'), rd(n / tot * 360, 0), 'A full circle is 360°. Angle = part / total · 360°.', n + ' / ' + tot + ' · 360°' + ap(n / tot * 360, 0) + '°', { tol: .51 });
+    return nu(p('Out of ' + tot + ', ' + n + ' ' + what + '. Calculate the angle of this sector in a pie chart. Round your answer to a whole number of degrees.'), rd(n / tot * 360, 0), 'A full circle is 360°. Angle = part / total · 360°.', n + ' / ' + tot + ' · 360°' + ap(n / tot * 360, 0) + '°', { tol: .51 });
   },
   function pieBack(l) {
     let tot, ang; do { tot = pick([24, 30, 36, 48, 60, 72, 120, 180, 240]); ang = pick([30, 45, 60, 72, 90, 105, 120, 150, 195, 210]); } while (!Number.isInteger(ang / 360 * tot));
@@ -104,15 +104,15 @@ G['4.2'] = [
     const cats = ['A', 'B', 'C', 'D'], i = ri(0, 3); let v, j; do { v = cats.map(() => ri(1, 9) * 2); } while (new Set(v).size < 2); do { j = ri(0, 3); } while (j === i || v[j] === v[i]);
     const ask = l === 0 ? 'diff' : l === 1 ? pick(['diff', 'pct']) : pick(['pct', 'more']);
     if (ask === 'more') { const hi = Math.max(v[i], v[j]), lo = Math.min(v[i], v[j]), H = cats[v[i] > v[j] ? i : j], L = cats[v[i] > v[j] ? j : i];   // spicy: percentage more than
-      return nu(p('The bar chart shows how many students chose each answer. How many <b>percent more</b> students chose ' + H + ' than ' + L + '? Round to 1 decimal.') + bars(cats, v, { step: 2 }), rd((hi - lo) / lo * 100, 1), 'Compare the difference with ' + L + ' (the old number).', p(H + ': ' + hi + ', ' + L + ': ' + lo + ', difference ' + (hi - lo)) + p((hi - lo) + ' / ' + lo + ' · 100%' + ap((hi - lo) / lo * 100, 1) + '%'), { tol: .051 }); }
+      return nu(p('The bar chart shows how many students chose each answer. How many <b>percent more</b> students chose ' + H + ' than ' + L + '? Round your answer to 1 decimal place.') + bars(cats, v, { step: 2 }), rd((hi - lo) / lo * 100, 1), 'Compare the difference with ' + L + ' (the old number).', p(H + ': ' + hi + ', ' + L + ': ' + lo + ', difference ' + (hi - lo)) + p((hi - lo) + ' / ' + lo + ' · 100%' + ap((hi - lo) / lo * 100, 1) + '%'), { tol: .051 }); }
     if (ask === 'diff') return nu(p('The bar chart shows how many students chose each answer. How many more students chose ' + cats[i] + ' than ' + cats[j] + '? <small>(A negative answer means fewer.)</small>') + bars(cats, v, { step: 2 }), v[i] - v[j], 'Read the height of both bars.', cats[i] + ': ' + v[i] + ', ' + cats[j] + ': ' + v[j] + '. ' + v[i] + ' − ' + v[j] + ' = ' + (v[i] - v[j]), { noStep: true });
     const t = sum(v);
-    return nu(p('The bar chart shows how many students chose each answer. What percentage chose ' + cats[i] + '? Round to 1 decimal.') + bars(cats, v, { step: 2 }), rd(v[i] / t * 100, 1), 'Add up all bars for the total.', p('total = ' + v.join(' + ') + ' = ' + t) + p(v[i] + ' / ' + t + ' · 100%' + ap(v[i] / t * 100, 1) + '%'), { tol: .051 });
+    return nu(p('The bar chart shows how many students chose each answer. What percentage chose ' + cats[i] + '? Round your answer to 1 decimal place.') + bars(cats, v, { step: 2 }), rd(v[i] / t * 100, 1), 'Add up all bars for the total.', p('total = ' + v.join(' + ') + ' = ' + t) + p(v[i] + ' / ' + t + ' · 100%' + ap(v[i] / t * 100, 1) + '%'), { tol: .051 });
   },
   function stemLeafRead(l) {
     const n = l === 0 ? 10 : 15, vals = Array.from({ length: n }, () => ri(12, 49)), a = sorted(vals), k = pick(['small', 'large', 'below']);
-    if (k === 'below') { const lim = ri(2, 4) * 10; const c = a.filter(v => v < lim).length; return nu(p('The stem-and-leaf diagram shows the ages of ' + n + ' people at a party. How many people are younger than ' + lim + '?') + stemLeaf(vals), c, 'The stem is the tens digit, a leaf is the units digit. Count the leaves in the rows before stem ' + lim / 10 + '.', 'The values smaller than ' + lim + ' are ' + a.filter(v => v < lim).join(', ') + ': that is ' + c + ' people.', { noStep: true }); }
-    return nu(p('The stem-and-leaf diagram shows the ages of ' + n + ' people at a party. What is the ' + (k === 'small' ? 'youngest' : 'oldest') + ' age?') + stemLeaf(vals), k === 'small' ? a[0] : a[n - 1], 'Stem = tens digit, leaf = units digit.', 'The ' + (k === 'small' ? 'first leaf in the top row' : 'last leaf in the bottom row') + ' gives ' + (k === 'small' ? a[0] : a[n - 1]) + '.', { noStep: true });
+    if (k === 'below') { const lim = ri(2, 4) * 10; const c = a.filter(v => v < lim).length; return nu(p('The stem and leaf diagram shows the ages of ' + n + ' people at a party. How many people are younger than ' + lim + '?') + stemLeaf(vals), c, 'The stem is the tens digit, a leaf is the units digit. Count the leaves in the rows before stem ' + lim / 10 + '.', 'The values smaller than ' + lim + ' are ' + a.filter(v => v < lim).join(', ') + ': that is ' + c + ' people.', { noStep: true }); }
+    return nu(p('The stem and leaf diagram shows the ages of ' + n + ' people at a party. What is the ' + (k === 'small' ? 'youngest' : 'oldest') + ' age?') + stemLeaf(vals), k === 'small' ? a[0] : a[n - 1], 'Stem = tens digit, leaf = units digit.', 'The ' + (k === 'small' ? 'first leaf in the top row' : 'last leaf in the bottom row') + ' gives ' + (k === 'small' ? a[0] : a[n - 1]) + '.', { noStep: true });
   },
   function percentBack(l) {
     const old = ri(8, 30) * 4, pc = pick([125, 120, 150, 80, 75, 110]), now = old * pc / 100;
@@ -152,7 +152,7 @@ G['4.3'] = [
     const pct = l > 0 && Math.random() < .5;
     const fig = bars(lims, f, { hist: true, step: 1, xl: pick(['length (min)', 'distance (m)', 'age (years)']) });
     if (!pct) return nu(p('How many values in the histogram are smaller than ' + lim + '?') + fig, below, 'The axis shows class limits, so the upper limits are excluded. Add up the bars to the left of ' + lim + '.', f.slice(0, k).join(' + ') + ' = ' + below, { noStep: k < 2 });
-    return nu(p('What percentage of the values in the histogram is ' + lim + ' or more? Round to 1 decimal.') + fig, rd((tot - below) / tot * 100, 1), 'Add up the bars from ' + lim + ' onwards, and all bars for the total.', p('total = ' + f.join(' + ') + ' = ' + tot) + p(lim + ' or more: ' + f.slice(k).join(' + ') + ' = ' + (tot - below)) + p((tot - below) + ' / ' + tot + ' · 100%' + ap((tot - below) / tot * 100, 1) + '%'), { tol: .051 });
+    return nu(p('What percentage of the values in the histogram is ' + lim + ' or more? Round your answer to 1 decimal place.') + fig, rd((tot - below) / tot * 100, 1), 'Add up the bars from ' + lim + ' onwards, and all bars for the total.', p('total = ' + f.join(' + ') + ' = ' + tot) + p(lim + ' or more: ' + f.slice(k).join(' + ') + ' = ' + (tot - below)) + p((tot - below) + ' / ' + tot + ' · 100%' + ap((tot - below) / tot * 100, 1) + '%'), { tol: .051 });
   },
   function barOrHist(l) {
     const D = [['types of trees in a park', 'bar chart'], ['ages of all visitors of a museum', 'histogram'], ['lengths of 200 songs in seconds', 'histogram'], ['marks A, B, C, D of a test', 'bar chart'], ['car brands in a car park', 'bar chart'], ['heights of 500 students in cm', 'histogram'], ['favourite colour of the students', 'bar chart'], ['incomes of 1000 families', 'histogram']], d = pick(D);
@@ -175,7 +175,7 @@ G['4.4'] = [
   function measureList(l) {
     const n = l === 0 ? ri(5, 7) : ri(8, 12); let vals; do { vals = Array.from({ length: n }, () => ri(l === 0 ? 1 : 2, l === 0 ? 10 : 40)); } while (false);
     const a = sorted(vals), kind = pick(['mean', 'median', 'mean', 'median']), m = rd(sum(a) / n, 1);
-    if (kind === 'mean') return nu(p('Calculate the <b>mean</b> of these numbers. Round to 1 decimal.') + list(vals), m, 'Add all numbers and divide by how many there are.', '(' + vals.join(' + ') + ') / ' + n + ' = ' + sum(a) + ' / ' + n + ap(sum(a) / n, 1), { tol: .051 });
+    if (kind === 'mean') return nu(p('Calculate the <b>mean</b> of these numbers. Round your answer to 1 decimal place.') + list(vals), m, 'Add all numbers and divide by how many there are.', '(' + vals.join(' + ') + ') / ' + n + ' = ' + sum(a) + ' / ' + n + ap(sum(a) / n, 1), { tol: .051 });
     return nu(p('What is the <b>median</b> of these numbers?') + list(vals), med(a), 'Put the numbers in order from small to large first.', p('In order: ' + a.join(', ')) + p('There are ' + n + ' numbers, so the median is ' + medTxt(a) + '.'), { noStep: true });
   },
   function modeList(l) {
@@ -185,7 +185,7 @@ G['4.4'] = [
   },
   function tableMean(l) {
     const xs = l === 0 ? [1, 2, 3, 4, 5] : pick([[4, 5, 6, 7, 8, 9], [0, 1, 2, 3, 4, 5], [10, 20, 30, 40]]), f = xs.map(() => ri(1, 12)), n = sum(f), s = sum(xs.map((x, i) => x * f[i])), what = xs[0] >= 4 && xs.length === 6 ? 'mark' : 'number';
-    return nu(p('The table shows the results of a class. Calculate the mean ' + what + '. Round to 1 decimal.') + vtbl([what, 'frequency'], xs.map((x, i) => [x, f[i]])), rd(s / n, 1), 'Multiply each value by its frequency, add, and divide by the total frequency.', p('(' + xs.map((x, i) => f[i] + ' · ' + x).join(' + ') + ') / (' + f.join(' + ') + ')') + p('= ' + s + ' / ' + n + ap(s / n, 1)), { tol: .051 });
+    return nu(p('The table shows the results of a class. Calculate the mean ' + what + '. Round your answer to 1 decimal place.') + vtbl([what, 'frequency'], xs.map((x, i) => [x, f[i]])), rd(s / n, 1), 'Multiply each value by its frequency, add, and divide by the total frequency.', p('(' + xs.map((x, i) => f[i] + ' · ' + x).join(' + ') + ') / (' + f.join(' + ') + ')') + p('= ' + s + ' / ' + n + ap(s / n, 1)), { tol: .051 });
   },
   function tableMedian(l) {
     const xs = [4, 5, 6, 7, 8, 9], f = xs.map(() => ri(1, 9)), n = sum(f), a = []; xs.forEach((x, i) => { for (let k = 0; k < f[i]; k++) a.push(x); });
@@ -194,24 +194,24 @@ G['4.4'] = [
   },
   function weightedMean(l) {
     const k = l === 0 ? 2 : 3, w = Array.from({ length: k }, () => ri(1, 3)), m = w.map(() => rd(ri(40, 95) / 10, 1)), W = sum(w), s = rd(sum(m.map((v, i) => v * w[i]))), r = rd(s / W, 1);
-    return nu(p('A student has these marks:') + vtbl(['mark', 'weight'], m.map((v, i) => [v, w[i]])) + p('Calculate the weighted mean. Round to 1 decimal.'), r, 'Multiply each mark by its weight, add, and divide by the sum of the weights.', p('(' + m.map((v, i) => w[i] + ' · ' + v).join(' + ') + ') / (' + w.join(' + ') + ')') + p('= ' + s + ' / ' + W + ap(s / W, 1)), { tol: .051 });
+    return nu(p('A student has these marks:') + vtbl(['mark', 'weight'], m.map((v, i) => [v, w[i]])) + p('Calculate the weighted mean. Round your answer to 1 decimal place.'), r, 'Multiply each mark by its weight, add, and divide by the sum of the weights.', p('(' + m.map((v, i) => w[i] + ' · ' + v).join(' + ') + ') / (' + w.join(' + ') + ')') + p('= ' + s + ' / ' + W + ap(s / W, 1)), { tol: .051 });
   },
   function groupedMean(l) {
     const w = pick([10, 5]), a0 = ri(2, 5) * w, f = Array.from({ length: 4 }, () => ri(2, 12)), n = sum(f);
     const bd = l >= 2 ? [a0, a0 + w, a0 + w + w / 2, a0 + 2 * w, a0 + 4 * w] : [0, 1, 2, 3, 4].map(i => a0 + i * w);   // spicy: classes of different widths
     const mids = f.map((_, i) => (bd[i] + bd[i + 1]) / 2), s = sum(mids.map((m, i) => m * f[i]));
-    return nu(p('Estimate the mean speed (km/h) with the class midpoints. Round to 1 decimal.' + (l >= 2 ? ' <small>(Careful: the classes are not all equally wide.)</small>' : '')) + vtbl(['speed (km/h)', 'frequency'], f.map((v, i) => [bd[i] + ' –< ' + bd[i + 1], v])), rd(s / n, 1), 'Use the class midpoint for every value in a class.', p('midpoints: ' + mids.join(', ')) + p('(' + mids.map((m, i) => f[i] + ' · ' + m).join(' + ') + ') / ' + n + ' = ' + s + ' / ' + n + ap(s / n, 1)), { tol: .051 });
+    return nu(p('Estimate the mean speed (km/h) with the class midpoints. Round your answer to 1 decimal place.' + (l >= 2 ? ' <small>(Careful: the classes are not all equally wide.)</small>' : '')) + vtbl(['speed (km/h)', 'frequency'], f.map((v, i) => [bd[i] + ' –< ' + bd[i + 1], v])), rd(s / n, 1), 'Use the class midpoint for every value in a class.', p('midpoints: ' + mids.join(', ')) + p('(' + mids.map((m, i) => f[i] + ' · ' + m).join(' + ') + ') / ' + n + ' = ' + s + ' / ' + n + ap(s / n, 1)), { tol: .051 });
   }
 ];
 XG['4.4'] = [
   function neededMark(l) {
     const m = [rd(ri(45, 85) / 10, 1), rd(ri(45, 85) / 10, 1), rd(ri(45, 85) / 10, 1)], w = [1, 2, 1].map(() => ri(1, 2)), wl = ri(2, 3), goal = pick([5.5, 6, 6.5, 7]), W = sum(w) + wl, have = rd(sum(m.map((v, i) => v * w[i]))), need = rd((goal * W - have) / wl, 1);
     if (need > 10 || need < 1) return neededMark(l);
-    return nu(p('A student has these marks:') + vtbl(['mark', 'weight'], m.map((v, i) => [v, w[i]])) + p('The last test has weight ' + wl + '. Which mark does the student need on the last test to get a mean of exactly ' + goal + '? Round to 1 decimal.'), need, 'Total weight × goal = the points you need in total.', p('total weight = ' + w.join(' + ') + ' + ' + wl + ' = ' + W) + p('points needed: ' + W + ' · ' + goal + ' = ' + rd(W * goal)) + p('points so far: ' + m.map((v, i) => w[i] + ' · ' + v).join(' + ') + ' = ' + have) + p('mark = (' + rd(W * goal) + ' − ' + have + ') / ' + wl + ap((goal * W - have) / wl, 1)), { tol: .051 });
+    return nu(p('A student has these marks:') + vtbl(['mark', 'weight'], m.map((v, i) => [v, w[i]])) + p('The last test has weight ' + wl + '. Which mark does the student need on the last test to get a mean of exactly ' + goal + '? Round your answer to 1 decimal place.'), need, 'Total weight × goal = the points you need in total.', p('total weight = ' + w.join(' + ') + ' + ' + wl + ' = ' + W) + p('points needed: ' + W + ' · ' + goal + ' = ' + rd(W * goal)) + p('points so far: ' + m.map((v, i) => w[i] + ' · ' + v).join(' + ') + ' = ' + have) + p('mark = (' + rd(W * goal) + ' − ' + have + ') / ' + wl + ap((goal * W - have) / wl, 1)), { tol: .051 });
   },
   function averageSpeed(l) {
     const d = pick([6, 8, 10, 12, 15, 20]), v1 = pick([10, 12, 15, 20, 24, 30]), v2 = pick([4, 5, 6, 8]), t1 = d / v1, t2 = d / v2, v = rd(2 * d / (t1 + t2), 1);
-    return nu(p('You cycle ' + d + ' km to a lake at ' + v1 + ' km/h and walk the same ' + d + ' km back at ' + v2 + ' km/h. What is your average speed for the whole trip (km/h)? Round to 1 decimal.'), v, 'Average speed = total distance / total time. It is not (' + v1 + ' + ' + v2 + ') / 2.', p('time there: ' + d + ' / ' + v1 + ap(t1, 3) + ' h, time back: ' + d + ' / ' + v2 + ap(t2, 3) + ' h') + p('average speed = ' + 2 * d + ' / ' + rd(t1 + t2, 3) + ap(2 * d / (t1 + t2), 1) + ' km/h'), { tol: .051 });
+    return nu(p('You cycle ' + d + ' km to a lake at ' + v1 + ' km/h and walk the same ' + d + ' km back at ' + v2 + ' km/h. What is your average speed for the whole trip (km/h)? Round your answer to 1 decimal place.'), v, 'Average speed = total distance / total time. It is not (' + v1 + ' + ' + v2 + ') / 2.', p('time there: ' + d + ' / ' + v1 + ap(t1, 3) + ' h, time back: ' + d + ' / ' + v2 + ap(t2, 3) + ' h') + p('average speed = ' + 2 * d + ' / ' + rd(t1 + t2, 3) + ap(2 * d / (t1 + t2), 1) + ' km/h'), { tol: .051 });
   }
 ];
 
@@ -323,12 +323,12 @@ if (P.cls === '3VT') {
     const [grp, what] = pick([[['first class', 'second class', 'third class'], 'survived'], [['year 1', 'year 2', 'year 3'], 'passed the exam'], [['Groningen', 'Friesland', 'Drenthe'], 'take the bus'], [['year 1', 'year 2', 'year 3'], 'take the bus']]);
     const tot = grp.map(() => ri(40, 250)), yes = tot.map(t => ri(Math.round(t * .15), Math.round(t * .85)));
     const tb = vtbl(['group', what, 'total'], grp.map((g, i) => [g, yes[i], tot[i]]));
-    if (l === 0) { const i = ri(0, 2); return nu(p('What percentage of ' + grp[i] + ' ' + what + '? Round to 1 decimal.') + tb, rd(yes[i] / tot[i] * 100, 1), 'Use the total of ' + grp[i] + ' only.', yes[i] + ' / ' + tot[i] + ' · 100%' + ap(yes[i] / tot[i] * 100, 1) + '%', { tol: .051 }); }
+    if (l === 0) { const i = ri(0, 2); return nu(p('What percentage of ' + grp[i] + ' ' + what + '? Round your answer to 1 decimal place.') + tb, rd(yes[i] / tot[i] * 100, 1), 'Use the total of ' + grp[i] + ' only.', yes[i] + ' / ' + tot[i] + ' · 100%' + ap(yes[i] / tot[i] * 100, 1) + '%', { tol: .051 }); }
     const [i, j] = shuffle([0, 1, 2]).slice(0, 2).sort();
-    if (l === 1) { const Y = yes[i] + yes[j], Tt = tot[i] + tot[j]; return nu(p('What percentage of ' + grp[i] + ' and ' + grp[j] + ' <b>together</b> ' + what + '? Round to 1 decimal.') + tb, rd(Y / Tt * 100, 1), 'Add the numbers of both groups first, then divide.', p(what + ': ' + yes[i] + ' + ' + yes[j] + ' = ' + Y) + p('total: ' + tot[i] + ' + ' + tot[j] + ' = ' + Tt) + p(Y + ' / ' + Tt + ' · 100%' + ap(Y / Tt * 100, 1) + '%'), { tol: .051 }); }
+    if (l === 1) { const Y = yes[i] + yes[j], Tt = tot[i] + tot[j]; return nu(p('What percentage of ' + grp[i] + ' and ' + grp[j] + ' <b>together</b> ' + what + '? Round your answer to 1 decimal place.') + tb, rd(Y / Tt * 100, 1), 'Add the numbers of both groups first, then divide.', p(what + ': ' + yes[i] + ' + ' + yes[j] + ' = ' + Y) + p('total: ' + tot[i] + ' + ' + tot[j] + ' = ' + Tt) + p(Y + ' / ' + Tt + ' · 100%' + ap(Y / Tt * 100, 1) + '%'), { tol: .051 }); }
     // spicy: the 'not' column is not in the table
     const no = tot[i] - yes[i] + tot[j] - yes[j], Tt = tot[i] + tot[j];
-    return nu(p('What percentage of ' + grp[i] + ' and ' + grp[j] + ' together did <b>not</b> ' + what.replace(/^(survived|passed)/, m => m === 'survived' ? 'survive' : 'pass') + '? Round to 1 decimal.') + tb, rd(no / Tt * 100, 1), 'First work out how many did not, in each group.', p('not: (' + tot[i] + ' − ' + yes[i] + ') + (' + tot[j] + ' − ' + yes[j] + ') = ' + (tot[i] - yes[i]) + ' + ' + (tot[j] - yes[j]) + ' = ' + no) + p('total: ' + tot[i] + ' + ' + tot[j] + ' = ' + Tt) + p(no + ' / ' + Tt + ' · 100%' + ap(no / Tt * 100, 1) + '%'), { tol: .051 });
+    return nu(p('What percentage of ' + grp[i] + ' and ' + grp[j] + ' together did <b>not</b> ' + what.replace(/^(survived|passed)/, m => m === 'survived' ? 'survive' : 'pass') + '? Round your answer to 1 decimal place.') + tb, rd(no / Tt * 100, 1), 'First work out how many did not, in each group.', p('not: (' + tot[i] + ' − ' + yes[i] + ') + (' + tot[j] + ' − ' + yes[j] + ') = ' + (tot[i] - yes[i]) + ' + ' + (tot[j] - yes[j]) + ' = ' + no) + p('total: ' + tot[i] + ' + ' + tot[j] + ' = ' + Tt) + p(no + ' / ' + Tt + ' · 100%' + ap(no / Tt * 100, 1) + '%'), { tol: .051 });
   });
   XG['4.1'].push(function trendCount(l) {
     let n1, p1, n2, p2; do { n1 = ri(12, 40) * 10; n2 = ri(12, 40) * 10; p1 = ri(4, 16) * 5; p2 = ri(4, 16) * 5; } while (!Number.isInteger(n1 * p1 / 100) || !Number.isInteger(n2 * p2 / 100) || p1 === p2 || n1 * p1 === n2 * p2 || (p1 > p2) === (n1 * p1 > n2 * p2));
@@ -338,12 +338,12 @@ if (P.cls === '3VT') {
   XG['4.1'].push(function addResponses(l) {
     let N, pc; do { N = pick([20, 25, 30, 40, 50, 60]); pc = ri(2, 12) * 5; } while (!Number.isInteger(N * pc / 100));
     const k = ri(4, 15), a = N * pc / 100, what = pick(['chose pizza', 'voted yes', 'chose the cinema']);
-    return nu(p('In a survey of ' + N + ' people, ' + pc + '% ' + what + '. Then ' + k + ' more people are asked, and they all ' + what + ' too. What is the new relative frequency of the people who ' + what + '? Round to 1 decimal.'), rd((a + k) / (N + k) * 100, 1), 'First the absolute frequency before the extra people, then the new total.', p('before: ' + pc + ' / 100 · ' + N + ' = ' + a) + p('after: ' + a + ' + ' + k + ' = ' + (a + k) + ' out of ' + N + ' + ' + k + ' = ' + (N + k)) + p((a + k) + ' / ' + (N + k) + ' · 100%' + ap((a + k) / (N + k) * 100, 1) + '%'), { tol: .051 });
+    return nu(p('In a survey of ' + N + ' people, ' + pc + '% ' + what + '. Then ' + k + ' more people are asked, and they all ' + what + ' too. What is the new relative frequency of the people who ' + what + '? Round your answer to 1 decimal place.'), rd((a + k) / (N + k) * 100, 1), 'First the absolute frequency before the extra people, then the new total.', p('before: ' + pc + ' / 100 · ' + N + ' = ' + a) + p('after: ' + a + ' + ' + k + ' = ' + (a + k) + ' out of ' + N + ' + ' + k + ' = ' + (N + k)) + p((a + k) + ' / ' + (N + k) + ' · 100%' + ap((a + k) / (N + k) * 100, 1) + '%'), { tol: .051 });
   });
   XG['4.1'].push(function passBoth(l) {
     const N = ri(25, 40), f1 = ri(5, 14), f2 = ri(5, 14), both = ri(2, Math.min(f1, f2) - 1), pb = N - f1 - f2 + both;
     if (Math.random() < .5) return nu(p('In a class of ' + N + ' students, ' + f1 + ' students failed test 1 and ' + f2 + ' students failed test 2. ' + both + ' students failed both tests. How many students passed <b>both</b> tests? <small>(Tip: make a contingency table.)</small>'), pb, 'Make a table with test 1 (failed/passed) and test 2 (failed/passed).', p('failed only test 1: ' + f1 + ' − ' + both + ' = ' + (f1 - both)) + p('failed only test 2: ' + f2 + ' − ' + both + ' = ' + (f2 - both)) + p('passed both: ' + N + ' − ' + both + ' − ' + (f1 - both) + ' − ' + (f2 - both) + ' = ' + pb));
-    return nu(p('In a class of ' + N + ' students, ' + f1 + ' students failed test 1 and ' + f2 + ' students failed test 2. ' + both + ' students failed both tests. What percentage of the students who failed test 1 <b>passed</b> test 2? Round to 1 decimal.'), rd((f1 - both) / f1 * 100, 1), 'The whole is now the ' + f1 + ' students who failed test 1.', p('failed test 1 but passed test 2: ' + f1 + ' − ' + both + ' = ' + (f1 - both)) + p((f1 - both) + ' / ' + f1 + ' · 100%' + ap((f1 - both) / f1 * 100, 1) + '%'), { tol: .051 });
+    return nu(p('In a class of ' + N + ' students, ' + f1 + ' students failed test 1 and ' + f2 + ' students failed test 2. ' + both + ' students failed both tests. What percentage of the students who failed test 1 <b>passed</b> test 2? Round your answer to 1 decimal place.'), rd((f1 - both) / f1 * 100, 1), 'The whole is now the ' + f1 + ' students who failed test 1.', p('failed test 1 but passed test 2: ' + f1 + ' − ' + both + ' = ' + (f1 - both)) + p((f1 - both) + ' / ' + f1 + ' · 100%' + ap((f1 - both) / f1 * 100, 1) + '%'), { tol: .051 });
   });
 
   /* ---------- 4.2 Charts ---------- */
@@ -357,7 +357,7 @@ if (P.cls === '3VT') {
     const k = pick([2, 4, 5, 10]), S = pick([['police', 'ambulance', 'fire brigade'], ['bus', 'train', 'tram'], ['apples', 'pears', 'plums']]);
     let s, T; do { s = S.map(() => ri(2, 14) / 2); T = sum(s) * k; } while (!Number.isInteger(T) || s.some(v => !Number.isInteger(v * k)));
     const dot = h => '<svg width="16" height="16" viewBox="0 0 16 16" style="vertical-align:middle;margin-right:3px">' + (h ? '<path d="M8 2 A6 6 0 0 0 8 14 Z" fill="#1b5fa8"/>' : '<circle cx="8" cy="8" r="6" fill="#1b5fa8"/>') + '</svg>', icon = v => dot(0).repeat(Math.floor(v)) + (v % 1 ? dot(1) : ''), i = ri(0, 2), c = s.map(v => v * k);
-    return nu(p('In the pictogram, one ' + dot(0) + ' stands for ' + k + (S[0] === 'apples' ? ' kg' : ' trips') + ' (' + dot(1) + ' is half of that).') + vtbl(['', 'pictogram'], S.map((x, j) => [x, icon(s[j])])) + p('You draw a pie chart of these data. What is the angle of the sector for <b>' + S[i] + '</b>? Round to whole degrees.'), rd(c[i] / T * 360, 0), 'First turn the pictogram into numbers, then angle = part / total · 360°.', p(S.map((x, j) => x + ': ' + s[j] + ' · ' + k + ' = ' + c[j]).join(', ')) + p('total = ' + c.join(' + ') + ' = ' + T) + p(c[i] + ' / ' + T + ' · 360°' + ap(c[i] / T * 360, 0) + '°'), { tol: .51 });
+    return nu(p('In the pictogram, one ' + dot(0) + ' stands for ' + k + (S[0] === 'apples' ? ' kg' : ' trips') + ' (' + dot(1) + ' is half of that).') + vtbl(['', 'pictogram'], S.map((x, j) => [x, icon(s[j])])) + p('You draw a pie chart of these data. What is the angle of the sector for <b>' + S[i] + '</b>? Round your answer to a whole number of degrees.'), rd(c[i] / T * 360, 0), 'First turn the pictogram into numbers, then angle = part / total · 360°.', p(S.map((x, j) => x + ': ' + s[j] + ' · ' + k + ' = ' + c[j]).join(', ')) + p('total = ' + c.join(' + ') + ' = ' + T) + p(c[i] + ' / ' + T + ' · 360°' + ap(c[i] / T * 360, 0) + '°'), { tol: .51 });
   });
   XG['4.2'].push(function axisPercent(l) {
     const a = rd(ri(50000, 70000) / 100, 2), b = rd(a + ri(20, 150) / 100, 2), lo = Math.floor(a) - 1;
@@ -377,7 +377,7 @@ if (P.cls === '3VT') {
   });
   XG['4.3'].push(function regroup(l) {
     const a0 = ri(2, 5) * 10, f = Array.from({ length: 6 }, () => ri(1, 12)), N = sum(f), k = ri(0, 2), F = f[2 * k] + f[2 * k + 1], lo = a0 + 10 * k;
-    return mu(p('The table shows the travel times (minutes) of a group of students.') + vtbl(['time (min)', 'frequency'], f.map((v, i) => [(a0 + 5 * i) + ' –< ' + (a0 + 5 * i + 5), v])) + p('You regroup the data in classes with class width 10: ' + a0 + ' –< ' + (a0 + 10) + ', ' + (a0 + 10) + ' –< ' + (a0 + 20) + ', … Give the frequency and the relative frequency (%) of the new class <b>' + lo + ' –< ' + (lo + 10) + '</b>. Round to 1 decimal.'), ['frequency =', 'relative frequency (%) ='], [F, rd(F / N * 100, 1)], 'The new class consists of two old classes. The relative frequency uses the total of all students.', p('frequency: ' + f[2 * k] + ' + ' + f[2 * k + 1] + ' = ' + F) + p('total: ' + f.join(' + ') + ' = ' + N) + p(F + ' / ' + N + ' · 100%' + ap(F / N * 100, 1) + '%'), { tol: .051 });
+    return mu(p('The table shows the travel times (minutes) of a group of students.') + vtbl(['time (min)', 'frequency'], f.map((v, i) => [(a0 + 5 * i) + ' –< ' + (a0 + 5 * i + 5), v])) + p('You regroup the data in classes with class width 10: ' + a0 + ' –< ' + (a0 + 10) + ', ' + (a0 + 10) + ' –< ' + (a0 + 20) + ', … Give the frequency and the relative frequency (%) of the new class <b>' + lo + ' –< ' + (lo + 10) + '</b>. Round your answer to 1 decimal place.'), ['frequency =', 'relative frequency (%) ='], [F, rd(F / N * 100, 1)], 'The new class consists of two old classes. The relative frequency uses the total of all students.', p('frequency: ' + f[2 * k] + ' + ' + f[2 * k + 1] + ' = ' + F) + p('total: ' + f.join(' + ') + ' = ' + N) + p(F + ' / ' + N + ' · 100%' + ap(F / N * 100, 1) + '%'), { tol: .051 });
   });
 
   /* ---------- 4.4 Measures of centre ---------- */
@@ -407,7 +407,7 @@ if (P.cls === '3VT') {
       return nu(p('After ' + n + ' tests (all with the same weight) your mean mark is ' + m1 + '. After the next test your mean mark is ' + m2 + '. What mark did you get on that test?'), x, 'Mean · number of tests = total of the marks.', p('total before: ' + n + ' · ' + m1 + ' = ' + rd(n * m1)) + p('total after: ' + (n + 1) + ' · ' + m2 + ' = ' + rd((n + 1) * m2)) + p('mark: ' + rd((n + 1) * m2) + ' − ' + rd(n * m1) + ' = ' + x));
     }
     const n = ri(10, 16), m = rd(ri(140, 170) / 10, 1), c = ri(32, 58), nm = (n * m + c) / (n + 1);
-    return nu(p('The mean age of the ' + n + ' players of a team is ' + m + ' years. Their coach, aged ' + c + ', joins the group. What is the mean age of the whole group now? Round to 1 decimal.'), rd(nm, 1), 'First the total of all ages, then divide by the new number of people.', p('total of the players: ' + n + ' · ' + m + ' = ' + rd(n * m)) + p('with the coach: ' + rd(n * m) + ' + ' + c + ' = ' + rd(n * m + c)) + p(rd(n * m + c) + ' / ' + (n + 1) + ap(nm, 1) + ' years'), { tol: .051 });
+    return nu(p('The mean age of the ' + n + ' players of a team is ' + m + ' years. Their coach, aged ' + c + ', joins the group. What is the mean age of the whole group now? Round your answer to 1 decimal place.'), rd(nm, 1), 'First the total of all ages, then divide by the new number of people.', p('total of the players: ' + n + ' · ' + m + ' = ' + rd(n * m)) + p('with the coach: ' + rd(n * m) + ' + ' + c + ' = ' + rd(n * m + c)) + p(rd(n * m + c) + ' / ' + (n + 1) + ap(nm, 1) + ' years'), { tol: .051 });
   });
 
   /* ---------- 4.5 Measures of spread (and scatter plots) ---------- */
@@ -438,10 +438,10 @@ if (P.cls === '3VT') {
     const C = pick([['hours of sunshine', 'ice creams sold (×10)', x => 'a day with ' + x + ' hours of sunshine'], ['age of a car (years)', 'price (× €1000)', x => 'a car that is ' + x + ' years old'], ['training hours', 'points scored', x => 'a player who trains ' + x + ' hours']]);
     if (l >= 2) {   // spicy: reverse, give x for a y beyond the plot
       const xq = pick([11, 12, 13]), yq = f(xq); if (yq <= 0) return trendPredict(l);
-      return nu(p('The red trend line goes through (' + x1 + ', ' + y1 + ') and (' + x2 + ', ' + y2 + '). Use the trend line to predict the ' + C[1] + ' for ' + C[2](xq) + '. Round to 1 decimal.') + scatter(pts, [0, 10, 1], [0, 50, 5], { line: [[x1, y1], [x2, y2]], xl: C[0], yl: C[1] }), rd(yq, 1), 'The trend line does not reach ' + xq + ' in the picture: find its formula (gradient first).', p('gradient: (' + y2 + ' − ' + y1 + ') / (' + x2 + ' − ' + x1 + ')' + ap(m, 4)) + p('From x = ' + x1 + ' to x = ' + xq + ' is ' + (xq - x1) + ' step' + (xq - x1 === 1 ? '' : 's') + ' to the right, so y changes by ' + (xq - x1) + ' · ' + (m < 0 ? '(' + neg(rd(m, 4)) + ')' : neg(rd(m, 4))) + ap((xq - x1) * m, 2) + '.') + p('y ≈ ' + y1 + (m < 0 ? ' − ' : ' + ') + rd(Math.abs((xq - x1) * m), 2) + ap(yq, 1)), { tol: .051 });
+      return nu(p('The red trend line goes through (' + x1 + ', ' + y1 + ') and (' + x2 + ', ' + y2 + '). Use the trend line to predict the ' + C[1] + ' for ' + C[2](xq) + '. Round your answer to 1 decimal place.') + scatter(pts, [0, 10, 1], [0, 50, 5], { line: [[x1, y1], [x2, y2]], xl: C[0], yl: C[1] }), rd(yq, 1), 'The trend line does not reach ' + xq + ' in the picture: find its formula (gradient first).', p('gradient: (' + y2 + ' − ' + y1 + ') / (' + x2 + ' − ' + x1 + ')' + ap(m, 4)) + p('From x = ' + x1 + ' to x = ' + xq + ' is ' + (xq - x1) + ' step' + (xq - x1 === 1 ? '' : 's') + ' to the right, so y changes by ' + (xq - x1) + ' · ' + (m < 0 ? '(' + neg(rd(m, 4)) + ')' : neg(rd(m, 4))) + ap((xq - x1) * m, 2) + '.') + p('y ≈ ' + y1 + (m < 0 ? ' − ' : ' + ') + rd(Math.abs((xq - x1) * m), 2) + ap(yq, 1)), { tol: .051 });
     }
     const xq = pick([4, 5, 6]), yq = f(xq);
-    return nu(p('The red trend line goes through (' + x1 + ', ' + y1 + ') and (' + x2 + ', ' + y2 + '). Use the trend line to predict the ' + C[1] + ' for ' + C[2](xq) + '. Round to 1 decimal.') + scatter(pts, [0, 10, 1], [0, 50, 5], { line: [[x1, y1], [x2, y2]], xl: C[0], yl: C[1] }), rd(yq, 1), l === 0 ? 'Go up from ' + xq + ' to the red line and read off, or use the gradient.' : 'Gradient = Δy / Δx; then go from (' + x1 + ', ' + y1 + ') to x = ' + xq + '.', p('gradient: (' + y2 + ' − ' + y1 + ') / (' + x2 + ' − ' + x1 + ')' + ap(m, 4)) + p('From x = ' + x1 + ' to x = ' + xq + ' is ' + (xq - x1) + ' step' + (xq - x1 === 1 ? '' : 's') + ' to the right, so y changes by ' + (xq - x1) + ' · ' + (m < 0 ? '(' + neg(rd(m, 4)) + ')' : neg(rd(m, 4))) + ap((xq - x1) * m, 2) + '.') + p('y ≈ ' + y1 + (m < 0 ? ' − ' : ' + ') + rd(Math.abs((xq - x1) * m), 2) + ap(yq, 1)), { tol: l === 0 ? 1.01 : .051 });
+    return nu(p('The red trend line goes through (' + x1 + ', ' + y1 + ') and (' + x2 + ', ' + y2 + '). Use the trend line to predict the ' + C[1] + ' for ' + C[2](xq) + '. Round your answer to 1 decimal place.') + scatter(pts, [0, 10, 1], [0, 50, 5], { line: [[x1, y1], [x2, y2]], xl: C[0], yl: C[1] }), rd(yq, 1), l === 0 ? 'Go up from ' + xq + ' to the red line and read off, or use the gradient.' : 'Gradient = Δy / Δx; then go from (' + x1 + ', ' + y1 + ') to x = ' + xq + '.', p('gradient: (' + y2 + ' − ' + y1 + ') / (' + x2 + ' − ' + x1 + ')' + ap(m, 4)) + p('From x = ' + x1 + ' to x = ' + xq + ' is ' + (xq - x1) + ' step' + (xq - x1 === 1 ? '' : 's') + ' to the right, so y changes by ' + (xq - x1) + ' · ' + (m < 0 ? '(' + neg(rd(m, 4)) + ')' : neg(rd(m, 4))) + ap((xq - x1) * m, 2) + '.') + p('y ≈ ' + y1 + (m < 0 ? ' − ' : ' + ') + rd(Math.abs((xq - x1) * m), 2) + ap(yq, 1)), { tol: l === 0 ? 1.01 : .051 });
   });
   G['4.5'].push(function compareMeans(l) {
     const nA = ri(6, 9), nB = ri(6, 9), A = Array.from({ length: nA }, () => ri(10, 30)), B = Array.from({ length: nB }, () => ri(10, 30)), mA = sum(A) / nA, mB = sum(B) / nB;
@@ -449,9 +449,9 @@ if (P.cls === '3VT') {
     const tA = 'group A: ' + A.join(', '), tB = 'group B: ' + B.join(', ');
     if (l >= 2) {   // spicy: compare mean and median, they can point different ways
       const a = sorted(A), b = sorted(B);
-      return mu(p('Two groups did a quiz (scores).') + list([tA]) + list([tB]) + p('Give the mean of A minus the mean of B, and the median of A minus the median of B. Round to 1 decimal. <small>(Negative if B is larger.)</small>'), ['mean A − mean B =', 'median A − median B ='], [rd(mA - mB, 1), rd(med(a) - med(b), 1)], 'Calculate all four measures first.', p('mean A = ' + sum(A) + ' / ' + nA + ap(mA, 2) + ', mean B = ' + sum(B) + ' / ' + nB + ap(mB, 2)) + p('difference' + ap(mA - mB, 1)) + p('median A: ' + medTxt(a) + '; median B: ' + medTxt(b)) + p('difference = ' + neg(rd(med(a) - med(b), 1))), { tol: .11 });
+      return mu(p('Two groups did a quiz (scores).') + list([tA]) + list([tB]) + p('Give the mean of A minus the mean of B, and the median of A minus the median of B. Round your answer to 1 decimal place. <small>(Negative if B is larger.)</small>'), ['mean A − mean B =', 'median A − median B ='], [rd(mA - mB, 1), rd(med(a) - med(b), 1)], 'Calculate all four measures first.', p('mean A = ' + sum(A) + ' / ' + nA + ap(mA, 2) + ', mean B = ' + sum(B) + ' / ' + nB + ap(mB, 2)) + p('difference' + ap(mA - mB, 1)) + p('median A: ' + medTxt(a) + '; median B: ' + medTxt(b)) + p('difference = ' + neg(rd(med(a) - med(b), 1))), { tol: .11 });
     }
-    return nu(p('Two groups did a quiz (scores).') + list([tA]) + list([tB]) + p('How much higher is the mean of group A than the mean of group B? Round to 1 decimal. <small>(A negative answer means lower.)</small>'), rd(mA - mB, 1), 'Calculate both means, then subtract.', p('mean A = ' + sum(A) + ' / ' + nA + ap(mA, 2)) + p('mean B = ' + sum(B) + ' / ' + nB + ap(mB, 2)) + p('difference' + ap(mA - mB, 1)), { tol: .11 });
+    return nu(p('Two groups did a quiz (scores).') + list([tA]) + list([tB]) + p('How much higher is the mean of group A than the mean of group B? Round your answer to 1 decimal place. <small>(A negative answer means lower.)</small>'), rd(mA - mB, 1), 'Calculate both means, then subtract.', p('mean A = ' + sum(A) + ' / ' + nA + ap(mA, 2)) + p('mean B = ' + sum(B) + ' / ' + nB + ap(mB, 2)) + p('difference' + ap(mA - mB, 1)), { tol: .11 });
   });
   XG['4.5'].push(function scaledSummary(l) {
     const f = sorted(Array.from({ length: 5 }, () => ri(15, 60) * 100)); if (new Set(f).size < 5) return scaledSummary(l);
@@ -466,7 +466,7 @@ if (P.cls === '3VT') {
   });
   XG['4.5'].push(function combinedPass(l) {
     const nA = ri(10, 15), nB = ri(10, 15), A = Array.from({ length: nA }, () => ri(3, 29)), B = Array.from({ length: nB }, () => ri(5, 32)), t = pick([15, 16, 18, 20]), pa = A.filter(x => x >= t).length, pb = B.filter(x => x >= t).length;
-    return nu(p('Two groups did a test. You pass with a score of ' + t + ' or more.') + p('<b>group A</b>') + stemLeaf(A) + p('<b>group B</b>') + stemLeaf(B) + p('What percentage of <b>all</b> students passed? Round to 1 decimal.'), rd((pa + pb) / (nA + nB) * 100, 1), 'Count the passes in each group (stem = tens, leaf = units), and the total number of students.', p('passed A: ' + pa + ' of ' + nA + ', passed B: ' + pb + ' of ' + nB) + p('(' + pa + ' + ' + pb + ') / (' + nA + ' + ' + nB + ') · 100% = ' + (pa + pb) + ' / ' + (nA + nB) + ' · 100%' + ap((pa + pb) / (nA + nB) * 100, 1) + '%'), { tol: .051 });
+    return nu(p('Two groups did a test. You pass with a score of ' + t + ' or more.') + p('<b>group A</b>') + stemLeaf(A) + p('<b>group B</b>') + stemLeaf(B) + p('What percentage of <b>all</b> students passed? Round your answer to 1 decimal place.'), rd((pa + pb) / (nA + nB) * 100, 1), 'Count the passes in each group (stem = tens, leaf = units), and the total number of students.', p('passed A: ' + pa + ' of ' + nA + ', passed B: ' + pb + ' of ' + nB) + p('(' + pa + ' + ' + pb + ') / (' + nA + ' + ' + nB + ') · 100% = ' + (pa + pb) + ' / ' + (nA + nB) + ' · 100%' + ap((pa + pb) / (nA + nB) * 100, 1) + '%'), { tol: .051 });
   });
   XG['4.5'].push(function scatterCount(l) {
     const N = pick([20, 25]), pts = []; while (pts.length < N) { const x = ri(1, 19), y = ri(1, 19); if (!pts.some(q => q[0] === x && q[1] === y)) pts.push([x, y]); }
@@ -512,5 +512,22 @@ if (P.cls === '3VT') {
     L('A6', 'Summarising: spread and box plots', 'Poster part F · range, quartiles, IQR, box plot', s('4.5', ['rangeIQR', 'fiveNumbers', 'boxFromTable', 'readBoxplot', 'boxPercent', 'shiftScale', 'outlierEffect']), s('4.5', ['scaledSummary', 'boxTwoGroups'])),
     L('A7', 'Concluding: comparing groups and relationships', 'Poster part G + extensions · two box plots, means, scatter plots, trend lines', s('4.5', ['compareBoxplots', 'compareMeans', 'scatterRelation', 'trendPredict']).concat(s('4.1', ['relativelyMost'])), s('4.5', ['combinedPass', 'scatterCount', 'investigation']))
   ];
+}
+/* ======================= 3HT: book titles and goals (Kern 3HTTO 4.1-4.5), % sign and working demanded ======================= */
+if (P.cls === '3HT') {
+  const PCT = new Set(['relativeFreq', 'twoWayPercent', 'holidaySurvey', 'readBars', 'histCount']);
+  const CALC = /\d\s*\)?\s*[−+·×\/*-]\s*\(?\s*\d/;
+  [G, XG].forEach(O => SECTIONS.forEach(S => { O[S.id] = (O[S.id] || []).map(f => {
+    const w = function (l) { const q = f(l); if (q.type === 'num' && PCT.has(f.name) && /percent|relative frequency/i.test(String(q.html).replace(/<[^>]+>/g, ' '))) q.pct = true; if ((q.type === 'num' || q.type === 'multi') && CALC.test(String(q.steps || '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' '))) { delete q.noStep; q.needStep = true; } return q; };
+    Object.defineProperty(w, 'name', { value: f.name }); return w;
+  }); }));
+  const T = { '4.1': ['4.1 Tables', 'Qualitative and quantitative data, absolute and relative frequencies, contingency tables'], '4.2': ['4.2 Graphs and charts', 'Pie charts, bar charts, pictographs, line graphs, stem and leaf diagrams'], '4.3': ['4.3 Grouping data', 'Classes, class midpoints, histograms'], '4.4': ['4.4 Measures of central tendency', 'Mode, median, mean, weighted mean, modal class'], '4.5': ['4.5 Measures of spread', 'Range, quartiles, interquartile range, boxplots, outliers'] };
+  SECTIONS.forEach(S => { S.title = T[S.id][0]; S.sub = T[S.id][1]; });
+  GOALS.splice(0, GOALS.length,
+    ['4.1', 'I know what a frequency table and a contingency table are and I can calculate relative frequencies', ['qualQuant', 'relativeFreq', 'fromRelative', 'twoWayPercent', 'relativelyMost'], 'relative frequency = frequency / total · 100%'],
+    ['4.2', 'I can read and draw graphs and charts', ['pieAngle', 'pieBack', 'readBars', 'stemLeafRead', 'percentBack'], 'angle = part / total · 360°'],
+    ['4.3', 'I can group data into classes and use a histogram', ['whichClass', 'midpoint', 'histCount', 'barOrHist', 'groupTable'], 'In a –< b the upper limit b is not in the class.'],
+    ['4.4', 'I know the three measures of central tendency and I can calculate them', ['measureList', 'modeList', 'tableMean', 'tableMedian', 'weightedMean', 'groupedMean'], 'Order the data before you find the median.'],
+    ['4.5', 'I know what the range and the interquartile range are and I can use a boxplot', ['rangeIQR', 'fiveNumbers', 'readBoxplot', 'boxPercent', 'shiftScale'], 'interquartile range = Q3 − Q1']);
 }
 return { key: 'nx-' + P.cls.toLowerCase() + '-ch4-v1', SECTIONS, LESSONS: __LESSONS, G, XG, TEST: { skip: ['qualQuant', 'barOrHist', 'midpoint', 'whichClass', 'modeList', 'rangeIQR', 'chooseChart', 'misleadingAxis', 'whichMeasure', 'outlierEffect'] }, defaultMode: __LESSONS.length ? 'lesson' : 'para', GOALS };
