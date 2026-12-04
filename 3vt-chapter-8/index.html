@@ -542,6 +542,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U; else ro
 
 </script>
 <script>
+window.__BOOK = {"avgFromTable": "8.1 ex. 10, 12", "avgGradient": "8.1 ex. 6, 8", "avgSpeed": "8.1 ex. 10", "circleO": "8.4 ex. 49, 50", "diagonalAngle": "8.6 ex. 81", "diceAtMost": "8.2 ex. 14", "diceSum": "8.2 ex. 14", "distance": "8.4 ex. 42, 43", "drawTwo": "8.2 ex. 15", "evalFp": "8.3 ex. 27", "familyP": "8.3 ex. 27, 28", "frustum": "8.6 ex. 87", "gamesWon": "8.2 ex. 26", "gradientShape": "8.1 ex. 3, 9", "hypercube": "8.6 ex. 90", "intersectCount": "8.3 ex. 32, 35", "intervalNotation": "8.1 ex. 4", "isProposition": "8.5 ex. 57", "lineThrough": "8.4 ex. 47", "midpoint": "8.4 ex. 43", "missingProb": "8.2 ex. 18", "parPerp": "8.4 ex. 47, 48", "planeDescribe": "8.6 ex. 77, 79", "spaceDiagonal": "8.6 ex. 80, 81", "symbols": "8.5 ex. 58", "targetProb": "8.2 ex. 20, 21", "touchP": "8.3 ex. 29, 38", "truthValue": "8.5 ex. 73", "validConclusion": "8.5 ex. 74", "vertexP": "8.3 ex. 29, 30"};
 /* 3VT Chapter 8: select topics.  */
 const __def = (function (NX, P) {
 const { ri, pick, shuffle } = NX;
@@ -851,6 +852,13 @@ if (P.cls === '3VT') {
     }
   ];
   const V6 = [
+    function planeDescribe(l) {
+      const GEN = [['a line and a point that is not on the line', 'yes', 'A line and a point that is not on that line describe exactly one plane.'], ['two intersecting lines', 'yes', 'Two intersecting lines describe exactly one plane.'], ['two parallel lines', 'yes', 'Two parallel lines describe exactly one plane.'], ['two skew lines', 'no', 'Skew lines are not parallel and do not intersect, so no plane contains both of them.'], ['three points that lie on a single line', 'no', 'Three points on one line lie in infinitely many planes, so they do not describe one plane.'], ['three points that do not lie on a single line', 'yes', 'Three points that do not lie on a single line describe exactly one plane.']];
+      const CUBE = [['AB', 'HG', 'yes', 'AB and HG are parallel, so they describe plane ABGH.'], ['AE', 'CG', 'yes', 'AE and CG are parallel, so they describe plane ACGE.'], ['AC', 'EG', 'yes', 'AC and EG are parallel, so they describe plane ACGE.'], ['AB', 'BF', 'yes', 'AB and BF intersect at B, so they describe plane ABFE.'], ['AB', 'CG', 'no', 'AB and CG are not parallel and do not intersect: they are skew lines.'], ['AB', 'FG', 'no', 'AB and FG are not parallel and do not intersect: they are skew lines.'], ['BD', 'EG', 'no', 'BD lies in the bottom face and EG in the top face; they are not parallel, so they are skew lines.'], ['EH', 'BC', 'yes', 'EH and BC are parallel, so they describe plane BCHE.']];
+      if (l < 2) { const c = pick(GEN); return ch(p('Do ' + c[0] + ' describe a plane?'), c[1], [c[1] === 'yes' ? 'no' : 'yes'], 'A plane is described by three points that are not on a single line, a line and a point not on it, two intersecting lines or two parallel lines.', c[2]); }
+      const c = pick(CUBE);
+      return ch(p('Cube ABCD.EFGH: ABCD is the bottom face and E is above A, F above B, G above C and H above D. Do the lines <b>' + c[0] + '</b> and <b>' + c[1] + '</b> describe a plane?'), c[2], [c[2] === 'yes' ? 'no' : 'yes'], 'Two lines describe a plane when they intersect or are parallel. Skew lines do not.', c[3]);
+    },
     function spaceDiagonal(l) {
       const a = ri(2, 10), b = ri(2, 10), c = ri(2, 10), s = a * a + b * b + c * c, d = rd(Math.sqrt(s), 2);
       if (l >= 2) { const Q = pick([[1, 2, 2, 3], [2, 3, 6, 7], [1, 4, 8, 9], [4, 4, 7, 9], [2, 6, 9, 11], [6, 6, 7, 11], [3, 4, 12, 13], [2, 10, 11, 15]]), k = pick([1, 2, 3]);   // spicy: the other way round, an edge is asked
@@ -877,17 +885,17 @@ if (P.cls === '3VT') {
   G['8.2'] = V2; G['8.3'] = V3; G['8.4'] = V4; G['8.5'] = V5; G['8.6'] = V6;
   XG['8.2'] = []; XG['8.3'] = []; XG['8.4'] = []; XG['8.5'] = []; XG['8.6'] = [];
   SECTIONS.splice(0, SECTIONS.length, SECTIONS[0],
-    { id: '8.2', title: '8.2 Probability distributions', sub: 'Two dice, drawing marbles, games, areas' },
-    { id: '8.3', title: '8.3 Functions with a parameter', sub: 'f with p, vertex, touching, number of intersections' },
-    { id: '8.4', title: '8.4 Analytic geometry', sub: 'Distance, midpoint, lines, parallel and perpendicular, circles' },
-    { id: '8.5', title: '8.5 Logic', sub: 'Propositions, ¬ ∧ ∨, valid conclusions' },
-    { id: '8.6', title: '8.6 Spatial geometry', sub: 'Space diagonals, angles, frustums, hypercubes' });
+    { id: '8.2', title: '8.2 Probability distribution', sub: 'Two dice, drawing marbles, games, areas' },
+    { id: '8.3', title: '8.3 Parameters, parabolas and lines', sub: 'Families of functions with a parameter p, vertex, touching, number of points of intersection' },
+    { id: '8.4', title: '8.4 Points, lines and circles', sub: 'Distance, midpoint, lines, parallel and perpendicular, circles' },
+    { id: '8.5', title: '8.5 Logic', sub: 'Propositions, logical connectives NOT, AND, OR, arguments and premises' },
+    { id: '8.6', title: '8.6 Planes and cross sections', sub: 'Describing a plane, lengths and angles in solids, frustums, the tesseract' });
   GOALS.splice(1, GOALS.length - 1,
     ['8.2', 'I can make and use a probability distribution', ['diceSum', 'diceAtMost', 'drawTwo', 'gamesWon', 'missingProb', 'targetProb'], 'All probabilities add up to 1.'],
     ['8.3', 'I can work with functions with a parameter', ['evalFp', 'familyP', 'vertexP', 'touchP', 'intersectCount'], 'Touching: D = 0.'],
     ['8.4', 'I can calculate distances, midpoints and line formulas', ['distance', 'midpoint', 'lineThrough', 'parPerp', 'circleO'], 'Perpendicular: m₁ · m₂ = −1.'],
-    ['8.5', 'I can work with propositions and logical symbols', ['isProposition', 'symbols', 'truthValue', 'validConclusion'], '¬ not, ∧ and, ∨ or.'],
-    ['8.6', 'I can calculate lengths and angles in solids', ['spaceDiagonal', 'diagonalAngle', 'frustum', 'hypercube'], 'Look for a right-angled triangle.']);
+    ['8.5', 'I know what a proposition is and I know the symbols for NOT, AND and OR', ['isProposition', 'symbols', 'truthValue', 'validConclusion'], '¬ not, ∧ and, ∨ or.'],
+    ['8.6', 'I know how to describe a plane and I can calculate lengths and angles in a solid', ['planeDescribe', 'spaceDiagonal', 'diagonalAngle', 'frustum', 'hypercube'], 'Look for a right-angled triangle.']);
 }
 /* 3HT: families of functions (8.3 ex. 38-40) are in the study guide */
 if (P.cls === '3HT') { const i = XG['8.3'].findIndex(f => f.name === 'familyP'); if (i >= 0) G['8.3'].push(XG['8.3'].splice(i, 1)[0]); }
