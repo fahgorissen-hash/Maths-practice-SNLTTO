@@ -620,7 +620,7 @@ G['3.1'] = [
 XG['3.1'] = [
   function tankDrain(l) {
     const V0 = pick([600, 800, 1000, 1200, 1500]), r = pick([25, 40, 50, 60, 75]), t = rd(V0 / r, 2);
-    return nu(p('A tank holds ' + V0 + ' litres of water. Every hour ' + r + ' litres run out. The formula is ' + X('V') + ' = ' + V0 + ' − ' + r + X('t') + '. After how many hours is the tank empty? <small>(Round to 2 decimals.)</small>'), t, 'Empty means ' + X('V') + ' = 0. Solve ' + V0 + ' − ' + r + X('t') + ' = 0.', V0 + ' − ' + r + X('t') + ' = 0 gives ' + r + X('t') + ' = ' + V0 + ', so ' + X('t') + ' = ' + V0 + ' : ' + r + ' ≈ ' + t + ' hours.', { noStep: true, tol: .006 });
+    return nu(p('A tank holds ' + V0 + ' litres of water. Every hour ' + r + ' litres run out. The formula is ' + X('V') + ' = ' + V0 + ' − ' + r + X('t') + '. After how many hours is the tank empty? <small>(Round your answer to 2 decimal places.)</small>'), t, 'Empty means ' + X('V') + ' = 0. Solve ' + V0 + ' − ' + r + X('t') + ' = 0.', V0 + ' − ' + r + X('t') + ' = 0 gives ' + r + X('t') + ' = ' + V0 + ', so ' + X('t') + ' = ' + V0 + ' : ' + r + ' ≈ ' + t + ' hours.', { noStep: true, tol: .006 });
   },
   function shoeSize(l) {
     const a1 = 38, a2 = 46, u1 = 5, u2 = 11, m = (u2 - u1) / (a2 - a1), b = u1 - m * a1, eu = pick([40, 42, 43, 44]);
@@ -696,7 +696,7 @@ G['3.3'] = [
   },
   function inverseFormula(l) {
     const k = pick([10, 12, 20, 24, 36, 48, 225, 0.6]), x0 = pick([2, 4, 5, 0.5, 10]), y0 = rd(k / x0), x1 = pick([3, 8, 6, 1.5, 0.1]), y1 = rd(k / x1, 4);
-    return nu(p(X('y') + ' is inversely proportional to ' + X() + '. For ' + X() + ' = ' + x0 + ' you get ' + Y + ' = ' + y0 + '. Calculate ' + Y + ' for ' + X() + ' = ' + x1 + '. <small>(Round to 2 decimals if needed.)</small>'), rd(y1, 2), 'First ' + X('k') + ' = ' + X() + ' · ' + Y + '. The formula is ' + Y + ' = ' + X('k') + ' / ' + X() + '.', p(X('k') + ' = ' + x0 + ' · ' + y0 + ' = ' + k) + p(Y + ' = ' + k + ' / ' + x1 + (Number.isInteger(y1 * 100) ? ' = ' : ' ≈ ') + rd(y1, 2)), { tol: .006, needStep: true });
+    return nu(p(X('y') + ' is inversely proportional to ' + X() + '. For ' + X() + ' = ' + x0 + ' you get ' + Y + ' = ' + y0 + '. Calculate ' + Y + ' for ' + X() + ' = ' + x1 + '. <small>(Round your answer to 2 decimal places if needed.)</small>'), rd(y1, 2), 'First ' + X('k') + ' = ' + X() + ' · ' + Y + '. The formula is ' + Y + ' = ' + X('k') + ' / ' + X() + '.', p(X('k') + ' = ' + x0 + ' · ' + y0 + ' = ' + k) + p(Y + ' = ' + k + ' / ' + x1 + (Number.isInteger(y1 * 100) ? ' = ' : ' ≈ ') + rd(y1, 2)), { tol: .006, needStep: true });
   },
   function whichRelation(l) {
     const R = [['linear', () => Y + ' = ' + lin(nz(-5, 5), nz(-9, 9))], ['directly proportional', () => Y + ' = ' + neg(nz(-9, 9)) + X()], ['inversely proportional', () => Y + ' = ' + ri(2, 30) + ' / ' + X()], ['quadratic', () => Y + ' = ' + quad(nz(-3, 3), ri(-6, 6), ri(-9, 9))], ['square root', () => Y + ' = √(' + lin(1, -ri(1, 9)) + ')' + ' + ' + ri(1, 5)]];
@@ -707,9 +707,9 @@ G['3.3'] = [
     const a = ri(-6, 9), b = ri(-5, 5), f = '√(' + lin(1, -a) + ')' + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '');
     if (l >= 2) {   // spicy: a number in front of x under the root, and a factor in front of the root
       const k = pick([2, 3, 4]), c = pick([-3, -2, 2, 3]), f2 = (c === -1 ? '−' : neg(c)) + '√(' + lin(k, -k * a) + ')' + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '');
-      return pt(p('What is the starting point of the graph of ' + Y + ' = ' + f2 + '?'), a, b, 'The graph starts where the number under the root is 0.', p(lin(k, -k * a) + ' = 0 gives ' + lin(k, 0) + ' = ' + neg(k * a) + ', so ' + X() + ' = ' + neg(a) + '.') + p(Y + ' = ' + neg(c) + ' · √0' + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '') + ' = ' + neg(b) + '. The starting point is ' + P2(a, b) + '.'));
+      return pt(p('Determine the coordinates of the endpoint of the graph of ' + Y + ' = ' + f2 + '?'), a, b, 'The endpoint is where the number under the root is 0.', p(lin(k, -k * a) + ' = 0 gives ' + lin(k, 0) + ' = ' + neg(k * a) + ', so ' + X() + ' = ' + neg(a) + '.') + p(Y + ' = ' + neg(c) + ' · √0' + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '') + ' = ' + neg(b) + '. The endpoint is ' + P2(a, b) + '.'));
     }
-    return pt(p('What is the starting point of the graph of ' + Y + ' = ' + f + '?'), a, b, 'The graph starts where the number under the root is 0.', p(lin(1, -a) + ' = 0 gives ' + X() + ' = ' + neg(a) + '.') + p(Y + ' = √0' + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '') + ' = ' + neg(b) + '. The starting point is ' + P2(a, b) + '.'));
+    return pt(p('Determine the coordinates of the endpoint of the graph of ' + Y + ' = ' + f + '?'), a, b, 'The endpoint is where the number under the root is 0.', p(lin(1, -a) + ' = 0 gives ' + X() + ' = ' + neg(a) + '.') + p(Y + ' = √0' + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '') + ' = ' + neg(b) + '. The endpoint is ' + P2(a, b) + '.'));
   },
   function sqrtValue(l) {
     const a = ri(-5, 9), b = ri(-6, 6), s = ri(0, 7), x = a + s * s, f = '√(' + lin(1, -a) + ')' + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '');
@@ -719,7 +719,7 @@ G['3.3'] = [
 XG['3.3'] = [
   function tsunami(l) {
     const d = pick([1000, 2500, 3300, 4000]), v = rd(Math.sqrt(9.8 * d), 0);
-    return nu(p('The speed of a tsunami is ' + X('v') + ' = √(9.8' + X('d') + '), with ' + X('d') + ' the depth of the sea in metres and ' + X('v') + ' in m/s. Calculate the speed at a depth of ' + d + ' m. Round to whole m/s.'), v, 'Substitute ' + X('d') + ' = ' + d + '.', X('v') + ' = √(9.8 · ' + d + ') = √' + rd(9.8 * d) + ' ≈ ' + v + ' m/s', { tol: .51 });
+    return nu(p('The speed of a tsunami is ' + X('v') + ' = √(9.8' + X('d') + '), with ' + X('d') + ' the depth of the sea in metres and ' + X('v') + ' in m/s. Calculate the speed at a depth of ' + d + ' m. Round your answer to a whole number.'), v, 'Substitute ' + X('d') + ' = ' + d + '.', X('v') + ' = √(9.8 · ' + d + ') = √' + rd(9.8 * d) + ' ≈ ' + v + ' m/s', { tol: .51 });
   },
   function skateTour(l) {
     const v0 = pick([20, 25, 16]), t0 = pick([10, 8, 12]), dist = v0 * t0, t1 = pick([5, 16, 20]), v1 = rd(dist / t1, 2);
@@ -797,7 +797,7 @@ G['3.5'] = [
     const ms = pick([2, 2.5, 4, 5, 0.5, 1.25, 8]), f = rd(1000 / ms, 2);
     if (l >= 2) {   // spicy: the other way round, from frequency to period in ms
       const hz = pick([440, 262, 330, 50, 120, 880]), per = rd(1000 / hz, 2);
-      return nu(p('A tone has a frequency of ' + hz + ' Hz. Calculate the period in ms (milliseconds). <small>(Round to 2 decimals.)</small>'), per, 'period = 1 / frequency gives seconds. 1 s = 1000 ms.', 'period = 1 / ' + hz + ' ≈ ' + rd(1 / hz, 5) + ' s<br>= ' + rd(1 / hz, 5) + ' · 1000 ≈ ' + per + ' ms', { tol: .006 });
+      return nu(p('A tone has a frequency of ' + hz + ' Hz. Calculate the period in ms (milliseconds). <small>(Round your answer to 2 decimal places.)</small>'), per, 'period = 1 / frequency gives seconds. 1 s = 1000 ms.', 'period = 1 / ' + hz + ' ≈ ' + rd(1 / hz, 5) + ' s<br>= ' + rd(1 / hz, 5) + ' · 1000 ≈ ' + per + ' ms', { tol: .006 });
     }
     return nu(p('A tuning fork vibrates with a period of ' + ms + ' ms (milliseconds). Calculate the frequency in Hz (vibrations per second).'), f, '1 s = 1000 ms. Frequency = 1 / period (period in seconds).', 'period = ' + ms + ' ms = ' + rd(ms / 1000) + ' s<br>frequency = 1 / ' + rd(ms / 1000) + ' = ' + f + ' Hz', { tol: .01 });
   },
@@ -969,18 +969,18 @@ const SECTIONS = VT ? [
   { id: '3.4', title: '3.4 Transformations', sub: 'Translating and multiplying graphs' },
   { id: '3.5', title: '3.5 Symmetry and periodic functions', sub: 'Even and odd, period, equilibrium, amplitude' }
 ] : [
-  { id: '3.1', title: '3.1 Linear relationships', sub: 'Intercepts, gradient, formula of a line' },
-  { id: '3.2', title: '3.2 Quadratic relationships', sub: 'a, b, c, vertex, intercepts' },
-  { id: '3.3', title: '3.3 Other relationships', sub: 'Direct and inverse proportion, square roots' },
-  { id: '3.4', title: '3.4 Transformations', sub: 'Translating and multiplying graphs' },
+  { id: '3.1', title: '3.1 Linear relationships', sub: 'Points of intersection with the axes, gradient-intercept form, setting up a formula for a line' },
+  { id: '3.2', title: '3.2 Quadratic relationships', sub: 'Vertex formula, vertex form, factored form' },
+  { id: '3.3', title: '3.3 Different types of relationships', sub: 'Directly proportional, inversely proportional and square root relationships' },
+  { id: '3.4', title: '3.4 Translating, stretching and compressing graphs', sub: 'Translating vertically, multiplying with respect to the x-axis' },
   { id: '3.5', title: '3.5 Periodic relationships', sub: 'Period, equilibrium, amplitude' }
 ];
 const GOALS = [
-  ['3.1', 'I can find intercepts and the formula of a line', ['axisPoints', 'gradientTwoPoints', 'lineTwoPoints', 'parallelThrough', 'lineFromGraph', 'verticalLine'], 'm = Δy / Δx; then substitute a point to find b.'],
-  ['3.2', 'I can calculate the vertex and intercepts of a parabola', ['readABC', 'maxOrMin', 'valueAt', 'vertexAbc', 'factoredZeros', 'factoredVertex', 'interceptCount'], 'x_vertex = −b / 2a'],
-  ['3.3', 'I can recognise and use proportional and square root relationships', ['isDirect', 'inverseTable', 'inverseFormula', 'whichRelation', 'sqrtStart', 'sqrtValue'], 'Inverse: x · y = k. Direct: y = kx.'],
-  ['3.4', 'I can translate and multiply graphs', VT ? ['shiftUp', 'shiftRight', 'multiplyX', 'vertexAfter', 'whichTransform'] : ['shiftUp', 'multiplyX', 'multiplyShift', 'vertexAfter', 'whichTransform'], VT ? 'To the right by 3: replace x by (x − 3).' : 'Up 3: add 3 to the formula. Multiply by 2: multiply the whole formula by 2.'],
-  ['3.5', 'I can work with periodic relationships', ['readPeriodic', 'farValue', 'dayOfWeek', 'frequency', 'heartbeat'], 'Subtract whole periods.']
+  ['3.1', 'I can calculate the points of intersection with the axes and set up a formula for a line', ['axisPoints', 'gradientTwoPoints', 'lineTwoPoints', 'parallelThrough', 'lineFromGraph', 'verticalLine'], 'm = Δy / Δx; then substitute a point to find b.'],
+  ['3.2', 'I can calculate the coordinates of the vertex and the points of intersection with the axes of a parabola', ['readABC', 'maxOrMin', 'valueAt', 'vertexAbc', 'factoredZeros', 'factoredVertex', 'interceptCount'], 'Vertex formula: x_vertex = −b / 2a'],
+  ['3.3', 'I know what directly proportional, inversely proportional and square root relationships are and I can use them', ['isDirect', 'inverseTable', 'inverseFormula', 'whichRelation', 'sqrtStart', 'sqrtValue'], 'Directly proportional: y = a · x. Inversely proportional: x · y = a. Square root: the endpoint is where the number under the root is 0.'],
+  ['3.4', 'I can set up a formula for a graph that has been translated vertically or multiplied by a number with respect to the x-axis', VT ? ['shiftUp', 'shiftRight', 'multiplyX', 'vertexAfter', 'whichTransform'] : ['shiftUp', 'multiplyX', 'multiplyShift', 'vertexAfter', 'whichTransform'], VT ? 'To the right by 3: replace x by (x − 3).' : 'Up 3: add 3 to the formula. Multiply by 2: multiply the whole formula by 2.'],
+  ['3.5', 'I can determine the period, equilibrium and amplitude of a periodic relationship', ['readPeriodic', 'farValue', 'dayOfWeek', 'frequency', 'heartbeat'], 'Subtract whole periods.']
 ];
 if (VT) {
   const add = { '3.1': ['fValue', 'fSolve'], '3.2': ['vertexFormFind', 'factoredFind', 'vertexFormZeros'], '3.3': ['powerValue', 'asymptotes', 'rootEndpoint'], '3.4': ['transformFunc'], '3.5': ['evenOdd'] };
@@ -993,18 +993,18 @@ if (VT) {
   const __LESSONS = ({
     "3HT": [
       {"id": "D1", "title": "Lesson · 3.1 A Linear relationships", "sub": "Wed 11 Nov · ex 9, 11, 12, 13", "date": "2026-11-11", "gens": [["3.1", "axisPoints"], ["3.1", "gradientTwoPoints"], ["3.1", "lineTwoPoints"]], "xg": [["3.1", "tankDrain"], ["3.1", "shoeSize"]]},
-      {"id": "D2", "title": "Lesson · 3.1 B Linear relationships", "sub": "Thu 12 Nov · ex 14, 15, 16, 17, 18", "date": "2026-11-12", "gens": [["3.1", "lineTwoPoints"], ["3.1", "parallelThrough"], ["3.1", "lineFromGraph"]], "xg": [["3.1", "tankDrain"], ["3.1", "shoeSize"]]},
-      {"id": "D3", "title": "Lesson · 3.2 A Quadratic relationships", "sub": "Fri 13 Nov · ex 22, 23, 24, 25, 26", "date": "2026-11-13", "gens": [["3.2", "readABC"], ["3.2", "maxOrMin"], ["3.2", "valueAt"]], "xg": [["3.2", "symmetryPartner"], ["3.2", "cannonball"]]},
-      {"id": "D4", "title": "Lesson · 3.2 B Quadratic relationships", "sub": "Wed 18 Nov · ex 27, 28, 29", "date": "2026-11-18", "gens": [["3.2", "maxOrMin"], ["3.2", "valueAt"], ["3.2", "vertexAbc"]], "xg": [["3.2", "symmetryPartner"], ["3.2", "cannonball"]]},
-      {"id": "D5", "title": "Lesson · 3.2 C Quadratic relationships", "sub": "Thu 19 Nov · ex 30, 31, 32", "date": "2026-11-19", "gens": [["3.2", "vertexAbc"], ["3.2", "factoredZeros"], ["3.2", "factoredVertex"]], "xg": [["3.2", "symmetryPartner"], ["3.2", "cannonball"]]},
-      {"id": "D6", "title": "Lesson · 3.3 A Other relationships", "sub": "Fri 20 Nov · ex 37, 38, 39, 40, 41, 42", "date": "2026-11-20", "gens": [["3.3", "isDirect"], ["3.3", "inverseTable"], ["3.3", "inverseFormula"]], "xg": [["3.3", "tsunami"], ["3.3", "skateTour"]]},
-      {"id": "D7", "title": "Lesson · 3.3 B Other relationships", "sub": "Wed 25 Nov · ex 43, 44, 45, 46, 47", "date": "2026-11-25", "gens": [["3.3", "inverseFormula"], ["3.3", "whichRelation"], ["3.3", "sqrtStart"]], "xg": [["3.3", "tsunami"], ["3.3", "skateTour"]]},
-      {"id": "D8", "title": "Lesson · 3.4 A Transformations", "sub": "Thu 26 Nov · ex 52, 53, 54, 55", "date": "2026-11-26", "gens": [["3.4", "shiftUp"], ["3.4", "vertexAfter"]], "xg": [["3.4", "bridgeArch"], ["3.4", "shiftThroughPoint"]]},
-      {"id": "D9", "title": "Lesson · 3.4 B Transformations", "sub": "Fri 27 Nov · ex 56, 57, 58", "date": "2026-11-27", "gens": [["3.4", "multiplyX"], ["3.4", "whichTransform"], ["3.4", "shiftUp"]], "xg": [["3.4", "bridgeArch"], ["3.4", "shiftThroughPoint"]]},
-      {"id": "D10", "title": "Lesson · 3.4 C Transformations", "sub": "Wed 2 Dec · ex 59, 60, 61", "date": "2026-12-02", "gens": [["3.4", "multiplyShift"], ["3.4", "vertexAfter"], ["3.4", "whichTransform"]], "xg": [["3.4", "bridgeArch"], ["3.4", "shiftThroughPoint"]]},
-      {"id": "D11", "title": "Lesson · 3.5 A Periodic relationships", "sub": "Thu 3 Dec · ex 67, 68, 69, 70", "date": "2026-12-03", "gens": [["3.5", "readPeriodic"], ["3.5", "farValue"], ["3.5", "dayOfWeek"], ["3.5", "frequency"], ["3.5", "heartbeat"]], "xg": [["3.5", "wheelHeight"], ["3.5", "nthLowest"]]},
-      {"id": "D12", "title": "Lesson · 3.5 B Periodic relationships", "sub": "Fri 4 Dec · ex 71, 72, 73, 74", "date": "2026-12-04", "gens": [["3.5", "dayOfWeek"], ["3.5", "frequency"], ["3.5", "heartbeat"]], "xg": [["3.5", "wheelHeight"], ["3.5", "nthLowest"]]},
-      {"id": "D13", "title": "Lesson · 3.5 C Periodic relationships", "sub": "Wed 9 Dec · ex 75, 76, 77", "date": "2026-12-09", "gens": [["3.5", "dayOfWeek"], ["3.5", "frequency"], ["3.5", "heartbeat"]], "xg": [["3.5", "wheelHeight"], ["3.5", "nthLowest"]]},
+      {"id": "D2", "title": "Lesson · 3.1 B Linear relationships", "sub": "Thu 12 Nov · ex 14, 15, 16, 17, 18", "date": "2026-11-12", "gens": [["3.1", "lineFromGraph"], ["3.1", "axisPoints"], ["3.1", "parallelThrough"], ["3.1", "lineTwoPoints"]], "xg": [["3.1", "tankDrain"], ["3.1", "shoeSize"]]},
+      {"id": "D3", "title": "Lesson · 3.2 A Quadratic relationships", "sub": "Fri 13 Nov · ex 22, 23, 24, 25, 26", "date": "2026-11-13", "gens": [["3.2", "readABC"], ["3.2", "valueAt"], ["3.2", "maxOrMin"], ["3.2", "vertexAbc"]], "xg": [["3.2", "symmetryPartner"], ["3.2", "cannonball"]]},
+      {"id": "D4", "title": "Lesson · 3.2 B Quadratic relationships", "sub": "Wed 18 Nov · ex 27, 28, 29", "date": "2026-11-18", "gens": [["3.2", "vertexAbc"], ["3.2", "maxOrMin"], ["3.2", "interceptCount"]], "xg": [["3.2", "symmetryPartner"], ["3.2", "cannonball"]]},
+      {"id": "D5", "title": "Lesson · 3.2 C Quadratic relationships", "sub": "Thu 19 Nov · ex 30, 31, 32", "date": "2026-11-19", "gens": [["3.2", "factoredZeros"], ["3.2", "factoredVertex"]], "xg": [["3.2", "symmetryPartner"], ["3.2", "cannonball"]]},
+      {"id": "D6", "title": "Lesson · 3.3 A Different types of relationships", "sub": "Fri 20 Nov · ex 37, 38, 39, 40, 41, 42", "date": "2026-11-20", "gens": [["3.3", "isDirect"], ["3.3", "inverseTable"], ["3.3", "inverseFormula"]], "xg": [["3.3", "tsunami"], ["3.3", "skateTour"]]},
+      {"id": "D7", "title": "Lesson · 3.3 B Different types of relationships", "sub": "Wed 25 Nov · ex 43, 44, 45, 46, 47", "date": "2026-11-25", "gens": [["3.3", "sqrtStart"], ["3.3", "sqrtValue"], ["3.3", "whichRelation"]], "xg": [["3.3", "tsunami"], ["3.3", "skateTour"]]},
+      {"id": "D8", "title": "Lesson · 3.4 A Translating graphs", "sub": "Thu 26 Nov · ex 52, 53, 54, 55", "date": "2026-11-26", "gens": [["3.4", "shiftUp"], ["3.4", "vertexAfter"]], "xg": [["3.4", "bridgeArch"], ["3.4", "shiftThroughPoint"]]},
+      {"id": "D9", "title": "Lesson · 3.4 B Stretching and compressing graphs", "sub": "Fri 27 Nov · ex 56, 57, 58", "date": "2026-11-27", "gens": [["3.4", "multiplyX"], ["3.4", "whichTransform"]], "xg": [["3.4", "bridgeArch"], ["3.4", "shiftThroughPoint"]]},
+      {"id": "D10", "title": "Lesson · 3.4 C Translating, stretching and compressing graphs", "sub": "Wed 2 Dec · ex 59, 60, 61", "date": "2026-12-02", "gens": [["3.4", "multiplyShift"], ["3.4", "vertexAfter"]], "xg": [["3.4", "bridgeArch"], ["3.4", "shiftThroughPoint"]]},
+      {"id": "D11", "title": "Lesson · 3.5 A Periodic relationships", "sub": "Thu 3 Dec · ex 67, 68, 69, 70", "date": "2026-12-03", "gens": [["3.5", "readPeriodic"], ["3.5", "dayOfWeek"], ["3.5", "farValue"]], "xg": [["3.5", "wheelHeight"], ["3.5", "nthLowest"]]},
+      {"id": "D12", "title": "Lesson · 3.5 B Periodic relationships", "sub": "Fri 4 Dec · ex 71, 72, 73, 74", "date": "2026-12-04", "gens": [["3.5", "readPeriodic"], ["3.5", "farValue"]], "xg": [["3.5", "wheelHeight"], ["3.5", "nthLowest"]]},
+      {"id": "D13", "title": "Lesson · 3.5 C Periodic relationships", "sub": "Wed 9 Dec · ex 75, 76, 77", "date": "2026-12-09", "gens": [["3.5", "frequency"], ["3.5", "heartbeat"], ["3.5", "readPeriodic"]], "xg": [["3.5", "wheelHeight"], ["3.5", "nthLowest"]]},
       {"id": "D14", "title": "Test prep · chapter 3", "sub": "Thu 10 Dec", "date": "2026-12-10", "gens": [["3.1", "axisPoints"], ["3.1", "gradientTwoPoints"], ["3.1", "lineTwoPoints"], ["3.1", "parallelThrough"], ["3.1", "lineFromGraph"], ["3.1", "verticalLine"], ["3.2", "readABC"], ["3.2", "maxOrMin"], ["3.2", "valueAt"], ["3.2", "vertexAbc"], ["3.2", "factoredZeros"], ["3.2", "factoredVertex"], ["3.2", "interceptCount"], ["3.3", "isDirect"], ["3.3", "inverseTable"], ["3.3", "inverseFormula"], ["3.3", "whichRelation"], ["3.3", "sqrtStart"], ["3.3", "sqrtValue"], ["3.4", "shiftUp"], ["3.4", "multiplyX"], ["3.4", "multiplyShift"], ["3.4", "vertexAfter"], ["3.4", "whichTransform"], ["3.5", "readPeriodic"], ["3.5", "farValue"], ["3.5", "dayOfWeek"], ["3.5", "frequency"], ["3.5", "heartbeat"]], "xg": [["3.1", "tankDrain"], ["3.1", "shoeSize"], ["3.2", "symmetryPartner"], ["3.2", "cannonball"], ["3.3", "tsunami"], ["3.3", "skateTour"], ["3.4", "bridgeArch"], ["3.4", "shiftThroughPoint"], ["3.5", "wheelHeight"], ["3.5", "nthLowest"]], "rev": true}
     ],
     "3VT": [
