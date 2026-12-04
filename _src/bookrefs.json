@@ -1334,5 +1334,29 @@
   "doublingTime": "6.5 ex. 89",
   "whenBelow": "6.5 ex. 88",
   "savingsGoal": "6.5 ex. 87"
+ },
+ "3vt-chapter-7": {
+  "defOrTheorem": "7.1 ex. 7, 9",
+  "triSum": "7.1 ex. 15",
+  "quadAngles": "7.1 ex. 15",
+  "exteriorAngle": "7.1 ex. 12",
+  "parallel": "7.1 ex. 13",
+  "whichPostulate": "7.2 ex. 20",
+  "nested": "7.2 ex. 21",
+  "hourglass": "7.2 ex. 23",
+  "congruentFactor": "7.2 ex. 24, 25",
+  "whySimilar": "7.2 ex. 20, 21",
+  "whichLocus": "7.3 ex. 35, 40",
+  "midpoint": "7.3 ex. 36",
+  "bisectorsMeet": "7.3 ex. 45",
+  "whichLine": "7.4 ex. 50, 55",
+  "altitudeFromArea": "7.4 ex. 53, 54",
+  "centroidSplit": "7.4 ex. 60",
+  "vertexFromCentroid": "7.4 ex. 58",
+  "medianLength": "7.4 ex. 57",
+  "whichCentre": "7.5 ex. 62, 67",
+  "rightCircumcentre": "7.5 ex. 69",
+  "circumRadius": "7.5 ex. 70, 73",
+  "circumCentre": "7.5 ex. 65"
  }
 }
