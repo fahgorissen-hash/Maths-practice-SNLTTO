@@ -80,12 +80,12 @@ G['6.1'] = [
     const n = pick(LET), a = l === 0 ? pick(TRIPLES.slice(0, 4))[0] : ri(2, 15), b = l === 0 ? null : ri(2, 15);
     let A = a, B = b; if (l === 0) { const t = pick(TRIPLES.slice(0, 5)); A = t[0]; B = t[1]; }
     const c2 = A * A + B * B, c = Math.sqrt(c2), H = side(n, 1, 2);
-    return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ' + side(n, 0, 1) + ' = ' + A + ' and ' + side(n, 0, 2) + ' = ' + B + '. Calculate ' + H + '. Round to 1 decimal.') + rt(n, A, B, [A, B, '?'], null, ROT(l)), c, 1, 'The side opposite the right angle is the hypotenuse: ' + side(n, 0, 1) + '² + ' + side(n, 0, 2) + '² = ' + H + '².', side(n, 0, 1) + '² + ' + side(n, 0, 2) + '² = ' + H + '²<br>' + A + '² + ' + B + '² = ' + H + '²<br>' + A * A + ' + ' + B * B + ' = ' + H + '²<br>' + H + '² = ' + c2 + '<br>' + H + ' = √' + c2 + (isSq(c2) ? ' = ' + c : ' ≈ ' + R1(c)));
+    return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ' + side(n, 0, 1) + ' = ' + A + ' and ' + side(n, 0, 2) + ' = ' + B + '. Calculate ' + H + '. Round your answer to the nearest tenth.') + rt(n, A, B, [A, B, '?'], null, ROT(l)), c, 1, 'The side opposite the right angle is the hypotenuse: ' + side(n, 0, 1) + '² + ' + side(n, 0, 2) + '² = ' + H + '².', side(n, 0, 1) + '² + ' + side(n, 0, 2) + '² = ' + H + '²<br>' + A + '² + ' + B + '² = ' + H + '²<br>' + A * A + ' + ' + B * B + ' = ' + H + '²<br>' + H + '² = ' + c2 + '<br>' + H + ' = √' + c2 + (isSq(c2) ? ' = ' + c : ' ≈ ' + R1(c)));
   },
   function leg(l) {
     const n = pick(LET); let A, C; if (l === 0) { const t = pick(TRIPLES.slice(0, 5)); A = t[0]; C = t[2]; } else { A = ri(2, 15); C = A + ri(2, 10); }
     const b2 = C * C - A * A, b = Math.sqrt(b2), Bn = side(n, 0, 2), H = side(n, 1, 2);
-    return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ' + side(n, 0, 1) + ' = ' + A + ' and ' + H + ' = ' + C + '. Calculate ' + Bn + '. Round to 1 decimal.') + rt(n, A, b, [A, '?', C], null, ROT(l)), b, 1, 'You know the hypotenuse, so you subtract: ' + Bn + '² = ' + H + '² − ' + side(n, 0, 1) + '².', side(n, 0, 1) + '² + ' + Bn + '² = ' + H + '²<br>' + A + '² + ' + Bn + '² = ' + C + '²<br>' + A * A + ' + ' + Bn + '² = ' + C * C + '<br>' + Bn + '² = ' + C * C + ' − ' + A * A + ' = ' + b2 + '<br>' + Bn + ' = √' + b2 + (isSq(b2) ? ' = ' + b : ' ≈ ' + R1(b)));
+    return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ' + side(n, 0, 1) + ' = ' + A + ' and ' + H + ' = ' + C + '. Calculate ' + Bn + '. Round your answer to the nearest tenth.') + rt(n, A, b, [A, '?', C], null, ROT(l)), b, 1, 'You know the hypotenuse, so you subtract: ' + Bn + '² = ' + H + '² − ' + side(n, 0, 1) + '².', side(n, 0, 1) + '² + ' + Bn + '² = ' + H + '²<br>' + A + '² + ' + Bn + '² = ' + C + '²<br>' + A * A + ' + ' + Bn + '² = ' + C * C + '<br>' + Bn + '² = ' + C * C + ' − ' + A * A + ' = ' + b2 + '<br>' + Bn + ' = √' + b2 + (isSq(b2) ? ' = ' + b : ' ≈ ' + R1(b)));
   },
   function isRight(l) {
     const t = pick(TRIPLES), k = l >= 2 ? pick([0.5, 1.5, 2.5, 0.3]) : pick([1, 1, 2, 0.5]), right = Math.random() < .5; let s = t.map(v => rd(v * k)); if (!right) s = [s[0], rd(s[1] + pick([1, -1]) * (l >= 2 ? 0.5 : 1)), s[2]];
@@ -109,7 +109,7 @@ G['6.1'] = [
 XG['6.1'] = [
   function ladderWall(l) {
     const L = pick([4, 5, 6, 7.5, 8]), d = pick([1.2, 1.5, 2, 2.4]), h = Math.sqrt(L * L - d * d);
-    return nr(p('A ladder of ' + L + ' m leans against a wall. The foot of the ladder is ' + d + ' m from the wall. How high does the ladder reach? Round to 2 decimals.'), h, 2, 'The ladder is the hypotenuse.', 'h² + ' + d + '² = ' + L + '²<br>h² = ' + rd(L * L) + ' − ' + rd(d * d) + ' = ' + rd(L * L - d * d) + '<br>h = √' + rd(L * L - d * d) + ' ≈ ' + rd(h, 2) + ' m');
+    return nr(p('A ladder of ' + L + ' m leans against a wall. The foot of the ladder is ' + d + ' m from the wall. How high does the ladder reach? Round your answer to the nearest hundredth.'), h, 2, 'The ladder is the hypotenuse.', 'h² + ' + d + '² = ' + L + '²<br>h² = ' + rd(L * L) + ' − ' + rd(d * d) + ' = ' + rd(L * L - d * d) + '<br>h = √' + rd(L * L - d * d) + ' ≈ ' + rd(h, 2) + ' m');
   }
 ];
 
@@ -151,25 +151,25 @@ G['6.2'] = [
 ];
 XG['6.1'].push(function tvScreen(l) {
   const [w, h] = pick([[16, 9], [4, 3], [21, 9]]), d = pick([32, 40, 43, 50, 55, 65]), k = d / Math.sqrt(w * w + h * h), W = rd(w * k, 1), H_ = rd(h * k, 1), askW = Math.random() < .5;
-  return nu(p('A TV screen has width : height = ' + w + ' : ' + h + '. The diagonal of the screen is ' + d + ' inch. Calculate the <b>' + (askW ? 'width' : 'height') + '</b> of the screen in inches. <small>(Round to 1 decimal.)</small>'), askW ? W : H_, 'Call the width ' + w + X_k + ' and the height ' + h + X_k + '. Use Pythagoras with the diagonal to find ' + X_k + '.', p('(' + w + X_k + ')² + (' + h + X_k + ')² = ' + d + '²') + p((w * w + h * h) + X_k + '² = ' + d * d + ' → ' + X_k + ' = √(' + d * d + ' : ' + (w * w + h * h) + ') ≈ ' + rd(k, 4)) + p((askW ? 'width = ' + w : 'height = ' + h) + ' · ' + rd(k, 4) + ' ≈ ' + (askW ? W : H_)), { tol: .051, needStep: true });
+  return nu(p('A TV screen has width : height = ' + w + ' : ' + h + '. The diagonal of the screen is ' + d + ' inch. Calculate the <b>' + (askW ? 'width' : 'height') + '</b> of the screen in inches. <small>(Round your answer to the nearest tenth.)</small>'), askW ? W : H_, 'Call the width ' + w + X_k + ' and the height ' + h + X_k + '. Use Pythagoras with the diagonal to find ' + X_k + '.', p('(' + w + X_k + ')² + (' + h + X_k + ')² = ' + d + '²') + p((w * w + h * h) + X_k + '² = ' + d * d + ' → ' + X_k + ' = √(' + d * d + ' : ' + (w * w + h * h) + ') ≈ ' + rd(k, 4)) + p((askW ? 'width = ' + w : 'height = ' + h) + ' · ' + rd(k, 4) + ' ≈ ' + (askW ? W : H_)), { tol: .051, needStep: true });
 });
 const X_k = '<i>k</i>';
 XG['6.2'] = [
   function hexagonArea(l) {
     const s = ri(2, 10), A = rd(6 * s * s * Math.sqrt(3) / 4, 1);
-    return nr(p('A regular hexagon has sides of ' + s + ' cm. It consists of six equilateral triangles. Calculate its area in cm². Round to 1 decimal.'), 6 * s * s * Math.sqrt(3) / 4, 1, 'The height of an equilateral triangle with side ' + s + ' is (' + s + '/2) · √3.', p('height = ' + rd(s / 2) + ' · √3 ≈ ' + rd(s / 2 * Math.sqrt(3), 3)) + p('one triangle = ½ · ' + s + ' · ' + rd(s / 2 * Math.sqrt(3), 3) + ' ≈ ' + rd(s * s * Math.sqrt(3) / 4, 3)) + p('hexagon = 6 · ' + rd(s * s * Math.sqrt(3) / 4, 3) + ' ≈ ' + A + ' cm²'));
+    return nr(p('A regular hexagon has sides of ' + s + ' cm. It consists of six equilateral triangles. Calculate its area in cm². Round your answer to the nearest tenth.'), 6 * s * s * Math.sqrt(3) / 4, 1, 'The height of an equilateral triangle with side ' + s + ' is (' + s + '/2) · √3.', p('height = ' + rd(s / 2) + ' · √3 ≈ ' + rd(s / 2 * Math.sqrt(3), 3)) + p('one triangle = ½ · ' + s + ' · ' + rd(s / 2 * Math.sqrt(3), 3) + ' ≈ ' + rd(s * s * Math.sqrt(3) / 4, 3)) + p('hexagon = 6 · ' + rd(s * s * Math.sqrt(3) / 4, 3) + ' ≈ ' + A + ' cm²'));
   }
 ];
 
 /* ======================= 6.3 Calculating sides and angles ======================= */XG['6.2'].push(function equilateralFromHeight(l) {
   const h = pick([3, 4, 5, 6, 7.5, 9, 10]), side = 2 * h / Math.sqrt(3), A = h * h / Math.sqrt(3), askA = Math.random() < .5;
-  return nu(p('An equilateral triangle has a height of ' + h + ' cm. Calculate the ' + (askA ? '<b>area</b> (in cm²)' : 'length of a <b>side</b> (in cm)') + '. <small>(Round to 2 decimals.)</small>'), rd(askA ? A : side, 2), 'The height cuts the triangle into two 30°-60°-90° triangles. The height is the side opposite the 60° angle: half the side · √3.', p('half the side · √3 = ' + h + ' → half the side = ' + h + ' : √3 ≈ ' + rd(h / Math.sqrt(3), 4)) + p('side ≈ ' + rd(side, 4)) + (askA ? p('area = ½ · ' + rd(side, 4) + ' · ' + h + ' ≈ ' + rd(A, 2)) : ''), { tol: .0051, needStep: true });
+  return nu(p('An equilateral triangle has a height of ' + h + ' cm. Calculate the ' + (askA ? '<b>area</b> (in cm²)' : 'length of a <b>side</b> (in cm)') + '. <small>(Round your answer to the nearest hundredth.)</small>'), rd(askA ? A : side, 2), 'The height cuts the triangle into two 30°-60°-90° triangles. The height is the side opposite the 60° angle: half the side · √3.', p('half the side · √3 = ' + h + ' → half the side = ' + h + ' : √3 ≈ ' + rd(h / Math.sqrt(3), 4)) + p('side ≈ ' + rd(side, 4)) + (askA ? p('area = ½ · ' + rd(side, 4) + ' · ' + h + ' ≈ ' + rd(A, 2)) : ''), { tol: .0051, needStep: true });
 });
 
 G['6.3'] = [
   function trigValue(l) {
     const f = pick(['sin', 'cos', 'tan']), a = ri(5, 85);
-    return nu(p('Use your calculator (in degrees): ' + f + '(' + a + '°) ≈ ? Round to 2 decimals.'), rd(T[f](a), 2), 'Check that your calculator is in degrees (D or DEG).', f + '(' + a + '°) ≈ ' + rd(T[f](a), 2), { tol: .0051, noStep: true });
+    return nu(p('Use your calculator (in degrees): ' + f + '(' + a + '°) ≈ ? Round your answer to the nearest hundredth.'), rd(T[f](a), 2), 'Check that your calculator is in degrees (D or DEG).', f + '(' + a + '°) ≈ ' + rd(T[f](a), 2), { tol: .0051, noStep: true });
   },
   function whichRatio(l) {
     const n = pick(LET), v = n[1], s = sidesFrom(n, v), pairs = [['opp', 'hyp', 'sin'], ['adj', 'hyp', 'cos'], ['opp', 'adj', 'tan']], pr = pick(pairs), giv = pick([0, 1]);
@@ -181,14 +181,14 @@ G['6.3'] = [
     // known side is the denominator; unknown is the numerator: unknown = known · f(a)
     const den = f === 'tan' ? s.adj : s.hyp, num = f === 'cos' ? s.adj : s.opp, ans = k * T[f](a);
     const sl = ['', '', '']; const lab = (nm, val) => { const i = [side(n, 0, 1), side(n, 0, 2), side(n, 1, 2)].map(x => x.split('').sort().join('')).indexOf(nm); sl[i] = val; }; lab(den, k); lab(num, '?');
-    return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ∠' + v + ' = ' + a + '° and ' + den + ' = ' + k + '. Calculate ' + num + '. Round to 1 decimal.') + rt(n, adjL, oppL, sl, [a + '°', ''], ROT(l)), ans, 1, SOH + ' Then multiply.', p(f + '(∠' + v + ') = ' + num + ' / ' + den) + p(f + '(' + a + '°) = ' + num + ' / ' + k) + p(num + ' = ' + k + ' · ' + f + '(' + a + '°) ≈ ' + R1(ans)), { keys: KEYS });
+    return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ∠' + v + ' = ' + a + '° and ' + den + ' = ' + k + '. Calculate ' + num + '. Round your answer to the nearest tenth.') + rt(n, adjL, oppL, sl, [a + '°', ''], ROT(l)), ans, 1, SOH + ' Then multiply.', p(f + '(∠' + v + ') = ' + num + ' / ' + den) + p(f + '(' + a + '°) = ' + num + ' / ' + k) + p(num + ' = ' + k + ' · ' + f + '(' + a + '°) ≈ ' + R1(ans)), { keys: KEYS });
   },
   function sideDivide(l) {
     const n = pick(LET), v = n[1], a = ri(15, 75), f = pick(['sin', 'cos', 'tan']), s = sidesFrom(n, v), k = ri(3, 20);
     // known side is the numerator; unknown is the denominator: unknown = known / f(a)
     const den = f === 'tan' ? s.adj : s.hyp, num = f === 'cos' ? s.adj : s.opp, ans = k / T[f](a);
     const sl = ['', '', '']; const lab = (nm, val) => { const i = [side(n, 0, 1), side(n, 0, 2), side(n, 1, 2)].map(x => x.split('').sort().join('')).indexOf(nm); sl[i] = val; }; lab(num, k); lab(den, '?');
-    return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ∠' + v + ' = ' + a + '° and ' + num + ' = ' + k + '. Calculate ' + den + '. Round to 1 decimal.') + rt(n, 1, Math.tan(a * D), sl, [a + '°', ''], ROT(l)), ans, 1, SOH + ' The unknown side is in the denominator, so you divide.', p(f + '(∠' + v + ') = ' + num + ' / ' + den) + p(f + '(' + a + '°) = ' + k + ' / ' + den) + p(den + ' · ' + f + '(' + a + '°) = ' + k) + p(den + ' = ' + k + ' / ' + f + '(' + a + '°) ≈ ' + R1(ans)), { keys: KEYS });
+    return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ∠' + v + ' = ' + a + '° and ' + num + ' = ' + k + '. Calculate ' + den + '. Round your answer to the nearest tenth.') + rt(n, 1, Math.tan(a * D), sl, [a + '°', ''], ROT(l)), ans, 1, SOH + ' The unknown side is in the denominator, so you divide.', p(f + '(∠' + v + ') = ' + num + ' / ' + den) + p(f + '(' + a + '°) = ' + k + ' / ' + den) + p(den + ' · ' + f + '(' + a + '°) = ' + k) + p(den + ' = ' + k + ' / ' + f + '(' + a + '°) ≈ ' + R1(ans)), { keys: KEYS });
   },
   function findAngle(l) {
     const n = pick(LET), v = n[1], s = sidesFrom(n, v), f = pick(['sin', 'cos', 'tan']); let x, y; do { x = ri(2, 15); y = ri(2, 15); } while (f !== 'tan' && x >= y || x === y);
@@ -196,7 +196,7 @@ G['6.3'] = [
     const num = f === 'cos' ? s.adj : s.opp, den = f === 'tan' ? s.adj : s.hyp, ang = INV[f](x / y);
     const opp = f === 'tan' ? x : f === 'sin' ? x : Math.sqrt(y * y - x * x), adj = f === 'tan' ? y : f === 'cos' ? x : Math.sqrt(y * y - x * x);
     const sl = ['', '', '']; const lab = (nm, val) => { const i = [side(n, 0, 1), side(n, 0, 2), side(n, 1, 2)].map(z => z.split('').sort().join('')).indexOf(nm); sl[i] = val; }; lab(num, x); lab(den, y);
-    return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ' + num + ' = ' + x + ' and ' + den + ' = ' + y + '. Calculate ∠' + v + '. Round to whole degrees.') + rt(n, adj, opp, sl, ['?', ''], ROT(l)), ang, 0, SOH + ' Then use ' + f + '<sup>−1</sup> on your calculator.', p(f + '(∠' + v + ') = ' + num + ' / ' + den + ' = ' + x + '/' + y) + p('∠' + v + ' = ' + f + '<sup>−1</sup>(' + x + '/' + y + ') ≈ ' + rd(ang, 0) + '°'), { keys: KEYS, ansText: rd(ang, 0) + '°' });
+    return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ' + num + ' = ' + x + ' and ' + den + ' = ' + y + '. Calculate ∠' + v + '. Round your answer to the nearest degree.') + rt(n, adj, opp, sl, ['?', ''], ROT(l)), ang, 0, SOH + ' Then use ' + f + '<sup>−1</sup> on your calculator.', p(f + '(∠' + v + ') = ' + num + ' / ' + den + ' = ' + x + '/' + y) + p('∠' + v + ' = ' + f + '<sup>−1</sup>(' + x + '/' + y + ') ≈ ' + rd(ang, 0) + '°'), { keys: KEYS, ansText: rd(ang, 0) + '°' });
   },
   function otherAngle(l) {
     const a = ri(12, 78), n = pick(LET);
@@ -206,12 +206,12 @@ G['6.3'] = [
 XG['6.3'] = [
   function treeHeight(l) {
     const d = pick([12, 15, 20, 25, 30]), a = ri(25, 50), eye = pick([1.5, 1.6, 1.7]), h = d * T.tan(a) + eye;
-    return nr(p('You stand ' + d + ' m from a tree. You look up to the top of the tree at an angle of ' + a + '°. Your eyes are ' + eye + ' m above the ground. How tall is the tree? Round to 1 decimal.'), h, 1, 'Make a right-angled triangle from your eyes to the top. Then add your eye height.', p('tan(' + a + '°) = ? / ' + d) + p('? = ' + d + ' · tan(' + a + '°) ≈ ' + rd(d * T.tan(a), 2)) + p('height ≈ ' + rd(d * T.tan(a), 2) + ' + ' + eye + ' ≈ ' + R1(h) + ' m'), { keys: KEYS });
+    return nr(p('You stand ' + d + ' m from a tree. You look up to the top of the tree at an angle of ' + a + '°. Your eyes are ' + eye + ' m above the ground. How tall is the tree? Round your answer to the nearest tenth.'), h, 1, 'Make a right-angled triangle from your eyes to the top. Then add your eye height.', p('tan(' + a + '°) = ? / ' + d) + p('? = ' + d + ' · tan(' + a + '°) ≈ ' + rd(d * T.tan(a), 2)) + p('height ≈ ' + rd(d * T.tan(a), 2) + ' + ' + eye + ' ≈ ' + R1(h) + ' m'), { keys: KEYS });
   },
   function rhombusAngle(l) {
     const d1 = ri(4, 12) * 2, d2 = ri(4, 12) * 2; if (d1 === d2) return XG['6.3'][1](l);
     const half = INV.tan((d2 / 2) / (d1 / 2)), A = 2 * half;
-    return nr(p('A rhombus ABCD has diagonals AC = ' + d1 + ' and BD = ' + d2 + '. The diagonals cross at right angles at S. Calculate ∠BAD. Round to whole degrees.'), A, 0, 'Use triangle ABS: AS = ' + d1 / 2 + ' and BS = ' + d2 / 2 + '. Find ∠BAS first.', p('tan(∠BAS) = BS / AS = ' + d2 / 2 + '/' + d1 / 2) + p('∠BAS = tan<sup>−1</sup>(' + d2 / 2 + '/' + d1 / 2 + ') ≈ ' + rd(half, 2) + '°') + p('∠BAD = 2 · ∠BAS ≈ ' + rd(A, 0) + '°'), { keys: KEYS, ansText: rd(A, 0) + '°' });
+    return nr(p('A rhombus ABCD has diagonals AC = ' + d1 + ' and BD = ' + d2 + '. The diagonals cross at right angles at S. Calculate ∠BAD. Round your answer to the nearest degree.'), A, 0, 'Use triangle ABS: AS = ' + d1 / 2 + ' and BS = ' + d2 / 2 + '. Find ∠BAS first.', p('tan(∠BAS) = BS / AS = ' + d2 / 2 + '/' + d1 / 2) + p('∠BAS = tan<sup>−1</sup>(' + d2 / 2 + '/' + d1 / 2 + ') ≈ ' + rd(half, 2) + '°') + p('∠BAD = 2 · ∠BAS ≈ ' + rd(A, 0) + '°'), { keys: KEYS, ansText: rd(A, 0) + '°' });
   }
 ];
 
@@ -220,32 +220,32 @@ G['6.4'] = [
   function slopePercent(l) {
     const run = pick([100, 200, 250, 400, 500, 800]), rise = ri(2, l === 0 ? 20 : 60) * run / 100, pc = rd(rise / run * 100, 1);
     if (l >= 2) { const L = pick([100, 150, 200, 250, 400]), up = ri(5, Math.round(L / 3)), hz = Math.sqrt(L * L - up * up), pc2 = rd(up / hz * 100, 1);   // spicy: the length along the road is given
-      return nu(p('A road is ' + L + ' m long (measured along the road) and rises ' + up + ' m. What is the slope percentage? Round to 1 decimal.'), pc2, 'slope percentage = vertical / horizontal · 100%. First the horizontal distance with Pythagoras.', p('horizontal = √(' + L + '² − ' + up + '²) ≈ ' + rd(hz, 2) + ' m') + p(up + ' / ' + rd(hz, 2) + ' · 100% ≈ ' + pc2 + '%'), { needStep: true, tol: .051, ansText: pc2 + '%' }); }
+      return nu(p('A road is ' + L + ' m long (measured along the road) and rises ' + up + ' m. What is the slope percentage? Round your answer to the nearest tenth.'), pc2, 'slope percentage = vertical / horizontal · 100%. First the horizontal distance with Pythagoras.', p('horizontal = √(' + L + '² − ' + up + '²) ≈ ' + rd(hz, 2) + ' m') + p(up + ' / ' + rd(hz, 2) + ' · 100% ≈ ' + pc2 + '%'), { needStep: true, tol: .051, ansText: pc2 + '%' }); }
     return nu(p('A road rises ' + rise + ' m over a horizontal distance of ' + run + ' m. What is the slope percentage?'), pc, 'slope percentage = vertical / horizontal · 100%.', rise + ' / ' + run + ' · 100% = ' + pc + '%', { needStep: true, ansText: pc + '%' });
   },
   function inclinationFromPercent(l) {
     const pc = pick([5, 8, 10, 12, 14, 20, 25, 40, 60, 75, 100]), a = INV.tan(pc / 100);
     if (l >= 2) { const L = pick([4, 5, 6, 8, 12]), up = rd(L * pick([0.08, 0.12, 0.15, 0.2, 0.25]), 2), a2 = INV.sin(up / L);   // spicy: the ramp length and the height are given
-      return nr(p('A ramp is ' + L + ' m long and rises ' + up + ' m. Calculate the angle of inclination. Round to 1 decimal.'), a2, 1, 'The ramp itself is the hypotenuse, the height is opposite the angle: use sin<sup>−1</sup>.', p('sin(angle) = ' + up + ' / ' + L) + p('angle = sin<sup>−1</sup>(' + up + ' / ' + L + ') ≈ ' + rd(a2, 1) + '°'), { keys: KEYS, ansText: rd(a2, 1) + '°' }); }
-    return nr(p('A ramp has a slope of ' + pc + '%. Calculate the angle of inclination. Round to whole degrees.'), a, 0, pc + '% means ' + pc + ' up for every 100 along: tan(angle) = ' + pc + '/100.', p('tan(angle) = ' + pc + ' / 100 = ' + rd(pc / 100)) + p('angle = tan<sup>−1</sup>(' + rd(pc / 100) + ') ≈ ' + rd(a, 0) + '°'), { keys: KEYS, ansText: rd(a, 0) + '°' });
+      return nr(p('A ramp is ' + L + ' m long and rises ' + up + ' m. Calculate the angle of inclination. Round your answer to the nearest tenth.'), a2, 1, 'The ramp itself is the hypotenuse, the height is opposite the angle: use sin<sup>−1</sup>.', p('sin(angle) = ' + up + ' / ' + L) + p('angle = sin<sup>−1</sup>(' + up + ' / ' + L + ') ≈ ' + rd(a2, 1) + '°'), { keys: KEYS, ansText: rd(a2, 1) + '°' }); }
+    return nr(p('A ramp has a slope of ' + pc + '%. Calculate the angle of inclination. Round your answer to the nearest degree.'), a, 0, pc + '% means ' + pc + ' up for every 100 along: tan(angle) = ' + pc + '/100.', p('tan(angle) = ' + pc + ' / 100 = ' + rd(pc / 100)) + p('angle = tan<sup>−1</sup>(' + rd(pc / 100) + ') ≈ ' + rd(a, 0) + '°'), { keys: KEYS, ansText: rd(a, 0) + '°' });
   },
   function percentFromAngle(l) {
     const a = ri(2, 35), pc = T.tan(a) * 100;
     if (l >= 2) { const pc2 = ri(4, 60), a2 = Math.atan(pc2 / 100) / D;   // spicy: from the slope percentage back to the angle
-      return nr(p('A road has a slope of ' + pc2 + '%. Calculate the angle of inclination. Round to 1 decimal.'), a2, 1, 'tan(angle) = ' + pc2 + ' / 100. Use tan<sup>−1</sup>.', 'tan(α) = ' + pc2 / 100 + '<br>α = tan<sup>−1</sup>(' + pc2 / 100 + ') ≈ ' + R1(a2) + '°', { keys: KEYS, ansText: R1(a2) + '°' }); }
-    return nr(p('A road has an angle of inclination of ' + a + '°. Calculate the slope percentage. Round to 1 decimal.'), pc, 1, 'slope percentage = tan(angle) · 100%.', 'tan(' + a + '°) · 100% ≈ ' + R1(pc) + '%', { keys: KEYS, ansText: R1(pc) + '%' });
+      return nr(p('A road has a slope of ' + pc2 + '%. Calculate the angle of inclination. Round your answer to the nearest tenth.'), a2, 1, 'tan(angle) = ' + pc2 + ' / 100. Use tan<sup>−1</sup>.', 'tan(α) = ' + pc2 / 100 + '<br>α = tan<sup>−1</sup>(' + pc2 / 100 + ') ≈ ' + R1(a2) + '°', { keys: KEYS, ansText: R1(a2) + '°' }); }
+    return nr(p('A road has an angle of inclination of ' + a + '°. Calculate the slope percentage. Round your answer to the nearest tenth.'), pc, 1, 'slope percentage = tan(angle) · 100%.', 'tan(' + a + '°) · 100% ≈ ' + R1(pc) + '%', { keys: KEYS, ansText: R1(pc) + '%' });
   },
   function ladderAngle(l) {
     const L = pick([3, 4, 5, 6, 8]), a = ri(60, 78), kind = pick(['height', 'foot']), v = kind === 'height' ? L * T.sin(a) : L * T.cos(a);
     if (l >= 2) { const H = rd(L * T.sin(a) - pick([0.3, 0.2, 0.1]), 1), ang = Math.asin(H / L) / D;   // spicy: the angle is asked
-      return nr(p('A ladder of ' + L + ' m reaches ' + H + ' m up a wall. What angle does the ladder make with the ground? Round to 1 decimal.'), ang, 1, 'The ladder is the hypotenuse, the height is opposite the angle: use sin<sup>−1</sup>.', p('sin(α) = ' + H + ' / ' + L) + p('α = sin<sup>−1</sup>(' + H + ' / ' + L + ') ≈ ' + R1(ang) + '°'), { keys: KEYS, ansText: R1(ang) + '°' }); }
-    return nr(p('A ladder of ' + L + ' m makes an angle of ' + a + '° with the ground. ' + (kind === 'height' ? 'How high up the wall does it reach?' : 'How far is the foot of the ladder from the wall?') + ' Round to 2 decimals.'), v, 2, 'The ladder is the hypotenuse. The ' + (kind === 'height' ? 'height is opposite' : 'distance to the wall is adjacent to') + ' the angle.', p((kind === 'height' ? 'sin' : 'cos') + '(' + a + '°) = ? / ' + L) + p('? = ' + L + ' · ' + (kind === 'height' ? 'sin' : 'cos') + '(' + a + '°) ≈ ' + rd(v, 2) + ' m'), { keys: KEYS });
+      return nr(p('A ladder of ' + L + ' m reaches ' + H + ' m up a wall. What angle does the ladder make with the ground? Round your answer to the nearest tenth.'), ang, 1, 'The ladder is the hypotenuse, the height is opposite the angle: use sin<sup>−1</sup>.', p('sin(α) = ' + H + ' / ' + L) + p('α = sin<sup>−1</sup>(' + H + ' / ' + L + ') ≈ ' + R1(ang) + '°'), { keys: KEYS, ansText: R1(ang) + '°' }); }
+    return nr(p('A ladder of ' + L + ' m makes an angle of ' + a + '° with the ground. ' + (kind === 'height' ? 'How high up the wall does it reach?' : 'How far is the foot of the ladder from the wall?') + ' Round your answer to the nearest hundredth.'), v, 2, 'The ladder is the hypotenuse. The ' + (kind === 'height' ? 'height is opposite' : 'distance to the wall is adjacent to') + ' the angle.', p((kind === 'height' ? 'sin' : 'cos') + '(' + a + '°) = ? / ' + L) + p('? = ' + L + ' · ' + (kind === 'height' ? 'sin' : 'cos') + '(' + a + '°) ≈ ' + rd(v, 2) + ' m'), { keys: KEYS });
   },
   function walkUp(l) {
     const d = pick([200, 300, 400, 500, 800, 1000]), a = ri(3, 15), h = d * T.sin(a);
     if (l >= 2) { const up = pick([25, 40, 60, 75, 120]), len = up / T.sin(a);   // spicy: the length of the path is asked
-      return nr(p('A straight path up a hill makes an angle of ' + a + '° with the horizontal. You climb ' + up + ' m in height. How long is the path? Round to whole metres.'), len, 0, 'The path is the hypotenuse; the height is opposite the angle. Now the hypotenuse is unknown: divide.', p('sin(' + a + '°) = ' + up + ' / ?') + p('? = ' + up + ' / sin(' + a + '°) ≈ ' + rd(len, 0) + ' m'), { keys: KEYS }); }
-    return nr(p('You walk ' + d + ' m along a straight path up a hill. The path makes an angle of ' + a + '° with the horizontal. How many metres higher are you? Round to whole metres.'), h, 0, 'The path is the hypotenuse; the height is opposite the angle.', p('sin(' + a + '°) = ? / ' + d) + p('? = ' + d + ' · sin(' + a + '°) ≈ ' + rd(h, 0) + ' m'), { keys: KEYS });
+      return nr(p('A straight path up a hill makes an angle of ' + a + '° with the horizontal. You climb ' + up + ' m in height. How long is the path? Round your answer to the nearest metre.'), len, 0, 'The path is the hypotenuse; the height is opposite the angle. Now the hypotenuse is unknown: divide.', p('sin(' + a + '°) = ' + up + ' / ?') + p('? = ' + up + ' / sin(' + a + '°) ≈ ' + rd(len, 0) + ' m'), { keys: KEYS }); }
+    return nr(p('You walk ' + d + ' m along a straight path up a hill. The path makes an angle of ' + a + '° with the horizontal. How many metres higher are you? Round your answer to the nearest metre.'), h, 0, 'The path is the hypotenuse; the height is opposite the angle.', p('sin(' + a + '°) = ? / ' + d) + p('? = ' + d + ' · sin(' + a + '°) ≈ ' + rd(h, 0) + ' m'), { keys: KEYS });
   }
 ];
 XG['6.4'] = [
@@ -255,34 +255,38 @@ XG['6.4'] = [
   },
   function isoscelesSide(l) {
     const AC = ri(4, 10), a = pick([50, 60, 70, 80]), half = AC / 2, x = half / T.tan(a / 2) , side2 = half / T.sin(a / 2);
-    return nr(p('Isosceles triangle ABC has AB = BC, AC = ' + AC + ' cm and ∠ABC = ' + a + '°. Calculate AB. Round to 1 decimal.'), side2, 1, 'Draw the height from B to the midpoint M of AC. Then ∠ABM = ' + a / 2 + '° and AM = ' + half + '.', p('sin(∠ABM) = AM / AB') + p('sin(' + a / 2 + '°) = ' + half + ' / AB') + p('AB = ' + half + ' / sin(' + a / 2 + '°) ≈ ' + R1(side2) + ' cm'), { keys: KEYS });
+    return nr(p('Isosceles triangle ABC has AB = BC, AC = ' + AC + ' cm and ∠ABC = ' + a + '°. Calculate AB. Round your answer to the nearest tenth.'), side2, 1, 'Draw the height from B to the midpoint M of AC. Then ∠ABM = ' + a / 2 + '° and AM = ' + half + '.', p('sin(∠ABM) = AM / AB') + p('sin(' + a / 2 + '°) = ' + half + ' / AB') + p('AB = ' + half + ' / sin(' + a / 2 + '°) ≈ ' + R1(side2) + ' cm'), { keys: KEYS });
   }
 ];
 
 const SECTIONS = [
-  { id: '6.1', title: '6.1 Pythagoras and similar triangles', sub: 'Right-angled triangles, revision' },
-  { id: '6.2', title: '6.2 Special triangles and ratios', sub: '30°-60°-90°, 45°-45°-90°, sin, cos, tan' },
-  { id: '6.3', title: '6.3 Calculating sides and angles', sub: 'SOH CAH TOA with your calculator' },
-  { id: '6.4', title: '6.4 Applications', sub: 'Angle of inclination, slope percentage' }
+  { id: '6.1', title: '6.1 Right-angled triangles', sub: 'Hypotenuse and catheti, Pythagoras\' theorem, similar right-angled triangles' },
+  { id: '6.2', title: '6.2 Trigonometric ratios', sub: 'Opposite side and adjacent side, tangent, sine and cosine' },
+  { id: '6.3', title: '6.3 Trigonometric calculations', sub: 'The length of a side, the size of an angle' },
+  { id: '6.4', title: '6.4 Applications', sub: 'Trigonometry in two-dimensional space, angle of inclination, slope percentage' }
 ];
+/* book: 30°-60°-90° and 45°-45°-90° triangles are investigating exercises in 6.1 (ex. 21-23, not in the study guide) */
+['tri3060', 'tri4545'].forEach(n => { const i = G['6.2'].findIndex(f => f.name === n); XG['6.1'].push(G['6.2'].splice(i, 1)[0]); });
+/* slope percentages: the % sign is demanded */
+G['6.4'] = G['6.4'].map(f => { if (!['slopePercent', 'percentFromAngle'].includes(f.name)) return f; const w = function (l) { const q = f(l); q.pct = true; return q; }; Object.defineProperty(w, 'name', { value: f.name }); return w; });
 const GOALS = [
-  ['6.1', 'I can use Pythagoras and similar right-angled triangles', ['hypotenuse', 'leg', 'isRight', 'similarRight'], 'a² + b² = c²'],
-  ['6.2', 'I can use special triangles and the ratios sin, cos and tan', ['tri3060', 'tri4545', 'nameRatio', 'exactRatio', 'tanSide'], 'SOH CAH TOA'],
-  ['6.3', 'I can calculate sides and angles with sin, cos and tan', ['trigValue', 'whichRatio', 'sideMultiply', 'sideDivide', 'findAngle', 'otherAngle'], 'Unknown in the denominator: divide.'],
-  ['6.4', 'I can use trigonometry in real situations', ['slopePercent', 'inclinationFromPercent', 'percentFromAngle', 'ladderAngle', 'walkUp'], 'slope % = tan(angle) · 100%']
+  ['6.1', 'I know when two right-angled triangles are similar and I can calculate lengths with similarity and Pythagoras\' theorem', ['hypotenuse', 'leg', 'isRight', 'similarRight'], 'The hypotenuse is opposite the right angle: a² + b² = c².'],
+  ['6.2', 'I know the trigonometric ratios sine, cosine and tangent and I can recognise the opposite side, the adjacent side and the hypotenuse', ['nameRatio', 'exactRatio', 'tanSide'], 'SOH CAH TOA'],
+  ['6.3', 'I can use trigonometry to calculate the lengths of sides and the sizes of angles', ['trigValue', 'whichRatio', 'sideMultiply', 'sideDivide', 'findAngle', 'otherAngle'], 'Unknown side in the denominator: divide.'],
+  ['6.4', 'I know what the angle of inclination and the slope percentage are and I can use them', ['slopePercent', 'inclinationFromPercent', 'percentFromAngle', 'ladderAngle', 'walkUp'], 'slope percentage = tan(angle of inclination) · 100%']
 ];
   /* ---------- lessons (generated from the 2026-27 study guides) ---------- */
   const __has = (L, g) => (L[g[0]] || []).some(f => f.name === g[1]);
   const __LESSONS = ({
     "3HT": [
-      {"id": "D1", "title": "Lesson · 6.1 A Pythagoras and similar triangles", "sub": "Wed 17 Feb · ex 6, 7, 8, 9, 10, 11, 12", "date": "2027-02-17", "gens": [["6.1", "hypotenuse"], ["6.1", "leg"], ["6.1", "isRight"]], "xg": [["6.1", "ladderWall"], ["6.1", "tvScreen"]]},
-      {"id": "D2", "title": "Lesson · 6.1 B Pythagoras and similar triangles", "sub": "Thu 18 Feb · ex 13, 14, 15, 16, 17, 18", "date": "2027-02-18", "gens": [["6.1", "hypotenuse"], ["6.1", "leg"], ["6.1", "isRight"]], "xg": [["6.1", "ladderWall"], ["6.1", "tvScreen"]]},
-      {"id": "D3", "title": "Lesson · 6.2 A Special triangles and ratios", "sub": "Fri 19 Feb · ex 24, 25, 26, 27, 28, 29", "date": "2027-02-19", "gens": [["6.2", "tri3060"], ["6.2", "tri4545"], ["6.2", "nameRatio"]], "xg": [["6.2", "hexagonArea"], ["6.2", "equilateralFromHeight"]]},
-      {"id": "D4", "title": "Lesson · 6.2 B Special triangles and ratios", "sub": "Wed 3 Mar · ex 30, 31, 32, 33, 34", "date": "2027-03-03", "gens": [["6.2", "tri4545"], ["6.2", "nameRatio"], ["6.2", "exactRatio"]], "xg": [["6.2", "hexagonArea"], ["6.2", "equilateralFromHeight"]]},
-      {"id": "D5", "title": "Lesson · 6.3 A Calculating sides and angles", "sub": "Thu 4 Mar · ex 41, 42, 43, 44, 45, 46, 47", "date": "2027-03-04", "gens": [["6.3", "trigValue"], ["6.3", "whichRatio"], ["6.3", "sideMultiply"]], "xg": [["6.3", "treeHeight"], ["6.3", "rhombusAngle"]]},
-      {"id": "D6", "title": "Lesson · 6.3 B Calculating sides and angles", "sub": "Fri 5 Mar · ex 48, 49, 50, 51, 52, 53, 54", "date": "2027-03-05", "gens": [["6.3", "sideMultiply"], ["6.3", "sideDivide"], ["6.3", "findAngle"]], "xg": [["6.3", "treeHeight"], ["6.3", "rhombusAngle"]]},
-      {"id": "D7", "title": "Lesson · 6.4 A Applications", "sub": "Thu 11 Mar · ex 59, 60, 61, 62, 63, 64", "date": "2027-03-11", "gens": [["6.4", "slopePercent"], ["6.4", "inclinationFromPercent"], ["6.4", "percentFromAngle"]], "xg": [["6.4", "runFromSlope"], ["6.4", "isoscelesSide"]]},
-      {"id": "D8", "title": "Lesson · 6.4 B Applications", "sub": "Fri 12 Mar · ex 65, 66, 67, 68, 69", "date": "2027-03-12", "gens": [["6.4", "inclinationFromPercent"], ["6.4", "percentFromAngle"], ["6.4", "ladderAngle"]], "xg": [["6.4", "runFromSlope"], ["6.4", "isoscelesSide"]]}
+      {"id": "D1", "title": "Lesson · 6.1 A Right-angled triangles", "sub": "Wed 17 Feb · ex 6, 7, 8, 9, 10, 11, 12", "date": "2027-02-17", "gens": [["6.1", "hypotenuse"], ["6.1", "leg"], ["6.1", "isRight"]], "xg": [["6.1", "ladderWall"], ["6.1", "tvScreen"]]},
+      {"id": "D2", "title": "Lesson · 6.1 B Right-angled triangles", "sub": "Thu 18 Feb · ex 13, 14, 15, 16, 17, 18", "date": "2027-02-18", "gens": [["6.1", "similarRight"], ["6.1", "hypotenuse"], ["6.1", "leg"]], "xg": [["6.1", "ladderWall"], ["6.1", "tvScreen"]]},
+      {"id": "D3", "title": "Lesson · 6.2 A Trigonometric ratios", "sub": "Fri 19 Feb · ex 24, 25, 26, 27, 28, 29", "date": "2027-02-19", "gens": [["6.2", "nameRatio"], ["6.2", "tanSide"]], "xg": [["6.2", "hexagonArea"], ["6.2", "equilateralFromHeight"]]},
+      {"id": "D4", "title": "Lesson · 6.2 B Trigonometric ratios", "sub": "Wed 3 Mar · ex 30, 31, 32, 33, 34", "date": "2027-03-03", "gens": [["6.2", "nameRatio"], ["6.2", "exactRatio"], ["6.2", "tanSide"]], "xg": [["6.2", "hexagonArea"], ["6.2", "equilateralFromHeight"]]},
+      {"id": "D5", "title": "Lesson · 6.3 A Trigonometric calculations", "sub": "Thu 4 Mar · ex 41, 42, 43, 44, 45, 46, 47", "date": "2027-03-04", "gens": [["6.3", "trigValue"], ["6.3", "whichRatio"], ["6.3", "sideMultiply"], ["6.3", "sideDivide"]], "xg": [["6.3", "treeHeight"], ["6.3", "rhombusAngle"]]},
+      {"id": "D6", "title": "Lesson · 6.3 B Trigonometric calculations", "sub": "Fri 5 Mar · ex 48, 49, 50, 51, 52, 53, 54", "date": "2027-03-05", "gens": [["6.3", "findAngle"], ["6.3", "otherAngle"], ["6.3", "sideDivide"]], "xg": [["6.3", "treeHeight"], ["6.3", "rhombusAngle"]]},
+      {"id": "D7", "title": "Lesson · 6.4 A Applications", "sub": "Thu 11 Mar · ex 59, 60, 61, 62, 63, 64", "date": "2027-03-11", "gens": [["6.4", "ladderAngle"], ["6.4", "walkUp"]], "xg": [["6.4", "runFromSlope"], ["6.4", "isoscelesSide"]]},
+      {"id": "D8", "title": "Lesson · 6.4 B Applications", "sub": "Fri 12 Mar · ex 65, 66, 67, 68, 69", "date": "2027-03-12", "gens": [["6.4", "slopePercent"], ["6.4", "inclinationFromPercent"], ["6.4", "percentFromAngle"], ["6.4", "walkUp"]], "xg": [["6.4", "runFromSlope"], ["6.4", "isoscelesSide"]]}
     ]
   }[P.cls] || []).map(o => Object.assign({}, o, { gens: o.gens.filter(g => __has(G, g)), xg: [...new Set(o.gens.map(g => g[0]))].reduce((a, s) => a.concat((XG[s] || []).map(f => [s, f.name])), []) })).filter(o => o.gens.length);
   /* ---------- end lessons ---------- */
