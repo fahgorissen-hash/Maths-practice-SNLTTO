@@ -541,6 +541,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U; else ro
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script><script>
+window.__BOOK = {"calcNth": "1.3 ex. 61", "calcRoots": "1.3 ex. 50", "classify": "1.2 ex. 26, 35", "compareRoots": "1.3 ex. 62", "countKind": "1.2 ex. 36", "decimalToFraction": "1.2 ex. 28, 30", "decimalType": "1.2 ex. 33, 42", "difference": "1.0 ex. 4", "divideRoots": "1.3 ex. 51", "euclid": "1.5 ex. 99, 100", "euclidBig": "1.5 ex. 100", "evenSum": "1.0 ex. 6", "expressionRoots": "1.3 ex. 57", "fractionToDecimal": "1.2 ex. 29, 43", "gauss": "1.0 ex. 5", "hcfLcmPrimes": "1.5 ex. 96", "hcfTwo": "1.5 ex. 93", "howManyTerms": "1.0 ex. 3", "lcmHcfSum": "1.5 ex. 97", "lcmTwo": "1.5 ex. 95", "mixedAsInteger": "1.2 ex. 27", "mixedFrac": "1.3 ex. 55", "nrDivisors": "1.1 ex. 17, 21", "nthRootCalc": "1.3 ex. 56, 57", "nthTerm": "1.0 ex. 2, 3", "orderRoots": "1.3 ex. 62", "primeFact": "1.1 ex. 16, 18", "primeOrNot": "1.1 ex. 15", "productRule": "1.5 ex. 97", "pythRoot": "1.3 ex. 53", "quotientRoots": "1.3 ex. 51", "rationalise": "1.3 ex. 55", "rootEq": "1.3 ex. 64", "rootOfFractionSimp": "1.3 ex. 55", "runners": "1.5 ex. 98", "seatsRows": "1.0 ex. 6", "setElements": "1.1 ex. 7, 8, 9", "setStatement": "1.2 ex. 36, 38", "simplifyByPrimes": "1.1 ex. 19", "simplifyRoot": "1.3 ex. 54", "smallestCube": "1.1 ex. 21", "smallestSquare": "1.1 ex. 21", "sqrtFromPrimes": "1.1 ex. 18", "sqrtIrrational": "1.2 ex. 39", "sumBetween": "1.0 ex. 5", "sumRationalise": "1.3 ex. 55", "sumSeq": "1.0 ex. 5", "threeNumbers": "1.5 ex. 96", "tiles": "1.5 ex. 103", "trueFalse": "1.2 ex. 42", "undefinedRoot": "1.3 ex. 58, 60", "whatProduct": "1.1 ex. 18", "whichSet": "1.2 ex. 37"};
 window.Ch3=NX.engine((/* 3VT Chapter 1: numbers (book: V3-TTO ch 1). */
 (function (NX, P) {
 const { ri, pick, shuffle, nz, f, gcd, lcm, isPrime, primeFactors, sqrtSplit, M, fmtNum, ratText } = NX;
@@ -747,14 +748,14 @@ G['1.1'].push(
 G['1.2'].push(
   function decimalToFraction(l) {
     const pool = l === 0 ? ['0.5', '0.25', '1.5', '0.75', '0.2'] : ['5.9', '1.12', '0.105', '0.375', '2.45', '6.0082'.slice(0, 5)]; const s = pick(pool); const dec = s.split('.')[1].length; const n = Math.round(Number(s) * Math.pow(10, dec)), d = Math.pow(10, dec);
-    return ex(p('Write <b>' + s.replace('.', ',') + '</b> as a fraction in lowest terms. (Type for example <b>7/4</b>.)'), ratText(n, d), 'lowest', 'Write the decimal over 10, 100 or 1000 and simplify.', s + ' = ' + M(n + '/' + d) + ' = ' + M(ratText(n, d)) + '.');
+    return ex(p('Write <b>' + s + '</b> as a fraction in lowest terms. (Type for example <b>7/4</b>.)'), ratText(n, d), 'lowest', 'Write the decimal over 10, 100 or 1000 and simplify.', s + ' = ' + M(n + '/' + d) + ' = ' + M(ratText(n, d)) + '.');
   },
   function fractionToDecimal(l) {
     const pool = l === 0 ? [[3, 5], [17, 20], [1, 8], [7, 4], [9, 25]] : [[69, 250], [1554, 5000], [41, 12], [5, 22], [10, 37], [4, 15], [7, 6]];
     const [n, d] = pick(pool); const rep = [3, 6, 7, 9, 11, 12, 15, 22, 37].some(x => d % x === 0 && x !== 1) && ((d / gcd(n, d)) % 2 !== 0 || (d / gcd(n, d)) % 5 !== 0) && (function () { let q = d / gcd(n, d); while (q % 2 === 0) q /= 2; while (q % 5 === 0) q /= 5; return q > 1; })();
-    if (!rep) return nu(p('Write <b>' + M(n + '/' + d) + '</b> as a decimal.'), n / d, 'Divide the numerator by the denominator (long division), or scale the denominator to 10, 100, 1000.', M(n + '/' + d) + ' = ' + String(n / d).replace('.', ',') + '.');
-    const dec = (n / d).toFixed(8); const right = (function () { const digits = []; let r = n % d, ip = Math.floor(n / d); const seen = {}; let i = 0; while (r !== 0 && seen[r] === undefined) { seen[r] = i++; r *= 10; digits.push(Math.floor(r / d)); r = r % d; } const st = seen[r]; const pre = digits.slice(0, st).join(''), per = digits.slice(st).join(''); return ip + ',' + pre + '<span style="text-decoration:overline">' + per + '</span>'; })();
-    const wrongs = [(Math.round(n / d * 100) / 100).toString().replace('.', ','), (Math.round(n / d * 1000) / 1000).toString().replace('.', ',') + '0', (Math.round(n / d * 10000) / 10000).toString().replace('.', ',') + '…'];
+    if (!rep) return nu(p('Write <b>' + M(n + '/' + d) + '</b> as a decimal.'), n / d, 'Divide the numerator by the denominator (long division), or scale the denominator to 10, 100, 1000.', M(n + '/' + d) + ' = ' + String(n / d) + '.');
+    const dec = (n / d).toFixed(8); const right = (function () { const digits = []; let r = n % d, ip = Math.floor(n / d); const seen = {}; let i = 0; while (r !== 0 && seen[r] === undefined) { seen[r] = i++; r *= 10; digits.push(Math.floor(r / d)); r = r % d; } const st = seen[r]; const pre = digits.slice(0, st).join(''), per = digits.slice(st).join(''); return ip + '.' + pre + '<span style="text-decoration:overline">' + per + '</span>'; })();
+    const wrongs = [(Math.round(n / d * 100) / 100).toString(), (Math.round(n / d * 1000) / 1000).toString() + '0', (Math.round(n / d * 10000) / 10000).toString() + '…'];
     return ch(p('Write <b>' + M(n + '/' + d) + '</b> as a decimal (the bar shows the repeating part).'), right, wrongs.map(w => w.replace(/…$/, '')), 'Use long division until the remainders repeat. The digits that repeat get a bar.', M(n + '/' + d) + ' = ' + right + '.');
   },
   function setStatement(l) {
@@ -788,7 +789,7 @@ G['1.3'].push(
   },
   function calcNth(l) {
     const k = pick([[3, 100], [3, 50], [3, 7], [4, 20], [4, 2], [5, 100], [3, -98], [3, -35], [4, 75]]); const s = sym[k[0]]; const v = Math.round(Math.sign(k[1]) * Math.pow(Math.abs(k[1]), 1 / k[0]) * 1000) / 1000;
-    return nu(p('Use your calculator: ' + M(s + k[1]) + ' = ? (Round to 3 decimals.)'), v, 'Use the nth-root key (ˣ√) or the power 1/n.', M(s + k[1]) + ' ≈ ' + String(v).replace('.', ',') + '.');
+    return nu(p('Use your calculator: ' + M(s + k[1]) + ' = ? (Round your answer to the nearest thousandth.)'), v, 'Use the nth-root key (ˣ√) or the power 1/n.', M(s + k[1]) + ' ≈ ' + String(v) + '.');
   },
   function orderRoots(l) {
     let set = pick([[['∛-20', Math.cbrt(-20)], ['∛-100', Math.cbrt(-100)], ['⁴√40', Math.pow(40, .25)], ['∛30', Math.cbrt(30)], ['⁴√1200', Math.pow(1200, .25)], ['√64', 8]], [['∛15', Math.cbrt(15)], ['√10', Math.sqrt(10)], ['⁴√50', Math.pow(50, .25)], ['∛-9', Math.cbrt(-9)]]]);
@@ -807,24 +808,24 @@ G['1.5'].push(function hcfLcmPrimes(l) {
 });
 
 const SECTIONS = [
-  { id: '1.0', title: '1.0 Arithmetic sequences', sub: 'Terms, differences, Gauss' },
-  { id: '1.1', title: '1.1 Prime factorisation', sub: 'Primes, divisors, squares and cubes' },
-  { id: '1.2', title: '1.2 Rational and real numbers', sub: 'ℕ, ℤ, ℚ, ℝ' },
-  { id: '1.3', title: '1.3 Roots', sub: 'Simplifying, rationalising, nth roots' },
-  { id: '1.5', title: '1.5 LCM and HCF', sub: 'Venn diagram, Euclidean algorithm' }
+  { id: '1.0', title: '1.0 Academy: Sequences', sub: 'Arithmetic sequences, terms, the sum of a sequence (Gauss)' },
+  { id: '1.1', title: '1.1 Integers', sub: 'Sets, prime numbers, prime factorisation, the fundamental theorem of arithmetic' },
+  { id: '1.2', title: '1.2 Rational, irrational and real numbers', sub: 'ℚ, terminating and repeating decimals, irrational numbers, ℝ' },
+  { id: '1.3', title: '1.3 Roots', sub: 'Square roots, like radical terms, nth roots, approximating nth roots' },
+  { id: '1.5', title: '1.5 Highest common factor and lowest common multiple', sub: 'HCF, LCM, prime factorisation, the Euclidean algorithm' }
 ];
 const ALL = sec => (G[sec] || []).map(fn => [sec, fn.name]), ALLX = sec => (XG[sec] || []).map(fn => [sec, fn.name]);
 const nm = (sec, names) => names.map(n => [sec, n]);
 const L = (id, title, sub, gens, xg, extra) => Object.assign({ id, title, sub, gens, xg }, extra || {});
 const LESSONS = [
   L('L1', 'Lesson 1 · 1.0 Arithmetic sequences', 'Paragraph 1.0', nm('1.0', ['nthTerm', 'difference', 'gauss', 'sumSeq', 'howManyTerms']), ALLX('1.0')),
-  L('L2', 'Lesson 2 · 1.1 B Prime factorisation', 'Paragraph 1.1', ALL('1.1'), ALLX('1.1')),
-  L('L3', 'Lesson 3 · 1.2 A Rational numbers', 'Paragraph 1.2', nm('1.2', ['classify', 'decimalType', 'decimalToFraction', 'fractionToDecimal', 'mixedAsInteger', 'trueFalse']), nm('1.2', ['sqrtIrrational'])),
+  L('L2', 'Lesson 2 · 1.1 Integers', 'Paragraph 1.1', ALL('1.1'), ALLX('1.1')),
+  L('L3', 'Lesson 3 · 1.2 A Rational numbers and decimals', 'Paragraph 1.2', nm('1.2', ['classify', 'decimalType', 'decimalToFraction', 'fractionToDecimal', 'mixedAsInteger', 'trueFalse']), nm('1.2', ['sqrtIrrational'])),
   L('L4', 'Lesson 4 · 1.2 B Real numbers', 'Paragraph 1.2', nm('1.2', ['classify', 'whichSet', 'setStatement', 'trueFalse', 'decimalType']), ALLX('1.2')),
   L('L5', 'Lesson 5 · 1.3 A Square roots', 'Paragraph 1.3', nm('1.3', ['simplifyRoot', 'calcRoots', 'divideRoots', 'pythRoot', 'rootOfFractionSimp', 'rationalise', 'quotientRoots']), nm('1.3', ['mixedFrac', 'sumRationalise'])),
-  L('L6', 'Lesson 6 · 1.3 B nth power roots', 'Paragraph 1.3', nm('1.3', ['nthRootCalc', 'undefinedRoot', 'calcNth', 'expressionRoots']), nm('1.3', ['rootEq'])),
+  L('L6', 'Lesson 6 · 1.3 B nth roots', 'Paragraph 1.3', nm('1.3', ['nthRootCalc', 'undefinedRoot', 'calcNth', 'expressionRoots']), nm('1.3', ['rootEq'])),
   L('L7', 'Lesson 7 · 1.3 C Roots practice', 'Paragraph 1.3', nm('1.3', ['nthRootCalc', 'undefinedRoot', 'compareRoots', 'orderRoots', 'expressionRoots', 'rationalise']), nm('1.3', ['sumRationalise', 'rootEq'])),
-  L('L8', 'Lesson 8 · 1.5 A LCM and HCF', 'Paragraph 1.5', nm('1.5', ['hcfTwo', 'lcmTwo', 'hcfLcmPrimes', 'productRule', 'runners', 'tiles']), nm('1.5', ['threeNumbers', 'lcmHcfSum'])),
+  L('L8', 'Lesson 8 · 1.5 A Highest common factor and lowest common multiple', 'Paragraph 1.5', nm('1.5', ['hcfTwo', 'lcmTwo', 'hcfLcmPrimes', 'productRule', 'runners', 'tiles']), nm('1.5', ['threeNumbers', 'lcmHcfSum'])),
   L('L9', 'Lesson 9 · 1.5 B Euclidean algorithm', 'Paragraph 1.5', nm('1.5', ['euclid', 'hcfTwo', 'productRule']), nm('1.5', ['euclidBig', 'lcmHcfSum'])),
   L('L10', 'Test preparation · whole chapter', 'Mixed', [].concat(...['1.0', '1.1', '1.2', '1.3', '1.5'].map(ALL)), [].concat(...['1.0', '1.1', '1.2', '1.3', '1.5'].map(ALLX)), { rev: true })
 ];
