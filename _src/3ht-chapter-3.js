@@ -417,11 +417,11 @@ if (!VT) {
 }
 
 const SECTIONS = VT ? [
-  { id: '3.1', title: '3.1 Linear functions', sub: 'f(x) notation, gradient, formula of a line' },
-  { id: '3.2', title: '3.2 Quadratic functions', sub: 'Vertex, vertex form, factored form' },
-  { id: '3.3', title: '3.3 Other functions', sub: 'Power, square root and rational functions' },
-  { id: '3.4', title: '3.4 Transformations', sub: 'Translating and multiplying graphs' },
-  { id: '3.5', title: '3.5 Symmetry and periodic functions', sub: 'Even and odd, period, equilibrium, amplitude' }
+  { id: '3.1', title: '3.1 Functions', sub: 'Functions and function values, setting up a linear function' },
+  { id: '3.2', title: '3.2 Quadratic functions', sub: 'General form, vertex formula, vertex form, factored form' },
+  { id: '3.3', title: '3.3 Different types of functions', sub: 'Power functions, square root functions, rational functions' },
+  { id: '3.4', title: '3.4 Translating, stretching and compressing graphs', sub: 'Translating vertically and horizontally, multiplying with respect to the x-axis' },
+  { id: '3.5', title: '3.5 Symmetry', sub: 'Even and odd functions, periodic relationships' }
 ] : [
   { id: '3.1', title: '3.1 Linear relationships', sub: 'Points of intersection with the axes, gradient-intercept form, setting up a formula for a line' },
   { id: '3.2', title: '3.2 Quadratic relationships', sub: 'Vertex formula, vertex form, factored form' },
@@ -439,8 +439,10 @@ const GOALS = [
 if (VT) {
   const add = { '3.1': ['fValue', 'fSolve'], '3.2': ['vertexFormFind', 'factoredFind', 'vertexFormZeros'], '3.3': ['powerValue', 'asymptotes', 'rootEndpoint'], '3.4': ['transformFunc'], '3.5': ['evenOdd'] };
   GOALS.forEach(g => { g[2] = add[g[0]].concat(g[2]); });
-  GOALS[2][1] = 'I can work with power, square root and rational functions';
-  GOALS[4][1] = 'I can work with even, odd and periodic functions';
+  GOALS[0][1] = 'I know what a function is. I can calculate function values and set up a linear function';
+  GOALS[2][1] = 'I know power functions, square root functions and rational functions and their graphs (endpoint, asymptotes)';
+  GOALS[3][1] = 'I can set up a function for a graph that has been translated or multiplied by a number with respect to the x-axis';
+  GOALS[4][1] = 'I know what even and odd functions are and I can determine the period, equilibrium and amplitude of a periodic relationship';
 }
   /* ---------- lessons (generated from the 2026-27 study guides) ---------- */
   const __has = (L, g) => (L[g[0]] || []).some(f => f.name === g[1]);
@@ -462,17 +464,17 @@ if (VT) {
       {"id": "D14", "title": "Test prep · chapter 3", "sub": "Thu 10 Dec", "date": "2026-12-10", "gens": [["3.1", "axisPoints"], ["3.1", "gradientTwoPoints"], ["3.1", "lineTwoPoints"], ["3.1", "parallelThrough"], ["3.1", "lineFromGraph"], ["3.1", "verticalLine"], ["3.2", "readABC"], ["3.2", "maxOrMin"], ["3.2", "valueAt"], ["3.2", "vertexAbc"], ["3.2", "factoredZeros"], ["3.2", "factoredVertex"], ["3.2", "interceptCount"], ["3.3", "isDirect"], ["3.3", "inverseTable"], ["3.3", "inverseFormula"], ["3.3", "whichRelation"], ["3.3", "sqrtStart"], ["3.3", "sqrtValue"], ["3.4", "shiftUp"], ["3.4", "multiplyX"], ["3.4", "multiplyShift"], ["3.4", "vertexAfter"], ["3.4", "whichTransform"], ["3.5", "readPeriodic"], ["3.5", "farValue"], ["3.5", "dayOfWeek"], ["3.5", "frequency"], ["3.5", "heartbeat"]], "xg": [["3.1", "tankDrain"], ["3.1", "shoeSize"], ["3.2", "symmetryPartner"], ["3.2", "cannonball"], ["3.3", "tsunami"], ["3.3", "skateTour"], ["3.4", "bridgeArch"], ["3.4", "shiftThroughPoint"], ["3.5", "wheelHeight"], ["3.5", "nthLowest"]], "rev": true}
     ],
     "3VT": [
-      {"id": "D1", "title": "Lesson · 3.1 A Linear functions", "sub": "Thu 26 Nov · ex 7, 8, 9, 10, 11, 12", "date": "2026-11-26", "gens": [["3.1", "fValue"], ["3.1", "fSolve"], ["3.1", "axisPoints"]], "xg": [["3.1", "tankDrain"], ["3.1", "shoeSize"]]},
-      {"id": "D2", "title": "Lesson · 3.1 B Linear functions", "sub": "Fri 27 Nov · ex 13, 15, 16, 17, 18", "date": "2026-11-27", "gens": [["3.1", "gradientTwoPoints"], ["3.1", "lineTwoPoints"], ["3.1", "parallelThrough"]], "xg": [["3.1", "tankDrain"], ["3.1", "shoeSize"]]},
-      {"id": "D3", "title": "Lesson · 3.2 A Quadratic functions", "sub": "Thu 3 Dec · ex 23, 24, 25, 26, 27", "date": "2026-12-03", "gens": [["3.2", "readABC"], ["3.2", "maxOrMin"], ["3.2", "valueAt"], ["3.2", "vertexAbc"]], "xg": [["3.2", "symmetryPartner"], ["3.2", "cannonball"]]},
-      {"id": "D4", "title": "Lesson · 3.2 B Quadratic functions", "sub": "Fri 4 Dec · ex 28, 29, 30, 31, 32, 33", "date": "2026-12-04", "gens": [["3.2", "vertexAbc"], ["3.2", "factoredZeros"], ["3.2", "factoredVertex"], ["3.2", "interceptCount"]], "xg": [["3.2", "symmetryPartner"], ["3.2", "cannonball"]]},
-      {"id": "D5", "title": "Lesson · 3.3 A Other functions", "sub": "Tue 8 Dec · ex 39, 40, 41, 42, 43, 44", "date": "2026-12-08", "gens": [["3.3", "isDirect"], ["3.3", "inverseTable"], ["3.3", "inverseFormula"]], "xg": [["3.3", "tsunami"], ["3.3", "skateTour"]]},
-      {"id": "D6", "title": "Lesson · 3.3 B Other functions", "sub": "Thu 10 Dec · ex 45, 46, 47", "date": "2026-12-10", "gens": [["3.3", "inverseFormula"], ["3.3", "whichRelation"], ["3.3", "sqrtStart"]], "xg": [["3.3", "tsunami"], ["3.3", "skateTour"]]},
-      {"id": "D7", "title": "Lesson · 3.3 C Other functions", "sub": "Fri 11 Dec · ex 48, 49, 50, 51", "date": "2026-12-11", "gens": [["3.3", "sqrtStart"], ["3.3", "sqrtValue"], ["3.3", "powerValue"]], "xg": [["3.3", "tsunami"], ["3.3", "skateTour"]]},
-      {"id": "D8", "title": "Lesson · 3.4 A Transformations", "sub": "Tue 15 Dec · ex 57, 58, 59, 60, 61, 62, 63", "date": "2026-12-15", "gens": [["3.4", "shiftUp"], ["3.4", "shiftRight"], ["3.4", "multiplyX"]], "xg": [["3.4", "bridgeArch"], ["3.4", "shiftThroughPoint"]]},
-      {"id": "D9", "title": "Lesson · 3.4 B Transformations", "sub": "Thu 17 Dec · ex 64, 65, 66, 67", "date": "2026-12-17", "gens": [["3.4", "multiplyX"], ["3.4", "vertexAfter"], ["3.4", "whichTransform"]], "xg": [["3.4", "bridgeArch"], ["3.4", "shiftThroughPoint"]]},
-      {"id": "D10", "title": "Lesson · 3.5 A Symmetry and periodic functions", "sub": "Tue 5 Jan · ex 73, 74, 75, 76, 77", "date": "2027-01-05", "gens": [["3.5", "readPeriodic"], ["3.5", "farValue"], ["3.5", "dayOfWeek"], ["3.5", "frequency"], ["3.5", "heartbeat"]], "xg": [["3.5", "wheelHeight"], ["3.5", "nthLowest"]]},
-      {"id": "D11", "title": "Lesson · 3.5 B Symmetry and periodic functions", "sub": "Thu 7 Jan · ex 78, 79, 80, 81, 82", "date": "2027-01-07", "gens": [["3.5", "dayOfWeek"], ["3.5", "frequency"], ["3.5", "heartbeat"]], "xg": [["3.5", "wheelHeight"], ["3.5", "nthLowest"]]},
+      {"id": "D1", "title": "Lesson · 3.1 A Functions", "sub": "Thu 26 Nov · ex 7, 8, 9, 10, 11, 12", "date": "2026-11-26", "gens": [["3.1", "fValue"], ["3.1", "fSolve"], ["3.1", "axisPoints"]], "xg": [["3.1", "tankDrain"], ["3.1", "shoeSize"]]},
+      {"id": "D2", "title": "Lesson · 3.1 B Functions", "sub": "Fri 27 Nov · ex 13, 15, 16, 17, 18", "date": "2026-11-27", "gens": [["3.1", "gradientTwoPoints"], ["3.1", "lineTwoPoints"], ["3.1", "lineFromGraph"], ["3.1", "parallelThrough"]], "xg": [["3.1", "tankDrain"], ["3.1", "shoeSize"]]},
+      {"id": "D3", "title": "Lesson · 3.2 A Quadratic functions", "sub": "Thu 3 Dec · ex 23, 24, 25, 26, 27", "date": "2026-12-03", "gens": [["3.2", "readABC"], ["3.2", "maxOrMin"], ["3.2", "valueAt"], ["3.2", "vertexAbc"], ["3.2", "factoredZeros"]], "xg": [["3.2", "symmetryPartner"], ["3.2", "cannonball"]]},
+      {"id": "D4", "title": "Lesson · 3.2 B Quadratic functions", "sub": "Fri 4 Dec · ex 28, 29, 30, 31, 32, 33", "date": "2026-12-04", "gens": [["3.2", "vertexFormFind"], ["3.2", "factoredFind"], ["3.2", "factoredVertex"], ["3.2", "vertexFormZeros"]], "xg": [["3.2", "symmetryPartner"], ["3.2", "cannonball"]]},
+      {"id": "D5", "title": "Lesson · 3.3 A Different types of functions", "sub": "Tue 8 Dec · ex 39, 40, 41, 42, 43, 44", "date": "2026-12-08", "gens": [["3.3", "powerValue"], ["3.3", "sqrtStart"], ["3.3", "rootEndpoint"]], "xg": [["3.3", "tsunami"], ["3.3", "skateTour"]]},
+      {"id": "D6", "title": "Lesson · 3.3 B Different types of functions", "sub": "Thu 10 Dec · ex 45, 46, 47", "date": "2026-12-10", "gens": [["3.3", "rootEndpoint"], ["3.3", "sqrtValue"], ["3.3", "whichRelation"]], "xg": [["3.3", "tsunami"], ["3.3", "skateTour"]]},
+      {"id": "D7", "title": "Lesson · 3.3 C Different types of functions", "sub": "Fri 11 Dec · ex 48, 49, 50, 51", "date": "2026-12-11", "gens": [["3.3", "asymptotes"], ["3.3", "inverseTable"], ["3.3", "inverseFormula"]], "xg": [["3.3", "tsunami"], ["3.3", "skateTour"]]},
+      {"id": "D8", "title": "Lesson · 3.4 A Translating, stretching and compressing graphs", "sub": "Tue 15 Dec · ex 57, 58, 59, 60, 61, 62, 63", "date": "2026-12-15", "gens": [["3.4", "shiftUp"], ["3.4", "multiplyX"], ["3.4", "vertexAfter"]], "xg": [["3.4", "bridgeArch"], ["3.4", "shiftThroughPoint"]]},
+      {"id": "D9", "title": "Lesson · 3.4 B Translating, stretching and compressing graphs", "sub": "Thu 17 Dec · ex 64, 65, 66, 67", "date": "2026-12-17", "gens": [["3.4", "transformFunc"], ["3.4", "whichTransform"], ["3.4", "shiftRight"]], "xg": [["3.4", "bridgeArch"], ["3.4", "shiftThroughPoint"]]},
+      {"id": "D10", "title": "Lesson · 3.5 A Symmetry", "sub": "Tue 5 Jan · ex 73, 74, 75, 76, 77", "date": "2027-01-05", "gens": [["3.5", "evenOdd"]], "xg": [["3.5", "wheelHeight"], ["3.5", "nthLowest"]]},
+      {"id": "D11", "title": "Lesson · 3.5 B Symmetry", "sub": "Thu 7 Jan · ex 78, 79, 80, 81, 82", "date": "2027-01-07", "gens": [["3.5", "readPeriodic"], ["3.5", "farValue"], ["3.5", "dayOfWeek"], ["3.5", "frequency"]], "xg": [["3.5", "wheelHeight"], ["3.5", "nthLowest"]]},
       {"id": "D12", "title": "Test prep · chapter 3", "sub": "Fri 8 Jan", "date": "2027-01-08", "gens": [["3.1", "fValue"], ["3.1", "fSolve"], ["3.1", "axisPoints"], ["3.1", "gradientTwoPoints"], ["3.1", "lineTwoPoints"], ["3.1", "parallelThrough"], ["3.1", "lineFromGraph"], ["3.1", "verticalLine"], ["3.2", "readABC"], ["3.2", "maxOrMin"], ["3.2", "valueAt"], ["3.2", "vertexAbc"], ["3.2", "factoredZeros"], ["3.2", "factoredVertex"], ["3.2", "interceptCount"], ["3.2", "vertexFormFind"], ["3.2", "factoredFind"], ["3.2", "vertexFormZeros"], ["3.3", "isDirect"], ["3.3", "inverseTable"], ["3.3", "inverseFormula"], ["3.3", "whichRelation"], ["3.3", "sqrtStart"], ["3.3", "sqrtValue"], ["3.3", "powerValue"], ["3.3", "asymptotes"], ["3.3", "rootEndpoint"], ["3.4", "shiftUp"], ["3.4", "shiftRight"], ["3.4", "multiplyX"], ["3.4", "vertexAfter"], ["3.4", "whichTransform"], ["3.4", "transformFunc"], ["3.5", "evenOdd"], ["3.5", "readPeriodic"], ["3.5", "farValue"], ["3.5", "dayOfWeek"], ["3.5", "frequency"], ["3.5", "heartbeat"]], "xg": [["3.1", "tankDrain"], ["3.1", "shoeSize"], ["3.2", "symmetryPartner"], ["3.2", "cannonball"], ["3.3", "tsunami"], ["3.3", "skateTour"], ["3.4", "bridgeArch"], ["3.4", "shiftThroughPoint"], ["3.5", "wheelHeight"], ["3.5", "nthLowest"]], "rev": true}
     ]
   }[P.cls] || []).map(o => Object.assign({}, o, { gens: o.gens.filter(g => __has(G, g)), xg: [...new Set(o.gens.map(g => g[0]))].reduce((a, s) => a.concat((XG[s] || []).map(f => [s, f.name])), []) })).filter(o => o.gens.length);
