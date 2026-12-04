@@ -1022,5 +1022,32 @@
   "whenBelow": "7.5 ex. 81",
   "savingsGoal": "7.5 ex. 80",
   "percentFromTime": "7.5 ex. 85"
+ },
+ "3ht-chapter-8": {
+  "intervalNotation": "8.1 ex. 1",
+  "avgGradient": "8.1 ex. 7, 10",
+  "avgFromTable": "8.1 ex. 5, 9",
+  "gradientShape": "8.1 ex. 4, 6",
+  "avgSpeed": "8.1 ex. 12",
+  "averageCost": "8.1 ex. 10",
+  "findEndpoint": "8.1 ex. 10",
+  "menu": "8.2 ex. 15",
+  "codeRepeat": "8.2 ex. 21, 24",
+  "codeNoRepeat": "8.2 ex. 21",
+  "arrange": "8.2 ex. 23",
+  "roles": "8.2 ex. 20, 22",
+  "plates": "8.2 ex. 18, 19",
+  "whichCount": "8.2 ex. 26",
+  "routesVia": "8.2 ex. 25",
+  "samePawns": "8.2 ex. 28",
+  "evalLinear": "8.3 ex. 30",
+  "evalQuad": "8.3 ex. 35",
+  "solveFx": "8.3 ex. 31",
+  "difference": "8.3 ex. 33",
+  "maxMin": "8.3 ex. 36",
+  "maxMinFactored": "8.3 ex. 37",
+  "onGraph": "8.3 ex. 32",
+  "familyP": "8.3 ex. 38, 39",
+  "newFunction": "8.3 ex. 43"
  }
 }

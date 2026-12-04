@@ -542,6 +542,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U; else ro
 
 </script>
 <script>
+window.__BOOK = {"arrange": "8.2 ex. 23", "averageCost": "8.1 ex. 10", "avgFromTable": "8.1 ex. 5, 9", "avgGradient": "8.1 ex. 7, 10", "avgSpeed": "8.1 ex. 12", "codeNoRepeat": "8.2 ex. 21", "codeRepeat": "8.2 ex. 21, 24", "difference": "8.3 ex. 33", "evalLinear": "8.3 ex. 30", "evalQuad": "8.3 ex. 35", "familyP": "8.3 ex. 38, 39", "findEndpoint": "8.1 ex. 10", "gradientShape": "8.1 ex. 4, 6", "intervalNotation": "8.1 ex. 1", "maxMin": "8.3 ex. 36", "maxMinFactored": "8.3 ex. 37", "menu": "8.2 ex. 15", "newFunction": "8.3 ex. 43", "onGraph": "8.3 ex. 32", "plates": "8.2 ex. 18, 19", "roles": "8.2 ex. 20, 22", "routesVia": "8.2 ex. 25", "samePawns": "8.2 ex. 28", "solveFx": "8.3 ex. 31", "whichCount": "8.2 ex. 26"};
 /* 3HT Chapter 8: select topics.  */
 const __def = (function (NX, P) {
 const { ri, pick, shuffle } = NX;
@@ -585,7 +586,7 @@ G['8.1'] = [
   },
   function avgFromTable(l) {
     const xs = [0, 5, 10, 15, 20], T0 = ri(70, 90), ys = xs.map((t, i) => i === 0 ? T0 : 0); for (let i = 1; i < 5; i++) ys[i] = ys[i - 1] - ri(3, 12); const i = ri(0, 2), j = ri(i + 1, 4), m = rd((ys[j] - ys[i]) / (xs[j] - xs[i]), 2);
-    return nu(p('The table shows the temperature ' + X('T') + ' (°C) of a cup of tea after ' + X('t') + ' minutes. Calculate the average change in temperature per minute on [' + xs[i] + ', ' + xs[j] + ']. <small>(Round to 2 decimals.)</small>') + '<table class="tbl"><tr><th>' + X('t') + '</th>' + xs.map(x => '<td>' + x + '</td>').join('') + '</tr><tr><th>' + X('T') + '</th>' + ys.map(y => '<td>' + y + '</td>').join('') + '</tr></table>', m, 'Δ' + X('T') + ' / Δ' + X('t') + '.', 'Δ' + X('T') + ' / Δ' + X('t') + ' = (' + ys[j] + ' − ' + ys[i] + ') / (' + xs[j] + ' − ' + xs[i] + ') = ' + neg(ys[j] - ys[i]) + ' / ' + (xs[j] - xs[i]) + (rd((ys[j] - ys[i]) / (xs[j] - xs[i])) === m ? ' = ' : ' ≈ ') + neg(m) + ' °C per minute', { needStep: true, tol: .0051 });
+    return nu(p('The table shows the temperature ' + X('T') + ' (°C) of a cup of tea after ' + X('t') + ' minutes. Calculate the average change in temperature per minute on [' + xs[i] + ', ' + xs[j] + ']. <small>(Round your answer to 2 decimal places.)</small>') + '<table class="tbl"><tr><th>' + X('t') + '</th>' + xs.map(x => '<td>' + x + '</td>').join('') + '</tr><tr><th>' + X('T') + '</th>' + ys.map(y => '<td>' + y + '</td>').join('') + '</tr></table>', m, 'Δ' + X('T') + ' / Δ' + X('t') + '.', 'Δ' + X('T') + ' / Δ' + X('t') + ' = (' + ys[j] + ' − ' + ys[i] + ') / (' + xs[j] + ' − ' + xs[i] + ') = ' + neg(ys[j] - ys[i]) + ' / ' + (xs[j] - xs[i]) + (rd((ys[j] - ys[i]) / (xs[j] - xs[i])) === m ? ' = ' : ' ≈ ') + neg(m) + ' °C per minute', { needStep: true, tol: .0051 });
   },
   function gradientShape(l) {
     const up = Math.random() < .5, incr = Math.random() < .5, d0 = ri(1, 4), dd = pick([0.2, 0.5, 1]);
@@ -609,7 +610,7 @@ XG['8.1'] = [
 ];
 XG['8.1'].push(function findEndpoint(l) {
   const c = ri(-6, 6), a = ri(-3, 4), bb = a + ri(2, 7), r = a + bb + c, f = x => x * x + c * x;
-  return nu(p('Given ' + F('f', X()) + ' = ' + poly([[1, X() + '²'], [c, X()]]) + '. The average rate of change of ' + X('f') + ' on the interval [' + neg(a) + ', ' + X('b') + '] is ' + neg(r) + '. Calculate ' + X('b') + '.'), bb, 'average rate of change = (' + F('f', X('b')) + ' − ' + F('f', neg(a)) + ') / (' + X('b') + ' − ' + (a < 0 ? '(' + neg(a) + ')' : neg(a)) + '). Try values for ' + X('b') + ', or simplify the fraction.', p('Try ' + X('b') + ' = ' + bb + ': (' + neg(f(bb)) + ' − ' + (f(a) < 0 ? '(' + neg(f(a)) + ')' : neg(f(a))) + ') / (' + bb + ' − ' + (a < 0 ? '(' + neg(a) + ')' : neg(a)) + ') = ' + neg(f(bb) - f(a)) + ' / ' + (bb - a) + ' = ' + neg(r)) + p('(In general the fraction simplifies to ' + X('b') + ' + ' + (a < 0 ? '(' + neg(a) + ')' : neg(a)) + ' + ' + (c < 0 ? '(' + neg(c) + ')' : neg(c)) + '.)'));
+  return nu(p('Given ' + F('f', X()) + ' = ' + poly([[1, X() + '²'], [c, X()]]) + '. The average gradient of ' + X('f') + ' on the interval [' + neg(a) + ', ' + X('b') + '] is ' + neg(r) + '. Calculate ' + X('b') + '.'), bb, 'average gradient = (' + F('f', X('b')) + ' − ' + F('f', neg(a)) + ') / (' + X('b') + ' − ' + (a < 0 ? '(' + neg(a) + ')' : neg(a)) + '). Try values for ' + X('b') + ', or simplify the fraction.', p('Try ' + X('b') + ' = ' + bb + ': (' + neg(f(bb)) + ' − ' + (f(a) < 0 ? '(' + neg(f(a)) + ')' : neg(f(a))) + ') / (' + bb + ' − ' + (a < 0 ? '(' + neg(a) + ')' : neg(a)) + ') = ' + neg(f(bb) - f(a)) + ' / ' + (bb - a) + ' = ' + neg(r)) + p('(In general the fraction simplifies to ' + X('b') + ' + ' + (a < 0 ? '(' + neg(a) + ')' : neg(a)) + ' + ' + (c < 0 ? '(' + neg(c) + ')' : neg(c)) + '.)'));
 });
 
 /* ======================= 8.2 Counting ======================= */
@@ -713,14 +714,14 @@ XG['8.3'] = [
 ];
 
 const SECTIONS = [
-  { id: '8.1', title: '8.1 Rate of change', sub: 'Intervals, average gradient, increasing and decreasing' },
-  { id: '8.2', title: '8.2 Counting', sub: 'Product rule, codes, orders' },
-  { id: '8.3', title: '8.3 Functions', sub: 'f(x) notation, function values, maximum and minimum' }
+  { id: '8.1', title: '8.1 Types of gradients', sub: 'Intervals, positive and negative gradient, average gradient' },
+  { id: '8.2', title: '8.2 Counting', sub: 'Tree diagram, network diagram, the urn model, with and without replacement' },
+  { id: '8.3', title: '8.3 Functions', sub: 'Functions, function values, quadratic functions, families of functions' }
 ];
 const GOALS = [
-  ['8.1', 'I can calculate the average rate of change', ['intervalNotation', 'avgGradient', 'avgFromTable', 'gradientShape', 'avgSpeed'], 'average gradient = Δy / Δx'],
-  ['8.2', 'I can count possibilities', ['menu', 'codeRepeat', 'codeNoRepeat', 'arrange', 'roles', 'plates', 'whichCount'], 'Multiply the numbers of choices.'],
-  ['8.3', 'I can work with function notation', ['evalLinear', 'evalQuad', 'solveFx', 'difference', 'maxMin', 'maxMinFactored', 'onGraph'], 'f(3) means: replace x by 3.']
+  ['8.1', 'I know what an interval is and I know different types of gradients. I can calculate an average gradient', ['intervalNotation', 'avgGradient', 'avgFromTable', 'gradientShape', 'avgSpeed'], 'average gradient = Δy / Δx'],
+  ['8.2', 'I can determine the number of possible outcomes with a tree diagram, a network diagram or the urn model', ['menu', 'codeRepeat', 'codeNoRepeat', 'arrange', 'roles', 'plates', 'whichCount'], 'Multiply the numbers of choices. Without replacement: one fewer choice each time.'],
+  ['8.3', 'I know what a function is and I can calculate with functions', ['evalLinear', 'evalQuad', 'solveFx', 'difference', 'maxMin', 'maxMinFactored', 'onGraph', 'familyP'], 'f(3) means: replace x by 3.']
 ];
 /* ======================= 3VT chapter 8: select topics from mathematics A, B, C and D ======================= */
 if (P.cls === '3VT') {
@@ -800,7 +801,7 @@ if (P.cls === '3VT') {
     function distance(l) {
       const x1 = ri(-6, 6), y1 = ri(-6, 6), x2 = ri(-6, 6), y2 = ri(-6, 6); if (x1 === x2 && y1 === y2) return distance(l);
       const s = (x2 - x1) ** 2 + (y2 - y1) ** 2, d = rd(Math.sqrt(s), 2);
-      return nu(p('Calculate the distance between A' + PT(x1, y1) + ' and B' + PT(x2, y2) + '. <small>(Round to 2 decimals.)</small>'), d, '|AB| = √((x<sub>B</sub> − x<sub>A</sub>)² + (y<sub>B</sub> − y<sub>A</sub>)²)', '|AB| = √((' + neg(x2) + ' − ' + par(x1) + ')² + (' + neg(y2) + ' − ' + par(y1) + ')²) = √(' + par(x2 - x1) + '² + ' + par(y2 - y1) + '²) = √' + s + (Number.isInteger(Math.sqrt(s)) ? ' = ' : ' ≈ ') + d, { tol: .0051, needStep: true });
+      return nu(p('Calculate the distance between A' + PT(x1, y1) + ' and B' + PT(x2, y2) + '. <small>(Round your answer to 2 decimal places.)</small>'), d, '|AB| = √((x<sub>B</sub> − x<sub>A</sub>)² + (y<sub>B</sub> − y<sub>A</sub>)²)', '|AB| = √((' + neg(x2) + ' − ' + par(x1) + ')² + (' + neg(y2) + ' − ' + par(y1) + ')²) = √(' + par(x2 - x1) + '² + ' + par(y2 - y1) + '²) = √' + s + (Number.isInteger(Math.sqrt(s)) ? ' = ' : ' ≈ ') + d, { tol: .0051, needStep: true });
     },
     function midpoint(l) {
       const x1 = ri(-8, 8), y1 = ri(-8, 8), x2 = x1 + 2 * ri(-5, 5), y2 = y1 + 2 * ri(-5, 5) + (l === 2 ? 1 : 0), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
@@ -855,18 +856,18 @@ if (P.cls === '3VT') {
       const a = ri(2, 10), b = ri(2, 10), c = ri(2, 10), s = a * a + b * b + c * c, d = rd(Math.sqrt(s), 2);
       if (l >= 2) { const Q = pick([[1, 2, 2, 3], [2, 3, 6, 7], [1, 4, 8, 9], [4, 4, 7, 9], [2, 6, 9, 11], [6, 6, 7, 11], [3, 4, 12, 13], [2, 10, 11, 15]]), k = pick([1, 2, 3]);   // spicy: the other way round, an edge is asked
         return nu(p('A cuboid is ' + Q[0] * k + ' by ' + Q[1] * k + ' cm at the bottom. Its space diagonal is ' + Q[3] * k + ' cm. How high is the cuboid?'), Q[2] * k, 'Space diagonal² = a² + b² + c². Fill in what you know and solve for c².', (Q[3] * k) + '² = ' + Q[0] * k + '² + ' + Q[1] * k + '² + c²<br>' + (Q[3] * k) ** 2 + ' = ' + ((Q[0] * k) ** 2 + (Q[1] * k) ** 2) + ' + c²<br>c² = ' + (Q[2] * k) ** 2 + ', c = ' + Q[2] * k + ' cm', { needStep: true }); }
-      return nu(p('A cuboid is ' + a + ' by ' + b + ' by ' + c + ' cm. Calculate the length of a space diagonal. <small>(Round to 2 decimals.)</small>'), d, 'First the diagonal of the bottom face, then Pythagoras again. Or: √(a² + b² + c²).', 'bottom diagonal² = ' + a + '² + ' + b + '² = ' + (a * a + b * b) + '<br>space diagonal = √(' + (a * a + b * b) + ' + ' + c + '²) = √' + s + (Number.isInteger(Math.sqrt(s)) ? ' = ' : ' ≈ ') + d, { tol: .0051, needStep: true });
+      return nu(p('A cuboid is ' + a + ' by ' + b + ' by ' + c + ' cm. Calculate the length of a space diagonal. <small>(Round your answer to 2 decimal places.)</small>'), d, 'First the diagonal of the bottom face, then Pythagoras again. Or: √(a² + b² + c²).', 'bottom diagonal² = ' + a + '² + ' + b + '² = ' + (a * a + b * b) + '<br>space diagonal = √(' + (a * a + b * b) + ' + ' + c + '²) = √' + s + (Number.isInteger(Math.sqrt(s)) ? ' = ' : ' ≈ ') + d, { tol: .0051, needStep: true });
     },
     function diagonalAngle(l) {
       const a = ri(2, 10), b = ri(2, 10), c = ri(2, 10), base = Math.sqrt(a * a + b * b), ang = rd(Math.atan(c / base) * 180 / Math.PI, 1);
       if (l >= 2) { const al = ri(20, 60), hh = rd(base * Math.tan(al * Math.PI / 180), 2);   // spicy: the angle is given, the height is asked
-        return nu(p('A cuboid is ' + a + ' by ' + b + ' cm at the bottom. A space diagonal makes an angle of ' + al + '° with the bottom face. How high is the cuboid? <small>(Round to 2 decimals.)</small>'), hh, 'The space diagonal, the bottom diagonal and a vertical edge form a right-angled triangle. Use tan.', 'bottom diagonal = √(' + a + '² + ' + b + '²) = √' + (a * a + b * b) + ' ≈ ' + rd(base, 3) + '<br>height = √' + (a * a + b * b) + ' · tan(' + al + '°) ≈ ' + hh + ' cm', { tol: .0051, needStep: true }); }
-      return nu(p('A cuboid is ' + a + ' by ' + b + ' cm at the bottom and ' + c + ' cm high. Calculate the angle between a space diagonal and the bottom face. <small>(Round to 1 decimal.)</small>'), ang, 'The space diagonal, the bottom diagonal and a vertical edge form a right-angled triangle.', 'bottom diagonal = √(' + a + '² + ' + b + '²) = √' + (a * a + b * b) + '<br>tan(α) = ' + c + ' / √' + (a * a + b * b) + '<br>α ≈ ' + ang + '°', { tol: .051, needStep: true });
+        return nu(p('A cuboid is ' + a + ' by ' + b + ' cm at the bottom. A space diagonal makes an angle of ' + al + '° with the bottom face. How high is the cuboid? <small>(Round your answer to 2 decimal places.)</small>'), hh, 'The space diagonal, the bottom diagonal and a vertical edge form a right-angled triangle. Use tan.', 'bottom diagonal = √(' + a + '² + ' + b + '²) = √' + (a * a + b * b) + ' ≈ ' + rd(base, 3) + '<br>height = √' + (a * a + b * b) + ' · tan(' + al + '°) ≈ ' + hh + ' cm', { tol: .0051, needStep: true }); }
+      return nu(p('A cuboid is ' + a + ' by ' + b + ' cm at the bottom and ' + c + ' cm high. Calculate the angle between a space diagonal and the bottom face. <small>(Round your answer to 1 decimal place.)</small>'), ang, 'The space diagonal, the bottom diagonal and a vertical edge form a right-angled triangle.', 'bottom diagonal = √(' + a + '² + ' + b + '²) = √' + (a * a + b * b) + '<br>tan(α) = ' + c + ' / √' + (a * a + b * b) + '<br>α ≈ ' + ang + '°', { tol: .051, needStep: true });
     },
     function frustum(l) {
       const top = pick([1.5, 2, 3]), k = pick([2, 3, 4]), bot = top * k, x = pick([3, 4, 5, 6]), h = x * (k - 1);
       if (l >= 2) { const V = (bot * bot * (h + x) - top * top * x) / 3;   // spicy: the volume of the frustum
-        return nu(p('A frustum (a pyramid with the top cut off) has height ' + h + '. The bottom square has side ' + bot + ' and the top square has side ' + top + '. Calculate the <b>volume</b> of the frustum. <small>(Round to 1 decimal.)</small>'), rd(V, 1), 'First find the height of the original pyramid with similar triangles. Volume of the frustum = big pyramid − small pyramid.', 'small top part: x = ' + x + ' (similar triangles), original height ' + (h + x) + '<br>V = ⅓ · ' + bot + '² · ' + (h + x) + ' − ⅓ · ' + top + '² · ' + x + ' = ' + rd(bot * bot * (h + x) / 3, 2) + ' − ' + rd(top * top * x / 3, 2) + ' ≈ ' + rd(V, 1), { tol: .051, needStep: true }); }
+        return nu(p('A frustum (a pyramid with the top cut off) has height ' + h + '. The bottom square has side ' + bot + ' and the top square has side ' + top + '. Calculate the <b>volume</b> of the frustum. <small>(Round your answer to 1 decimal place.)</small>'), rd(V, 1), 'First find the height of the original pyramid with similar triangles. Volume of the frustum = big pyramid − small pyramid.', 'small top part: x = ' + x + ' (similar triangles), original height ' + (h + x) + '<br>V = ⅓ · ' + bot + '² · ' + (h + x) + ' − ⅓ · ' + top + '² · ' + x + ' = ' + rd(bot * bot * (h + x) / 3, 2) + ' − ' + rd(top * top * x / 3, 2) + ' ≈ ' + rd(V, 1), { tol: .051, needStep: true }); }
       return nu(p('A frustum (a pyramid with the top cut off) has height ' + h + '. The bottom square has side ' + bot + ' and the top square has side ' + top + '. Calculate the height of the original pyramid.'), h + x, 'Call the height of the cut-off top part x. Similar triangles: ' + top + ' / ' + bot + ' = x / (x + ' + h + ').', top + ' · (x + ' + h + ') = ' + bot + 'x<br>' + rd(top * h) + ' = ' + rd(bot - top) + 'x<br>x = ' + x + '<br>height = ' + h + ' + ' + x + ' = ' + (h + x), { needStep: true });
     },
     function hypercube(l) {
@@ -889,16 +890,18 @@ if (P.cls === '3VT') {
     ['8.5', 'I can work with propositions and logical symbols', ['isProposition', 'symbols', 'truthValue', 'validConclusion'], '¬ not, ∧ and, ∨ or.'],
     ['8.6', 'I can calculate lengths and angles in solids', ['spaceDiagonal', 'diagonalAngle', 'frustum', 'hypercube'], 'Look for a right-angled triangle.']);
 }
+/* 3HT: families of functions (8.3 ex. 38-40) are in the study guide */
+if (P.cls === '3HT') { const i = XG['8.3'].findIndex(f => f.name === 'familyP'); if (i >= 0) G['8.3'].push(XG['8.3'].splice(i, 1)[0]); }
   /* ---------- lessons (generated from the 2026-27 study guides) ---------- */
   const __has = (L, g) => (L[g[0]] || []).some(f => f.name === g[1]);
   const __LESSONS = ({
     "3HT": [
-      {"id": "D1", "title": "Lesson · 8.1 A Rate of change", "sub": "Wed 2 Jun · ex 1, 2, 3, 4, 5, 6", "date": "2027-06-02", "gens": [["8.1", "intervalNotation"], ["8.1", "avgGradient"], ["8.1", "avgFromTable"]], "xg": [["8.1", "averageCost"], ["8.1", "findEndpoint"]]},
-      {"id": "D2", "title": "Lesson · 8.1 B Rate of change", "sub": "Thu 3 Jun · ex 7, 9, 10, 12", "date": "2027-06-03", "gens": [["8.1", "avgFromTable"], ["8.1", "gradientShape"], ["8.1", "avgSpeed"]], "xg": [["8.1", "averageCost"], ["8.1", "findEndpoint"]]},
-      {"id": "D3", "title": "Lesson · 8.2 A Counting", "sub": "Fri 4 Jun · ex 14, 15, 16, 17, 18, 19", "date": "2027-06-04", "gens": [["8.2", "menu"], ["8.2", "codeRepeat"], ["8.2", "codeNoRepeat"]], "xg": [["8.2", "routesVia"], ["8.2", "samePawns"]]},
-      {"id": "D4", "title": "Lesson · 8.2 B Counting", "sub": "Wed 9 Jun · ex 20, 21, 22, 23, 24", "date": "2027-06-09", "gens": [["8.2", "codeNoRepeat"], ["8.2", "arrange"], ["8.2", "roles"], ["8.2", "plates"]], "xg": [["8.2", "routesVia"], ["8.2", "samePawns"]]},
-      {"id": "D5", "title": "Lesson · 8.3 A Functions", "sub": "Thu 10 Jun · ex 29, 30, 31, 32, 33, 34", "date": "2027-06-10", "gens": [["8.3", "evalLinear"], ["8.3", "evalQuad"], ["8.3", "solveFx"]], "xg": [["8.3", "familyP"], ["8.3", "newFunction"]]},
-      {"id": "D6", "title": "Lesson · 8.3 B Functions", "sub": "Fri 11 Jun · ex 35, 36, 37, 38, 39, 40", "date": "2027-06-11", "gens": [["8.3", "solveFx"], ["8.3", "difference"], ["8.3", "maxMin"], ["8.3", "maxMinFactored"]], "xg": [["8.3", "familyP"], ["8.3", "newFunction"]]},
+      {"id": "D1", "title": "Lesson · 8.1 A Types of gradients", "sub": "Wed 2 Jun · ex 1, 2, 3, 4, 5, 6", "date": "2027-06-02", "gens": [["8.1", "intervalNotation"], ["8.1", "gradientShape"], ["8.1", "avgFromTable"]], "xg": [["8.1", "averageCost"], ["8.1", "findEndpoint"]]},
+      {"id": "D2", "title": "Lesson · 8.1 B Types of gradients", "sub": "Thu 3 Jun · ex 7, 9, 10, 12", "date": "2027-06-03", "gens": [["8.1", "avgGradient"], ["8.1", "avgFromTable"], ["8.1", "avgSpeed"]], "xg": [["8.1", "averageCost"], ["8.1", "findEndpoint"]]},
+      {"id": "D3", "title": "Lesson · 8.2 A Counting", "sub": "Fri 4 Jun · ex 14, 15, 16, 17, 18, 19", "date": "2027-06-04", "gens": [["8.2", "menu"], ["8.2", "codeRepeat"], ["8.2", "plates"]], "xg": [["8.2", "routesVia"], ["8.2", "samePawns"]]},
+      {"id": "D4", "title": "Lesson · 8.2 B Counting", "sub": "Wed 9 Jun · ex 20, 21, 22, 23, 24", "date": "2027-06-09", "gens": [["8.2", "codeNoRepeat"], ["8.2", "arrange"], ["8.2", "roles"], ["8.2", "whichCount"]], "xg": [["8.2", "routesVia"], ["8.2", "samePawns"]]},
+      {"id": "D5", "title": "Lesson · 8.3 A Functions", "sub": "Thu 10 Jun · ex 29, 30, 31, 32, 33, 34", "date": "2027-06-10", "gens": [["8.3", "evalLinear"], ["8.3", "solveFx"], ["8.3", "difference"], ["8.3", "onGraph"]], "xg": [["8.3", "familyP"], ["8.3", "newFunction"]]},
+      {"id": "D6", "title": "Lesson · 8.3 B Functions", "sub": "Fri 11 Jun · ex 35, 36, 37, 38, 39, 40", "date": "2027-06-11", "gens": [["8.3", "evalQuad"], ["8.3", "maxMin"], ["8.3", "maxMinFactored"], ["8.3", "familyP"]], "xg": [["8.3", "familyP"], ["8.3", "newFunction"]]},
       {"id": "D7", "title": "Test prep A · chapters 7 & 8", "sub": "Wed 16 Jun", "date": "2027-06-16", "gens": [["8.1", "intervalNotation"], ["8.1", "avgGradient"], ["8.1", "avgFromTable"], ["8.1", "gradientShape"], ["8.1", "avgSpeed"], ["8.2", "menu"], ["8.2", "codeRepeat"], ["8.2", "codeNoRepeat"], ["8.2", "arrange"], ["8.2", "roles"], ["8.2", "plates"], ["8.2", "whichCount"], ["8.3", "evalLinear"], ["8.3", "evalQuad"], ["8.3", "solveFx"], ["8.3", "difference"], ["8.3", "maxMin"], ["8.3", "maxMinFactored"], ["8.3", "onGraph"]], "xg": [["8.1", "averageCost"], ["8.1", "findEndpoint"], ["8.2", "routesVia"], ["8.2", "samePawns"], ["8.3", "familyP"], ["8.3", "newFunction"]], "rev": true},
       {"id": "D8", "title": "Test prep B · chapters 7 & 8", "sub": "Thu 17 Jun", "date": "2027-06-17", "gens": [["8.1", "intervalNotation"], ["8.1", "avgGradient"], ["8.1", "avgFromTable"], ["8.1", "gradientShape"], ["8.1", "avgSpeed"], ["8.2", "menu"], ["8.2", "codeRepeat"], ["8.2", "codeNoRepeat"], ["8.2", "arrange"], ["8.2", "roles"], ["8.2", "plates"], ["8.2", "whichCount"], ["8.3", "evalLinear"], ["8.3", "evalQuad"], ["8.3", "solveFx"], ["8.3", "difference"], ["8.3", "maxMin"], ["8.3", "maxMinFactored"], ["8.3", "onGraph"]], "xg": [["8.1", "averageCost"], ["8.1", "findEndpoint"], ["8.2", "routesVia"], ["8.2", "samePawns"], ["8.3", "familyP"], ["8.3", "newFunction"]], "rev": true}
     ]
