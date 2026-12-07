@@ -1373,9 +1373,11 @@ function trigWork(q,u){
   const calcs=real.filter(t=>isNaN(E.parseNum(t)));
   return plain?{fin:last,steps:calcs}:{ok:true};
 }
-function freeWork(u){
+function freeWork0(u,alg){
   if(/\b(sin|cos|tan)/i.test(String(u)))return null;
-  const s=String(u).replace(/[−–—]/g,'-').replace(/(\d)\s*[xX×]\s*(?=[\d(])/g,'$1*').replace(/[÷:]/g,'/').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)\s*°/g,'$1');
+  const s=String(u).replace(/[−–—]/g,'-').replace(/(\d)\s*[xX×]\s*(?=[\d(])/g,'$1*').replace(/(\d)\s*×\s*(?=-)/g,'$1*').replace(/[÷:]/g,'/').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)\s*°/g,'$1')
+    /* a part with a letter in a calculation, such as the formula "3x + 1" in y = 3x + 1 = 3 x 2 + 1 = 7, is not checked as a number */
+        .split('=').map(p=>alg&&/\d\s*[a-z](?![a-z])|(?<![a-z])[a-z]\s*[\^²]|(?<![a-z])[a-z]\s*[+\-*\/]\s*[\d(]|[\d)]\s*[+\-*\/]\s*[a-z](?![a-z])/i.test(p)?' ; ':p).join('=');
   const runs=[];s.split(/[^0-9.+\-*\/^()√π=\s]+/).forEach(r=>r.split(/(?<=[\d)π])\s+(?=[\d(√π])/).forEach(t=>{t=t.trim().replace(/^[=+*\/^]+|[=+\-*\/^]+$/g,'').trim();if(/\d/.test(t))runs.push(t)}));
   if(!runs.length)return null;
   const val=t=>{try{const v=E.evalNum(t);return isFinite(v)?v:NaN}catch(e){return NaN}};
@@ -1383,9 +1385,32 @@ function freeWork(u){
   for(const r of runs){const ps=r.split('=').map(t=>t.trim());if(ps.some(t=>!t))return null;
     const vs=ps.map(val);if(vs.some(isNaN))return null;
     for(let i=1;i<ps.length;i++){const d=(ps[i].split('.')[1]||'').length,tl=/^-?[\d.]+$/.test(ps[i])?0.5*Math.pow(10,-d)+1e-9:1e-9*Math.max(1,Math.abs(vs[i]));
-      if(Math.abs(vs[i-1]-vs[i])>tl)return {bad:ps[i-1]+' = '+ps[i]}}
+      if(Math.abs(vs[i-1]-vs[i])>tl){
+        /* a "calculator chain" such as 3*0 = 0+1 = 1: the right side goes on from the left side's result */
+        const lv=fmtV(vs[i-1]),m=ps[i].replace(/\s+/g,'').match(/^(-?[\d.]+)([+\-*\/^].*)$/);let fix='';
+        if(m&&Math.abs(parseFloat(m[1])-vs[i-1])<1e-9){const one=ps[i-1]+m[2],ov=val(one);if(!isNaN(ov))fix=one+' = '+fmtV(ov)}
+        return {bad:ps[i-1]+' = '+ps[i],l:ps[i-1],r:ps[i],lv,rv:fmtV(vs[i]),fix}}}
     ps.forEach(t=>{if(/[+\-*\/^√π(]/.test(t.replace(/^-/,'')))pre.push(t)});fin=ps[ps.length-1]}
   return {fin,pre:pre.filter(t=>t!==fin)};
+}
+/* try the working as it is; only if that fails, try again without the parts that are a formula (such as 3x + 1) */
+function freeWork1(u){const w=freeWork0(u,false);if(w&&!w.bad)return w;const w2=freeWork0(u,true);return w2&&!w2.bad&&w2.fin!==null?w2:w}
+function fmtV(v){return String(Math.round(v*1e6)/1e6)}
+/* free working, optionally starting with a label such as "x = 2:" (which value it is for).
+   A ":" after a label is not a division; when it could be either, the reading that works is used. */
+function freeWork(u){
+  const m=String(u).match(/^\s*(?:(?:when|for|if|at)\s+)?([A-Za-z])\s*=\s*([-−–]?\s*\d+(?:[.,]\d+)?)\s*:\s*(?!$)/i);
+  if(!m)return freeWork1(u);
+  const rest=String(u).slice(m[0].length),lab={v:m[1],x:E.parseNum(m[2].replace(/\s+/g,''))};
+  const w2=freeWork1(rest),ok2=w2&&!w2.bad;if(ok2)w2.label=lab;
+  if(/^[A-Za-z]/.test(rest))return w2?Object.assign(w2,{label:lab}):w2;
+  const w1=freeWork1(u);if(w1&&!w1.bad)return w1;
+  return ok2?w2:(w2&&w2.bad?Object.assign(w2,{label:lab}):w1);
+}
+/* the message for a working line with an "=" that is not true */
+function badMsg(w){
+  const sh=t=>esc(String(t).replace(/\*/g,' × ').replace(/\//g,' : ').replace(/\s+/g,' ').replace(/([+^])/g,' $1 ').replace(/(\d)-/g,'$1 − ').replace(/\s+/g,' ').trim());
+  return '<b class="h">One = sign is not true: '+sh(w.l)+' = '+sh(w.r)+'.</b>'+sh(w.l)+' is '+sh(w.lv)+', but '+sh(w.r)+' is '+sh(w.rv)+'. Every = sign must be true.'+(w.fix?' Write it as one calculation, <i>'+sh(w.fix)+'</i>, or as separate steps.':' Check it and try again.');
 }
 function check(){
   if(done)return;const q=cur;let u=userAns(q);
@@ -1433,9 +1458,19 @@ function check(){
     if(ts==='bad'){fb('hint','<b class="h">That ratio is not right.</b>Check which side is opposite the angle, which is adjacent and which is the hypotenuse. SOH CAH TOA: sin = O/H, cos = A/H, tan = O/A.');return}}
   if(q.type==='num'&&!q.eqStep&&typeof u==='string'&&E.evalNum&&isNaN(E.parseNum(u))&&(()=>{try{E.parse(String(u),{noVars:true});return false}catch(e){return true}})()){
     const w=freeWork(u);
-    if(w&&w.bad&&!test){fb('hint','<b class="h">One calculation is not right: '+esc(w.bad.replace(/\*/g,' × ').replace(/\//g,' : '))+'.</b>Check it and try again.');return}
+    if(w&&w.bad&&!test){fb('hint',badMsg(w));return}
     if(w&&!w.bad){if(!test)w.pre.forEach(t=>{if(stepLines.indexOf(t)<0)stepLines.push(t)});u=w.fin}
     else if(!test){fb('hint','<b class="h">I cannot read this answer.</b>Use numbers and the signs + − × : (you can type <i>x</i> or <i>*</i> for times, <i>:</i> or <i>/</i> for divide). Put a comma between calculations and end with the final number, for example <i>16 : 8 = 2, 12 x 2 = 24</i>.');return}}
+  if(q.type==='multi'&&Array.isArray(u)&&E.evalNum){   /* table boxes etc.: each box may hold working, like "x = 2: y = 3 x 2 + 1 = 7" */
+    const v2=u.slice();
+    for(let i=0;i<u.length;i++){if(!isNaN(E.parseNum(u[i])))continue;
+      const w=freeWork(u[i]),nm=q.fields.length>1?'Box '+(i+1)+(q.fields[i]?' ('+esc(plain(q.fields[i]))+')':'')+': ':'';
+      if(w&&w.bad){if(test){v2[i]='';continue}fb('hint',badMsg(w).replace('<b class="h">','<b class="h">'+nm));return}
+      if(!w||w.fin===null){if(test)continue;fb('hint','<b class="h">'+nm+'I cannot read this answer.</b>Type the number, or your working ending in the number, for example <i>x = 2: y = 3 x 2 + 1 = 7</i> (you can type <i>x</i> or <i>*</i> for times).');return}
+      const fx=String(q.fields[i]||'').match(/\b([A-Za-z])\s*=\s*([-−–]?\d+(?:[.,]\d+)?)/);
+      if(w.label&&fx&&fx[1].toLowerCase()===w.label.v.toLowerCase()&&Math.abs(E.parseNum(fx[2])-w.label.x)>1e-9){if(test){v2[i]='';continue}fb('hint','<b class="h">'+nm+'this box is for '+esc(fx[1])+' = '+esc(fx[2])+', but your working starts with '+esc(w.label.v)+' = '+fmtV(w.label.x)+'.</b>Check which value goes in which box.');return}
+      v2[i]=w.fin}
+    u=v2}
   if(test){if(q.type==='num'&&!isNaN(E.parseNum(u))&&stepLines.length<4){const rf=E.check(q,u);if(!rf.ok&&rf.why==='form'){stepLines.push(String(u).trim());drawSteps();fb('hint','<b class="h">✓ Right value.</b>'+esc(rf.msg||'Now finish it.'));const i0=$('#in0');if(i0){i0.value='';i0.focus()}return}}
     if(q.type==='num'&&isNaN(E.parseNum(u))&&E.evalNum&&stepLines.length<4){let vv=NaN;try{vv=E.evalNum(String(u))}catch(e){}if(isFinite(vv)&&Math.abs(vv-q.ans)<=(q.tol||1e-9)+1e-9){stepLines.push(String(u).trim());drawSteps();fb('hint','<b class="h">✓ That calculation is right.</b>Now work it out and type the <b>final number</b>'+(q.tol?', rounded as asked':'')+'.');const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML='';return}}   /* a right calculation is a step (open circle); the final number is still needed */
     if(q.type==='expr'&&E.check){const r0=E.check(q,u);if(!r0.ok&&r0.why==='form'&&stepLines.length<4){stepLines.push(String(u).trim());drawSteps();fb('hint','<b class="h">✓ Good step.</b>That has the right value, but it is not finished yet. '+(q.needPi?'Work it out to one number times π (for example 180π).':'Work it out and type the final answer'+(r0.msg?' ('+esc(r0.msg)+')':'')+'.'));const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML='';return}}return testCheck(q,u)}   /* test preparation: a right but unfinished expression is a step (open circle), not a wrong answer */
