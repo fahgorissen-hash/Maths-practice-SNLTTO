@@ -24,6 +24,18 @@
     if (b !== 0) s += (s === '' ? f(b) : (b < 0 ? ' − ' : ' + ') + Math.abs(b));
     return s + ' = ' + f(ev(a, b, x));
   };
+  /* "for which x is y = …?" in ch3: students do NOT know the balance method yet (equations come in ch6).
+     The book works backwards (undo the operations in reverse order) and checks by putting the answer in the formula. */
+  const back = (a, b, y, v) => {
+    v = v || 'x'; const r = n => Math.round(n * 1000) / 1000, m = r(y - b), x = r(m / a), out = [];
+    if (b !== 0) out.push((b > 0 ? 'Undo + ' + b + ': ' + f(y) + ' − ' + b : 'Undo − ' + Math.abs(b) + ': ' + f(y) + ' + ' + Math.abs(b)) + ' = ' + f(m));
+    if (a !== 1) out.push('Undo · ' + par(a) + ': ' + f(m) + ' : ' + par(a) + ' = ' + f(x));
+    out.push('So ' + v + ' = ' + f(x) + '. Check: ' + subStep(a, b, x, v).replace(/ = [^=]*$/, '') + ' = ' + f(y) + ' ✓');
+    const ops = [a !== 1 ? 'multiplies ' + v + ' by ' + par(a) : '', b !== 0 ? (b > 0 ? 'adds ' + b : 'subtracts ' + Math.abs(b)) : ''].filter(Boolean).join(' and then ');
+    const und = [b !== 0 ? (b > 0 ? 'subtract ' + b + ' from ' + f(y) : 'add ' + Math.abs(b) + ' to ' + f(y)) : '', a !== 1 ? 'divide by ' + par(a) : ''].filter(Boolean).join(', then ');
+    return { hint: 'Work backwards. The formula ' + ops + '. Undo that in reverse order: ' + und + '. Then check your answer by putting it in the formula. (Trying values of ' + v + ' in a table also works.)',
+      steps: out.join('<br>') };
+  };
   const tbl = (xs, ys, xl, yl) => {
     let h = '<table class="tbl"><tr><th>' + (xl || 'x') + '</th>' + xs.map(x => '<td>' + f(x) + '</td>').join('') + '</tr>';
     h += '<tr><th>' + (yl || 'y') + '</th>' + ys.map(y => '<td>' + (y === null ? '?' : f(y)) + '</td>').join('') + '</tr></table>';
@@ -145,10 +157,10 @@
       let a = l === 0 ? ri(2, 5) : nz(-5, 5), b = l === 0 ? ri(0, 6) : nz(-8, 8), x = l === 0 ? ri(1, 6) : ri(-6, 7);
       if (l === 2) { a = nz(-6, 6); }
       const y = ev(a, b, x);
-      return { type: 'num', ans: x, correct: String(x), eqStep: 'x',
+      const bk = back(a, b, y);
+      return { type: 'num', ans: x, correct: String(x), needStep: true,
         html: '<p>Given: <b>y = ' + linTxt(a, b) + '</b>. For which <b>x</b> is <b>y = ' + f(y) + '</b>?</p>',
-        hint: 'Write the equation ' + linTxt(a, b) + ' = ' + f(y) + ' and solve it step by step. First remove the ' + (b !== 0 ? f(b) : 'multiplication') + '.',
-        steps: linTxt(a, b) + ' = ' + f(y) + (b !== 0 ? '<br>' + (a === 1 ? 'x' : f(a) + 'x') + ' = ' + f(y - b) : '') + '<br>x = ' + f(x) };
+        hint: bk.hint, steps: bk.steps };
     },
     function onGraph(l) {
       const lin = l < 2 || Math.random() < .5;
@@ -302,9 +314,9 @@
     },
     function timeFor(l) {
       const c = pick(CTX), sp = l >= 2, s = ri(2, 12), r = sp ? ri(1, 6) + pick([0.25, 0.75]) : ri(2, 7), x = ri(3, 14), tot = Math.round((s + r * x) * 100) / 100;   // spicy: decimals and you write the formula yourself
-      return { type: 'num', ans: x, correct: String(x), eqStep: c.v,
+      return { type: 'num', ans: x, correct: String(x), needStep: true,
         html: '<p>' + c.t(s, r) + (sp ? ' Write a formula for <b>' + c.y + '</b> with the variable <b>' + c.v + '</b>' + ' (' + c.xn + '). For which ' + c.v + ' is <b>' + c.y + ' = ' + tot + '</b>?</p>' : ' The formula is <b>' + cf(c, s, r) + '</b>. For which ' + c.v + ' is <b>' + c.y + ' = ' + tot + '</b>?</p>'),
-        hint: 'Solve ' + r + c.v + ' + ' + s + ' = ' + tot + '. First subtract ' + s + ' on both sides.', steps: (sp ? 'The formula is ' + cf(c, s, r) + '.<br>' + r + c.v + ' + ' + s + ' = ' + tot + '<br>' : '') + r + c.v + ' = ' + tot + ' − ' + s + ' = ' + Math.round((tot - s) * 100) / 100 + '<br>' + c.v + ' = ' + Math.round((tot - s) * 100) / 100 + ' : ' + r + ' = ' + x };
+        hint: (sp ? 'First write the formula: ' + c.y + ' = ' + r + c.v + ' + ' + s + '. ' : '') + back(r, s, tot, c.v).hint, steps: (sp ? 'The formula is ' + cf(c, s, r) + '.<br>' : '') + back(r, s, tot, c.v).steps };
     },
     function meaning(l) {
       const c = pick(CTX), s = ri(2, 12), r = ri(2, 7), askStart = Math.random() < .5;
@@ -384,10 +396,10 @@
   XG['3.2'] = [
     function solveNeg() {
       const a = pick([-5, -4, -3, -2, 2, 3, 4]), b = ri(-8, 8), x = ri(-6, 6), y = a * x + b;
-      return { type: 'num', ans: x, correct: String(x), eqStep: 'x',
+      const bk = back(a, b, y);
+      return { type: 'num', ans: x, correct: String(x), needStep: true,
         html: '<p>Given: <b>y = ' + linTxt(a, b) + '</b>. For which <b>x</b> is <b>y = ' + f(y) + '</b>?</p>',
-        hint: 'Solve ' + linTxt(a, b) + ' = ' + f(y) + '. First get the term with x alone, then divide.',
-        steps: (b !== 0 ? f(a) + 'x = ' + f(y) + (b > 0 ? ' − ' + b : ' + ' + Math.abs(b)) + ' = ' + f(y - b) + '<br>' : '') + 'x = ' + f(y - b) + ' : ' + par(a) + ' = ' + f(x) };
+        hint: bk.hint, steps: bk.steps };
     },
     function howManyOn() {
       const a = nz(-3, 3), b = ri(-5, 5), pts = [], on = [];
@@ -410,8 +422,7 @@
       const a = pick([2, 4, -2, -4, 6]), x0 = (2 * ri(-5, 4) + 1) / 2, b = -a * x0;
       return { type: 'num', ans: x0, correct: String(x0),
         html: '<p>The graph of <b>y = ' + linTxt(a, b) + '</b> crosses the <b>x-axis</b>. At which <b>x</b>?</p>',
-        hint: 'On the x-axis y = 0. Solve ' + linTxt(a, b) + ' = 0.',
-        steps: 'y = 0: ' + linTxt(a, b) + ' = 0, so ' + f(a) + 'x = ' + f(-b) + ' and x = ' + f(x0) + '.' };
+        needStep: true, hint: 'On the x-axis y = 0. So: for which x is y = 0? ' + back(a, b, 0).hint, steps: 'On the x-axis y = 0.<br>' + back(a, b, 0).steps };
     }
   ];
   XG['3.4'] = [
@@ -477,7 +488,7 @@
     }
     return false;
   };
-  const __noStep = new Set(['xIntercept', 'missingCoord', 'solveX', 'solveNeg', 'whereCrossesX', 'timeFor', 'breakEven']);   // equations: the working is solving, not one calculation
+  const __noStep = new Set(['xIntercept', 'missingCoord', 'breakEven']);   // breakEven is found by trying values; solveX/solveNeg/timeFor/whereCrossesX need working-backwards steps (no balance method in ch3, Frank 2026-12-09)
   const __conv = (q, name) => {
     if (!q) return q;
     if (__noStep.has(name) && q.type === 'num') q.noStep = true;
