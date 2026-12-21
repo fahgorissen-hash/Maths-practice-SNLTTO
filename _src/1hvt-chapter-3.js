@@ -6,6 +6,8 @@
   const f = n => (n < 0 ? '−' : '') + Math.abs(n);           // number with real minus
   const par = n => n < 0 ? '(' + f(n) + ')' : String(n);           // (−2)
   const pt = (x, y) => '(' + f(x) + ', ' + f(y) + ')';
+  const fh = n => { const a = Math.abs(n), w = Math.floor(a), h = a - w > 0.25; return (n < 0 ? '−' : '') + (w || !h ? w : '') + (h ? '½' : ''); };   // 1.5 -> 1½, -0.5 -> −½
+  const pth = (x, y) => '(' + fh(x) + ', ' + fh(y) + ')';
   const linTxt = (a, b, v) => {                                    // "3x − 2"
     v = v || 'x'; let s = '';
     if (a === 1) s = v; else if (a === -1) s = '−' + v; else if (a !== 0) s = f(a) + v;
@@ -45,16 +47,16 @@
   /* ---------- SVG grid ---------- */
   let gid = 0;
   function grid(o) {
-    const u = 26, pad = 24, xmin = o.xmin, xmax = o.xmax, ymin = o.ymin, ymax = o.ymax;
+    const u = o.u || 26, pad = 24, xmin = o.xmin, xmax = o.xmax, ymin = o.ymin, ymax = o.ymax, k = o.half ? 2 : 1;   // half: grid lines every ½, clicks snap to halves (click answers are then in half units: 2x, 2y)
     const w = (xmax - xmin) * u + 2 * pad, h = (ymax - ymin) * u + 2 * pad;
     const X = x => pad + (x - xmin) * u, Y = y => pad + (ymax - y) * u;
     const id = 'c' + (++gid);
     let s = '<svg class="grid" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="coordinate grid"' +
-      (o.click ? ' data-click="1" data-xmin="' + xmin + '" data-ymax="' + ymax + '" data-u="' + u + '" data-pad="' + pad + '" data-w="' + w + '"' : '') + '>';
+      (o.click ? ' data-click="1" data-xmin="' + xmin * k + '" data-ymax="' + ymax * k + '" data-u="' + u / k + '" data-pad="' + pad + '" data-w="' + w + '"' : '') + '>';
     s += '<defs><clipPath id="' + id + '"><rect x="' + X(xmin) + '" y="' + Y(ymax) + '" width="' + (xmax - xmin) * u + '" height="' + (ymax - ymin) * u + '"/></clipPath></defs>';
     s += '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="#fff"/>';
-    for (let x = xmin; x <= xmax; x++) s += '<line x1="' + X(x) + '" y1="' + Y(ymin) + '" x2="' + X(x) + '" y2="' + Y(ymax) + '" stroke="#dbe3ea" stroke-width="1"/>';
-    for (let y = ymin; y <= ymax; y++) s += '<line x1="' + X(xmin) + '" y1="' + Y(y) + '" x2="' + X(xmax) + '" y2="' + Y(y) + '" stroke="#dbe3ea" stroke-width="1"/>';
+    for (let i = xmin * k; i <= xmax * k; i++) s += '<line x1="' + X(i / k) + '" y1="' + Y(ymin) + '" x2="' + X(i / k) + '" y2="' + Y(ymax) + '" stroke="' + (i % k ? '#eef2f6' : '#dbe3ea') + '" stroke-width="1"/>';
+    for (let i = ymin * k; i <= ymax * k; i++) s += '<line x1="' + X(xmin) + '" y1="' + Y(i / k) + '" x2="' + X(xmax) + '" y2="' + Y(i / k) + '" stroke="' + (i % k ? '#eef2f6' : '#dbe3ea') + '" stroke-width="1"/>';
     s += '<line x1="' + X(xmin) + '" y1="' + Y(0) + '" x2="' + X(xmax) + '" y2="' + Y(0) + '" stroke="#334" stroke-width="1.6"/>';
     s += '<line x1="' + X(0) + '" y1="' + Y(ymin) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="#334" stroke-width="1.6"/>';
     s += '<text x="' + (X(xmax) + 4) + '" y="' + (Y(0) + 4) + '" font-size="12" font-style="italic" fill="#334">x</text>';
@@ -94,10 +96,11 @@
         steps: 'x = ' + f(x) + ', y = ' + f(y) + ', so P = ' + pt(x, y) + '.' };
     },
     function quadrant(l) {
-      const x = nz(-6, 6), y = nz(-6, 6);
+      let x = nz(-6, 6), y = nz(-6, 6);
+      if (l === 2) { if (Math.random() < .5) x += x > 0 ? -0.5 : 0.5; else y += y > 0 ? -0.5 : 0.5; }   // spicy: a coordinate like 1½ (test 2026-12)
       const q = x > 0 && y > 0 ? 0 : x < 0 && y > 0 ? 1 : x < 0 && y < 0 ? 2 : 3;
       const showGrid = l === 0;
-      const html = '<p>In which quadrant is the point <b>' + pt(x, y) + '</b>?</p>' + (showGrid ? grid({ xmin: -6, xmax: 6, ymin: -6, ymax: 6, pts: [{ x, y }] }) : '');
+      const html = '<p>In which quadrant is the point <b>' + pth(x, y) + '</b>?</p>' + (showGrid ? grid({ xmin: -6, xmax: 6, ymin: -6, ymax: 6, pts: [{ x, y }] }) : '');
       return { type: 'choice', opts: ['Quadrant I', 'Quadrant II', 'Quadrant III', 'Quadrant IV'], ans: q, correct: q, html,
         hint: 'Is x positive or negative (right or left)? Is y positive or negative (up or down)? Quadrant I is right and up, (+, +). Then go around anticlockwise: II, III, IV. Example: (−2, 3) is left and up, so quadrant II.',
         steps: 'x is ' + (x > 0 ? 'positive' : 'negative') + ' and y is ' + (y > 0 ? 'positive' : 'negative') + '. That is quadrant ' + ['I', 'II', 'III', 'IV'][q] + '.' };
@@ -157,9 +160,10 @@
       let a = l === 0 ? ri(2, 5) : nz(-5, 5), b = l === 0 ? ri(0, 6) : nz(-8, 8), x = l === 0 ? ri(1, 6) : ri(-6, 7);
       if (l === 2) { a = nz(-6, 6); }
       const y = ev(a, b, x);
-      const bk = back(a, b, y);
+      const bk = back(a, b, y), P = pick(['A', 'B', 'C', 'D', 'P']);
       return { type: 'num', ans: x, correct: String(x), needStep: true,
-        html: '<p>Given: <b>y = ' + linTxt(a, b) + '</b>. For which <b>x</b> is <b>y = ' + f(y) + '</b>?</p>',
+        html: Math.random() < .5 ? '<p>Given: <b>y = ' + linTxt(a, b) + '</b>. For which <b>x</b> is <b>y = ' + f(y) + '</b>?</p>'
+          : '<p>Point <b>' + P + '(…, ' + f(y) + ')</b> lies on the graph of the formula <b>y = ' + linTxt(a, b) + '</b>. Calculate the <b>x-coordinate</b> of point ' + P + '.</p>',
         hint: bk.hint, steps: bk.steps };
     },
     function onGraph(l) {
@@ -212,21 +216,28 @@
         hint: 'Calculate y for both x-values first. Then click the two points.',
         steps: t.map(p => 'x = ' + f(p[0]) + ': y = ' + subStep(a, b, p[0])).join('<br>') };
     },
-    function vertex(l) {
-      const a = l === 2 ? -1 : 1, c = l === 0 ? ri(0, 4) : ri(-5, 5);
-      return { type: 'point', ans: [0, c], correct: pt(0, c),
-        html: '<p>This is the graph of <b>y = ' + quadTxt(a, c) + '</b>. Which are the coordinates of the ' + (a > 0 ? '<b>lowest</b>' : '<b>highest</b>') + ' point?</p>' + grid({ xmin: -5, xmax: 5, ymin: -8, ymax: 8, curves: [{ f: x => a * x * x + c }] }),
-        hint: 'Look where the curve turns. Read the x-value and y-value of that point.',
-        steps: 'At x = 0: y = ' + f(c) + '. The turning point is ' + pt(0, c) + '.' };
+    function vertex(l) {   // test 2026-12: 'Write the ordered pair for the vertex' after making the table, no graph given
+      const a = l === 0 ? pick([1, -1]) : pick([1, -1, 2, -2]), c = l === 0 ? ri(0, 4) : ri(-5, 6), fn = x => a * x * x + c;
+      const lowHigh = a > 0 ? 'lowest' : 'highest', xs = [-3, -2, -1, 0, 1, 2, 3];
+      const fT = l === 1 && Math.random() < .6 ? 'table' : l === 2 ? 'formula' : 'graph';
+      const html = fT === 'graph' ? '<p>This is the graph of <b>y = ' + quadTxt(a, c) + '</b>. Write the ordered pair for the <b>vertex</b> of the graph.</p>' + grid({ xmin: -5, xmax: 5, ymin: -8, ymax: 8, curves: [{ f: fn }] })
+        : fT === 'table' ? '<p>The table of values belongs to the formula <b>y = ' + quadTxt(a, c) + '</b>. Write the ordered pair for the <b>vertex</b> of its graph.</p>' + tbl(xs, xs.map(fn))
+        : '<p>Consider the formula <b>y = ' + quadTxt(a, c) + '</b>. Does the parabola open upwards or downwards? Write the ordered pair for its <b>vertex</b>.</p>';
+      return { type: 'point', ans: [0, c], correct: pt(0, c), html,
+        hint: 'The vertex is the ' + lowHigh + ' point of the parabola, where the graph turns. ' + (fT === 'graph' ? 'Read its x and y.' : 'In a table the y-values are the same on both sides of the vertex (mirror image). For y = ax² + c it is at x = 0.'),
+        steps: (a > 0 ? 'The number in front of x² is positive, so the parabola opens upwards: the vertex is the lowest point.' : 'The number in front of x² is negative, so the parabola opens downwards: the vertex is the highest point.') + '<br>At x = 0: y = ' + (a === 1 ? '' : a === -1 ? '−' : f(a) + ' · ') + '0²' + (c ? (c < 0 ? ' − ' : ' + ') + Math.abs(c) : '') + ' = ' + f(c) + '. Vertex ' + pt(0, c) + '.' };
     },
-    function shape(l) {
-      const lin = Math.random() < .5; let ftxt;
-      if (lin) { const a = nz(-4, 4), b = l === 0 ? 0 : ri(-5, 5); ftxt = linTxt(a, b); }
-      else { const a = l === 0 ? 1 : pick([1, -1, 2, -2, 3]), c = l === 0 ? 0 : ri(-5, 5); ftxt = quadTxt(a, c); }
-      return { type: 'choice', opts: ['A straight line', 'A parabola (a U-shaped curve)'], ans: lin ? 0 : 1, correct: lin ? 0 : 1,
+    function shape(l) {   // book 3.4 ex. 62, 67 and the 2026-12 test: increasing/decreasing line, parabola opening upwards/downwards
+      const lin = Math.random() < .5, a = l === 0 ? nz(-3, 3) : nz(-7, 7), b = l === 0 ? ri(0, 5) : nz(-9, 9);
+      const front = l >= 1 && b > 0 && Math.random() < (l === 2 ? .7 : .4);   // "8 − 3x", "6 − x²": the number in front comes first
+      const term = lin ? (a === 1 ? 'x' : a === -1 ? '−x' : f(a) + 'x') : (a === 1 ? 'x²' : a === -1 ? '−x²' : f(a) + 'x²');
+      const ftxt = front ? b + (a < 0 ? ' − ' + term.slice(1) : ' + ' + term) : lin ? linTxt(a, b) : quadTxt(a, b);
+      const opts = ['an increasing line', 'a decreasing line', 'a parabola that opens upwards', 'a parabola that opens downwards'];
+      const ans = (lin ? 0 : 2) + (a > 0 ? 0 : 1), xw = lin ? 'x' : 'x²';
+      return { type: 'choice', opts, ans, correct: ans,
         html: '<p>What does the graph of <b>y = ' + ftxt + '</b> look like?</p>',
-        hint: 'Is there an x² in the formula? If yes, it is a parabola. If x only has a plain x, it is a line.',
-        steps: lin ? 'There is no x², only x. So it is a straight line.' : 'There is an x². So the graph is a parabola.' };
+        hint: 'Is there an x² in the formula? Then it is a parabola, otherwise a line. Then look at the number in front of ' + (lin ? 'x' : 'x²') + ' (with its sign): positive means increasing / opens upwards, negative means decreasing / opens downwards. Careful with formulas like y = 8 − 3x: the number in front of x is −3.',
+        steps: (lin ? 'There is no x², so the graph is a straight line.' : 'There is an x², so the graph is a parabola.') + '<br>The number in front of ' + xw + ' is ' + f(a) + (a > 0 ? ' (positive)' : ' (negative)') + ', so it is ' + opts[ans] + '.' };
     },
     function yAxisCross(l) {
       const a = nz(-4, 4), b = nz(-8, 8);
@@ -243,8 +254,9 @@
       let ys, st;
       if (lin) { const a = nz(-4, 4), b = ri(-5, 6); ys = xs.map(x => ev(a, b, x)); st = 'y changes by ' + f(a) + ' every step: the same each time. It is linear.'; }
       else { const c = ri(-3, 5), a = l === 2 ? -1 : 1; ys = xs.map(x => a * x * x + c); st = 'The steps are ' + ys.slice(1).map((v, i) => f(v - ys[i])).join(', ') + ': not the same. It is not linear.'; }
-      return { type: 'choice', opts: ['Yes, linear', 'No, not linear'], ans: lin ? 0 : 1, correct: lin ? 0 : 1,
-        html: '<p>Is this a linear relationship?</p>' + tbl(xs, ys),
+      const opts = ['Yes, because y changes by the same amount for every step of 1 in x', 'No, because y does not change by the same amount every step', 'Yes, because the x-values go up by 1 every time', 'No, because the table does not start at y = 0'];
+      return { type: 'choice', opts, ans: lin ? 0 : 1, correct: lin ? 0 : 1,
+        html: '<p>Does this table represent a linear relationship? Choose the answer with the right explanation.</p>' + tbl(xs, ys),
         hint: 'Look at how y changes from one column to the next. For a linear relationship the change is always the same.', steps: st };
     },
     function nextValue(l) {
@@ -285,6 +297,84 @@
         hint: 'Is the gradient (the number in front of x) positive or negative?', steps: 'The gradient is ' + f(a) + (a > 0 ? ' (positive): y increases.' : ' (negative): y decreases.') };
     }
   ];
+
+  /* ---------- added 2026-12-21: question types from the 1HVT ch3 test (PW CH3 2627) that the page did not practise ---------- */
+  G['3.1'].push(
+    function plotPoints(l) {   // test: 'Plot the points P(−3, 2), Q(1½, 3), R(4, −1) and S(−2, −3)'
+      const n = l === 0 ? 3 : 4, halves = l === 0 ? 0 : l === 1 ? 1 : 2, names = ['P', 'Q', 'R', 'S'], quads = shuffle([[1, 1], [-1, 1], [-1, -1], [1, -1]]), P = [];
+      for (let i = 0; i < n; i++) {
+        let x, y, key;
+        do { x = quads[i][0] * ri(1, 4); y = quads[i][1] * ri(1, 4);
+          if (i < halves) { if (Math.random() < .5) x -= Math.sign(x) * 0.5; else y -= Math.sign(y) * 0.5; }
+          key = x + ',' + y; } while (P.some(p => p[0] + ',' + p[1] === key));
+        P.push([x, y]);
+      }
+      const order = shuffle(P), half = halves > 0, k = half ? 2 : 1, t = order.map(p => [p[0] * k, p[1] * k]);
+      return { type: 'click', targets: t, ans: t, correct: t, reveal: { pts: t, segs: [] },
+        ansText: order.map((p, i) => names[i] + pth(p[0], p[1])).join(', '),
+        html: '<p>Plot the points ' + order.map((p, i) => (i === order.length - 1 ? 'and ' : '') + '<b>' + names[i] + pth(p[0], p[1]) + '</b>').join(', ').replace(/, and /, ' and ') + ' in the coordinate system. (Click again to remove a point.)' + (half ? ' The thin lines are halfway between the grid lines.' : '') + '</p>' + grid({ xmin: -5, xmax: 5, ymin: -5, ymax: 5, click: true, half, u: half ? 34 : 26 }),
+        hint: 'For each point: start at the origin, go left or right first (x), then up or down (y).' + (half ? ' A coordinate like 1½ is halfway between 1 and 2.' : ''),
+        steps: order.map((p, i) => names[i] + ': ' + (p[0] >= 0 ? fh(p[0]) + ' right' : fh(-p[0]) + ' left') + ', ' + (p[1] >= 0 ? fh(p[1]) + ' up' : fh(-p[1]) + ' down')).join('<br>') };
+    },
+    function vocab(l) {   // test assignment 1: match words with meanings (book VOCABULARY boxes 3.1-3.4)
+      const W = [['origin', 'the point (0, 0), where the x-axis and the y-axis intersect'], ['gridpoint', 'a point whose coordinates are both integers'],
+        ['quadrant', 'one of the four parts of a coordinate system'], ['parabola', 'the graph of a quadratic relationship'],
+        ['ordered pair', 'two numbers in brackets, (x, y), that give the position of a point'], ['vertex', 'the lowest or highest point of a parabola'],
+        ['table of values', 'a table with x-values and the y-values that belong to them'], ['linear relationship', 'a relationship whose graph is a straight line'],
+        ['x-coordinate', 'the first number of an ordered pair: how far to the left or right'], ['y-coordinate', 'the second number of an ordered pair: how far up or down']];
+      const four = shuffle(W).slice(0, 4);
+      if (l < 2) {
+        const w = four[0], askWord = l === 1 && Math.random() < .6, opts = shuffle(four.map(x => askWord ? x[0] : x[1])), right = askWord ? w[0] : w[1];
+        return { type: 'choice', opts, ans: opts.indexOf(right), correct: opts.indexOf(right),
+          html: askWord ? '<p>Which word means: <b>' + w[1] + '</b>?</p>' : '<p>What does <b>' + w[0] + '</b> mean?</p>',
+          hint: 'Think of an example. ' + (w[0] === 'origin' ? 'Where do the axes cross?' : 'Use the VOCABULARY box of the paragraph.'), steps: '<b>' + w[0] + '</b>: ' + w[1] + '.' };
+      }
+      const L = 'ABCD', mean = shuffle(four.map((_, i) => i)), right = four.map((_, i) => (i + 1) + '-' + L[mean.indexOf(i)]).join(', ');   // mean[j] = word index shown at letter j
+      const wrongs = new Set(); let tries = 0;
+      while (wrongs.size < 3 && tries++ < 200) { const pm = shuffle([0, 1, 2, 3]), t = four.map((_, i) => (i + 1) + '-' + L[pm[i]]).join(', '); if (t !== right) wrongs.add(t); }
+      const opts = shuffle([right].concat(Array.from(wrongs)));
+      return { type: 'choice', opts, ans: opts.indexOf(right), correct: opts.indexOf(right), noStep: true,
+        html: '<p>Match each word with its meaning.</p><table class="tbl"><tr><th>Word</th><th>Meaning</th></tr>' + four.map((w, i) => '<tr><td>' + (i + 1) + ' ' + w[0] + '</td><td style="text-align:left">' + L[i] + ' ' + four[mean[i]][1] + '</td></tr>').join('') + '</table>',
+        hint: 'Start with the word you are surest about, then cross off that meaning.', steps: four.map((w, i) => (i + 1) + ' ' + w[0] + ' = ' + L[mean.indexOf(i)] + ': ' + w[1]).join('<br>') };
+    }
+  );
+  const sqStep = (a, c, x) => {   // "2 · (−3)² + 1 = 2 · 9 + 1 = 18 + 1 = 19": square first
+    const x2 = x * x, ax = a * x2, y = ax + c, cT = v => v ? (v < 0 ? ' − ' : ' + ') + Math.abs(v) : '';
+    const first = (a === 1 ? par(x) : a === -1 ? '−(' + f(x) + ')' : f(a) + ' · ' + par(x)) + '²' + cT(c), second = (a === 1 ? '' : a === -1 ? '−' : f(a) + ' · ') + x2 + cT(c);
+    const chain = [first, second]; if (Math.abs(a) !== 1 && c) chain.push(f(ax) + cT(c)); chain.push(f(y));
+    return chain.filter((v, i) => i === 0 || v !== chain[i - 1]).join(' = ');
+  };
+  G['3.2'].push(
+    function substQuad(l) {   // test 2b: y = 2x² + 1 at x = 3 (square first, not (2·3)²)
+      const a = l === 0 ? 1 : l === 1 ? pick([1, 2, 3]) : pick([2, 3, -1, -2]), c = l === 0 ? ri(0, 6) : nz(-9, 9), x = l === 0 ? ri(1, 5) : l === 1 ? nz(-4, 4) : -ri(2, 4);
+      const front = l === 2 && a < 0 && c > 0 && Math.random() < .5, ftxt = front ? c + ' − ' + (a === -1 ? '' : Math.abs(a)) + 'x²' : quadTxt(a, c), y = a * x * x + c;
+      return { type: 'num', ans: y, correct: String(y), needStep: true,
+        html: '<p>Consider the formula <b>y = ' + ftxt + '</b>. Calculate the <b>y-coordinate</b> that corresponds to <b>x = ' + f(x) + '</b>.</p>',
+        hint: 'Replace x by ' + par(x) + '. Square first, then multiply, then add or subtract. ' + (x < 0 ? 'A negative number squared is positive: ' + par(x) + '² = ' + par(x) + ' · ' + par(x) + ' = ' + x * x + '.' : (Math.abs(a) !== 1 ? 'Careful: ' + a + ' · ' + x + '² is not (' + a + ' · ' + x + ')².' : '')),
+        steps: 'y = ' + sqStep(a, c, x) };
+    }
+  );
+  G['3.3'].push(
+    function quadTable(l) {   // test 3a / book 3.4 ex. 63: complete the table of a quadratic formula, x from −3 to 3
+      const a = l === 0 ? 1 : l === 1 ? pick([1, 1, 2]) : pick([-1, 2, -2, -1]), c = l === 0 ? ri(0, 4) : ri(-5, 9), xs = l === 0 ? [-2, -1, 0, 1, 2] : [-3, -2, -1, 0, 1, 2, 3];
+      const front = a < 0 && c > 0 && Math.random() < .5, ftxt = front ? c + ' − ' + (a === -1 ? '' : Math.abs(a)) + 'x²' : quadTxt(a, c), fn = x => a * x * x + c;
+      return { type: 'multi', fields: xs.map(x => 'y at x = ' + f(x)), ans: xs.map(fn), correct: xs.map(x => String(fn(x))),
+        html: '<p>Consider the formula <b>y = ' + ftxt + '</b>. Copy and complete the table.</p>' + tbl(xs, xs.map(() => null)),
+        hint: 'Do the same calculation for every x. Square first: (−3)² = (−3) · (−3) = 9, so a negative x gives the same square as the positive x. The table is symmetric around x = 0.',
+        steps: xs.map(x => 'x = ' + f(x) + ': y = ' + sqStep(a, c, x)).join('<br>') };
+    },
+    function plotParabola(l) {   // test 3b / book 3.3 ex. 45, 3.4 ex. 64: draw the graph of a quadratic formula
+      const a = l === 2 ? pick([-1, 2]) : 1, xs = l === 0 || a === 2 ? [-2, -1, 0, 1, 2] : [-3, -2, -1, 0, 1, 2, 3];
+      const c = a === 1 ? (l === 0 ? ri(-2, 2) : ri(-5, 1)) : a === 2 ? ri(-4, 1) : ri(3, 9), fn = x => a * x * x + c, t = xs.map(x => [x, fn(x)]);
+      const ys = t.map(p => p[1]), ymin = Math.min(-1, Math.min(...ys) - 1), ymax = Math.max(1, Math.max(...ys) + 1), segs = [];
+      for (let x = xs[0]; x < xs[xs.length - 1] - 1e-9; x += 0.25) segs.push({ a: [x, fn(x)], b: [x + 0.25, fn(x + 0.25)], solid: true, w: 2 });
+      return { type: 'click', targets: t, ans: t, correct: t, reveal: { pts: t, segs },
+        ansText: t.map(p => pt(p[0], p[1])).join(', ') + ', joined by a smooth curve',
+        html: '<p>Draw the graph of <b>y = ' + quadTxt(a, c) + '</b>. ' + (l === 0 ? 'Here is the table of values. Click its ' + xs.length + ' points.</p>' + tbl(xs, ys) : 'First make a table for x = ' + f(xs[0]) + ' to ' + f(xs[xs.length - 1]) + ', then click the ' + xs.length + ' points.</p>') + grid({ xmin: -4, xmax: 4, ymin, ymax, click: true, u: 22 }),
+        hint: 'Make a table of values first. Square first, then multiply and add. ' + (a > 0 ? 'The vertex is the lowest point, at x = 0.' : 'The vertex is the highest point, at x = 0.') + ' On paper you then join the points with a smooth curve, not with straight pieces.',
+        steps: t.map(p => 'x = ' + f(p[0]) + ': y = ' + sqStep(a, c, p[0])).join('<br>') + '<br>Plot these points and join them with a smooth curve: a parabola that opens ' + (a > 0 ? 'upwards' : 'downwards') + ', vertex ' + pt(0, c) + '.' };
+    }
+  );
 
   /* 3.5 Relations in context */
   const CTX = [
@@ -499,29 +589,29 @@
   };
   const __wrap = L => { for (const k in L) L[k] = L[k].map(fn => { const g = l => __conv(fn(l), fn.name); Object.defineProperty(g, 'name', { value: fn.name }); return g; }); };
   __wrap(G); __wrap(XG);
-  const GOALS = [["3.1", "I can draw a coordinate system, plot points and read off the coordinates of a point", ["readPoint", "quadrant", "clickPoint", "axisDist"]], ["3.1", "I can plot all points that meet certain conditions in a coordinate system", ["rectangle", "mirror", "parallelogram", "twoReflections"]], ["3.2", "I can set up a formula for a relationship and fill in a table of values", ["substitute", "table", "solveX", "matchFormula", "solveNeg"]], ["3.2", "I can check whether a point lies on a graph", ["onGraph", "howManyOn"]], ["3.3", "I can work with formulas and draw their graphs", ["readLineY", "lineFormula", "plotLine", "yAxisCross", "formulaFromPoints", "whereCrossesX"]], ["3.4", "I can determine whether a relationship is linear, and whether its graph is increasing or decreasing", ["isLinear", "nextValue", "findFormula", "changePer", "growth", "farValue", "whichIsLinear"]], ["3.4", "I can recognise a quadratic relationship: a parabola that opens upwards or downwards, and its vertex", ["vertex", "shape"]], ["3.5", "I can set up and use formulas with variables in real-life situations", ["formulaFromText", "valueAt", "timeFor", "meaning", "breakEven", "squareArea", "equalCost", "candle"]]];
+  const GOALS = [["3.1", "I can draw a coordinate system, plot points and read off the coordinates of a point", ["readPoint", "quadrant", "clickPoint", "plotPoints", "axisDist", "vocab"]], ["3.1", "I can plot all points that meet certain conditions in a coordinate system", ["rectangle", "mirror", "parallelogram", "twoReflections"]], ["3.2", "I can set up a formula for a relationship and fill in a table of values", ["substitute", "substQuad", "table", "solveX", "matchFormula", "solveNeg"]], ["3.2", "I can check whether a point lies on a graph", ["onGraph", "howManyOn"]], ["3.3", "I can work with formulas and draw their graphs", ["readLineY", "lineFormula", "plotLine", "quadTable", "plotParabola", "yAxisCross", "formulaFromPoints", "whereCrossesX"]], ["3.4", "I can determine whether a relationship is linear, and whether its graph is increasing or decreasing", ["isLinear", "nextValue", "findFormula", "changePer", "growth", "farValue", "whichIsLinear"]], ["3.4", "I can recognise a quadratic relationship: a parabola that opens upwards or downwards, and its vertex", ["vertex", "shape"]], ["3.5", "I can set up and use formulas with variables in real-life situations", ["formulaFromText", "valueAt", "timeFor", "meaning", "breakEven", "squareArea", "equalCost", "candle"]]];
   /* ---------- lessons (generated from the 2026-27 study guides) ---------- */
   const __has = (L, g) => (L[g[0]] || []).some(f => f.name === g[1]);
   const __LESSONS = ({
     "1HVT": [
-      {"id": "D1", "title": "Lesson · 3.1 A The coordinate system", "sub": "Wed 11 Nov · ex 5, 6, 7, 8, 9", "date": "2026-11-11", "gens": [["3.1", "readPoint"], ["3.1", "quadrant"], ["3.1", "clickPoint"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"]]},
-      {"id": "D2", "title": "Lesson · 3.1 B The coordinate system", "sub": "Thu 12 Nov · ex 10, 11, 12, 13, 14, 15", "date": "2026-11-12", "gens": [["3.1", "quadrant"], ["3.1", "clickPoint"], ["3.1", "rectangle"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"]]},
+      {"id": "D1", "title": "Lesson · 3.1 A The coordinate system", "sub": "Wed 11 Nov · ex 5, 6, 7, 8, 9", "date": "2026-11-11", "gens": [["3.1", "plotPoints"], ["3.1", "readPoint"], ["3.1", "quadrant"], ["3.1", "clickPoint"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"]]},
+      {"id": "D2", "title": "Lesson · 3.1 B The coordinate system", "sub": "Thu 12 Nov · ex 10, 11, 12, 13, 14, 15", "date": "2026-11-12", "gens": [["3.1", "plotPoints"], ["3.1", "vocab"], ["3.1", "quadrant"], ["3.1", "clickPoint"], ["3.1", "rectangle"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"]]},
       {"id": "D3", "title": "Lesson · 3.1 C The coordinate system", "sub": "Fri 13 Nov · ex 16, 17, 20", "date": "2026-11-13", "gens": [["3.1", "clickPoint"], ["3.1", "rectangle"], ["3.1", "axisDist"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"]]},
       {"id": "D4", "title": "Lesson · 3.2 A Relationships", "sub": "Tue 17 Nov · ex 22abc, 23, 24abce", "date": "2026-11-17", "gens": [["3.2", "substitute"], ["3.2", "table"], ["3.2", "solveX"]], "xg": [["3.2", "solveNeg"], ["3.2", "howManyOn"]]},
-      {"id": "D5", "title": "Lesson · 3.2 B Relationships", "sub": "Wed 18 Nov · ex 27, 28", "date": "2026-11-18", "gens": [["3.2", "substitute"], ["3.2", "table"], ["3.2", "solveX"]], "xg": [["3.2", "solveNeg"], ["3.2", "howManyOn"]]},
+      {"id": "D5", "title": "Lesson · 3.2 B Relationships", "sub": "Wed 18 Nov · ex 27, 28", "date": "2026-11-18", "gens": [["3.2", "substQuad"], ["3.2", "substitute"], ["3.2", "table"], ["3.2", "solveX"]], "xg": [["3.2", "solveNeg"], ["3.2", "howManyOn"]]},
       {"id": "D6", "title": "Lesson · 3.2 C Relationships", "sub": "Thu 19 Nov · ex 29a, 30abd", "date": "2026-11-19", "gens": [["3.2", "table"], ["3.2", "solveX"], ["3.2", "onGraph"]], "xg": [["3.2", "solveNeg"], ["3.2", "howManyOn"]]},
-      {"id": "D7", "title": "Lesson · 3.2 D Relationships", "sub": "Fri 20 Nov · ex 35, 36", "date": "2026-11-20", "gens": [["3.2", "solveX"], ["3.2", "onGraph"], ["3.2", "matchFormula"]], "xg": [["3.2", "solveNeg"], ["3.2", "howManyOn"]]},
+      {"id": "D7", "title": "Lesson · 3.2 D Relationships", "sub": "Fri 20 Nov · ex 35, 36", "date": "2026-11-20", "gens": [["3.2", "substQuad"], ["3.2", "solveX"], ["3.2", "onGraph"], ["3.2", "matchFormula"]], "xg": [["3.2", "solveNeg"], ["3.2", "howManyOn"]]},
       {"id": "D8", "title": "Lesson · 3.3 A Formulas and graphs", "sub": "Tue 24 Nov · ex 37, 38, 39, 40", "date": "2026-11-24", "gens": [["3.3", "readLineY"], ["3.3", "lineFormula"], ["3.3", "plotLine"]], "xg": [["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"]]},
       {"id": "D9", "title": "Lesson · 3.3 B Formulas and graphs", "sub": "Wed 25 Nov · ex 41, 42, 43", "date": "2026-11-25", "gens": [["3.3", "readLineY"], ["3.3", "lineFormula"], ["3.3", "plotLine"]], "xg": [["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"]]},
-      {"id": "D10", "title": "Lesson · 3.3 C Formulas and graphs", "sub": "Thu 26 Nov · ex 44, 45, 46", "date": "2026-11-26", "gens": [["3.3", "lineFormula"], ["3.3", "plotLine"], ["3.4", "vertex"]], "xg": [["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"]]},
-      {"id": "D11", "title": "Lesson · 3.3 D Formulas and graphs", "sub": "Fri 27 Nov · ex 47, 48, 49, 50", "date": "2026-11-27", "gens": [["3.3", "plotLine"], ["3.4", "vertex"], ["3.4", "shape"]], "xg": [["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"]]},
+      {"id": "D10", "title": "Lesson · 3.3 C Formulas and graphs", "sub": "Thu 26 Nov · ex 44, 45, 46", "date": "2026-11-26", "gens": [["3.3", "quadTable"], ["3.3", "plotParabola"], ["3.3", "lineFormula"], ["3.3", "plotLine"], ["3.4", "vertex"]], "xg": [["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"]]},
+      {"id": "D11", "title": "Lesson · 3.3 D Formulas and graphs", "sub": "Fri 27 Nov · ex 47, 48, 49, 50", "date": "2026-11-27", "gens": [["3.3", "quadTable"], ["3.3", "plotParabola"], ["3.3", "plotLine"], ["3.4", "vertex"], ["3.4", "shape"]], "xg": [["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"]]},
       {"id": "D12", "title": "Lesson · 3.4 A Linear and quadratic relationships", "sub": "Wed 2 Dec · ex 54, 55, 56, 57", "date": "2026-12-02", "gens": [["3.4", "isLinear"], ["3.4", "nextValue"], ["3.4", "growth"]], "xg": [["3.4", "farValue"], ["3.4", "whichIsLinear"]]},
       {"id": "D13", "title": "Lesson · 3.4 B Linear and quadratic relationships", "sub": "Thu 3 Dec · ex 58, 59, 60", "date": "2026-12-03", "gens": [["3.4", "findFormula"], ["3.4", "changePer"], ["3.4", "growth"]], "xg": [["3.4", "farValue"], ["3.4", "whichIsLinear"]]},
-      {"id": "D14", "title": "Lesson · 3.4 C Linear and quadratic relationships", "sub": "Fri 4 Dec · ex 61, 62, 63, 64", "date": "2026-12-04", "gens": [["3.4", "shape"], ["3.4", "vertex"], ["3.4", "isLinear"]], "xg": [["3.4", "farValue"], ["3.4", "whichIsLinear"]]},
-      {"id": "D15", "title": "Lesson · 3.4 D Linear and quadratic relationships", "sub": "Tue 8 Dec · ex 65, 66, 67", "date": "2026-12-08", "gens": [["3.4", "vertex"], ["3.4", "shape"], ["3.3", "plotLine"]], "xg": [["3.4", "farValue"], ["3.4", "whichIsLinear"]]},
-      {"id": "D16", "title": "Test prep A · chapter 3", "sub": "Wed 9 Dec", "date": "2026-12-09", "gens": [["3.1", "readPoint"], ["3.1", "quadrant"], ["3.1", "clickPoint"], ["3.1", "rectangle"], ["3.1", "axisDist"], ["3.2", "substitute"], ["3.2", "table"], ["3.2", "solveX"], ["3.2", "onGraph"], ["3.2", "matchFormula"], ["3.3", "readLineY"], ["3.3", "lineFormula"], ["3.3", "plotLine"], ["3.4", "vertex"], ["3.4", "shape"], ["3.3", "yAxisCross"], ["3.4", "isLinear"], ["3.4", "nextValue"], ["3.4", "findFormula"], ["3.4", "changePer"], ["3.4", "growth"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"], ["3.2", "solveNeg"], ["3.2", "howManyOn"], ["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"], ["3.4", "farValue"], ["3.4", "whichIsLinear"]], "rev": true},
-      {"id": "D17", "title": "Test prep B · chapter 3", "sub": "Thu 10 Dec", "date": "2026-12-10", "gens": [["3.1", "readPoint"], ["3.1", "quadrant"], ["3.1", "clickPoint"], ["3.1", "rectangle"], ["3.1", "axisDist"], ["3.2", "substitute"], ["3.2", "table"], ["3.2", "solveX"], ["3.2", "onGraph"], ["3.2", "matchFormula"], ["3.3", "readLineY"], ["3.3", "lineFormula"], ["3.3", "plotLine"], ["3.4", "vertex"], ["3.4", "shape"], ["3.3", "yAxisCross"], ["3.4", "isLinear"], ["3.4", "nextValue"], ["3.4", "findFormula"], ["3.4", "changePer"], ["3.4", "growth"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"], ["3.2", "solveNeg"], ["3.2", "howManyOn"], ["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"], ["3.4", "farValue"], ["3.4", "whichIsLinear"]], "rev": true}
+      {"id": "D14", "title": "Lesson · 3.4 C Linear and quadratic relationships", "sub": "Fri 4 Dec · ex 61, 62, 63, 64", "date": "2026-12-04", "gens": [["3.3", "quadTable"], ["3.3", "plotParabola"], ["3.4", "shape"], ["3.4", "vertex"], ["3.4", "isLinear"]], "xg": [["3.4", "farValue"], ["3.4", "whichIsLinear"]]},
+      {"id": "D15", "title": "Lesson · 3.4 D Linear and quadratic relationships", "sub": "Tue 8 Dec · ex 65, 66, 67", "date": "2026-12-08", "gens": [["3.1", "vocab"], ["3.3", "plotParabola"], ["3.4", "vertex"], ["3.4", "shape"], ["3.3", "plotLine"]], "xg": [["3.4", "farValue"], ["3.4", "whichIsLinear"]]},
+      {"id": "D16", "title": "Test prep A · chapter 3", "sub": "Wed 9 Dec", "date": "2026-12-09", "gens": [["3.1", "plotPoints"], ["3.1", "quadrant"], ["3.1", "vocab"], ["3.1", "rectangle"], ["3.2", "substitute"], ["3.2", "substQuad"], ["3.2", "table"], ["3.2", "solveX"], ["3.2", "onGraph"], ["3.2", "matchFormula"], ["3.3", "lineFormula"], ["3.3", "plotLine"], ["3.3", "quadTable"], ["3.3", "plotParabola"], ["3.4", "vertex"], ["3.4", "shape"], ["3.4", "isLinear"], ["3.4", "nextValue"], ["3.4", "findFormula"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"], ["3.2", "solveNeg"], ["3.2", "howManyOn"], ["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"], ["3.4", "farValue"], ["3.4", "whichIsLinear"]], "rev": true},
+      {"id": "D17", "title": "Test prep B · chapter 3", "sub": "Thu 10 Dec", "date": "2026-12-10", "gens": [["3.1", "plotPoints"], ["3.1", "quadrant"], ["3.1", "vocab"], ["3.1", "rectangle"], ["3.2", "substitute"], ["3.2", "substQuad"], ["3.2", "table"], ["3.2", "solveX"], ["3.2", "onGraph"], ["3.2", "matchFormula"], ["3.3", "lineFormula"], ["3.3", "plotLine"], ["3.3", "quadTable"], ["3.3", "plotParabola"], ["3.4", "vertex"], ["3.4", "shape"], ["3.4", "isLinear"], ["3.4", "nextValue"], ["3.4", "findFormula"]], "xg": [["3.1", "mirror"], ["3.1", "parallelogram"], ["3.1", "twoReflections"], ["3.2", "solveNeg"], ["3.2", "howManyOn"], ["3.3", "formulaFromPoints"], ["3.3", "whereCrossesX"], ["3.4", "farValue"], ["3.4", "whichIsLinear"]], "rev": true}
     ]
   }[P.cls] || []).map(o => Object.assign({}, o, { gens: o.gens.filter(g => __has(G, g)), xg: [...new Set(o.gens.map(g => g[0]))].reduce((a, s) => a.concat((XG[s] || []).map(f => [s, f.name])), []) })).filter(o => o.gens.length);
   /* ---------- end lessons ---------- */
-  return { key: 'ch3-relations-v1', SECTIONS, LESSONS: __LESSONS, G, XG, TEST: { skip: ['quadrant', 'clickPoint', 'axisDist', 'readPoint', 'readLineY', 'yAxisCross', 'changePer', 'growth', /* 3.5 is not in the 2026-27 study guide (12 Nov 2026): practice only, not in test prep */ 'formulaFromText', 'valueAt', 'timeFor', 'meaning', 'breakEven', 'squareArea'] }, defaultMode: __LESSONS.length ? 'lesson' : 'para', GOALS };
+  return { key: 'ch3-relations-v1', SECTIONS, LESSONS: __LESSONS, G, XG, TEST: { skip: ['clickPoint', 'axisDist', 'readPoint', 'readLineY', 'yAxisCross', 'changePer', 'growth', /* 3.5 is not in the 2026-27 study guide (12 Nov 2026): practice only, not in test prep */ 'formulaFromText', 'valueAt', 'timeFor', 'meaning', 'breakEven', 'squareArea'] }, defaultMode: __LESSONS.length ? 'lesson' : 'para', GOALS };

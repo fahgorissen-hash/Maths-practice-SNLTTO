@@ -138,7 +138,7 @@
   "yAxisCross": "3.3 ex. 44",
   "formulaFromPoints": "3.4 ex. 58",
   "whereCrossesX": "3.3 ex. 45",
-  "vertex": "3.4 ex. 63, 64, 65",
+  "vertex": "3.4 ex. 63, 64",
   "shape": "3.4 ex. 62, 67",
   "isLinear": "3.4 ex. 55, 56, 57",
   "nextValue": "3.4 ex. 57",
@@ -154,7 +154,11 @@
   "breakEven": "3.5 ex. 83",
   "squareArea": "3.5 ex. 77",
   "equalCost": "3.5 ex. 83",
-  "candle": "3.5 ex. 80"
+  "candle": "3.5 ex. 80",
+  "plotPoints": "3.1 ex. 10, 12",
+  "substQuad": "3.4 ex. 63",
+  "quadTable": "3.4 ex. 63",
+  "plotParabola": "3.3 ex. 45; 3.4 ex. 64"
  },
  "1hvt-chapter-4": {
   "tableMean": "4.1 ex. 6, 7, 10, 11",
