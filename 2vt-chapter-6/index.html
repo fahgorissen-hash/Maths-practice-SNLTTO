@@ -378,7 +378,10 @@ const mixed = (w, n, d) => '<span class="mx">' + w + fr(n, d) + '</span>';
 const tbl = (rows) => '<table class="tbl">' + rows.map(r => '<tr>' + r.map((c, i) => (i === 0 ? '<th>' : '<td>') + c + (i === 0 ? '</th>' : '</td>')).join('') + '</tr>').join('') + '</table>';
 
 /* ---- number formatting for answers ---- */
-function fmtNum(n) { if (isInt(n)) return f(Math.round(n)); return f(Math.round(n * 1e4) / 1e4); }
+function fmtNum(n) {
+  if (isInt(n)) return f(Math.round(n));
+  if (Math.abs(n * 1e4 - Math.round(n * 1e4)) > 1e-6) for (let d = 5; d <= 9; d++) { const v = Math.abs(n) * Math.pow(10, d); if (Math.abs(v - Math.round(v)) < 1e-6) return Math.round(v) ? (n < 0 ? '−' : '') + Math.abs(n).toFixed(d) : f(n); }   // an exact answer such as 0.00015 is shown in full
+  return f(Math.round(n * 1e4) / 1e4); }
 /* an angle answer: the worked solution writes the answer with a degree sign */
 function isDeg(q) { const t = String(q.steps || '').replace(/<[^>]+>/g, '').replace(/−/g, '-').replace(/(\d),(\d)/g, '$1.$2'), a = String(Math.round(q.ans * 1e4) / 1e4).replace(/^-/, ''); return new RegExp('(^|[^\\d.])' + a.replace('.', '\\.') + '\\s*°').test(t); }
 function ratText(n, d) { const g = gcd(n, d); n /= g; d /= g; if (d < 0) { n = -n; d = -d; } return d === 1 ? String(n) : n + '/' + d; }
@@ -437,6 +440,32 @@ function answerText(q) {
   return '';
 }
 
+/* ================= tidy up shown maths ================= */
+// one place for the notation rules: real minus signs, brackets round a negative number after an operator, no "1x", "1 hour" not "1 hours", no step shown twice.
+// Works on the shown text only, never inside drawings or tags. Answers are not touched.
+const ONE = { people: 'person' };
+function tidyHtml(s) {
+  if (typeof s !== 'string' || !s) return s;
+  return s.split(/(<svg[\s\S]*?<\/svg>)/).map((part, i) => {
+    if (i % 2) return part;
+    part = part.replace(/(<[^>]*>)(-(?=\d))?|(^|[\s(=≈,·:;√∛∜[⟨])-(?=\d)/g, (m, tag, dash, pre) => tag ? tag + (dash ? '−' : '') : pre + '−');
+    part = part.replace(/(^|[^\d.,/^])1(?=<i>[a-z]<\/i>)/g, '$1');
+    part = part.replace(/(\([^()]*\))\((<i>[a-z]<\/i>)\)(?!<sup>|[²³])/g, '$2$1').replace(/(^|[\s=·+−\d>])\((<i>[a-z]<\/i>)\)(?=\()/g, '$1$2');
+    part = part.replace(/([+·×−÷]) −(\d+(?:[.,]\d+)?)((?:<i>[a-z]<\/i>(?:<sup>[^<]*<\/sup>|[²³⁴])?)*)(<sup>|[²³⁴])?(%|°)?(?![\d/(√²³]|\.\d|<s|<i)/g, (m, op, n, v, pow, u) => pow ? m : op + ' (−' + n + v + (u || '') + ')');
+    part = part.split(/(<[^>]+>)/).map((t, j) => j % 2 ? t : t
+      .replace(/(^|[\s(=+−])1(?=x(?![a-z]))/g, '$1')
+      .replace(/(^|[^\d\s]\s|\()1 (hours|days|weeks|months|years|minutes|seconds|students|people|birds|units|dimensions|points|cells|ways|metres)\b/g, (m, pre, w) => pre + '1 ' + (ONE[w] || w.slice(0, -1)))
+      .replace(/\ba (?=(?:edge|octagon|isosceles|equilateral|acute|obtuse|altitude|angle bisector|odd|even|irrational|integer|exponential|enlargement)\b)/g, 'an ')).join('');
+    return part.replace(/(<p>(?:(?!<\/p>)[\s\S])*<\/p>)(?:\s*\1)+/g, '$1').replace(/(^|<br>|<p>)((?:(?!<br>|<\/?p>)[\s\S])+)(?:<br>\2)+(?=<br>|<\/p>|$)/g, '$1$2');
+  }).join('');
+}
+function tidy(q) {
+  if (!q) return q;
+  ['html', 'hint', 'steps', 'ansText'].forEach(k => { if (typeof q[k] === 'string') q[k] = tidyHtml(q[k]); else if (Array.isArray(q[k])) q[k] = q[k].map(tidyHtml); });
+  if (Array.isArray(q.opts)) { const o = q.opts.map(tidyHtml); if (new Set(o).size === new Set(q.opts).size) q.opts = o; }
+  return q;
+}
+
 /* ================= engine builder ================= */
 function engine(def) {
   const { SECTIONS, LESSONS, G, XG } = def;
@@ -452,7 +481,7 @@ function engine(def) {
     const easy = new Set(((def.TEST || {}).skip) || []), hard = gens.filter(g => !easy.has(g[0]));   // extra spicy never serves the trivial items that test prep skips (Frank, 2026-10-30)
     if (lvl === 3 && xgs.length && (Math.random() < 0.7 || !hard.length)) { e = pick(xgs); q = e[1](2); }
     else { e = pick(lvl === 3 && hard.length ? hard : gens); q = e[1](Math.min(lvl, 2)); }
-    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; if (BOOK[q.gen]) q.book = BOOK[q.gen]; return numOrder(q);
+    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; if (BOOK[q.gen]) q.book = BOOK[q.gen]; return numOrder(tidy(q));
   }
   function numOrder(q) {   // number options (2, 3, 1 or 120°, 60°) are shown from small to large
     if (!q || q.type !== 'choice' || !Array.isArray(q.opts) || q.opts.length < 2) return q;
@@ -488,10 +517,10 @@ function engine(def) {
     return shuffle(slots).map((e, i) => {
       let q;
       for (let t = 0; t < 40; t++) { try { q = e[1](lv[i]); } catch (err) { if (t > 30) throw err; continue; } q.fp = fingerprint(q); if (!seen.includes(q.fp)) break; }
-      q.gen = e[1].name; q.sec = e[0]; q.lvl = lv[i]; q.mix = false; seen.push(q.fp); q.hint = null; return numOrder(q);
+      q.gen = e[1].name; q.sec = e[0]; q.lvl = lv[i]; q.mix = false; seen.push(q.fp); q.hint = null; return numOrder(tidy(q));
     });
   }
-  return { KEY: def.key, SECTIONS, LESSONS, G, XG, make, makeTest, grade, check, answerText, evalNum: s => evalAst(parse(String(s), { noVars: true }), {}), evalAt: (s, env) => evalAst(parse(String(s)), env), parseNum, parsePoint, f, M, parse, defaultMode: def.defaultMode || 'lesson' };
+  return { KEY: def.key, SECTIONS, LESSONS, G, XG, make, makeTest, grade, check, tidy, answerText, evalNum: s => evalAst(parse(String(s), { noVars: true }), {}), evalAt: (s, env) => evalAst(parse(String(s)), env), parseNum, parsePoint, f, M, parse, defaultMode: def.defaultMode || 'lesson' };
 }
 
 /* ---------- click grid (shared) ---------- */
@@ -966,6 +995,18 @@ if (P.cls === '1HVT') {
       const right = yEq(m, b), wr = [yEq(b, m), yEq(m, b + m), yEq(-m, b), yEq(m, ys[0])].filter(w => w !== right);
       return ch(p('Which formula belongs to this table?') + '<table class="tbl"><tr><th>' + X() + '</th>' + xs.map(x => '<td>' + x + '</td>').join('') + '</tr><tr><th>' + X('y') + '</th>' + ys.map(y => '<td>' + neg(y) + '</td>').join('') + '</tr></table>', right, wr, 'When ' + X() + ' goes up by 1, how much does ' + X('y') + ' change? That is the gradient. The ' + X('y') + '-intercept is ' + X('y') + ' for ' + X() + ' = 0.', p('When ' + X() + ' goes up by 1, ' + X('y') + ' changes by ' + neg(m) + ', so ' + X('m') + ' = ' + neg(m) + '.') + p((x0 === 0 ? 'For ' + X() + ' = 0, ' + X('y') + ' = ' + neg(b) : 'Go back to ' + X() + ' = 0: ' + neg(ys[0]) + ' − ' + x0 + ' · ' + par(m) + ' = ' + neg(b)) + ', so ' + X('b') + ' = ' + neg(b) + '.') + p('The formula is ' + right + '.'));
     },
+    function formulaFromText(l) {   // book 6.1 ex. 17, 18, 20: from a description to y = mx + b
+      const up = [['A gym costs €B to join and then €M per month.', 'the number of months', 'the total cost in euros'], ['A plant is B cm tall. It grows M cm per week.', 'the number of weeks', 'the height in cm'], ['There are B litres of water in a tub. Every minute M litres are added.', 'the number of minutes', 'the amount of water in litres'], ['A bike rental costs €B plus €M per hour.', 'the number of hours', 'the price in euros']];
+      const down = [['A water tank holds B litres. Every minute M litres flow out.', 'the number of minutes', 'the amount of water in litres'], ['You have €B on a travel card. Every trip costs €M.', 'the number of trips', 'the amount left in euros'], ['A book has B pages. You read M pages per day.', 'the number of days', 'the number of pages left']];
+      const dn = l > 0 && Math.random() < .5, c = pick(dn ? down : up), m = ri(2, l === 0 ? 6 : 12), b = dn ? m * ri(8, 20) : ri(3, 40), k = ri(2, 5), sg = dn ? -m : m, later = l === 2;
+      let txt = c[0].replace('M', m).replace('B', b), st = p('At the start (' + X() + ' = 0) ' + X('y') + ' is ' + b + ', so ' + X('b') + ' = ' + b + '.');
+      if (later) {   // spicy: the start value is not given
+        txt = c[0].includes('€B to join') ? 'A gym has joining costs. After that you pay €' + m + ' per month.' : c[0].includes('€B plus') ? 'A bike rental has a fixed price, plus €' + m + ' per hour.' : c[0].includes('tall') ? 'A plant grows ' + m + ' cm per week.' : c[0].includes('tub') ? 'There is already some water in a tub. Every minute ' + m + ' litres are added.' : c[0].includes('tank') ? 'A water tank is emptied. Every minute ' + m + ' litres flow out.' : c[0].includes('card') ? 'You have money on a travel card. Every trip costs €' + m + '.' : 'You read ' + m + ' pages of a book per day.';
+        txt += ' For ' + X() + ' = ' + k + ', ' + X('y') + ' = ' + (sg * k + b) + '.';
+        st = p('Go back to ' + X() + ' = 0: ' + X('b') + ' = ' + (sg * k + b) + ' − ' + par(sg) + ' · ' + k + ' = ' + b + '.');
+      }
+      return ex(p(txt) + p('Let ' + X() + ' be ' + c[1] + ' and ' + X('y') + ' be ' + c[2] + '. Give the formula for ' + X('y') + '. <small>Type only the right side, for example 2x − 3.</small>'), fA(sg, b), 'poly', 'What changes every time ' + X() + ' goes up by 1? That is the gradient ' + X('m') + '. The value at the start is ' + X('b') + '.', p('When ' + X() + ' goes up by 1, ' + X('y') + ' goes ' + (dn ? 'down' : 'up') + ' by ' + m + ', so ' + X('m') + ' = ' + neg(sg) + '.') + st + p('The formula is ' + yEq(sg, b) + '.'), { ansText: yEq(sg, b) });
+    },
     function upDown(l) {
       const m = pick([-4, -2, -1, -0.5, 0, 0.5, 1, 3]), b = ri(-8, 8), right = m > 0 ? 'increasing' : m < 0 ? 'decreasing' : 'horizontal';
       return ch(p('Is the line ' + yEq(m, b) + ' increasing, decreasing or horizontal?'), right, ['increasing', 'decreasing', 'horizontal', 'vertical'].filter(o => o !== right), 'Look at the gradient: positive means increasing, negative means decreasing, 0 means horizontal.', 'The gradient is ' + hv(m) + (m > 0 ? ', positive: the line is increasing.' : m < 0 ? ', negative: the line is decreasing.' : ': the line is horizontal.'));
@@ -1056,7 +1097,7 @@ if (P.cls === '1HVT') {
     },
     function ageEq(l) {
       const b = ri(4, 12), k = pick([3, 4, 5]), t = ri(2, 15), a = k * b; if ((a + t) % (b + t) !== 0) return X2[1](l); const m = (a + t) / (b + t); if (m < 2 || m === k) return X2[1](l);
-      return nu(p('Mum is ' + k + ' times as old as Ben. In ' + t + ' years she will be ' + m + ' times as old as Ben. How old is Ben now?'), b, 'Call Ben\'s age ' + X('b') + '. Then Mum is ' + k + X('b') + '. Write both ages in ' + t + ' years.', bal([[k + X('b') + ' + ' + t + ' = ' + m + '(' + X('b') + ' + ' + t + ')', 'remove brackets'], [k + X('b') + ' + ' + t + ' = ' + m + X('b') + ' + ' + m * t, '− ' + m + X('b') + ', − ' + t], [lin(k - m, 0, 'b') + ' = ' + (m * t - t), (k - m === 1 ? '' : ': ' + (k - m))], [X('b') + ' = ' + b]]) + p('Check: Ben ' + b + ', Mum ' + a + '. In ' + t + ' years: ' + (b + t) + ' and ' + (a + t) + ' = ' + m + ' · ' + (b + t) + '.'));
+      return nu(p('Mum is ' + k + ' times as old as Ben. In ' + t + ' years she will be ' + m + ' times as old as Ben. How old is Ben now?'), b, 'Call Ben\'s age ' + X('b') + '. Then Mum is ' + k + X('b') + '. Write both ages in ' + t + ' years.', bal([[k + X('b') + ' + ' + t + ' = ' + m + '(' + X('b') + ' + ' + t + ')', 'remove brackets'], [k + X('b') + ' + ' + t + ' = ' + m + X('b') + ' + ' + m * t, '− ' + m + X('b') + ', − ' + t], [lin(k - m, 0, 'b') + ' = ' + (m * t - t), (k - m === 1 ? '' : ': ' + (k - m))]].concat(k - m === 1 ? [] : [[X('b') + ' = ' + b]])) + p('Check: Ben ' + b + ', Mum ' + a + '. In ' + t + ' years: ' + (b + t) + ' and ' + (a + t) + ' = ' + m + ' · ' + (b + t) + '.'));
     }
   ];
   const X3 = [
@@ -1096,7 +1137,7 @@ if (P.cls === '1HVT') {
     { id: '6.4', title: '6.4 Solving equations', sub: 'Simplifying expressions, unknown variable on both sides, equations with fractions' },
     { id: '6.5', title: '6.5 Applying equations', sub: 'When does a formula have a certain result? When do two formulas have the same result? Setting up equations' });
   GOALS.splice(0, GOALS.length,
-    ['6.1', 'I know the gradient-intercept form y = mx + b and I can set up a formula from a graph, a table or a description', ['gradIntercept', 'tableValue', 'formulaFromTable', 'upDown'], 'y = mx + b: m is the gradient, b is the y-intercept.'],
+    ['6.1', 'I know the gradient-intercept form y = mx + b and I can set up a formula from a graph, a table or a description', ['gradIntercept', 'tableValue', 'formulaFromTable', 'formulaFromText', 'upDown'], 'y = mx + b: m is the gradient, b is the y-intercept.'],
     ['6.2', 'I can solve an equation by rearranging it, also with brackets', ['oneStep', 'solveFromY', 'bracketOne'], 'Maintain the balance: do the same on both sides.'],
     ['6.3', 'I can tell increasing, decreasing, horizontal and vertical lines apart and set up a formula for a line through two points', ['gradTwoPoints', 'lineTwoPoints', 'gradFromGraph', 'onLine'], 'gradient = rise over run'],
     ['6.4', 'I can simplify expressions and solve equations with the unknown variable on both sides or with fractions', ['collect', 'bothSides', 'brackets', 'withFractions', 'lcmFractions', 'collectSolve'], 'Multiply both sides by the LCM to get rid of the fractions.'],
@@ -1109,7 +1150,7 @@ if (P.cls === '1HVT') {
       {"id": "D1", "title": "Lesson · 6.1 A Linear formulas", "sub": "Thu 28 Jan · ex 1, 2, 6, 7, 8 + review 4.3 ex 54", "date": "2027-01-28", "gens": [["6.1", "gradIntercept"], ["6.1", "upDown"]], "xg": [["6.1", "taxiStart"], ["6.1", "tableFar"]]},
       {"id": "D2", "title": "Lesson · 6.1 B Linear formulas", "sub": "Fri 29 Jan · ex 9, 10, 11, 12 + review 4.3 ex 58", "date": "2027-01-29", "gens": [["6.1", "tableValue"], ["6.1", "gradIntercept"], ["6.1", "upDown"]], "xg": [["6.1", "taxiStart"], ["6.1", "tableFar"]]},
       {"id": "D3", "title": "Lesson · 6.1 C Linear formulas", "sub": "Tue 2 Feb · ex 13, 14, 15, 16 + review 4.4 ex 71", "date": "2027-02-02", "gens": [["6.3", "gradFromGraph"], ["6.1", "formulaFromTable"], ["6.1", "tableValue"]], "xg": [["6.1", "taxiStart"], ["6.1", "tableFar"]]},
-      {"id": "D4", "title": "Lesson · 6.1 D Linear formulas", "sub": "Wed 3 Feb · ex 17, 18, 20 + review 4.4 ex 73", "date": "2027-02-03", "gens": [["6.1", "formulaFromTable"], ["6.1", "tableValue"]], "xg": [["6.1", "taxiStart"], ["6.1", "tableFar"]]},
+      {"id": "D4", "title": "Lesson · 6.1 D Linear formulas", "sub": "Wed 3 Feb · ex 17, 18, 20 + review 4.4 ex 73", "date": "2027-02-03", "gens": [["6.1", "formulaFromText"], ["6.1", "formulaFromTable"], ["6.1", "tableValue"]], "xg": [["6.1", "taxiStart"], ["6.1", "tableFar"]]},
       {"id": "D5", "title": "Lesson · 6.2 A Equations", "sub": "Thu 4 Feb · ex 23, 24, 25, 26, 27 + review 4.5 ex 83", "date": "2027-02-04", "gens": [["6.5", "checkSol"], ["6.2", "solveFromY"], ["6.2", "oneStep"]], "xg": [["6.2", "bracketsBoth"], ["6.2", "ageEq"]]},
       {"id": "D6", "title": "Lesson · 6.2 B Equations", "sub": "Fri 5 Feb · ex 28, 29, 30, 31, 32 + review 4.5 ex 90", "date": "2027-02-05", "gens": [["6.2", "oneStep"], ["6.2", "solveFromY"]], "xg": [["6.2", "bracketsBoth"], ["6.2", "ageEq"]]},
       {"id": "D7", "title": "Lesson · 6.2 C Equations", "sub": "Tue 9 Feb · ex 33, 34, 35", "date": "2027-02-09", "gens": [["6.2", "oneStep"], ["6.2", "bracketOne"]], "xg": [["6.2", "bracketsBoth"], ["6.2", "ageEq"]]},
@@ -1120,7 +1161,7 @@ if (P.cls === '1HVT') {
       {"id": "D12", "title": "Lesson · 6.4 B Solving equations", "sub": "Wed 17 Feb · ex 64, 65, 66, 67, 68", "date": "2027-02-17", "gens": [["6.4", "bothSides"], ["6.4", "withFractions"], ["6.4", "lcmFractions"]], "xg": [["6.4", "fracBothSides"], ["6.4", "twoFractions"]]},
       {"id": "D13", "title": "Lesson · 6.5 A Applying equations", "sub": "Thu 18 Feb · ex 75, 76, 77, 78", "date": "2027-02-18", "gens": [["6.2", "solveFromY"], ["6.5", "intersect"], ["6.5", "patternEq"]], "xg": [["6.5", "costCompare"], ["6.5", "rectangleEq"], ["6.5", "candles"]]},
       {"id": "D14", "title": "Lesson · 6.5 B Applying equations", "sub": "Fri 19 Feb · ex 79, 80, 81", "date": "2027-02-19", "gens": [["6.5", "intersect"], ["6.2", "solveFromY"], ["6.5", "checkSol"]], "xg": [["6.5", "costCompare"], ["6.5", "rectangleEq"], ["6.5", "candles"]]},
-      {"id": "D15", "title": "Test prep · chapter 6", "sub": "Tue 2 Mar", "date": "2027-03-02", "gens": [["6.1", "gradIntercept"], ["6.1", "tableValue"], ["6.1", "formulaFromTable"], ["6.1", "upDown"], ["6.2", "oneStep"], ["6.2", "solveFromY"], ["6.2", "bracketOne"], ["6.3", "gradTwoPoints"], ["6.3", "lineTwoPoints"], ["6.3", "gradFromGraph"], ["6.3", "onLine"], ["6.4", "collect"], ["6.4", "bothSides"], ["6.4", "brackets"], ["6.4", "withFractions"], ["6.4", "lcmFractions"], ["6.4", "collectSolve"], ["6.5", "intersect"], ["6.5", "checkSol"], ["6.5", "patternEq"]], "xg": [["6.1", "taxiStart"], ["6.1", "tableFar"], ["6.2", "bracketsBoth"], ["6.2", "ageEq"], ["6.3", "parallelThrough"], ["6.3", "threePoints"], ["6.4", "fracBothSides"], ["6.4", "twoFractions"], ["6.5", "costCompare"], ["6.5", "rectangleEq"], ["6.5", "candles"]], "rev": true}
+      {"id": "D15", "title": "Test prep · chapter 6", "sub": "Tue 2 Mar", "date": "2027-03-02", "gens": [["6.1", "gradIntercept"], ["6.1", "tableValue"], ["6.1", "formulaFromTable"], ["6.1", "formulaFromText"], ["6.1", "upDown"], ["6.2", "oneStep"], ["6.2", "solveFromY"], ["6.2", "bracketOne"], ["6.3", "gradTwoPoints"], ["6.3", "lineTwoPoints"], ["6.3", "gradFromGraph"], ["6.3", "onLine"], ["6.4", "collect"], ["6.4", "bothSides"], ["6.4", "brackets"], ["6.4", "withFractions"], ["6.4", "lcmFractions"], ["6.4", "collectSolve"], ["6.5", "intersect"], ["6.5", "checkSol"], ["6.5", "patternEq"]], "xg": [["6.1", "taxiStart"], ["6.1", "tableFar"], ["6.2", "bracketsBoth"], ["6.2", "ageEq"], ["6.3", "parallelThrough"], ["6.3", "threePoints"], ["6.4", "fracBothSides"], ["6.4", "twoFractions"], ["6.5", "costCompare"], ["6.5", "rectangleEq"], ["6.5", "candles"]], "rev": true}
     ],
     "2HT": [
       {"id": "D1", "title": "Lesson · 6.1 A Linear equations", "sub": "Wed 3 Feb · ex 6, 7, 8, 9 + review 4.4 ex 56", "date": "2027-02-03", "gens": [["6.1", "oneStep"], ["6.1", "bothSides"], ["6.1", "decimals"]], "xg": [["6.1", "fracBothSides"], ["6.1", "costCompare"]]},
@@ -1130,7 +1171,7 @@ if (P.cls === '1HVT') {
       {"id": "D5", "title": "Lesson · 6.2 A Linear inequalities", "sub": "Thu 11 Feb · ex 25, 26, 27, 28", "date": "2027-02-11", "gens": [["6.1", "intersect"], ["6.2", "ineqGraph"]], "xg": [["6.2", "ineqFrac"], ["6.2", "largestWhole"]]},
       {"id": "D6", "title": "Lesson · 6.2 B Linear inequalities", "sub": "Fri 12 Feb · ex 29, 30, 31, 32", "date": "2027-02-12", "gens": [["6.2", "ineqGraph"], ["6.2", "ineqSimple"]], "xg": [["6.2", "ineqFrac"], ["6.2", "largestWhole"]]},
       {"id": "D7", "title": "Lesson · 6.2 C Linear inequalities", "sub": "Wed 17 Feb · ex 33, 34, 35", "date": "2027-02-17", "gens": [["6.2", "ineqSimple"], ["6.2", "ineqBoth"], ["6.2", "signTurn"]], "xg": [["6.2", "ineqFrac"], ["6.2", "largestWhole"]]},
-      {"id": "D8", "title": "Test prep · 6.1 & 6.2", "sub": "Thu 18 Feb", "date": "2027-02-18", "gens": [["6.1", "oneStep"], ["6.1", "bothSides"], ["6.1", "decimals"], ["6.1", "withFractions"], ["6.1", "lcmFractions"], ["6.1", "brackets"], ["6.1", "intersect"], ["6.1", "rectangleEq"], ["6.2", "ineqSimple"], ["6.2", "ineqBoth"], ["6.2", "ineqGraph"], ["6.2", "ineqContext"], ["6.2", "signTurn"]], "xg": [["6.1", "fracBothSides"], ["6.1", "costCompare"], ["6.2", "ineqFrac"], ["6.2", "largestWhole"]], "rev": true},
+      {"id": "D8", "title": "Test prep · 6.1 & 6.2", "sub": "Thu 18 Feb", "date": "2027-02-18", "gens": [["6.1", "oneStep"], ["6.1", "bothSides"], ["6.1", "decimals"], ["6.1", "withFractions"], ["6.1", "lcmFractions"], ["6.1", "brackets"], ["6.1", "intersect"], ["6.1", "rectangleEq"], ["6.2", "ineqSimple"], ["6.2", "ineqBoth"], ["6.2", "ineqGraph"], ["6.2", "signTurn"]], "xg": [["6.1", "fracBothSides"], ["6.1", "costCompare"], ["6.2", "ineqFrac"], ["6.2", "largestWhole"]], "rev": true},
       {"id": "D9", "title": "Lesson · 6.3 A Quadratic equations", "sub": "Wed 3 Mar · ex 41, 42, 43, 44abc, 45", "date": "2027-03-03", "gens": [["6.3", "howMany"], ["6.3", "squareEq"]], "xg": [["6.3", "cubeArea"], ["6.3", "negSquare"]]},
       {"id": "D10", "title": "Lesson · 6.3 B Quadratic equations", "sub": "Thu 4 Mar · ex 46, 47, 48, 51", "date": "2027-03-04", "gens": [["6.3", "squareEq"], ["6.3", "bracketSq"], ["6.3", "exactSq"]], "xg": [["6.3", "cubeArea"], ["6.3", "negSquare"]]},
       {"id": "D11", "title": "Lesson · 6.4 A Factorising expressions", "sub": "Fri 5 Mar · ex 56, 57, 58", "date": "2027-03-05", "gens": [["6.4", "productZero"]], "xg": [["6.4", "areaEq"], ["6.4", "vertexFromZeros"]]},
@@ -1156,7 +1197,7 @@ if (P.cls === '1HVT') {
     ]
   }[P.cls] || []).map(o => Object.assign({}, o, { gens: o.gens.filter(g => __has(G, g)), xg: [...new Set(o.gens.map(g => g[0]))].reduce((a, s) => a.concat((XG[s] || []).map(f => [s, f.name])), []) })).filter(o => o.gens.length);
   /* ---------- end lessons ---------- */
-return { key: 'nx-' + P.cls.toLowerCase() + '-ch6-v1', SECTIONS, LESSONS: __LESSONS, G, XG, TEST: { skip: ['signTurn', 'readABC', 'gradIntercept', 'upDown', 'checkSol', 'onLine'] }, defaultMode: __LESSONS.length ? 'lesson' : 'para', GOALS };
+return { key: 'nx-' + P.cls.toLowerCase() + '-ch6-v1', SECTIONS, LESSONS: __LESSONS, G, XG, TEST: { skip: ['signTurn', 'readABC', 'gradIntercept', 'upDown', 'checkSol', 'onLine'].concat((/* not in the study guide of this class: free practice only (checked 2026-12-22) */ { '2HT': ['ineqContext'] })[P.cls] || []) }, defaultMode: __LESSONS.length ? 'lesson' : 'para', GOALS };
 
 })(NX, {"cls": "2VT"});
 window.Ch3 = NX.engine(__def); window.Ch3.GOALS = __def.GOALS;

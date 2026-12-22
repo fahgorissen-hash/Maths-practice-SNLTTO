@@ -493,7 +493,7 @@
     },
     function howManyOn() {
       const a = nz(-3, 3), b = ri(-5, 5), pts = [], on = [];
-      for (let i = 0; i < 4; i++) { const x = ri(-4, 4); const hit = Math.random() < .5; const y = ev(a, b, x) + (hit ? 0 : pick([-2, -1, 1, 2])); pts.push([x, y]); if (hit) on.push(1); }
+      for (let i = 0; i < 4; i++) { let x; do x = ri(-4, 4); while (pts.some(p => p[0] === x)); const hit = Math.random() < .5; const y = ev(a, b, x) + (hit ? 0 : pick([-2, -1, 1, 2])); pts.push([x, y]); if (hit) on.push(1); }
       return { type: 'num', ans: on.length, correct: String(on.length),
         html: '<p>How many of the points <b>' + pts.map(p => pt(p[0], p[1])).join(', ') + '</b> lie on the graph of <b>y = ' + linTxt(a, b) + '</b>?</p>',
         hint: 'Put the x of each point in the formula. Is the y you get equal to the y of the point?',
@@ -542,7 +542,7 @@
         steps: 'At k = ' + x0 + ': A = ' + (a1 === 1 ? '' : a1 + ' · ') + x0 + ' + ' + b1 + ' = ' + cost + ' and B = ' + (a2 === 1 ? '' : a2 + ' · ') + x0 + ' + ' + b2 + ' = ' + cost + '. Same cost: €' + cost + ' at ' + x0 + ' km.' };
     },
     function candle() {
-      const r = ri(2, 5), t1 = ri(1, 3), t2 = t1 + ri(2, 4), H0 = ri(30, 60), h1 = H0 - r * t1, h2 = H0 - r * t2;
+      const r = ri(2, 5), t1 = ri(1, 3), t2 = t1 + ri(2, 4), H0 = r * t2 + ri(4, 25), h1 = H0 - r * t1, h2 = H0 - r * t2;
       return { type: 'num', ans: H0, correct: String(H0),
         html: '<p>A candle burns down at a constant speed. After <b>' + t1 + ' hour' + (t1 > 1 ? 's' : '') + '</b> it is <b>' + h1 + ' cm</b> tall. After <b>' + t2 + ' hours</b> it is <b>' + h2 + ' cm</b> tall. How tall was the candle at the start (at 0 hours)? (Give the number of cm.)</p>',
         hint: 'First find the gradient: how many cm the candle loses per hour. The height at 0 hours is the y-intercept.',

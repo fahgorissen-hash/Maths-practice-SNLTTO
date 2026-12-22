@@ -240,7 +240,7 @@ if (P.cls === '3VT') {
     },
     function touchP(l) {
       const b = 2 * nz(-6, 6), a = l === 2 ? pick([1, 2, -1]) : 1, pp = rd(b * b / (4 * a));
-      return nu(p('For which ' + X('p') + ' does the graph of ' + X('f') + '<sub>' + X('p') + '</sub>(' + X() + ') = ' + poly([[a, X() + '²'], [b, X()]]) + ' + ' + X('p') + ' touch the ' + X() + '-axis?'), pp, 'The graph touches the ' + X() + '-axis when the equation ' + X('f') + '<sub>' + X('p') + '</sub>(' + X() + ') = 0 has exactly one solution: D = 0.', 'D = ' + par(b) + '² − 4 · ' + par(a) + ' · ' + X('p') + ' = ' + b * b + ' − ' + neg(4 * a) + X('p') + '<br>' + b * b + ' − ' + neg(4 * a) + X('p') + ' = 0<br>' + X('p') + ' = ' + b * b + ' / ' + neg(4 * a) + ' = ' + neg(pp));
+      return nu(p('For which ' + X('p') + ' does the graph of ' + X('f') + '<sub>' + X('p') + '</sub>(' + X() + ') = ' + poly([[a, X() + '²'], [b, X()]]) + ' + ' + X('p') + ' touch the ' + X() + '-axis?'), pp, 'The graph touches the ' + X() + '-axis when the equation ' + X('f') + '<sub>' + X('p') + '</sub>(' + X() + ') = 0 has exactly one solution: D = 0.', 'D = ' + par(b) + '² − 4 · ' + par(a) + ' · ' + X('p') + ' = ' + b * b + (a < 0 ? ' + ' : ' − ') + Math.abs(4 * a) + X('p') + '<br>' + b * b + (a < 0 ? ' + ' : ' − ') + Math.abs(4 * a) + X('p') + ' = 0<br>' + X('p') + ' = ' + b * b + ' / ' + neg(4 * a) + ' = ' + neg(pp));
     },
     function intersectCount(l) {
       const a = pick([1, 2, -1, -2, 3]), b = ri(-6, 6), c = ri(-6, 6), m = ri(-4, 4), q = ri(-6, 6), A = a, B = b - m, Cc = c - q, D = B * B - 4 * A * Cc;

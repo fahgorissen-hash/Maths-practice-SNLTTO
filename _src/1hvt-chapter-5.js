@@ -231,9 +231,9 @@ G['5.5'] = [
     const m3 = pick([1.5, 2, 0.8, 12]); return nu(p('How many litres is ' + m3 + ' m³?'), rd(m3 * 1000), '1 m³ = 1000 dm³ and 1 dm³ = 1 L.', m3 + ' × 1000 = ' + sp(rd(m3 * 1000)) + ' L');
   },
   function massUnit(l) {
-    const U = [['mg', 0], ['g', 3], ['kg', 6], ['ton', 9]]; let a, b; do { a = ri(0, 3); b = ri(0, 3); } while (a === b || Math.abs(a - b) > (l === 0 ? 1 : 2));
+    const U = [['mg', 0], ['g', 3], ['kg', 6], ['tonne', 9]]; let a, b; do { a = ri(0, 3); b = ri(0, 3); } while (a === b || Math.abs(a - b) > (l === 0 ? 1 : 2));
     const v = nice(l === 2 ? 1 : l), r = rd(v * Math.pow(10, U[a][1] - U[b][1])); if (!okR(r)) return G['5.5'][5](l);
-    return nu(p('Convert: ' + sp(v) + ' ' + U[a][0] + ' = … ' + U[b][0]), r, '1 ton = 1000 kg, 1 kg = 1000 g, 1 g = 1000 mg.', sp(v) + (a > b ? ' × ' : ' : ') + sp(Math.pow(10, Math.abs(U[a][1] - U[b][1]))) + ' = ' + sp(r) + ' ' + U[b][0]);
+    return nu(p('Convert: ' + sp(v) + ' ' + U[a][0] + ' = … ' + U[b][0]), r, '1 tonne = 1000 kg, 1 kg = 1000 g, 1 g = 1000 mg.', sp(v) + (a > b ? ' × ' : ' : ') + sp(Math.pow(10, Math.abs(U[a][1] - U[b][1]))) + ' = ' + sp(r) + ' ' + U[b][0]);
   }
 ];
 XG['5.5'] = [

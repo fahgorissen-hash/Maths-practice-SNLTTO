@@ -378,7 +378,10 @@ const mixed = (w, n, d) => '<span class="mx">' + w + fr(n, d) + '</span>';
 const tbl = (rows) => '<table class="tbl">' + rows.map(r => '<tr>' + r.map((c, i) => (i === 0 ? '<th>' : '<td>') + c + (i === 0 ? '</th>' : '</td>')).join('') + '</tr>').join('') + '</table>';
 
 /* ---- number formatting for answers ---- */
-function fmtNum(n) { if (isInt(n)) return f(Math.round(n)); return f(Math.round(n * 1e4) / 1e4); }
+function fmtNum(n) {
+  if (isInt(n)) return f(Math.round(n));
+  if (Math.abs(n * 1e4 - Math.round(n * 1e4)) > 1e-6) for (let d = 5; d <= 9; d++) { const v = Math.abs(n) * Math.pow(10, d); if (Math.abs(v - Math.round(v)) < 1e-6) return Math.round(v) ? (n < 0 ? '−' : '') + Math.abs(n).toFixed(d) : f(n); }   // an exact answer such as 0.00015 is shown in full
+  return f(Math.round(n * 1e4) / 1e4); }
 /* an angle answer: the worked solution writes the answer with a degree sign */
 function isDeg(q) { const t = String(q.steps || '').replace(/<[^>]+>/g, '').replace(/−/g, '-').replace(/(\d),(\d)/g, '$1.$2'), a = String(Math.round(q.ans * 1e4) / 1e4).replace(/^-/, ''); return new RegExp('(^|[^\\d.])' + a.replace('.', '\\.') + '\\s*°').test(t); }
 function ratText(n, d) { const g = gcd(n, d); n /= g; d /= g; if (d < 0) { n = -n; d = -d; } return d === 1 ? String(n) : n + '/' + d; }
@@ -437,6 +440,32 @@ function answerText(q) {
   return '';
 }
 
+/* ================= tidy up shown maths ================= */
+// one place for the notation rules: real minus signs, brackets round a negative number after an operator, no "1x", "1 hour" not "1 hours", no step shown twice.
+// Works on the shown text only, never inside drawings or tags. Answers are not touched.
+const ONE = { people: 'person' };
+function tidyHtml(s) {
+  if (typeof s !== 'string' || !s) return s;
+  return s.split(/(<svg[\s\S]*?<\/svg>)/).map((part, i) => {
+    if (i % 2) return part;
+    part = part.replace(/(<[^>]*>)(-(?=\d))?|(^|[\s(=≈,·:;√∛∜[⟨])-(?=\d)/g, (m, tag, dash, pre) => tag ? tag + (dash ? '−' : '') : pre + '−');
+    part = part.replace(/(^|[^\d.,/^])1(?=<i>[a-z]<\/i>)/g, '$1');
+    part = part.replace(/(\([^()]*\))\((<i>[a-z]<\/i>)\)(?!<sup>|[²³])/g, '$2$1').replace(/(^|[\s=·+−\d>])\((<i>[a-z]<\/i>)\)(?=\()/g, '$1$2');
+    part = part.replace(/([+·×−÷]) −(\d+(?:[.,]\d+)?)((?:<i>[a-z]<\/i>(?:<sup>[^<]*<\/sup>|[²³⁴])?)*)(<sup>|[²³⁴])?(%|°)?(?![\d/(√²³]|\.\d|<s|<i)/g, (m, op, n, v, pow, u) => pow ? m : op + ' (−' + n + v + (u || '') + ')');
+    part = part.split(/(<[^>]+>)/).map((t, j) => j % 2 ? t : t
+      .replace(/(^|[\s(=+−])1(?=x(?![a-z]))/g, '$1')
+      .replace(/(^|[^\d\s]\s|\()1 (hours|days|weeks|months|years|minutes|seconds|students|people|birds|units|dimensions|points|cells|ways|metres)\b/g, (m, pre, w) => pre + '1 ' + (ONE[w] || w.slice(0, -1)))
+      .replace(/\ba (?=(?:edge|octagon|isosceles|equilateral|acute|obtuse|altitude|angle bisector|odd|even|irrational|integer|exponential|enlargement)\b)/g, 'an ')).join('');
+    return part.replace(/(<p>(?:(?!<\/p>)[\s\S])*<\/p>)(?:\s*\1)+/g, '$1').replace(/(^|<br>|<p>)((?:(?!<br>|<\/?p>)[\s\S])+)(?:<br>\2)+(?=<br>|<\/p>|$)/g, '$1$2');
+  }).join('');
+}
+function tidy(q) {
+  if (!q) return q;
+  ['html', 'hint', 'steps', 'ansText'].forEach(k => { if (typeof q[k] === 'string') q[k] = tidyHtml(q[k]); else if (Array.isArray(q[k])) q[k] = q[k].map(tidyHtml); });
+  if (Array.isArray(q.opts)) { const o = q.opts.map(tidyHtml); if (new Set(o).size === new Set(q.opts).size) q.opts = o; }
+  return q;
+}
+
 /* ================= engine builder ================= */
 function engine(def) {
   const { SECTIONS, LESSONS, G, XG } = def;
@@ -452,7 +481,7 @@ function engine(def) {
     const easy = new Set(((def.TEST || {}).skip) || []), hard = gens.filter(g => !easy.has(g[0]));   // extra spicy never serves the trivial items that test prep skips (Frank, 2026-10-30)
     if (lvl === 3 && xgs.length && (Math.random() < 0.7 || !hard.length)) { e = pick(xgs); q = e[1](2); }
     else { e = pick(lvl === 3 && hard.length ? hard : gens); q = e[1](Math.min(lvl, 2)); }
-    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; if (BOOK[q.gen]) q.book = BOOK[q.gen]; return numOrder(q);
+    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; if (BOOK[q.gen]) q.book = BOOK[q.gen]; return numOrder(tidy(q));
   }
   function numOrder(q) {   // number options (2, 3, 1 or 120°, 60°) are shown from small to large
     if (!q || q.type !== 'choice' || !Array.isArray(q.opts) || q.opts.length < 2) return q;
@@ -488,10 +517,10 @@ function engine(def) {
     return shuffle(slots).map((e, i) => {
       let q;
       for (let t = 0; t < 40; t++) { try { q = e[1](lv[i]); } catch (err) { if (t > 30) throw err; continue; } q.fp = fingerprint(q); if (!seen.includes(q.fp)) break; }
-      q.gen = e[1].name; q.sec = e[0]; q.lvl = lv[i]; q.mix = false; seen.push(q.fp); q.hint = null; return numOrder(q);
+      q.gen = e[1].name; q.sec = e[0]; q.lvl = lv[i]; q.mix = false; seen.push(q.fp); q.hint = null; return numOrder(tidy(q));
     });
   }
-  return { KEY: def.key, SECTIONS, LESSONS, G, XG, make, makeTest, grade, check, answerText, evalNum: s => evalAst(parse(String(s), { noVars: true }), {}), evalAt: (s, env) => evalAst(parse(String(s)), env), parseNum, parsePoint, f, M, parse, defaultMode: def.defaultMode || 'lesson' };
+  return { KEY: def.key, SECTIONS, LESSONS, G, XG, make, makeTest, grade, check, tidy, answerText, evalNum: s => evalAst(parse(String(s), { noVars: true }), {}), evalAt: (s, env) => evalAst(parse(String(s)), env), parseNum, parsePoint, f, M, parse, defaultMode: def.defaultMode || 'lesson' };
 }
 
 /* ---------- click grid (shared) ---------- */

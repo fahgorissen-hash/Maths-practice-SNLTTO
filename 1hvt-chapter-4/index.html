@@ -378,7 +378,10 @@ const mixed = (w, n, d) => '<span class="mx">' + w + fr(n, d) + '</span>';
 const tbl = (rows) => '<table class="tbl">' + rows.map(r => '<tr>' + r.map((c, i) => (i === 0 ? '<th>' : '<td>') + c + (i === 0 ? '</th>' : '</td>')).join('') + '</tr>').join('') + '</table>';
 
 /* ---- number formatting for answers ---- */
-function fmtNum(n) { if (isInt(n)) return f(Math.round(n)); return f(Math.round(n * 1e4) / 1e4); }
+function fmtNum(n) {
+  if (isInt(n)) return f(Math.round(n));
+  if (Math.abs(n * 1e4 - Math.round(n * 1e4)) > 1e-6) for (let d = 5; d <= 9; d++) { const v = Math.abs(n) * Math.pow(10, d); if (Math.abs(v - Math.round(v)) < 1e-6) return Math.round(v) ? (n < 0 ? '−' : '') + Math.abs(n).toFixed(d) : f(n); }   // an exact answer such as 0.00015 is shown in full
+  return f(Math.round(n * 1e4) / 1e4); }
 /* an angle answer: the worked solution writes the answer with a degree sign */
 function isDeg(q) { const t = String(q.steps || '').replace(/<[^>]+>/g, '').replace(/−/g, '-').replace(/(\d),(\d)/g, '$1.$2'), a = String(Math.round(q.ans * 1e4) / 1e4).replace(/^-/, ''); return new RegExp('(^|[^\\d.])' + a.replace('.', '\\.') + '\\s*°').test(t); }
 function ratText(n, d) { const g = gcd(n, d); n /= g; d /= g; if (d < 0) { n = -n; d = -d; } return d === 1 ? String(n) : n + '/' + d; }
@@ -437,6 +440,32 @@ function answerText(q) {
   return '';
 }
 
+/* ================= tidy up shown maths ================= */
+// one place for the notation rules: real minus signs, brackets round a negative number after an operator, no "1x", "1 hour" not "1 hours", no step shown twice.
+// Works on the shown text only, never inside drawings or tags. Answers are not touched.
+const ONE = { people: 'person' };
+function tidyHtml(s) {
+  if (typeof s !== 'string' || !s) return s;
+  return s.split(/(<svg[\s\S]*?<\/svg>)/).map((part, i) => {
+    if (i % 2) return part;
+    part = part.replace(/(<[^>]*>)(-(?=\d))?|(^|[\s(=≈,·:;√∛∜[⟨])-(?=\d)/g, (m, tag, dash, pre) => tag ? tag + (dash ? '−' : '') : pre + '−');
+    part = part.replace(/(^|[^\d.,/^])1(?=<i>[a-z]<\/i>)/g, '$1');
+    part = part.replace(/(\([^()]*\))\((<i>[a-z]<\/i>)\)(?!<sup>|[²³])/g, '$2$1').replace(/(^|[\s=·+−\d>])\((<i>[a-z]<\/i>)\)(?=\()/g, '$1$2');
+    part = part.replace(/([+·×−÷]) −(\d+(?:[.,]\d+)?)((?:<i>[a-z]<\/i>(?:<sup>[^<]*<\/sup>|[²³⁴])?)*)(<sup>|[²³⁴])?(%|°)?(?![\d/(√²³]|\.\d|<s|<i)/g, (m, op, n, v, pow, u) => pow ? m : op + ' (−' + n + v + (u || '') + ')');
+    part = part.split(/(<[^>]+>)/).map((t, j) => j % 2 ? t : t
+      .replace(/(^|[\s(=+−])1(?=x(?![a-z]))/g, '$1')
+      .replace(/(^|[^\d\s]\s|\()1 (hours|days|weeks|months|years|minutes|seconds|students|people|birds|units|dimensions|points|cells|ways|metres)\b/g, (m, pre, w) => pre + '1 ' + (ONE[w] || w.slice(0, -1)))
+      .replace(/\ba (?=(?:edge|octagon|isosceles|equilateral|acute|obtuse|altitude|angle bisector|odd|even|irrational|integer|exponential|enlargement)\b)/g, 'an ')).join('');
+    return part.replace(/(<p>(?:(?!<\/p>)[\s\S])*<\/p>)(?:\s*\1)+/g, '$1').replace(/(^|<br>|<p>)((?:(?!<br>|<\/?p>)[\s\S])+)(?:<br>\2)+(?=<br>|<\/p>|$)/g, '$1$2');
+  }).join('');
+}
+function tidy(q) {
+  if (!q) return q;
+  ['html', 'hint', 'steps', 'ansText'].forEach(k => { if (typeof q[k] === 'string') q[k] = tidyHtml(q[k]); else if (Array.isArray(q[k])) q[k] = q[k].map(tidyHtml); });
+  if (Array.isArray(q.opts)) { const o = q.opts.map(tidyHtml); if (new Set(o).size === new Set(q.opts).size) q.opts = o; }
+  return q;
+}
+
 /* ================= engine builder ================= */
 function engine(def) {
   const { SECTIONS, LESSONS, G, XG } = def;
@@ -452,7 +481,7 @@ function engine(def) {
     const easy = new Set(((def.TEST || {}).skip) || []), hard = gens.filter(g => !easy.has(g[0]));   // extra spicy never serves the trivial items that test prep skips (Frank, 2026-10-30)
     if (lvl === 3 && xgs.length && (Math.random() < 0.7 || !hard.length)) { e = pick(xgs); q = e[1](2); }
     else { e = pick(lvl === 3 && hard.length ? hard : gens); q = e[1](Math.min(lvl, 2)); }
-    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; if (BOOK[q.gen]) q.book = BOOK[q.gen]; return numOrder(q);
+    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; if (BOOK[q.gen]) q.book = BOOK[q.gen]; return numOrder(tidy(q));
   }
   function numOrder(q) {   // number options (2, 3, 1 or 120°, 60°) are shown from small to large
     if (!q || q.type !== 'choice' || !Array.isArray(q.opts) || q.opts.length < 2) return q;
@@ -488,10 +517,10 @@ function engine(def) {
     return shuffle(slots).map((e, i) => {
       let q;
       for (let t = 0; t < 40; t++) { try { q = e[1](lv[i]); } catch (err) { if (t > 30) throw err; continue; } q.fp = fingerprint(q); if (!seen.includes(q.fp)) break; }
-      q.gen = e[1].name; q.sec = e[0]; q.lvl = lv[i]; q.mix = false; seen.push(q.fp); q.hint = null; return numOrder(q);
+      q.gen = e[1].name; q.sec = e[0]; q.lvl = lv[i]; q.mix = false; seen.push(q.fp); q.hint = null; return numOrder(tidy(q));
     });
   }
-  return { KEY: def.key, SECTIONS, LESSONS, G, XG, make, makeTest, grade, check, answerText, evalNum: s => evalAst(parse(String(s), { noVars: true }), {}), evalAt: (s, env) => evalAst(parse(String(s)), env), parseNum, parsePoint, f, M, parse, defaultMode: def.defaultMode || 'lesson' };
+  return { KEY: def.key, SECTIONS, LESSONS, G, XG, make, makeTest, grade, check, tidy, answerText, evalNum: s => evalAst(parse(String(s), { noVars: true }), {}), evalAt: (s, env) => evalAst(parse(String(s)), env), parseNum, parsePoint, f, M, parse, defaultMode: def.defaultMode || 'lesson' };
 }
 
 /* ---------- click grid (shared) ---------- */
@@ -767,7 +796,7 @@ G['4.5'] = [
     const fig = bars(labs, vals, 2);
     if (k === 0) return nu(p('The bar chart shows the number of e-bikes a shop sold in each quarter. How many e-bikes were sold in total?') + fig, sum(vals), 'Read every bar and add.', vals.join(' + ') + ' = ' + sum(vals));
     if (k === 1) { let i, j; do { i = ri(0, 3); j = ri(0, 3); } while (i === j || vals[i] === vals[j]); return nu(p('How many more e-bikes were sold in ' + labs[Math.max(vals[i], vals[j]) === vals[i] ? i : j] + ' than in ' + labs[Math.max(vals[i], vals[j]) === vals[i] ? j : i] + '?') + fig, Math.abs(vals[i] - vals[j]), 'Read both bars and subtract.', Math.max(vals[i], vals[j]) + ' − ' + Math.min(vals[i], vals[j]) + ' = ' + Math.abs(vals[i] - vals[j])); }
-    const pc = rd(Math.max(...vals) / sum(vals) * 100, 1); return nu(p('What percentage of all e-bikes was sold in the best quarter? <small>(Round to 1 decimal.)</small>') + fig, pc, 'part / total × 100%.', 'best quarter: ' + Math.max(...vals) + ', total: ' + sum(vals) + '<br>' + Math.max(...vals) + '/' + sum(vals) + ' × 100% ≈ ' + pc + '%', { tol: .051, needStep: true });
+    const pc = rd(Math.max(...vals) / sum(vals) * 100, 1); return nu(p('What percentage of all e-bikes was sold in the best quarter? <small>(Round to 1 decimal.)</small>') + fig, pc, 'part / total × 100%.', 'best quarter: ' + Math.max(...vals) + ', total: ' + sum(vals) + '<br>' + Math.max(...vals) + '/' + sum(vals) + ' × 100% ≈ ' + pc + '%', { tol: .051, needStep: true, pct: true });
   },
   function whichDiagram(l) {
     const C = [['You want to show how the temperature changes during a year.', 'line graph'], ['You want to show which part of the whole each group is.', 'pie chart'], ['You want to compare the number of pets of different kinds.', 'bar chart'], ['You want to show how a plant grows week after week.', 'line graph'], ['You want to show the shares of the votes for each party.', 'pie chart']];
@@ -901,11 +930,11 @@ const GOALS = [
       {"id": "D11", "title": "Lesson · 4.4 Graphs and charts", "sub": "Tue 19 Jan · ex 74, 75, 76 + review 4.2 ex 28", "date": "2027-01-19", "gens": [["4.4", "pieAngle"], ["4.4", "percentAngle"], ["4.4", "angleToCount"], ["4.2", "simplifyRatio"]], "xg": [["4.4", "pieMissing"], ["4.4", "barGrowth"]]},
       {"id": "D12", "title": "Lesson · 4.5 A Relationships and graphs", "sub": "Wed 20 Jan · ex 82, 84, 85 + review 4.2 ex 36", "date": "2027-01-20", "gens": [["4.5", "maxRise"], ["4.5", "riseFall"], ["4.5", "axisChoice"], ["4.5", "zigzag"], ["4.2", "scaleMap"]], "xg": [["4.5", "meanFromGraph"], ["4.5", "monthsAbove"]]},
       {"id": "D13", "title": "Lesson · 4.5 B Relationships and graphs", "sub": "Thu 21 Jan · ex 86, 87, 88, 89, 91 + review 4.3 ex 46", "date": "2027-01-21", "gens": [["4.5", "connectPoints"], ["4.5", "axisChoice"], ["4.5", "zigzag"], ["4.3", "percentToRatio"]], "xg": [["4.5", "meanFromGraph"], ["4.5", "monthsAbove"]]},
-      {"id": "D14", "title": "Test prep · chapter 4", "sub": "Tue 26 Jan + review 4.3 ex 51", "date": "2027-01-26", "gens": [["4.1", "tableMean"], ["4.1", "listMean"], ["4.1", "totalFreq"], ["4.1", "missingValue"], ["4.1", "roundNumber"], ["4.1", "roundContext"], ["4.1", "roundBounds"], ["4.1", "weightedMean"], ["4.2", "simplifyRatio"], ["4.2", "partWhole"], ["4.2", "share"], ["4.2", "scaleMap"], ["4.2", "findScale"], ["4.3", "fracToPercent"], ["4.3", "percentOf"], ["4.3", "discount"], ["4.3", "vat"], ["4.3", "whatPercent"], ["4.4", "pieAngle"], ["4.4", "percentAngle"], ["4.4", "angleToCount"], ["4.4", "barRead"], ["4.4", "whichDiagram"], ["4.4", "readLine"], ["4.5", "maxRise"], ["4.5", "riseFall"], ["4.5", "axisChoice"], ["4.5", "zigzag"], ["4.5", "connectPoints"]], "xg": [["4.1", "neededMark"], ["4.1", "meanFixError"], ["4.2", "whichSweeter"], ["4.2", "ratioAdd"], ["4.3", "backToWhole"], ["4.3", "doubleDiscount"], ["4.4", "pieMissing"], ["4.4", "barGrowth"], ["4.5", "meanFromGraph"], ["4.5", "monthsAbove"]], "rev": true}
+      {"id": "D14", "title": "Test prep · chapter 4", "sub": "Tue 26 Jan + review 4.3 ex 51", "date": "2027-01-26", "gens": [["4.1", "tableMean"], ["4.1", "listMean"], ["4.1", "totalFreq"], ["4.1", "roundNumber"], ["4.1", "roundContext"], ["4.1", "roundBounds"], ["4.1", "weightedMean"], ["4.2", "simplifyRatio"], ["4.2", "partWhole"], ["4.2", "share"], ["4.2", "scaleMap"], ["4.2", "findScale"], ["4.3", "fracToPercent"], ["4.3", "percentOf"], ["4.3", "discount"], ["4.3", "vat"], ["4.3", "whatPercent"], ["4.4", "pieAngle"], ["4.4", "percentAngle"], ["4.4", "angleToCount"], ["4.4", "barRead"], ["4.4", "whichDiagram"], ["4.4", "readLine"], ["4.5", "maxRise"], ["4.5", "riseFall"], ["4.5", "axisChoice"], ["4.5", "zigzag"], ["4.5", "connectPoints"]], "xg": [["4.1", "neededMark"], ["4.1", "meanFixError"], ["4.2", "whichSweeter"], ["4.2", "ratioAdd"], ["4.3", "backToWhole"], ["4.3", "doubleDiscount"], ["4.4", "pieMissing"], ["4.4", "barGrowth"], ["4.5", "meanFromGraph"], ["4.5", "monthsAbove"]], "rev": true}
     ]
   }[P.cls] || []).map(o => Object.assign({}, o, { gens: o.gens.filter(g => __has(G, g)), xg: [...new Set(o.gens.map(g => g[0]))].reduce((a, s) => a.concat((XG[s] || []).map(f => [s, f.name])), []) })).filter(o => o.gens.length);
   /* ---------- end lessons ---------- */
-return { key: 'nx-1hvt-ch4-v1', SECTIONS, LESSONS: __LESSONS, G, XG, TEST: { skip: ['roundNumber', 'percentToRatio', 'whichDiagram', 'axisChoice', 'percentAngle', 'fracToPercent', 'simplifyRatio', 'readLine'] }, defaultMode: __LESSONS.length ? 'lesson' : 'para', GOALS };
+return { key: 'nx-1hvt-ch4-v1', SECTIONS, LESSONS: __LESSONS, G, XG, TEST: { skip: ['roundNumber', 'percentToRatio', 'whichDiagram', 'axisChoice', 'percentAngle', 'fracToPercent', 'simplifyRatio', 'readLine'].concat((/* not in the study guide of this class: free practice only (checked 2026-12-22) */ { '1HVT': ['missingValue'] })[P.cls] || []) }, defaultMode: __LESSONS.length ? 'lesson' : 'para', GOALS };
 
 })(NX, {"cls": "1HVT"});
 window.Ch3 = NX.engine(__def); window.Ch3.GOALS = __def.GOALS;

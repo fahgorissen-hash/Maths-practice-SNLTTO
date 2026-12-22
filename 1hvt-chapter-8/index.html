@@ -378,7 +378,10 @@ const mixed = (w, n, d) => '<span class="mx">' + w + fr(n, d) + '</span>';
 const tbl = (rows) => '<table class="tbl">' + rows.map(r => '<tr>' + r.map((c, i) => (i === 0 ? '<th>' : '<td>') + c + (i === 0 ? '</th>' : '</td>')).join('') + '</tr>').join('') + '</table>';
 
 /* ---- number formatting for answers ---- */
-function fmtNum(n) { if (isInt(n)) return f(Math.round(n)); return f(Math.round(n * 1e4) / 1e4); }
+function fmtNum(n) {
+  if (isInt(n)) return f(Math.round(n));
+  if (Math.abs(n * 1e4 - Math.round(n * 1e4)) > 1e-6) for (let d = 5; d <= 9; d++) { const v = Math.abs(n) * Math.pow(10, d); if (Math.abs(v - Math.round(v)) < 1e-6) return Math.round(v) ? (n < 0 ? '−' : '') + Math.abs(n).toFixed(d) : f(n); }   // an exact answer such as 0.00015 is shown in full
+  return f(Math.round(n * 1e4) / 1e4); }
 /* an angle answer: the worked solution writes the answer with a degree sign */
 function isDeg(q) { const t = String(q.steps || '').replace(/<[^>]+>/g, '').replace(/−/g, '-').replace(/(\d),(\d)/g, '$1.$2'), a = String(Math.round(q.ans * 1e4) / 1e4).replace(/^-/, ''); return new RegExp('(^|[^\\d.])' + a.replace('.', '\\.') + '\\s*°').test(t); }
 function ratText(n, d) { const g = gcd(n, d); n /= g; d /= g; if (d < 0) { n = -n; d = -d; } return d === 1 ? String(n) : n + '/' + d; }
@@ -437,6 +440,32 @@ function answerText(q) {
   return '';
 }
 
+/* ================= tidy up shown maths ================= */
+// one place for the notation rules: real minus signs, brackets round a negative number after an operator, no "1x", "1 hour" not "1 hours", no step shown twice.
+// Works on the shown text only, never inside drawings or tags. Answers are not touched.
+const ONE = { people: 'person' };
+function tidyHtml(s) {
+  if (typeof s !== 'string' || !s) return s;
+  return s.split(/(<svg[\s\S]*?<\/svg>)/).map((part, i) => {
+    if (i % 2) return part;
+    part = part.replace(/(<[^>]*>)(-(?=\d))?|(^|[\s(=≈,·:;√∛∜[⟨])-(?=\d)/g, (m, tag, dash, pre) => tag ? tag + (dash ? '−' : '') : pre + '−');
+    part = part.replace(/(^|[^\d.,/^])1(?=<i>[a-z]<\/i>)/g, '$1');
+    part = part.replace(/(\([^()]*\))\((<i>[a-z]<\/i>)\)(?!<sup>|[²³])/g, '$2$1').replace(/(^|[\s=·+−\d>])\((<i>[a-z]<\/i>)\)(?=\()/g, '$1$2');
+    part = part.replace(/([+·×−÷]) −(\d+(?:[.,]\d+)?)((?:<i>[a-z]<\/i>(?:<sup>[^<]*<\/sup>|[²³⁴])?)*)(<sup>|[²³⁴])?(%|°)?(?![\d/(√²³]|\.\d|<s|<i)/g, (m, op, n, v, pow, u) => pow ? m : op + ' (−' + n + v + (u || '') + ')');
+    part = part.split(/(<[^>]+>)/).map((t, j) => j % 2 ? t : t
+      .replace(/(^|[\s(=+−])1(?=x(?![a-z]))/g, '$1')
+      .replace(/(^|[^\d\s]\s|\()1 (hours|days|weeks|months|years|minutes|seconds|students|people|birds|units|dimensions|points|cells|ways|metres)\b/g, (m, pre, w) => pre + '1 ' + (ONE[w] || w.slice(0, -1)))
+      .replace(/\ba (?=(?:edge|octagon|isosceles|equilateral|acute|obtuse|altitude|angle bisector|odd|even|irrational|integer|exponential|enlargement)\b)/g, 'an ')).join('');
+    return part.replace(/(<p>(?:(?!<\/p>)[\s\S])*<\/p>)(?:\s*\1)+/g, '$1').replace(/(^|<br>|<p>)((?:(?!<br>|<\/?p>)[\s\S])+)(?:<br>\2)+(?=<br>|<\/p>|$)/g, '$1$2');
+  }).join('');
+}
+function tidy(q) {
+  if (!q) return q;
+  ['html', 'hint', 'steps', 'ansText'].forEach(k => { if (typeof q[k] === 'string') q[k] = tidyHtml(q[k]); else if (Array.isArray(q[k])) q[k] = q[k].map(tidyHtml); });
+  if (Array.isArray(q.opts)) { const o = q.opts.map(tidyHtml); if (new Set(o).size === new Set(q.opts).size) q.opts = o; }
+  return q;
+}
+
 /* ================= engine builder ================= */
 function engine(def) {
   const { SECTIONS, LESSONS, G, XG } = def;
@@ -452,7 +481,7 @@ function engine(def) {
     const easy = new Set(((def.TEST || {}).skip) || []), hard = gens.filter(g => !easy.has(g[0]));   // extra spicy never serves the trivial items that test prep skips (Frank, 2026-10-30)
     if (lvl === 3 && xgs.length && (Math.random() < 0.7 || !hard.length)) { e = pick(xgs); q = e[1](2); }
     else { e = pick(lvl === 3 && hard.length ? hard : gens); q = e[1](Math.min(lvl, 2)); }
-    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; if (BOOK[q.gen]) q.book = BOOK[q.gen]; return numOrder(q);
+    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; if (BOOK[q.gen]) q.book = BOOK[q.gen]; return numOrder(tidy(q));
   }
   function numOrder(q) {   // number options (2, 3, 1 or 120°, 60°) are shown from small to large
     if (!q || q.type !== 'choice' || !Array.isArray(q.opts) || q.opts.length < 2) return q;
@@ -488,10 +517,10 @@ function engine(def) {
     return shuffle(slots).map((e, i) => {
       let q;
       for (let t = 0; t < 40; t++) { try { q = e[1](lv[i]); } catch (err) { if (t > 30) throw err; continue; } q.fp = fingerprint(q); if (!seen.includes(q.fp)) break; }
-      q.gen = e[1].name; q.sec = e[0]; q.lvl = lv[i]; q.mix = false; seen.push(q.fp); q.hint = null; return numOrder(q);
+      q.gen = e[1].name; q.sec = e[0]; q.lvl = lv[i]; q.mix = false; seen.push(q.fp); q.hint = null; return numOrder(tidy(q));
     });
   }
-  return { KEY: def.key, SECTIONS, LESSONS, G, XG, make, makeTest, grade, check, answerText, evalNum: s => evalAst(parse(String(s), { noVars: true }), {}), evalAt: (s, env) => evalAst(parse(String(s)), env), parseNum, parsePoint, f, M, parse, defaultMode: def.defaultMode || 'lesson' };
+  return { KEY: def.key, SECTIONS, LESSONS, G, XG, make, makeTest, grade, check, tidy, answerText, evalNum: s => evalAst(parse(String(s), { noVars: true }), {}), evalAt: (s, env) => evalAst(parse(String(s)), env), parseNum, parsePoint, f, M, parse, defaultMode: def.defaultMode || 'lesson' };
 }
 
 /* ---------- click grid (shared) ---------- */
@@ -768,7 +797,7 @@ G['8.3'] = [
     const v = V(), t = pick(['sq+', 'sq-', 'diff']); let A, B;
     if (l === 0) { A = v; B = String(ri(1, 9)); }
     else if (l === 1) { A = ri(2, 5) + v; B = String(ri(1, 7)); }
-    else if (Math.random() < .5) { const [x, y] = V2(); A = ri(2, 5) + x; B = T(ri(1, 4), y); }
+    else if (Math.random() < .5) { const [x, y] = V2(); let m, n; do { m = ri(2, 5); n = ri(1, 4); } while (gcd(m, n) !== 1); A = m + x; B = T(n, y); }
     else { A = pw(v, ri(2, 3)); B = String(ri(2, 6)); }
     const s = t === 'sq+' ? '(' + A + '+' + B + ')^2' : t === 'sq-' ? '(' + A + '-' + B + ')^2' : '(' + A + '+' + B + ')(' + A + '-' + B + ')';
     const sq = x => br(x) + '^2', line = t === 'diff' ? sq(A) + '-' + sq(B) : sq(A) + (t === 'sq+' ? '+' : '-') + '2*' + A + '*' + B + '+' + sq(B);
@@ -1030,7 +1059,7 @@ if (P.cls === '1HVT') {
       const v = pick(['x', 'a', 'p', 'q']), g = pick([2, 3, 4, 5, 6, 7]); let m1 = ri(1, 9), m2 = l === 0 ? ri(1, 9) : nz(-9, 9); if (gcd(m1, Math.abs(m2)) !== 1 || m1 === 1 && l === 0) return H3[1](l);
       let G_ = String(g), A = [[m1, v], [m2, '']];
       if (l >= 1 && Math.random() < .5) { G_ = T(g, v); A = [[m1, v], [m2, '']]; }
-      if (l === 2 && Math.random() < .5) { G_ = '-' + G_; A = A.map(t => [-t[0], t[1]]); }
+      if (l === 2 && Math.random() < .5) G_ = '-' + G_;   // the expression starts with a minus, so a negative factor is natural
       const inner = src(A), right = G_ + '(' + inner + ')', expr = C(right);
       const d = [2, 3].find(z => g % z === 0 && g !== z), wrongs = [G_ + '(' + src([A[0], [-A[1][0], '']]) + ')', G_ + '(' + src([[A[0][0] * g, A[0][1]], A[1]]) + ')'];
       if (d) wrongs.push(G_.replace(String(g), String(d)) + '(' + src(A.map(t => [t[0] * g / d, t[1]])) + ')'); else wrongs.push(G_ + '(' + src([A[0], [A[1][0] * g, '']]) + ')');
@@ -1049,7 +1078,7 @@ if (P.cls === '1HVT') {
     cap(find('special'), 1),
     find('identifyForm'),
     function factorSpecial(l) {
-      const v = pick(['x', 'a', 'p', 'y']), b = ri(1, 12), k = l === 2 ? ri(2, 5) : 1, A = k === 1 ? v : k + v, kind = pick(['diff', 'sq+', 'sq-']);
+      const v = pick(['x', 'a', 'p', 'y']), b = ri(1, 12), k = l === 2 ? ri(2, 5) : 1, A = k === 1 ? v : k + v, kind = pick(['diff', 'sq+', 'sq-']); if (gcd(k, b) !== 1) return factorSpecial(l);
       const right = kind === 'diff' ? '(' + A + '+' + b + ')(' + A + '-' + b + ')' : '(' + A + (kind === 'sq+' ? '+' : '-') + b + ')^2', expr = C(right);
       const wr = kind === 'diff' ? ['(' + A + '-' + b + ')^2', '(' + A + '+' + b + ')^2', '(' + A + '-' + b * b + ')(' + A + '+1)'] : kind === 'sq+' ? ['(' + A + '+' + b * b + ')^2', '(' + A + '+' + b + ')(' + A + '-' + b + ')', '(' + A + '+' + 2 * b + ')^2'] : ['(' + A + '+' + b + ')^2', '(' + A + '+' + b + ')(' + A + '-' + b + ')', '(' + A + '-' + b * b + ')^2'];
       const why = kind === 'diff' ? mt(expr) + ' = ' + mt(br(A) + '^2-' + b + '^2') + ', so a = ' + mt(A) + ' and b = ' + b + '. Use a² − b² = (a + b)(a − b).' : mt(expr) + ' = ' + mt(br(A) + '^2' + (kind === 'sq+' ? '+' : '-') + '2*' + A + '*' + b + '+' + b + '^2') + ', so a = ' + mt(A) + ' and b = ' + b + '. Use a² ' + (kind === 'sq+' ? '+' : '−') + ' 2ab + b² = (a ' + (kind === 'sq+' ? '+' : '−') + ' b)².';
@@ -1125,15 +1154,15 @@ if (P.cls === '1HVT') {
       {"id": "D4", "title": "Lesson · 8.1 D Calculations with variables", "sub": "Wed 14 Apr · ex 21, 23, 25, 26", "date": "2027-04-14", "gens": [["8.1", "multiplyTerms"], ["8.1", "rectExpr"], ["8.1", "likeTerms"]], "xg": [["8.1", "substituteTwo"], ["8.1", "lShape"]]},
       {"id": "D5", "title": "Lesson · 8.2 A Expanding brackets", "sub": "Thu 15 Apr · ex 31, 32, 33, 34, 35", "date": "2027-04-15", "gens": [["8.2", "singleBracket"], ["8.2", "bracketsSimplify"]], "xg": [["8.2", "expandSimplify"], ["8.2", "twoBracketsEq"]]},
       {"id": "D6", "title": "Lesson · 8.2 B Expanding brackets", "sub": "Fri 16 Apr · ex 36, 38, 39, 40, 41", "date": "2027-04-16", "gens": [["8.2", "areaExpr"], ["8.2", "singleBracket"], ["8.2", "doubleBracket"]], "xg": [["8.2", "expandSimplify"], ["8.2", "twoBracketsEq"]]},
-      {"id": "D7", "title": "Lesson · 8.2 C Expanding brackets", "sub": "Tue 11 May · ex 42, 43, 44a, 45", "date": "2027-05-11", "gens": [["8.2", "doubleBracket"], ["8.2", "bracketsSimplify"], ["8.2", "bracketEq"]], "xg": [["8.2", "expandSimplify"], ["8.2", "twoBracketsEq"]]},
+      {"id": "D7", "title": "Lesson · 8.2 C Expanding brackets", "sub": "Tue 11 May · ex 42, 43, 44a, 45", "date": "2027-05-11", "gens": [["8.2", "doubleBracket"], ["8.2", "bracketsSimplify"]], "xg": [["8.2", "expandSimplify"], ["8.2", "twoBracketsEq"]]},
       {"id": "D8", "title": "Lesson · 8.3 A Factorising expressions", "sub": "Wed 12 May · ex 54, 55, 56, 57, 58, 59", "date": "2027-05-12", "gens": [["8.3", "hcf"], ["8.3", "commonFactor"]], "xg": [["8.3", "primeFactor"], ["8.3", "factorTwice"]]},
       {"id": "D9", "title": "Lesson · 8.3 B Factorising expressions", "sub": "Thu 13 May · ex 60, 61, 63, 64, 65", "date": "2027-05-13", "gens": [["8.3", "commonFactor"], ["8.3", "hcf"], ["8.3", "productSum"]], "xg": [["8.3", "primeFactor"], ["8.3", "factorTwice"]]},
       {"id": "D10", "title": "Lesson · 8.3 C Factorising expressions", "sub": "Fri 14 May · ex 66, 67, 68, 69, 70, 71", "date": "2027-05-14", "gens": [["8.3", "productSum"]], "xg": [["8.3", "primeFactor"], ["8.3", "factorTwice"]]},
       {"id": "D11", "title": "Lesson · 8.4 A Special binomial products", "sub": "Tue 18 May · ex 77, 78, 79, 80, 81", "date": "2027-05-18", "gens": [["8.4", "identifyForm"], ["8.4", "special"]], "xg": [["8.4", "squaresDiff"], ["8.4", "squareHole"]]},
       {"id": "D12", "title": "Lesson · 8.4 B Special binomial products", "sub": "Wed 19 May · ex 82, 83, 84, 85, 86", "date": "2027-05-19", "gens": [["8.4", "special"], ["8.4", "factorSpecial"]], "xg": [["8.4", "squaresDiff"], ["8.4", "squareHole"]]},
       {"id": "D13", "title": "Lesson · 8.4 C Special binomial products", "sub": "Thu 20 May · ex 87, 88, 89, 90, 91", "date": "2027-05-20", "gens": [["8.4", "factorSpecial"], ["8.3", "commonFactor"]], "xg": [["8.4", "squaresDiff"], ["8.4", "squareHole"]]},
-      {"id": "D14", "title": "Test prep A · chapter 8", "sub": "Fri 21 May", "date": "2027-05-21", "gens": [["8.1", "substitute"], ["8.1", "likeTerms"], ["8.1", "multiplyTerms"], ["8.1", "rectExpr"], ["8.2", "singleBracket"], ["8.2", "bracketsSimplify"], ["8.2", "doubleBracket"], ["8.2", "bracketEq"], ["8.2", "areaExpr"], ["8.3", "hcf"], ["8.3", "commonFactor"], ["8.3", "productSum"], ["8.4", "special"], ["8.4", "identifyForm"], ["8.4", "factorSpecial"]], "xg": [["8.1", "substituteTwo"], ["8.1", "lShape"], ["8.2", "expandSimplify"], ["8.2", "twoBracketsEq"], ["8.3", "primeFactor"], ["8.3", "factorTwice"], ["8.4", "squaresDiff"], ["8.4", "squareHole"]], "rev": true},
-      {"id": "D15", "title": "Test prep B · chapter 8", "sub": "Tue 25 May", "date": "2027-05-25", "gens": [["8.1", "substitute"], ["8.1", "likeTerms"], ["8.1", "multiplyTerms"], ["8.1", "rectExpr"], ["8.2", "singleBracket"], ["8.2", "bracketsSimplify"], ["8.2", "doubleBracket"], ["8.2", "bracketEq"], ["8.2", "areaExpr"], ["8.3", "hcf"], ["8.3", "commonFactor"], ["8.3", "productSum"], ["8.4", "special"], ["8.4", "identifyForm"], ["8.4", "factorSpecial"]], "xg": [["8.1", "substituteTwo"], ["8.1", "lShape"], ["8.2", "expandSimplify"], ["8.2", "twoBracketsEq"], ["8.3", "primeFactor"], ["8.3", "factorTwice"], ["8.4", "squaresDiff"], ["8.4", "squareHole"]], "rev": true}
+      {"id": "D14", "title": "Test prep A · chapter 8", "sub": "Fri 21 May", "date": "2027-05-21", "gens": [["8.1", "substitute"], ["8.1", "likeTerms"], ["8.1", "multiplyTerms"], ["8.1", "rectExpr"], ["8.2", "singleBracket"], ["8.2", "bracketsSimplify"], ["8.2", "doubleBracket"], ["8.2", "areaExpr"], ["8.3", "hcf"], ["8.3", "commonFactor"], ["8.3", "productSum"], ["8.4", "special"], ["8.4", "identifyForm"], ["8.4", "factorSpecial"]], "xg": [["8.1", "substituteTwo"], ["8.1", "lShape"], ["8.2", "expandSimplify"], ["8.2", "twoBracketsEq"], ["8.3", "primeFactor"], ["8.3", "factorTwice"], ["8.4", "squaresDiff"], ["8.4", "squareHole"]], "rev": true},
+      {"id": "D15", "title": "Test prep B · chapter 8", "sub": "Tue 25 May", "date": "2027-05-25", "gens": [["8.1", "substitute"], ["8.1", "likeTerms"], ["8.1", "multiplyTerms"], ["8.1", "rectExpr"], ["8.2", "singleBracket"], ["8.2", "bracketsSimplify"], ["8.2", "doubleBracket"], ["8.2", "areaExpr"], ["8.3", "hcf"], ["8.3", "commonFactor"], ["8.3", "productSum"], ["8.4", "special"], ["8.4", "identifyForm"], ["8.4", "factorSpecial"]], "xg": [["8.1", "substituteTwo"], ["8.1", "lShape"], ["8.2", "expandSimplify"], ["8.2", "twoBracketsEq"], ["8.3", "primeFactor"], ["8.3", "factorTwice"], ["8.4", "squaresDiff"], ["8.4", "squareHole"]], "rev": true}
     ],
     "2HT": [
       {"id": "D1", "title": "Lesson · 8.1 A Powers", "sub": "Wed 31 Mar · ex 1, 2, 7, 8, 9abc", "date": "2027-03-31", "gens": [["8.1", "writePower"], ["8.1", "bracketPower"], ["8.1", "productPower"]], "xg": [["8.1", "boxVolume"], ["8.1", "missingTerm"]]},
@@ -1144,9 +1173,9 @@ if (P.cls === '1HVT') {
       {"id": "D6", "title": "Lesson · 8.2 B Laws of exponents", "sub": "Fri 9 Apr · ex 32, 33, 34, 35", "date": "2027-04-09", "gens": [["8.2", "quotientRule"], ["8.2", "powerOfPower"], ["8.2", "ruleChoice"]], "xg": [["8.2", "baseChange"], ["8.2", "heightFromVolume"], ["8.2", "cubeOfPower"]]},
       {"id": "D7", "title": "Lesson · 8.2 C Laws of exponents", "sub": "Wed 14 Apr · ex 36, 37, 38, 40", "date": "2027-04-14", "gens": [["8.2", "powerOfPower"], ["8.2", "mixedRules"]], "xg": [["8.2", "baseChange"], ["8.2", "heightFromVolume"], ["8.2", "cubeOfPower"]]},
       {"id": "D8", "title": "Lesson · 8.3 A Expanding brackets", "sub": "Thu 15 Apr · ex 46, 47, 48, 49", "date": "2027-04-15", "gens": [["8.3", "singleBracket"], ["8.3", "twoBrackets"], ["8.3", "doubleBracket"]], "xg": [["8.3", "threeFactors"], ["8.3", "numberSquare"]]},
-      {"id": "D9", "title": "Lesson · 8.3 B Expanding brackets", "sub": "Fri 16 Apr · ex 50, 51, 53, 54, 55", "date": "2027-04-16", "gens": [["8.3", "doubleBracket"], ["8.3", "special"], ["8.3", "identifyForm"], ["8.3", "expandSimplify"]], "xg": [["8.3", "threeFactors"], ["8.3", "numberSquare"]]},
-      {"id": "D10", "title": "Test prep A · chapter 8", "sub": "Wed 12 May · ex 56, 114, 115, 116", "date": "2027-05-12", "gens": [["8.1", "writePower"], ["8.1", "bracketPower"], ["8.1", "substitute"], ["8.1", "productPower"], ["8.1", "likeTerms"], ["8.1", "multiplyTerms"], ["8.1", "likeChoice"], ["8.2", "productRule"], ["8.2", "quotientRule"], ["8.2", "powerOfPower"], ["8.2", "mixedRules"], ["8.2", "ruleChoice"], ["8.2", "negExponent"], ["8.3", "singleBracket"], ["8.3", "twoBrackets"], ["8.3", "doubleBracket"], ["8.3", "special"], ["8.3", "identifyForm"], ["8.3", "expandSimplify"], ["8.3", "areaExpr"]], "xg": [["8.1", "boxVolume"], ["8.1", "missingTerm"], ["8.2", "baseChange"], ["8.2", "heightFromVolume"], ["8.2", "cubeOfPower"], ["8.3", "threeFactors"], ["8.3", "numberSquare"]], "rev": true},
-      {"id": "D11", "title": "Test prep B · chapter 8", "sub": "Thu 13 May · ex 117, 118, 119, 120", "date": "2027-05-13", "gens": [["8.1", "writePower"], ["8.1", "bracketPower"], ["8.1", "substitute"], ["8.1", "productPower"], ["8.1", "likeTerms"], ["8.1", "multiplyTerms"], ["8.1", "likeChoice"], ["8.2", "productRule"], ["8.2", "quotientRule"], ["8.2", "powerOfPower"], ["8.2", "mixedRules"], ["8.2", "ruleChoice"], ["8.2", "negExponent"], ["8.3", "singleBracket"], ["8.3", "twoBrackets"], ["8.3", "doubleBracket"], ["8.3", "special"], ["8.3", "identifyForm"], ["8.3", "expandSimplify"], ["8.3", "areaExpr"]], "xg": [["8.1", "boxVolume"], ["8.1", "missingTerm"], ["8.2", "baseChange"], ["8.2", "heightFromVolume"], ["8.2", "cubeOfPower"], ["8.3", "threeFactors"], ["8.3", "numberSquare"]], "rev": true}
+      {"id": "D9", "title": "Lesson · 8.3 B Expanding brackets", "sub": "Fri 16 Apr · ex 50, 51, 53, 54, 55", "date": "2027-04-16", "gens": [["8.3", "doubleBracket"], ["8.3", "identifyForm"], ["8.3", "expandSimplify"]], "xg": [["8.3", "threeFactors"], ["8.3", "numberSquare"]]},
+      {"id": "D10", "title": "Test prep A · chapter 8", "sub": "Wed 12 May · ex 56, 114, 115, 116", "date": "2027-05-12", "gens": [["8.1", "writePower"], ["8.1", "bracketPower"], ["8.1", "substitute"], ["8.1", "productPower"], ["8.1", "likeTerms"], ["8.1", "multiplyTerms"], ["8.1", "likeChoice"], ["8.2", "productRule"], ["8.2", "quotientRule"], ["8.2", "powerOfPower"], ["8.2", "mixedRules"], ["8.2", "ruleChoice"], ["8.2", "negExponent"], ["8.3", "singleBracket"], ["8.3", "twoBrackets"], ["8.3", "doubleBracket"], ["8.3", "identifyForm"], ["8.3", "expandSimplify"], ["8.3", "areaExpr"]], "xg": [["8.1", "boxVolume"], ["8.1", "missingTerm"], ["8.2", "baseChange"], ["8.2", "heightFromVolume"], ["8.2", "cubeOfPower"], ["8.3", "threeFactors"], ["8.3", "numberSquare"]], "rev": true},
+      {"id": "D11", "title": "Test prep B · chapter 8", "sub": "Thu 13 May · ex 117, 118, 119, 120", "date": "2027-05-13", "gens": [["8.1", "writePower"], ["8.1", "bracketPower"], ["8.1", "substitute"], ["8.1", "productPower"], ["8.1", "likeTerms"], ["8.1", "multiplyTerms"], ["8.1", "likeChoice"], ["8.2", "productRule"], ["8.2", "quotientRule"], ["8.2", "powerOfPower"], ["8.2", "mixedRules"], ["8.2", "ruleChoice"], ["8.2", "negExponent"], ["8.3", "singleBracket"], ["8.3", "twoBrackets"], ["8.3", "doubleBracket"], ["8.3", "identifyForm"], ["8.3", "expandSimplify"], ["8.3", "areaExpr"]], "xg": [["8.1", "boxVolume"], ["8.1", "missingTerm"], ["8.2", "baseChange"], ["8.2", "heightFromVolume"], ["8.2", "cubeOfPower"], ["8.3", "threeFactors"], ["8.3", "numberSquare"]], "rev": true}
     ],
     "2VT": [
       {"id": "D1", "title": "Lesson · 8.1 A Powers", "sub": "Tue 30 Mar · ex 1, 2, 7, 8, 9, 10, 11, 12", "date": "2027-03-30", "gens": [["8.1", "writePower"], ["8.1", "bracketPower"], ["8.1", "productPower"], ["8.1", "substitute"], ["8.2", "negToFraction"]], "xg": [["8.1", "boxVolume"], ["8.1", "missingTerm"]]},
@@ -1154,15 +1183,15 @@ if (P.cls === '1HVT') {
       {"id": "D3", "title": "Lesson · 8.1 Powers + 8.2 Laws of exponents", "sub": "Fri 2 Apr · ex 22, 24, 26, 28, 29, 30", "date": "2027-04-02", "gens": [["8.1", "multiplyTerms"], ["8.2", "productRule"], ["8.2", "negExponent"]], "xg": [["8.1", "boxVolume"], ["8.1", "missingTerm"], ["8.2", "baseChange"], ["8.2", "heightFromVolume"], ["8.2", "cubeOfPower"], ["8.2", "negFactor"]]},
       {"id": "D4", "title": "Lesson · 8.2 Laws of exponents", "sub": "Tue 6 Apr · ex 31, 32, 33, 34, 36, 37", "date": "2027-04-06", "gens": [["8.2", "productRule"], ["8.2", "quotientRule"], ["8.2", "powerOfPower"], ["8.2", "negExponent"]], "xg": [["8.2", "baseChange"], ["8.2", "heightFromVolume"], ["8.2", "cubeOfPower"], ["8.2", "negFactor"]]},
       {"id": "D5", "title": "Lesson · 8.2 Laws of exponents + 8.3 Expanding brackets", "sub": "Wed 7 Apr · ex 39, 42, 46, 47, 48, 49", "date": "2027-04-07", "gens": [["8.2", "mixedRules"], ["8.3", "singleBracket"], ["8.3", "twoBrackets"], ["8.3", "doubleBracket"]], "xg": [["8.2", "baseChange"], ["8.2", "heightFromVolume"], ["8.2", "cubeOfPower"], ["8.2", "negFactor"], ["8.3", "threeFactors"], ["8.3", "numberSquare"]]},
-      {"id": "D6", "title": "Lesson · 8.3 Expanding brackets", "sub": "Fri 9 Apr · ex 50, 51, 52, 53, 54, 55, 56", "date": "2027-04-09", "gens": [["8.3", "doubleBracket"], ["8.3", "special"], ["8.3", "identifyForm"], ["8.3", "expandSimplify"], ["8.3", "areaExpr"]], "xg": [["8.3", "threeFactors"], ["8.3", "numberSquare"]]},
+      {"id": "D6", "title": "Lesson · 8.3 Expanding brackets", "sub": "Fri 9 Apr · ex 50, 51, 52, 53, 54, 55, 56", "date": "2027-04-09", "gens": [["8.3", "doubleBracket"], ["8.3", "identifyForm"], ["8.3", "expandSimplify"], ["8.3", "areaExpr"]], "xg": [["8.3", "threeFactors"], ["8.3", "numberSquare"]]},
       {"id": "D7", "title": "Lesson · 8.4 A Square roots", "sub": "Tue 13 Apr · ex 62, 63, 64, 65, 66, 67", "date": "2027-04-13", "gens": [["8.4", "likeRoots"], ["8.4", "mulRoots"], ["8.4", "rootSquare"]], "xg": [["8.4", "rootsCombined"], ["8.4", "rootPowerNumber"]]},
-      {"id": "D8", "title": "Lesson · 8.4 B Square roots", "sub": "Wed 14 Apr · ex 69, 70, 71, 72, 73", "date": "2027-04-14", "gens": [["8.4", "rootOfPower"], ["8.4", "expandRoot"], ["8.4", "rootSquare"]], "xg": [["8.4", "rootsCombined"], ["8.4", "rootPowerNumber"]]},
+      {"id": "D8", "title": "Lesson · 8.4 B Square roots", "sub": "Wed 14 Apr · ex 69, 70, 71, 72, 73", "date": "2027-04-14", "gens": [["8.4", "rootOfPower"], ["8.4", "rootSquare"]], "xg": [["8.4", "rootsCombined"], ["8.4", "rootPowerNumber"]]},
       {"id": "D9", "title": "Lesson · 8.5 Completing the square", "sub": "Fri 16 Apr · ex 80, 81, 82, 83, 84, 85, 86", "date": "2027-04-16", "gens": [["8.5", "csForm"], ["8.5", "csVertex"], ["8.5", "csSolve"]], "xg": [["8.5", "csWithA"], ["8.5", "csExtreme"]]},
-      {"id": "D10", "title": "Test prep · chapter 8", "sub": "Tue 11 May", "date": "2027-05-11", "gens": [["8.1", "writePower"], ["8.1", "bracketPower"], ["8.1", "substitute"], ["8.1", "productPower"], ["8.1", "likeTerms"], ["8.1", "multiplyTerms"], ["8.1", "likeChoice"], ["8.2", "productRule"], ["8.2", "quotientRule"], ["8.2", "powerOfPower"], ["8.2", "mixedRules"], ["8.2", "ruleChoice"], ["8.2", "negExponent"], ["8.2", "negToFraction"], ["8.3", "singleBracket"], ["8.3", "twoBrackets"], ["8.3", "doubleBracket"], ["8.3", "special"], ["8.3", "identifyForm"], ["8.3", "expandSimplify"], ["8.3", "areaExpr"], ["8.4", "likeRoots"], ["8.4", "mulRoots"], ["8.4", "rootSquare"], ["8.4", "rootOfPower"], ["8.4", "expandRoot"], ["8.5", "csForm"], ["8.5", "csVertex"], ["8.5", "csSolve"]], "xg": [["8.1", "boxVolume"], ["8.1", "missingTerm"], ["8.2", "baseChange"], ["8.2", "heightFromVolume"], ["8.2", "cubeOfPower"], ["8.2", "negFactor"], ["8.3", "threeFactors"], ["8.3", "numberSquare"], ["8.4", "rootsCombined"], ["8.4", "rootPowerNumber"], ["8.5", "csWithA"], ["8.5", "csExtreme"]], "rev": true}
+      {"id": "D10", "title": "Test prep · chapter 8", "sub": "Tue 11 May", "date": "2027-05-11", "gens": [["8.1", "writePower"], ["8.1", "bracketPower"], ["8.1", "substitute"], ["8.1", "productPower"], ["8.1", "likeTerms"], ["8.1", "multiplyTerms"], ["8.1", "likeChoice"], ["8.2", "productRule"], ["8.2", "quotientRule"], ["8.2", "powerOfPower"], ["8.2", "mixedRules"], ["8.2", "ruleChoice"], ["8.2", "negExponent"], ["8.2", "negToFraction"], ["8.3", "singleBracket"], ["8.3", "twoBrackets"], ["8.3", "doubleBracket"], ["8.3", "identifyForm"], ["8.3", "expandSimplify"], ["8.3", "areaExpr"], ["8.4", "likeRoots"], ["8.4", "mulRoots"], ["8.4", "rootSquare"], ["8.4", "rootOfPower"], ["8.5", "csForm"], ["8.5", "csVertex"], ["8.5", "csSolve"]], "xg": [["8.1", "boxVolume"], ["8.1", "missingTerm"], ["8.2", "baseChange"], ["8.2", "heightFromVolume"], ["8.2", "cubeOfPower"], ["8.2", "negFactor"], ["8.3", "threeFactors"], ["8.3", "numberSquare"], ["8.4", "rootsCombined"], ["8.4", "rootPowerNumber"], ["8.5", "csWithA"], ["8.5", "csExtreme"]], "rev": true}
     ]
   }[P.cls] || []).map(o => Object.assign({}, o, { gens: o.gens.filter(g => __has(G, g)), xg: [...new Set(o.gens.map(g => g[0]))].reduce((a, s) => a.concat((XG[s] || []).map(f => [s, f.name])), []) })).filter(o => o.gens.length);
   /* ---------- end lessons ---------- */
-return { key: 'nx-' + P.cls.toLowerCase() + '-ch8-v1', SECTIONS, LESSONS: __LESSONS, G, XG, TEST: { skip: ['likeChoice', 'ruleChoice', 'bracketPower', 'writePower', 'identifyForm', 'multiplyTerms', 'hcf'] }, defaultMode: __LESSONS.length ? 'lesson' : 'para', GOALS };
+return { key: 'nx-' + P.cls.toLowerCase() + '-ch8-v1', SECTIONS, LESSONS: __LESSONS, G, XG, TEST: { skip: ['likeChoice', 'ruleChoice', 'bracketPower', 'writePower', 'identifyForm', 'multiplyTerms', 'hcf'].concat((/* not in the study guide of this class: free practice only (checked 2026-12-22) */ { '1HVT': ['bracketEq'], '2HT': ['special'], '2VT': ['special', 'expandRoot'] })[P.cls] || []) }, defaultMode: __LESSONS.length ? 'lesson' : 'para', GOALS };
 
 })(NX, {"cls": "1HVT"});
 window.Ch3 = NX.engine(__def); window.Ch3.GOALS = __def.GOALS;

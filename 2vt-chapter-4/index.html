@@ -378,7 +378,10 @@ const mixed = (w, n, d) => '<span class="mx">' + w + fr(n, d) + '</span>';
 const tbl = (rows) => '<table class="tbl">' + rows.map(r => '<tr>' + r.map((c, i) => (i === 0 ? '<th>' : '<td>') + c + (i === 0 ? '</th>' : '</td>')).join('') + '</tr>').join('') + '</table>';
 
 /* ---- number formatting for answers ---- */
-function fmtNum(n) { if (isInt(n)) return f(Math.round(n)); return f(Math.round(n * 1e4) / 1e4); }
+function fmtNum(n) {
+  if (isInt(n)) return f(Math.round(n));
+  if (Math.abs(n * 1e4 - Math.round(n * 1e4)) > 1e-6) for (let d = 5; d <= 9; d++) { const v = Math.abs(n) * Math.pow(10, d); if (Math.abs(v - Math.round(v)) < 1e-6) return Math.round(v) ? (n < 0 ? '−' : '') + Math.abs(n).toFixed(d) : f(n); }   // an exact answer such as 0.00015 is shown in full
+  return f(Math.round(n * 1e4) / 1e4); }
 /* an angle answer: the worked solution writes the answer with a degree sign */
 function isDeg(q) { const t = String(q.steps || '').replace(/<[^>]+>/g, '').replace(/−/g, '-').replace(/(\d),(\d)/g, '$1.$2'), a = String(Math.round(q.ans * 1e4) / 1e4).replace(/^-/, ''); return new RegExp('(^|[^\\d.])' + a.replace('.', '\\.') + '\\s*°').test(t); }
 function ratText(n, d) { const g = gcd(n, d); n /= g; d /= g; if (d < 0) { n = -n; d = -d; } return d === 1 ? String(n) : n + '/' + d; }
@@ -437,6 +440,32 @@ function answerText(q) {
   return '';
 }
 
+/* ================= tidy up shown maths ================= */
+// one place for the notation rules: real minus signs, brackets round a negative number after an operator, no "1x", "1 hour" not "1 hours", no step shown twice.
+// Works on the shown text only, never inside drawings or tags. Answers are not touched.
+const ONE = { people: 'person' };
+function tidyHtml(s) {
+  if (typeof s !== 'string' || !s) return s;
+  return s.split(/(<svg[\s\S]*?<\/svg>)/).map((part, i) => {
+    if (i % 2) return part;
+    part = part.replace(/(<[^>]*>)(-(?=\d))?|(^|[\s(=≈,·:;√∛∜[⟨])-(?=\d)/g, (m, tag, dash, pre) => tag ? tag + (dash ? '−' : '') : pre + '−');
+    part = part.replace(/(^|[^\d.,/^])1(?=<i>[a-z]<\/i>)/g, '$1');
+    part = part.replace(/(\([^()]*\))\((<i>[a-z]<\/i>)\)(?!<sup>|[²³])/g, '$2$1').replace(/(^|[\s=·+−\d>])\((<i>[a-z]<\/i>)\)(?=\()/g, '$1$2');
+    part = part.replace(/([+·×−÷]) −(\d+(?:[.,]\d+)?)((?:<i>[a-z]<\/i>(?:<sup>[^<]*<\/sup>|[²³⁴])?)*)(<sup>|[²³⁴])?(%|°)?(?![\d/(√²³]|\.\d|<s|<i)/g, (m, op, n, v, pow, u) => pow ? m : op + ' (−' + n + v + (u || '') + ')');
+    part = part.split(/(<[^>]+>)/).map((t, j) => j % 2 ? t : t
+      .replace(/(^|[\s(=+−])1(?=x(?![a-z]))/g, '$1')
+      .replace(/(^|[^\d\s]\s|\()1 (hours|days|weeks|months|years|minutes|seconds|students|people|birds|units|dimensions|points|cells|ways|metres)\b/g, (m, pre, w) => pre + '1 ' + (ONE[w] || w.slice(0, -1)))
+      .replace(/\ba (?=(?:edge|octagon|isosceles|equilateral|acute|obtuse|altitude|angle bisector|odd|even|irrational|integer|exponential|enlargement)\b)/g, 'an ')).join('');
+    return part.replace(/(<p>(?:(?!<\/p>)[\s\S])*<\/p>)(?:\s*\1)+/g, '$1').replace(/(^|<br>|<p>)((?:(?!<br>|<\/?p>)[\s\S])+)(?:<br>\2)+(?=<br>|<\/p>|$)/g, '$1$2');
+  }).join('');
+}
+function tidy(q) {
+  if (!q) return q;
+  ['html', 'hint', 'steps', 'ansText'].forEach(k => { if (typeof q[k] === 'string') q[k] = tidyHtml(q[k]); else if (Array.isArray(q[k])) q[k] = q[k].map(tidyHtml); });
+  if (Array.isArray(q.opts)) { const o = q.opts.map(tidyHtml); if (new Set(o).size === new Set(q.opts).size) q.opts = o; }
+  return q;
+}
+
 /* ================= engine builder ================= */
 function engine(def) {
   const { SECTIONS, LESSONS, G, XG } = def;
@@ -452,7 +481,7 @@ function engine(def) {
     const easy = new Set(((def.TEST || {}).skip) || []), hard = gens.filter(g => !easy.has(g[0]));   // extra spicy never serves the trivial items that test prep skips (Frank, 2026-10-30)
     if (lvl === 3 && xgs.length && (Math.random() < 0.7 || !hard.length)) { e = pick(xgs); q = e[1](2); }
     else { e = pick(lvl === 3 && hard.length ? hard : gens); q = e[1](Math.min(lvl, 2)); }
-    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; if (BOOK[q.gen]) q.book = BOOK[q.gen]; return numOrder(q);
+    q.gen = e[0]; q.sec = key; q.lvl = lvl; q.mix = mixq; if (BOOK[q.gen]) q.book = BOOK[q.gen]; return numOrder(tidy(q));
   }
   function numOrder(q) {   // number options (2, 3, 1 or 120°, 60°) are shown from small to large
     if (!q || q.type !== 'choice' || !Array.isArray(q.opts) || q.opts.length < 2) return q;
@@ -488,10 +517,10 @@ function engine(def) {
     return shuffle(slots).map((e, i) => {
       let q;
       for (let t = 0; t < 40; t++) { try { q = e[1](lv[i]); } catch (err) { if (t > 30) throw err; continue; } q.fp = fingerprint(q); if (!seen.includes(q.fp)) break; }
-      q.gen = e[1].name; q.sec = e[0]; q.lvl = lv[i]; q.mix = false; seen.push(q.fp); q.hint = null; return numOrder(q);
+      q.gen = e[1].name; q.sec = e[0]; q.lvl = lv[i]; q.mix = false; seen.push(q.fp); q.hint = null; return numOrder(tidy(q));
     });
   }
-  return { KEY: def.key, SECTIONS, LESSONS, G, XG, make, makeTest, grade, check, answerText, evalNum: s => evalAst(parse(String(s), { noVars: true }), {}), evalAt: (s, env) => evalAst(parse(String(s)), env), parseNum, parsePoint, f, M, parse, defaultMode: def.defaultMode || 'lesson' };
+  return { KEY: def.key, SECTIONS, LESSONS, G, XG, make, makeTest, grade, check, tidy, answerText, evalNum: s => evalAst(parse(String(s), { noVars: true }), {}), evalAt: (s, env) => evalAst(parse(String(s)), env), parseNum, parsePoint, f, M, parse, defaultMode: def.defaultMode || 'lesson' };
 }
 
 /* ---------- click grid (shared) ---------- */
@@ -645,7 +674,7 @@ G['4.1'] = [
     const a = l === 0 ? 6 : pick([6, 8]), b = a, e = gridEvent(a, b, l), rows = []; let t = 0;
     for (let i = 1; i <= a; i++) { let c = 0; for (let j = 1; j <= b; j++) if (e[1](i, j)) c++; rows.push(c); t += c; }
     if (t === 0 || t === a * b) return G['4.1'][3](l);
-    return nu(p('Two ' + (a === 6 ? 'dice' : 'spinners numbered 1 to ' + a) + ' are thrown and you make a sample space diagram of all ' + a * b + ' outcomes. In how many cells of the sample space diagram is <b>' + e[0] + '</b>?'), t, 'Make the sample space diagram. Go through it row by row and count the cells that fit.', 'Count per row (first number 1, 2, 3, ...): ' + rows.join(' + ') + ' = ' + t + ' cells.');
+    return nu(p('Two ' + (a === 6 ? 'dice' : 'spinners numbered 1 to ' + a) + ' are thrown and you make a sample space diagram of all ' + a * b + ' outcomes. In how many cells of the diagram is this true: <b>' + e[0] + '</b>?'), t, 'Make the sample space diagram. Go through it row by row and count the cells that fit.', 'Count per row (first number 1, 2, 3, ...): ' + rows.join(' + ') + ' = ' + t + ' cells.');
   },
   function coinWays(l) {
     const n = l === 0 ? 3 : l === 1 ? 4 : 5, atl = l === 2 && Math.random() < .5, k = atl ? ri(2, 3) : ri(1, n - 1), seq = []; for (let m = 0; m < (1 << n); m++) { let s = ''; for (let i = 0; i < n; i++) s += (m >> i) & 1 ? 'H' : 'T'; seq.push(s); }
@@ -718,14 +747,14 @@ G['4.2'] = [
     return nu(p(text), cnt, 'Think about every place of the number. Count the choices for each place, then multiply. Start with the place that has a restriction.', st);
   },
   function vennRead(l) {
-    const A = ri(3, 12), B = ri(3, 12), AB = ri(1, 6), O = ri(2, 9), names = pick([['Football', 'Hockey'], ['Dutch', 'French'], ['Tea', 'Coffee'], ['Cats', 'Dogs']]), k = pick(['inA', 'only', 'union', 'total']);
-    const fig = vennSVG(A, AB, B, O, names[0], names[1]), who = 'This Venn diagram shows how many of the students in a class like ' + names[0].toLowerCase() + ' and ' + names[1].toLowerCase() + '. The number outside the circles is the number who like neither.';
+    const A = ri(3, 12), B = ri(3, 12), AB = ri(1, 6), O = ri(2, 9), names = pick([['Football', 'Hockey'], ['Dutch', 'French'], ['Tea', 'Coffee'], ['Cats', 'Dogs']]), low = names.map(x => /Dutch|French/.test(x) ? x : x.toLowerCase()), k = pick(['inA', 'only', 'union', 'total']);
+    const fig = vennSVG(A, AB, B, O, names[0], names[1]), who = 'This Venn diagram shows how many of the students in a class like ' + low[0] + ' and ' + low[1] + '. The number outside the circles is the number who like neither.';
     if (l >= 2) {   // spicy: a probability from the diagram
-      const N = A + AB + B + O, kk = pick(['onlyB', 'notA', 'one']), Q = { onlyB: ['only ' + names[1].toLowerCase(), B, 'The part of the ' + names[1] + ' circle outside the overlap: ' + B + '.'], notA: ['<b>not</b> ' + names[0].toLowerCase(), B + O, 'Everything outside the ' + names[0] + ' circle: ' + B + ' + ' + O + ' = ' + (B + O) + '.'], one: ['<b>exactly one</b> of the two', A + B, 'Only ' + names[0].toLowerCase() + ' or only ' + names[1].toLowerCase() + ': ' + A + ' + ' + B + ' = ' + (A + B) + '.'] }[kk];
+      const N = A + AB + B + O, kk = pick(['onlyB', 'notA', 'one']), Q = { onlyB: ['only ' + low[1], B, 'The part of the ' + names[1] + ' circle outside the overlap: ' + B + '.'], notA: ['<b>not</b> ' + low[0], B + O, 'Everything outside the ' + names[0] + ' circle: ' + B + ' + ' + O + ' = ' + (B + O) + '.'], one: ['<b>exactly one</b> of the two', A + B, 'Only ' + low[0] + ' or only ' + low[1] + ': ' + A + ' + ' + B + ' = ' + (A + B) + '.'] }[kk];
       return frq(p(who) + fig + p('A student from this class is picked at random. What is the probability that this student likes ' + Q[0] + '?'), Q[1], N, 'P = (number of students you want) / (number of students in the class). First add all four numbers.', Q[2] + ' Class: ' + A + ' + ' + AB + ' + ' + B + ' + ' + O + ' = ' + N + '. P = ' + fr(Q[1], N) + (gcd(Q[1], N) > 1 ? ' = ' + fl(Q[1], N) : '') + '.', { needStep: true });
     }
-    const q = { inA: ['How many students like ' + names[0].toLowerCase() + ' (including those who like both)?', A + AB, 'Add the part that is only ' + names[0].toLowerCase() + ' and the overlap.', A + ' + ' + AB + ' = ' + (A + AB) + '.'],
-      only: ['How many students like <b>only</b> ' + names[1].toLowerCase() + '?', B, 'Look at the part of the ' + names[1] + ' circle that is not in the overlap.', 'The number in that part is ' + B + '.'],
+    const q = { inA: ['How many students like ' + low[0] + ' (including those who like both)?', A + AB, 'Add the part that is only ' + low[0] + ' and the overlap.', A + ' + ' + AB + ' = ' + (A + AB) + '.'],
+      only: ['How many students like <b>only</b> ' + low[1] + '?', B, 'Look at the part of the ' + names[1] + ' circle that is not in the overlap.', 'The number in that part is ' + B + '.'],
       union: ['How many students like <b>at least one</b> of the two?', A + AB + B, 'Add the three numbers inside the circles. Do not add the number outside.', A + ' + ' + AB + ' + ' + B + ' = ' + (A + AB + B) + '.'],
       total: ['How many students are there in the class?', A + AB + B + O, 'Add all four numbers in the diagram.', A + ' + ' + AB + ' + ' + B + ' + ' + O + ' = ' + (A + AB + B + O) + '.'] }[k];
     return nu(p(who) + fig + p(q[0]), q[1], q[2], q[3]);
@@ -871,7 +900,7 @@ G['4.4'] = [
   },
   function atLeastOne(l) {
     const c = pick(CONTEXTS), n = l === 0 ? 2 : l === 1 ? pick([2, 3]) : pick([3, 4]), [a, b] = pick(PF.slice(0, 7)), num = Math.pow(b, n) - Math.pow(b - a, n), den = Math.pow(b, n);
-    return frq(p('The probability that ' + c[0] + ' is <b>' + fr(a, b) + '</b>. This is tried <b>' + n + ' times</b>, independently. What is the probability that it ' + c[2] + ' <b>at least once</b>?'), num, den, 'Use the opposite: it never happens. Then do 1 minus that probability.', 'P(never) = ' + times(Array(n).fill(fr(b - a, b))) + ' = ' + fr(Math.pow(b - a, n), den) + '. P(at least once) = 1 − ' + fr(Math.pow(b - a, n), den) + ' = ' + fl(num, den) + '.', { needStep: true });
+    return frq(p('The probability that ' + c[0] + ' is <b>' + fr(a, b) + '</b>. Look at <b>' + n + ' ' + c[1] + '</b>, independent of each other. What is the probability that this happens <b>at least once</b>?'), num, den, 'Use the opposite: it never happens. Then do 1 minus that probability.', 'P(never) = ' + times(Array(n).fill(fr(b - a, b))) + ' = ' + fr(Math.pow(b - a, n), den) + '. P(at least once) = 1 − ' + fr(Math.pow(b - a, n), den) + ' = ' + fl(num, den) + '.', { needStep: true });
   },
   function binomTree(l) {
     const n = l < 2 ? 3 : 4, k = l === 0 ? pick([0, n]) : l === 1 ? pick([1, 2]) : 2, useF = l === 2 ? Math.random() < .6 : Math.random() < .35;
@@ -1013,7 +1042,7 @@ const GOALS = [
       {"id": "D8", "title": "Lesson · 4.4 Calculating probabilities + 4.5 With and without replacement", "sub": "Wed 20 Jan · ex 60, 61, 68, 69 + review 4.2 ex 22", "date": "2027-01-20", "gens": [["4.4", "independence"], ["4.4", "binomTree"], ["4.5", "secondDraw"], ["4.2", "choiceCount"]], "xg": [["4.4", "sameColourTwice"], ["4.4", "atLeastTwoOfThree"], ["4.4", "firstSuccess"], ["4.5", "threeSame"], ["4.5", "exactlyOneOfThree"], ["4.5", "groupAtLeastOne"]]},
       {"id": "D9", "title": "Lesson · 4.5 A With and without replacement", "sub": "Thu 21 Jan · ex 70, 72 + review 4.2 ex 28", "date": "2027-01-21", "gens": [["4.4", "bothSuccess"], ["4.4", "binomTree"], ["4.4", "readTree"], ["4.2", "arrangeCount"]], "xg": [["4.5", "threeSame"], ["4.5", "exactlyOneOfThree"], ["4.5", "groupAtLeastOne"]]},
       {"id": "D10", "title": "Lesson · 4.5 B With and without replacement", "sub": "Wed 27 Jan · ex 73, 74, 76 + review 4.3 ex 40", "date": "2027-01-27", "gens": [["4.5", "twoDrawsSame"], ["4.5", "twoDrawsDifferent"], ["4.5", "cardsTwo"], ["4.5", "lotTickets"], ["4.3", "bagProb"]], "xg": [["4.5", "threeSame"], ["4.5", "exactlyOneOfThree"], ["4.5", "groupAtLeastOne"]]},
-      {"id": "D11", "title": "Test prep · chapter 4", "sub": "Thu 28 Jan + review 4.3 ex 44", "date": "2027-01-28", "gens": [["4.1", "gridSize"], ["4.1", "sumWays"], ["4.1", "bestSum"], ["4.1", "gridCount"], ["4.1", "coinWays"], ["4.1", "gridOrTree"], ["4.2", "choiceCount"], ["4.2", "codeCount"], ["4.2", "arrangeCount"], ["4.2", "numbersFromDigits"], ["4.1", "vennRead"], ["4.1", "vennCalc"], ["4.3", "convertProb"], ["4.3", "probCheck"], ["4.3", "diceProb"], ["4.3", "bagProb"], ["4.3", "cardProb"], ["4.3", "gridProb"], ["4.3", "relFreq"], ["4.3", "expectedCount"], ["4.3", "lawLarge"], ["4.3", "areaProb"], ["4.4", "bothSuccess"], ["4.4", "twoDifferent"], ["4.4", "diceTree"], ["4.4", "coinTree"], ["4.4", "atLeastOne"], ["4.4", "binomTree"], ["4.4", "independence"], ["4.4", "readTree"], ["4.5", "twoDrawsSame"], ["4.5", "twoDrawsDifferent"], ["4.5", "cardsTwo"], ["4.5", "atLeastOneWithout"], ["4.5", "lotTickets"], ["4.5", "secondDraw"], ["4.5", "readTreeDep"]], "xg": [["4.1", "threeDiceSum"], ["4.1", "atMostHeads"], ["4.2", "atLeastOneTail"], ["4.2", "bigPassword"], ["4.2", "oddFirstDifferent"], ["4.2", "committee"], ["4.3", "pinAllDifferent"], ["4.3", "spinnersPrime"], ["4.3", "ringTarget"], ["4.4", "sameColourTwice"], ["4.4", "atLeastTwoOfThree"], ["4.4", "firstSuccess"], ["4.5", "threeSame"], ["4.5", "exactlyOneOfThree"], ["4.5", "groupAtLeastOne"]], "rev": true}
+      {"id": "D11", "title": "Test prep · chapter 4", "sub": "Thu 28 Jan + review 4.3 ex 44", "date": "2027-01-28", "gens": [["4.1", "gridSize"], ["4.1", "sumWays"], ["4.1", "bestSum"], ["4.1", "gridCount"], ["4.1", "coinWays"], ["4.1", "gridOrTree"], ["4.2", "choiceCount"], ["4.2", "codeCount"], ["4.2", "arrangeCount"], ["4.2", "numbersFromDigits"], ["4.1", "vennRead"], ["4.1", "vennCalc"], ["4.3", "convertProb"], ["4.3", "probCheck"], ["4.3", "diceProb"], ["4.3", "bagProb"], ["4.3", "cardProb"], ["4.3", "gridProb"], ["4.3", "relFreq"], ["4.3", "lawLarge"], ["4.3", "areaProb"], ["4.4", "bothSuccess"], ["4.4", "twoDifferent"], ["4.4", "diceTree"], ["4.4", "coinTree"], ["4.4", "atLeastOne"], ["4.4", "binomTree"], ["4.4", "independence"], ["4.4", "readTree"], ["4.5", "twoDrawsSame"], ["4.5", "twoDrawsDifferent"], ["4.5", "cardsTwo"], ["4.5", "atLeastOneWithout"], ["4.5", "lotTickets"], ["4.5", "secondDraw"], ["4.5", "readTreeDep"]], "xg": [["4.1", "threeDiceSum"], ["4.1", "atMostHeads"], ["4.2", "atLeastOneTail"], ["4.2", "bigPassword"], ["4.2", "oddFirstDifferent"], ["4.2", "committee"], ["4.3", "pinAllDifferent"], ["4.3", "spinnersPrime"], ["4.3", "ringTarget"], ["4.4", "sameColourTwice"], ["4.4", "atLeastTwoOfThree"], ["4.4", "firstSuccess"], ["4.5", "threeSame"], ["4.5", "exactlyOneOfThree"], ["4.5", "groupAtLeastOne"]], "rev": true}
     ],
     "2VT": [
       {"id": "D1", "title": "Lesson · 4.1 A Sample space diagram and tree diagram", "sub": "Fri 11 Dec · ex 1, 2, 3, 5, 6, 8", "date": "2026-12-11", "gens": [["4.1", "sumWays"], ["4.1", "gridCount"], ["4.1", "bestSum"]], "xg": [["4.1", "threeDiceSum"], ["4.1", "atMostHeads"]]},
@@ -1022,16 +1051,16 @@ const GOALS = [
       {"id": "D4", "title": "Lesson · 4.2 A Network diagram and systematic listing", "sub": "Tue 5 Jan · ex 23, 27, 29, 30", "date": "2027-01-05", "gens": [["4.2", "choiceCount"], ["4.2", "codeCount"], ["4.2", "numbersFromDigits"]], "xg": [["4.2", "atLeastOneTail"], ["4.2", "bigPassword"], ["4.2", "oddFirstDifferent"], ["4.2", "committee"]]},
       {"id": "D5", "title": "Lesson · 4.2 B Network diagram and systematic listing", "sub": "Wed 6 Jan · ex 31, 32, 33", "date": "2027-01-06", "gens": [["4.2", "arrangeCount"], ["4.2", "codeCount"], ["4.2", "numbersFromDigits"]], "xg": [["4.2", "atLeastOneTail"], ["4.2", "bigPassword"], ["4.2", "oddFirstDifferent"], ["4.2", "committee"]]},
       {"id": "D6", "title": "Lesson · 4.3 A Probability", "sub": "Fri 8 Jan · ex 38, 39, 43, 44", "date": "2027-01-08", "gens": [["4.3", "probCheck"], ["4.3", "diceProb"], ["4.3", "gridProb"]], "xg": [["4.3", "pinAllDifferent"], ["4.3", "spinnersPrime"], ["4.3", "ringTarget"]]},
-      {"id": "D7", "title": "Lesson · 4.3 B Probability", "sub": "Tue 12 Jan · ex 45, 47, 49", "date": "2027-01-12", "gens": [["4.3", "lawLarge"], ["4.3", "relFreq"], ["4.3", "expectedCount"], ["4.3", "areaProb"]], "xg": [["4.3", "pinAllDifferent"], ["4.3", "spinnersPrime"], ["4.3", "ringTarget"]]},
+      {"id": "D7", "title": "Lesson · 4.3 B Probability", "sub": "Tue 12 Jan · ex 45, 47, 49", "date": "2027-01-12", "gens": [["4.3", "lawLarge"], ["4.3", "relFreq"], ["4.3", "expectedCount"]], "xg": [["4.3", "pinAllDifferent"], ["4.3", "spinnersPrime"], ["4.3", "ringTarget"]]},
       {"id": "D8", "title": "Lesson · 4.4 A Calculating probabilities", "sub": "Wed 13 Jan · ex 54, 55", "date": "2027-01-13", "gens": [["4.4", "diceTree"], ["4.4", "atLeastOne"], ["4.4", "binomTree"]], "xg": [["4.4", "sameColourTwice"], ["4.4", "atLeastTwoOfThree"], ["4.4", "firstSuccess"]]},
       {"id": "D9", "title": "Lesson · 4.4 B Calculating probabilities", "sub": "Fri 15 Jan · ex 57, 60, 61, 62", "date": "2027-01-15", "gens": [["4.4", "diceTree"], ["4.4", "independence"], ["4.4", "binomTree"], ["4.4", "bothSuccess"]], "xg": [["4.4", "sameColourTwice"], ["4.4", "atLeastTwoOfThree"], ["4.4", "firstSuccess"]]},
       {"id": "D10", "title": "Lesson · 4.5 A With and without replacement", "sub": "Tue 19 Jan · ex 68, 69, 70, 72 + review 4.2 ex 25", "date": "2027-01-19", "gens": [["4.5", "secondDraw"], ["4.4", "bothSuccess"], ["4.4", "twoDifferent"], ["4.2", "codeCount"]], "xg": [["4.5", "threeSame"], ["4.5", "exactlyOneOfThree"], ["4.5", "groupAtLeastOne"]]},
       {"id": "D11", "title": "Lesson · 4.5 B With and without replacement", "sub": "Wed 20 Jan · ex 73, 74, 76 + review 4.3 ex 42", "date": "2027-01-20", "gens": [["4.5", "twoDrawsSame"], ["4.5", "twoDrawsDifferent"], ["4.5", "cardsTwo"], ["4.5", "lotTickets"], ["4.3", "diceProb"]], "xg": [["4.5", "threeSame"], ["4.5", "exactlyOneOfThree"], ["4.5", "groupAtLeastOne"]]},
-      {"id": "D12", "title": "Test prep · chapter 4", "sub": "Tue 26 Jan + review 4.3 ex 46", "date": "2027-01-26", "gens": [["4.1", "gridSize"], ["4.1", "sumWays"], ["4.1", "bestSum"], ["4.1", "gridCount"], ["4.1", "coinWays"], ["4.1", "gridOrTree"], ["4.2", "choiceCount"], ["4.2", "codeCount"], ["4.2", "arrangeCount"], ["4.2", "numbersFromDigits"], ["4.1", "vennRead"], ["4.1", "vennCalc"], ["4.3", "convertProb"], ["4.3", "probCheck"], ["4.3", "diceProb"], ["4.3", "bagProb"], ["4.3", "cardProb"], ["4.3", "gridProb"], ["4.3", "relFreq"], ["4.3", "expectedCount"], ["4.3", "lawLarge"], ["4.3", "areaProb"], ["4.4", "bothSuccess"], ["4.4", "twoDifferent"], ["4.4", "diceTree"], ["4.4", "coinTree"], ["4.4", "atLeastOne"], ["4.4", "binomTree"], ["4.4", "independence"], ["4.4", "readTree"], ["4.5", "twoDrawsSame"], ["4.5", "twoDrawsDifferent"], ["4.5", "cardsTwo"], ["4.5", "atLeastOneWithout"], ["4.5", "lotTickets"], ["4.5", "secondDraw"], ["4.5", "readTreeDep"]], "xg": [["4.1", "threeDiceSum"], ["4.1", "atMostHeads"], ["4.2", "atLeastOneTail"], ["4.2", "bigPassword"], ["4.2", "oddFirstDifferent"], ["4.2", "committee"], ["4.3", "pinAllDifferent"], ["4.3", "spinnersPrime"], ["4.3", "ringTarget"], ["4.4", "sameColourTwice"], ["4.4", "atLeastTwoOfThree"], ["4.4", "firstSuccess"], ["4.5", "threeSame"], ["4.5", "exactlyOneOfThree"], ["4.5", "groupAtLeastOne"]], "rev": true}
+      {"id": "D12", "title": "Test prep · chapter 4", "sub": "Tue 26 Jan + review 4.3 ex 46", "date": "2027-01-26", "gens": [["4.1", "gridSize"], ["4.1", "sumWays"], ["4.1", "bestSum"], ["4.1", "gridCount"], ["4.1", "coinWays"], ["4.1", "gridOrTree"], ["4.2", "choiceCount"], ["4.2", "codeCount"], ["4.2", "arrangeCount"], ["4.2", "numbersFromDigits"], ["4.1", "vennRead"], ["4.1", "vennCalc"], ["4.3", "convertProb"], ["4.3", "probCheck"], ["4.3", "diceProb"], ["4.3", "bagProb"], ["4.3", "cardProb"], ["4.3", "gridProb"], ["4.3", "relFreq"], ["4.3", "expectedCount"], ["4.3", "lawLarge"], ["4.4", "bothSuccess"], ["4.4", "twoDifferent"], ["4.4", "diceTree"], ["4.4", "coinTree"], ["4.4", "atLeastOne"], ["4.4", "binomTree"], ["4.4", "independence"], ["4.4", "readTree"], ["4.5", "twoDrawsSame"], ["4.5", "twoDrawsDifferent"], ["4.5", "cardsTwo"], ["4.5", "atLeastOneWithout"], ["4.5", "lotTickets"], ["4.5", "secondDraw"], ["4.5", "readTreeDep"]], "xg": [["4.1", "threeDiceSum"], ["4.1", "atMostHeads"], ["4.2", "atLeastOneTail"], ["4.2", "bigPassword"], ["4.2", "oddFirstDifferent"], ["4.2", "committee"], ["4.3", "pinAllDifferent"], ["4.3", "spinnersPrime"], ["4.3", "ringTarget"], ["4.4", "sameColourTwice"], ["4.4", "atLeastTwoOfThree"], ["4.4", "firstSuccess"], ["4.5", "threeSame"], ["4.5", "exactlyOneOfThree"], ["4.5", "groupAtLeastOne"]], "rev": true}
     ]
   }[P.cls] || []).map(o => Object.assign({}, o, { gens: o.gens.filter(g => __has(G, g)), xg: [...new Set(o.gens.map(g => g[0]))].reduce((a, s) => a.concat((XG[s] || []).map(f => [s, f.name])), []) })).filter(o => o.gens.length);
   /* ---------- end lessons ---------- */
-return { key: 'nx-' + P.cls.toLowerCase() + '-ch4-v1', SECTIONS, LESSONS: __LESSONS, G, XG, TEST: { skip: ['gridOrTree', 'convertProb', 'probCheck', 'lawLarge', 'independence', 'secondDraw', 'gridSize'] }, defaultMode: __LESSONS.length ? 'lesson' : 'para', GOALS };
+return { key: 'nx-' + P.cls.toLowerCase() + '-ch4-v1', SECTIONS, LESSONS: __LESSONS, G, XG, TEST: { skip: ['gridOrTree', 'convertProb', 'probCheck', 'lawLarge', 'independence', 'secondDraw', 'gridSize'].concat((/* not in the study guide of this class: free practice only (checked 2026-12-22) */ { '2HT': ['expectedCount'], '2VT': ['areaProb'] })[P.cls] || []) }, defaultMode: __LESSONS.length ? 'lesson' : 'para', GOALS };
 
 })(NX, {"cls": "2VT"});
 window.Ch3 = NX.engine(__def); window.Ch3.GOALS = __def.GOALS;
