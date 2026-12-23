@@ -1,0 +1,33 @@
+{
+ "about": "Test dates from the study guides 2026-2027 (periods 2 and 3). week: true = a test week, the exact day comes from the school's test schedule. After a change: node _src/countdown/build.js",
+ "holidays": [["2026-12-19", "2027-01-03", "Christmas break"], ["2027-02-20", "2027-02-28", "Spring break"], ["2027-04-24", "2027-05-09", "May break"]],
+ "tests": [
+  {"id": "1hvt-ch4", "cls": "1HVT", "date": "2027-01-27", "ch": [4]},
+  {"id": "1hvt-ch6", "cls": "1HVT", "date": "2027-03-03", "ch": [6]},
+  {"id": "1hvt-ch5", "cls": "1HVT", "date": "2027-04-07", "ch": [5]},
+  {"id": "1hvt-ch8", "cls": "1HVT", "date": "2027-05-26", "ch": [8]},
+  {"id": "1hvt-tw3", "cls": "1HVT", "date": "2027-06-18", "ch": [7], "week": 3},
+
+  {"id": "2ht-ch4", "cls": "2HT", "date": "2027-01-29", "ch": [4]},
+  {"id": "2ht-ch6a", "cls": "2HT", "date": "2027-02-19", "ch": [6], "secs": ["6.1", "6.2"]},
+  {"id": "2ht-tw2", "cls": "2HT", "date": "2027-03-18", "ch": [6], "secs": ["6.3", "6.4"], "week": 2},
+  {"id": "2ht-ch8", "cls": "2HT", "date": "2027-05-14", "ch": [8]},
+  {"id": "2ht-tw3", "cls": "2HT", "date": "2027-06-18", "ch": [5, 7], "week": 3},
+
+  {"id": "2vt-ch4", "cls": "2VT", "date": "2027-01-27", "ch": [4]},
+  {"id": "2vt-ch6a", "cls": "2VT", "date": "2027-02-17", "ch": [6], "secs": ["6.1", "6.2"]},
+  {"id": "2vt-tw2", "cls": "2VT", "date": "2027-03-18", "ch": [6], "secs": ["6.3", "6.4", "6.5"], "week": 2},
+  {"id": "2vt-ch8", "cls": "2VT", "date": "2027-05-12", "ch": [8]},
+  {"id": "2vt-tw3", "cls": "2VT", "date": "2027-06-18", "ch": [5, 7], "week": 3},
+
+  {"id": "3ht-ch5", "cls": "3HT", "date": "2027-02-12", "ch": [5]},
+  {"id": "3ht-tw2", "cls": "3HT", "date": "2027-03-18", "ch": [5, 6], "week": 2},
+  {"id": "3ht-ch7", "cls": "3HT", "date": "2027-05-28", "ch": [7]},
+  {"id": "3ht-tw3", "cls": "3HT", "date": "2027-06-18", "ch": [7, 8], "week": 3},
+
+  {"id": "3vt-ch3", "cls": "3VT", "date": "2027-01-12", "ch": [3]},
+  {"id": "3vt-ch5", "cls": "3VT", "date": "2027-02-12", "ch": [5]},
+  {"id": "3vt-tw2", "cls": "3VT", "date": "2027-03-18", "ch": [5, 6], "week": 2},
+  {"id": "3vt-tw3", "cls": "3VT", "date": "2027-06-18", "ch": [6, 7], "week": 3}
+ ]
+}
