@@ -96,3 +96,10 @@ ex 67-69 (circumscribed circle). 3ht-chapter-2 is a standalone page (no _src fil
 "Altitudes" only (median, centroid and midpoint questions removed), and a new 2.5 "Circumscribed
 circle" was added (definition, equal radii, where the centre lies, click the centre on a grid,
 extras: right-angled triangle centre and radius). Lesson L7 (Thu 29 Oct) now uses 2.5.
+
+Knowledge web (2026-12-23)
+Folder knowledge-web/ is built, not edited by hand: source, build steps and tests are in the project files,
+site/knowledge-web/ (README there). It uses the questions, learning goals and saved progress of the chapter pages,
+so build it again after changing a chapter. For this, every page's record() also saves "gen": per question type and
+level, the right answers in a row now and the best row. Add ?teacher to its address for the teacher's tools.
+Not linked from the home page yet.
