@@ -19,7 +19,7 @@ const ok = (c, t) => { console.log(c ? 'ok  ' : 'FAIL', t); if (!c) process.exit
   // 1. every page: every question type can be made again at every level, and a shown solution comes back with new numbers
   let made = 0, bad = 0;
   const dirs = fs.readdirSync(O).filter(d => /-chapter-\d$/.test(d));
-  await Promise.all([0, 1, 2, 3].map(async w => { const c = await b.newContext(), p = await c.newPage(); p.on('pageerror', e => er.push(p.url().slice(-40) + ' ' + e.message)); for (const d of dirs.filter((_, i) => i % 4 === w)) {
+  const sweep = Promise.all([0, 1, 2, 3].map(async w => { const c = await b.newContext(), p = await c.newPage(); p.on('pageerror', e => er.push(p.url().slice(-40) + ' ' + e.message)); for (const d of dirs.filter((_, i) => i % 4 === w)) {
     await p.goto(u + '/' + d + '/');
     const r = await p.evaluate(() => {
       const E = window.Ch3, e = []; let n = 0;
@@ -33,7 +33,6 @@ const ok = (c, t) => { console.log(c ? 'ok  ' : 'FAIL', t); if (!c) process.exit
     });
     made += r.n; if (r.e.length || r.u.indexOf(d + '/#mistakes') !== 0) { bad++; console.log(d, JSON.stringify(r)); }
   } await c.close(); }));
-  ok(!bad, made + ' questions made again on 40 pages, pages with a problem: ' + bad);
 
   // 2. the whole way on one page
   const K = 'nx-2ht-ch2-v1', P = u + '/2ht-chapter-2/';
@@ -86,5 +85,6 @@ const ok = (c, t) => { console.log(c ? 'ok  ' : 'FAIL', t); if (!c) process.exit
   await p.reload(); await p.waitForSelector('#chk'); const g5 = await p.evaluate(() => { const g = window.__dbg().gen; document.querySelector('#sol').click(); return g; }); await p.waitForTimeout(100);
   const I5 = await p.evaluate(() => JSON.parse(localStorage['mp-mistakes'])), k5 = Object.keys(I5); ok(k5.length === 1 && /^kweb-p/.test(k5[0]) && (await miss(k5[0]))[0].g === g5 && await nav() === null, 'daily mix: saved for ' + k5);
   await p.goto(u + '/'); await p.click('#miss a'); fr = await (await p.waitForSelector('#skf iframe')).contentFrame(); await fr.waitForSelector('#chk'); ok((await fr.evaluate(() => window.__dbg().gen)) === g5, 'daily mix: comes back in the web'); 
+  await sweep; ok(!bad, made + ' questions made again on 40 pages, pages with a problem: ' + bad);
   ok(!er.length, 'page errors: ' + er.join(' ; ')); await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

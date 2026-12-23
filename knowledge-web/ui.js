@@ -616,7 +616,13 @@ function startAgain(){
   st={mode:st.mode,secs:{},done:{},stat:{},best:{},tests:[],sec:st.sec,prog:{},lvl:{},res:{},gen:{},log:[],badges:{},bestRow:0,goalsAll:st.goalsAll,auto:st.auto,miss:[]};mix=false;free=null;focus=null;save();test=null;renderNav();next(true);
 }
 document.getElementById('pbtn').onclick=showProgress;
-window.__dbg=()=>cur;window.__next=()=>next(false);{const n=st.miss.length;st.miss=st.miss.filter(m=>m&&findGen(m.g)&&m.d);if(st.miss.length!==n)save();else missIndex()}   /* question types that are no longer on the page */
-renderNav();if(startM||E.missPage&&E.missPage.start)startMiss();else next(true);
+{const m=/^#plan:(.+)$/.exec(location.hash);if(m){   /* a task from the test countdown: #plan:4.2, #plan:goals=g1,g2 or #plan:test */
+  const ids=(/^goals=(.+)$/.exec(m[1])||['',''])[1].split(',').filter(goalById),sec=ids.length?goalById(ids[0]).sec:m[1];try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(E.SECTIONS.some(x=>x.id===sec)){if(st.mode!=='para'){st.secs[st.mode]=st.sec;st.mode='para'}st.sec=sec}
+  const nav=$('.topnav');if(nav)nav.insertAdjacentHTML('afterbegin','<a class="nb" href="../test-countdown/">← My plan</a>');
+  if(ids.length)focus={ids,i:0};if(m[1]==='test')setTimeout(startTest,0)}}
+{const n=st.miss.length;st.miss=st.miss.filter(m=>m&&findGen(m.g)&&m.d);if(st.miss.length!==n)save();else missIndex()}   /* question types that are no longer on the page */
+window.__dbg=()=>cur;window.__next=()=>next(false);renderNav();next(true);
+if(startM||E.missPage&&E.missPage.start)startMiss();
 })();
 
