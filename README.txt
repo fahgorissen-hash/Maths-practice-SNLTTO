@@ -103,3 +103,12 @@ site/knowledge-web/ (README there). It uses the questions, learning goals and sa
 so build it again after changing a chapter. For this, every page's record() also saves "gen": per question type and
 level, the right answers in a row now and the best row. Add ?teacher to its address for the teacher's tools.
 Linked at the top of the home page.
+
+My mistakes (2026-12-23)
+A question that is wrong twice, whose solution is shown, or that is wrong in a test preparation is saved as question type + level
+(st.miss in the page's own saved progress). The menu button "My mistakes" asks it again with new numbers (engine: makeGen).
+Right on the first try without a hint: back once more, tomorrow or later. Right again: off the list. Right answers in normal practice
+at the same level or harder count too. My mistakes does not change Done or the levels; the learning goals do count.
+localStorage "mp-mistakes" = {storage key: {u: page, t: title, d: [days]}}; the home page reads it. <page>/#mistakes opens the list.
+The knowledge web has the same per skill (knowledge-web/#mistakes=<skill>.<class>); the daily mix saves its mistakes there.
+All in script 3 of 2ht-chapter-2 (the template): after a change build every page again. Test: node _src/tests/my-mistakes.js

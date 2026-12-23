@@ -505,6 +505,15 @@ function engine(def) {
     }
     return q;
   }
+  function makeGen(name, lvl) {   // a new question of one question type, with new numbers (My mistakes); null when the type is not on this page
+    const own = new Set(SECTIONS.map(s => s.id));
+    for (const T of [G, XG || {}]) for (const s of Object.keys(T).sort((a, b) => own.has(b) - own.has(a))) {
+      const fn = T[s].find(x => x.name === name); if (!fn) continue;
+      const q = fn(T === G ? Math.min(lvl, 2) : 2); q.gen = name; q.sec = s; q.lvl = lvl; q.mix = false; if (BOOK[name]) q.book = BOOK[name];
+      q.fp = fingerprint(q); return numOrder(tidy(q));
+    }
+    return null;
+  }
   function makeTest() {   // 24 questions, test level: levels 1-2 only, every generator once before any repeats, def.TEST.skip leaves out practice-only items
     const N = 24, skip = new Set(((def.TEST || {}).skip) || []);
     const pool = SECTIONS.map(s => ({ id: s.id, gens: (G[s.id] || []).filter(fn => !skip.has(fn.name)) })).filter(s => s.gens.length);
@@ -520,7 +529,7 @@ function engine(def) {
       q.gen = e[1].name; q.sec = e[0]; q.lvl = lv[i]; q.mix = false; seen.push(q.fp); q.hint = null; return numOrder(tidy(q));
     });
   }
-  return { KEY: def.key, SECTIONS, LESSONS, G, XG, make, makeTest, grade, check, tidy, answerText, evalNum: s => evalAst(parse(String(s), { noVars: true }), {}), evalAt: (s, env) => evalAst(parse(String(s)), env), parseNum, parsePoint, f, M, parse, defaultMode: def.defaultMode || 'lesson' };
+  return { KEY: def.key, SECTIONS, LESSONS, G, XG, make, makeGen, makeTest, grade, check, tidy, answerText, evalNum: s => evalAst(parse(String(s), { noVars: true }), {}), evalAt: (s, env) => evalAst(parse(String(s)), env), parseNum, parsePoint, f, M, parse, defaultMode: def.defaultMode || 'lesson' };
 }
 
 /* ---------- click grid (shared) ---------- */
@@ -1078,14 +1087,14 @@ let st={mode:E.defaultMode||'lesson',secs:{},done:{},stat:{},best:{},tests:[],se
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.prog)st=Object.assign(st,r)}catch(e){}
 if(!hasLessons)st.mode='para';
 if(!st.modeSet&&st.prog&&Object.keys(st.prog).length&&hasLessons)st.mode='para';
-['secs','done','stat','best','res','badges','gen'].forEach(k=>{st[k]=st[k]||{}});st.tests=st.tests||[];st.log=st.log||[];st.prog=st.prog||{};st.lvl=st.lvl||{};
+['secs','done','stat','best','res','badges','gen'].forEach(k=>{st[k]=st[k]||{}});st.tests=st.tests||[];st.log=st.log||[];st.prog=st.prog||{};st.lvl=st.lvl||{};st.miss=Array.isArray(st.miss)?st.miss:[];
 if(!st.sec||!items().some(x=>x.id===st.sec))st.sec=defaultFor(st.mode);
-{const want=location.hash.slice(1);if(E.SECTIONS.some(x=>x.id===want)){if(st.mode!=='para'){st.secs[st.mode]=st.sec;st.mode='para'}st.sec=want;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}   /* a link such as #3.5 opens that paragraph */
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({mode:st.mode,modeSet:1,secs:st.secs,sec:st.sec,prog:st.prog,lvl:st.lvl,done:st.done,stat:st.stat,best:st.best,tests:st.tests,res:st.res,gen:st.gen,log:st.log,badges:st.badges,bestRow:st.bestRow,goalsAll:st.goalsAll,auto:st.auto}))}catch(e){}};
+let startM=false;{const want=location.hash.slice(1);if(want==='mistakes'){startM=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}if(E.SECTIONS.some(x=>x.id===want)){if(st.mode!=='para'){st.secs[st.mode]=st.sec;st.mode='para'}st.sec=want;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}   /* a link such as #3.5 opens that paragraph */
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({mode:st.mode,modeSet:1,secs:st.secs,sec:st.sec,prog:st.prog,lvl:st.lvl,done:st.done,stat:st.stat,best:st.best,tests:st.tests,res:st.res,gen:st.gen,log:st.log,badges:st.badges,bestRow:st.bestRow,goalsAll:st.goalsAll,auto:st.auto,miss:st.miss}))}catch(e){}missIndex()};
 let protoAngle=null;let cur=null,tries=0,done=false,streak=0,wrongRun=0,recent=[],clicked=[],choiceSel=null,hintUsed=false,attempts=[],stepLines=[],row=0;
 let test=null;      // {qs,i,score,log}
 let free=null;      // free practice level (0..3) or null = adaptive
-let focus=null;     // {ids:[goal ids], i}
+let focus=null;     // {ids:[goal ids], i} or, for My mistakes, {ids:[], i, miss:{question type: when it was last asked}}
 
 /* ---------- learning goals ---------- */
 const GL=[],gOfGen={};
@@ -1105,8 +1114,48 @@ function goalsForItem(id){const it=items().find(x=>x.id===id)||E.SECTIONS.find(x
 /* mastery: last six results, weights like the chapter 1 page */
 const STAT={mastered:['Mastered','#16803c','#e6f6ec'],almost:['Almost mastered','#2f7d32','#eef7e4'],way:['On the way','#8a5a00','#fff4d6'],attention:['Needs attention','#b25a00','#ffe9d1'],extra:['Extra practice','#b3261e','#fdecea'],none:['Not enough practice yet','#5b6b7a','#eef2f6']};
 function goalScore(g){const r=st.res[g.id]||[];const w=r.slice(-6);const n=w.length;return{n:r.length,pct:n?Math.round(100*w.reduce((a,b)=>a+b,0)/n):null,key:r.length<3?'none':(function(p){return p>=80?'mastered':p>=70?'almost':p>=55?'way':p>=40?'attention':'extra'})(Math.round(100*w.reduce((a,b)=>a+b,0)/n))}}
-function record(q,w){const gn=genName(q),gv=Math.max(0,Math.min(3,+q.lvl||0));if(gn){const a=st.gen[gn]=st.gen[gn]||[[0,0,0,0],[0,0,0,0]];a[0][gv]=w===1?Math.min(9,a[0][gv]+1):0;a[1][gv]=Math.max(a[1][gv],a[0][gv])}   /* per question type and level: right in a row now, best row; read by the knowledge web */
+function record(q,w){missed(q,w);const gn=genName(q),gv=Math.max(0,Math.min(3,+q.lvl||0));if(gn){const a=st.gen[gn]=st.gen[gn]||[[0,0,0,0],[0,0,0,0]];a[0][gv]=w===1?Math.min(9,a[0][gv]+1):0;a[1][gv]=Math.max(a[1][gv],a[0][gv])}   /* per question type and level: right in a row now, best row; read by the knowledge web */
   const g=goalOfQ(q);if(!g)return;const r=st.res[g.id]=st.res[g.id]||[];r.push(w);if(r.length>30)r.splice(0,r.length-30)}
+
+/* ---------- my mistakes ----------
+   A question that is wrong twice, or whose solution is shown, or that is wrong in a test, is saved as its question type and level, and comes back
+   with new numbers. Right on the first try without a hint: it comes back once more, tomorrow or later. Right again: it goes off the list.
+   This also counts in normal practice and in a test, at the same level or a harder one.
+   st.miss = [{g: question type, l: level, n: times right, d: from this day, w: day it went wrong}].
+   localStorage "mp-mistakes" = {storage key: {u: page, t: title, d: [days]}}, so that the home page can show what is waiting. */
+const dayPlus=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const missPage=E.missPage||(p=>p?{u:p[1]+'/#mistakes',t:document.querySelector('header h1').textContent}:null)(location.pathname.match(/([^\/]+-chapter-\d+)\/(?:index\.html)?$/));
+function missIndex(){
+  if(!missPage)return;
+  try{const I=JSON.parse(localStorage.getItem('mp-mistakes')||'{}')||{},old=JSON.stringify(I);
+    if(st.miss.length)I[KEY]={u:missPage.u,t:missPage.t,d:st.miss.map(m=>m.d)};else delete I[KEY];
+    const now=JSON.stringify(I);if(now!==old)localStorage.setItem('mp-mistakes',now)}catch(e){}
+}
+const missReady=()=>{const t=todayISO();return st.miss.filter(m=>m.d<=t)};
+const missDay=()=>{const d=st.miss.map(m=>m.d).sort()[0];return d===dayPlus(1)?'tomorrow':'on '+d.split('-').reverse().map(Number).slice(0,2).join('/')};
+const missText=()=>{const n=missReady().length,k=st.miss.length;return n?n+(n===1?' question':' questions')+' to try again':k?k+(k===1?' question comes':' questions come')+' back '+missDay():''};
+let missNote='';
+function missed(q,w){
+  missNote='';const g=genName(q),l=Math.max(0,Math.min(3,+q.lvl||0));if(!g||!findGen(g))return;const i=st.miss.findIndex(m=>m.g===g),m=st.miss[i],t=todayISO();
+  if(!w){if(i>=0)st.miss.splice(i,1);st.miss.push({g,l,n:0,d:t,w:t});missNote='<p class="mut">Saved in <b>My mistakes</b>. It comes back with new numbers.</p>'}
+  else if(m&&w===1&&l>=m.l&&m.d<=t){
+    if(m.n){st.miss.splice(i,1);missNote=' <b>✓ Mistake repaired! It is off your list.</b>'}
+    else{m.n=1;m.d=dayPlus(1);missNote=' <b>Good repair! It comes back once more, tomorrow or later.</b>'}}
+}
+function nextMiss(){
+  const seen=focus.miss,m=missReady().sort((a,b)=>(seen[a.g]||0)-(seen[b.g]||0))[0];if(!m)return null;
+  seen[m.g]=++focus.i;let q=null;
+  for(let t=0;t<60;t++){let c;try{c=E.makeGen(m.g,t<40?m.l:Math.min(3,m.l+1))}catch(e){continue}   /* a few easy types have only one or two questions: then one level harder */
+    if(!c)break;q=c;if(recent.some(r=>r.f===q.fp)||q.type==='choice'&&q.opts&&q.opts.length<=2&&m.l>0&&t<30)continue;break}
+  if(!q){st.miss=st.miss.filter(x=>x!==m);save();return nextMiss()}
+  return q;
+}
+function startMiss(){test=null;free=null;mix=false;focus={ids:[],i:0,miss:{}};streak=0;wrongRun=0;next(false)}   /* next(false) remembers the last questions, so the same one does not come straight back */
+function missDone(){
+  focus=null;view='miss';cur=null;done=true;renderNav();const k=st.miss.length;
+  $('#main').innerHTML='<div class="pg"><h2>My mistakes</h2><p><b>'+(k?'Nothing to try again right now. Well done!':'No mistakes on your list. Well done!')+'</b></p>'+(k?'<p>'+missText()+'. Get '+(k===1?'it':'them')+' right again, and '+(k===1?'it goes':'they go')+' off your list.</p>':'')+'<div class="btns"><button class="btn" id="back">Back to practice</button></div></div>';
+  $('#back').onclick=()=>next(true);$('#back').focus();
+}
 
 /* ---------- badges ---------- */
 const BADGES=[['first','First try!','Answer a question correctly on your first try.'],['row5','5 in a row','Answer 5 questions in a row correctly on the first try.'],['row10','10 in a row','Answer 10 questions in a row correctly on the first try.'],['up','Level up','Reach the next level.'],['spicy','Spicy!','Reach the Spicy level in any section.'],['mm','Master Mix','Unlock a Master Mix.'],['goal','Objective mastered','Get the status Mastered on a learning objective.'],['test','Test ready','Score at least 20 out of 24 in a test preparation.']];
@@ -1118,7 +1167,7 @@ function renderNav(){
   if(hasLessons){const tg=document.createElement('div');tg.className='seg';tg.innerHTML='<button type="button" class="'+(st.mode==='lesson'?'on':'')+'" data-m="lesson">By lesson</button><button type="button" class="'+(st.mode==='para'?'on':'')+'" data-m="para">By paragraph</button>';
     tg.querySelectorAll('button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));n.appendChild(tg)}
   const t0=todayISO(),lat=hasLessons&&st.mode==='lesson'?latestLesson():'';
-  const inMain=!test&&!view;
+  const inMain=!test&&!view&&!(focus&&focus.miss);
   items().forEach(s=>{
     const b=document.createElement('button');b.className='sec';b.setAttribute('aria-current',String(inMain&&!mix&&st.sec===s.id));
     const p=Math.min(GOAL,st.prog[s.id]||0);
@@ -1129,6 +1178,7 @@ function renderNav(){
   const t=document.createElement('button');t.className='sec';t.setAttribute('aria-current',String(!!test));
   t.innerHTML='<div class="t">Test preparation</div><div class="s">24 mixed questions, no hints</div>';
   t.onclick=startTest;n.appendChild(t);
+  if(st.miss.length){const m=document.createElement('button');m.className='sec';m.id='msb';m.setAttribute('aria-current',String(!test&&(view==='miss'||!view&&!!(focus&&focus.miss))));m.innerHTML='<div class="t">My mistakes</div><div class="s">'+missText()+'</div>';m.onclick=startMiss;n.appendChild(m)}
 }
 let view=null;
 function lvl(){return st.lvl[st.sec]||0}
@@ -1149,9 +1199,10 @@ let autoT=null;
 function next(reset){
   clearTimeout(autoT);view=null;
   if(reset){streak=0;wrongRun=0;recent=[]}
-  if(focus){const g=goalById(focus.ids[focus.i%focus.ids.length]);focus.i++;const sec=g.sec;cur=makeFromGoal(g,st.lvl[sec]||0)}
+  if(focus&&focus.miss){cur=nextMiss();if(!cur)return missDone()}
+  else if(focus){const g=goalById(focus.ids[focus.i%focus.ids.length]);focus.i++;const sec=g.sec;cur=makeFromGoal(g,st.lvl[sec]||0)}
   else cur=E.make(st.sec,curLevel(),recent);
-  if(window.__force)for(let i=0;i<500&&String(cur.gen).replace(/^X/,'')!==window.__force;i++)cur=E.make(st.sec,curLevel(),recent);
+  if(window.__force&&!(focus&&focus.miss))for(let i=0;i<500&&String(cur.gen).replace(/^X/,'')!==window.__force;i++)cur=E.make(st.sec,curLevel(),recent);
   recent.push({g:cur.gen,f:cur.fp});recent=recent.slice(-12);tries=0;done=false;clicked=[];choiceSel=null;protoAngle=null;hintUsed=false;attempts=[];stepLines=[];renderQ();renderNav();
 }
 
@@ -1206,13 +1257,14 @@ function modeBar(){
   const a=free===null&&!focus;
   let h='<div class="pmbar"><span class="pml">Practice:</span><button type="button" class="pm'+(a?' on':'')+'" data-f="a">Adaptive</button><span class="pml">Free practice:</span>'+LV.map((l,i)=>'<button type="button" class="pm l'+i+(free===i?' on':'')+'" data-f="'+i+'">'+l+'</button>').join('')+'</div>';
   if(free!==null)h+='<div class="pmnote"><b>Free practice: '+LV[free]+'.</b> '+(free<lvl()?'Correct answers count towards Done, but not towards the next level (you are already past this level).':'Correct answers count towards Done, and 3 in a row '+(free===3&&lvl()===3?'unlocks the Master Mix.':'moves your level up to '+LV[Math.min(3,free+1)]+'.'))+' <button type="button" class="btn alt sm" id="back2a">← Back to adaptive</button></div>';
-  if(focus){const g=goalById(focus.ids[(focus.i-1+focus.ids.length)%focus.ids.length]);h+='<div class="pmnote"><b>Focused practice</b> on your weakest objectives'+(g?': '+esc(g.title):'')+'. These questions do not count towards the next level. <button type="button" class="btn alt sm" id="back2a">← Back to adaptive</button></div>'}
+  if(focus&&focus.miss)h+='<div class="pmnote"><b>My mistakes.</b> You got a question like this wrong before. This is a new one. Right on the first try, today and once more on a later day, and it goes off your list. <button type="button" class="btn alt sm" id="back2a">← Back to adaptive</button></div>';
+  else if(focus){const g=goalById(focus.ids[(focus.i-1+focus.ids.length)%focus.ids.length]);h+='<div class="pmnote"><b>Focused practice</b> on your weakest objectives'+(g?': '+esc(g.title):'')+'. These questions do not count towards the next level. <button type="button" class="btn alt sm" id="back2a">← Back to adaptive</button></div>'}
   return h;
 }
 function renderQ(){
   const m=$('#main'),q=cur;
-  const lvLabel=free!==null?'Free practice · '+LV[q.lvl]:LV[q.lvl];
-  m.innerHTML='<div class="top">'+(q.mix?'<span class="badge lm">Master Mix</span> ':'')+'<span class="badge l'+q.lvl+'">'+lvLabel+'</span><span class="streak">'+(focus?'Free practice':(free!==null&&free<lvl()?'':'In a row: '+[0,1,2].map(i=>'<span class="dot'+(i<streak?' on':'')+'"></span>').join('')+' &nbsp; ')+'Done: '+Math.min(GOAL,st.prog[st.sec]||0)+'/'+GOAL)+'</span></div>'+modeBar()+goalsPanel(q)+
+  const lvLabel=focus&&focus.miss?'My mistakes · '+LV[q.lvl]:free!==null?'Free practice · '+LV[q.lvl]:LV[q.lvl];
+  m.innerHTML='<div class="top">'+(q.mix?'<span class="badge lm">Master Mix</span> ':'')+'<span class="badge l'+q.lvl+'">'+lvLabel+'</span><span class="streak">'+(focus&&focus.miss?missText():focus?'Free practice':(free!==null&&free<lvl()?'':'In a row: '+[0,1,2].map(i=>'<span class="dot'+(i<streak?' on':'')+'"></span>').join('')+' &nbsp; ')+'Done: '+Math.min(GOAL,st.prog[st.sec]||0)+'/'+GOAL)+'</span></div>'+modeBar()+goalsPanel(q)+
    qHTML(q)+'<div class="btns"><button class="btn" id="chk">Check</button><button class="btn alt" id="hnt">Hint</button><button class="btn alt" id="sol" style="display:none">Show solution</button><button class="btn alt" id="nxt" style="display:none">Next question</button></div><label class="autoc"><input type="checkbox" id="autoc"'+(st.auto===false?'':' checked')+'> Go to the next question automatically after a correct answer</label><div class="fb" id="fb"></div><div id="hist"></div>'+logPanel();
   wire();wireChrome();
   const f=$('#in0');if(f)f.focus();
@@ -1483,7 +1535,7 @@ function check(){
     else if(r0.why==='form'&&stepLines.length<4){stepLines.push(String(u).trim());drawSteps();fb('hint','<b class="h">✓ Good step.</b>That has the right value, but it is not finished yet. '+(q.needPi?'Work it out to one number times π (for example 180π).':'Now work it out and type the final answer'+(r0.msg?' ('+esc(r0.msg)+')':'')+'.'));const i0=$('#in0');i0.value='';i0.focus();const pv=$('#pv');if(pv)pv.innerHTML='';return}}
   const R_=chk(q,u),ok=R_.ok;tries++;
   logAnswer(q,u,ok);
-  const S=st.stat[st.sec]=st.stat[st.sec]||{n:0,ok:0};
+  const S=focus&&focus.miss?{}:st.stat[st.sec]=st.stat[st.sec]||{n:0,ok:0};
   const counts=free===null&&!focus,lift=free!==null&&!focus&&free>=lvl();   /* free practice at or above your level also counts for levelling up */
   if(ok){
     done=true;if(!focus)st.prog[st.sec]=(st.prog[st.sec]||0)+1;S.n++;if(tries===1)S.ok++;
@@ -1493,7 +1545,7 @@ function check(){
     if((counts&&!mix||lift)&&streak>=3){streak=0;
       if(lvl()<3){st.lvl[st.sec]=lift?Math.min(3,free+1):lvl()+1;st.best[st.sec]=Math.max(st.best[st.sec]||0,lvl());up+=' <b>Level up: '+LV[lvl()]+'!</b>'+(lvl()===3?' These are challenge questions.':'')+award('up');if(lvl()>=2)up+=award('spicy')}
       else if(!st.done[st.sec]){st.done[st.sec]=true;up+=' <b>Extra spicy completed! ★ Master Mix is now unlocked for this section (see the menu).</b>'+award('mm')}}
-    const g=goalOfQ(q);if(g&&goalScore(g).key==='mastered')up+=award('goal');
+    const g=goalOfQ(q);if(g&&goalScore(g).key==='mastered')up+=award('goal');up+=missNote;
     const dg=q.type==='num'&&/°$/.test(E.answerText(q));
     if(stepLines.length&&(q.type==='num'||q.type==='expr'))drawSteps((q.eqStep?q.eqStep+' = ':'')+String(u).trim().replace(/\s*°$/,'')+(dg?'°':''));save();fb('ok','<b class="h">Correct!'+(tries>1?' (second try)':'')+(dg?' The answer is: '+E.answerText(q):'')+'</b>'+q.steps+up);finish();
     if(st.auto!==false&&!q.construct){clearTimeout(autoT);autoT=setTimeout(()=>{if(done&&cur===q&&!test&&!view)next(false)},1000)}
@@ -1504,14 +1556,14 @@ function check(){
   }else{
     done=true;row=0;wrongRun+=counts?1:0;S.n++;record(q,0);let dn='';
     if(counts&&!mix&&wrongRun>=2&&lvl()>0){st.lvl[st.sec]=lvl()-1;wrongRun=0;dn=' <i>Next questions will be a bit easier.</i>'}
-    save();fb('no','<b class="h">The answer is: '+E.answerText(q)+'</b>'+q.steps+dn);finish();
+    save();fb('no','<b class="h">The answer is: '+E.answerText(q)+'</b>'+q.steps+dn+missNote);finish();
   }
 }
 function showSolution(){
   if(done||test)return;const q=cur;done=true;row=0;if(!focus)streak=0;
-  const S=st.stat[st.sec]=st.stat[st.sec]||{n:0,ok:0};S.n++;record(q,0);
+  const S=focus&&focus.miss?{}:st.stat[st.sec]=st.stat[st.sec]||{n:0,ok:0};S.n++;record(q,0);
   attempts.push({a:'(solution shown)',ok:false});
-  save();fb('no','<b class="h">Solution — the answer is: '+E.answerText(q)+'</b>'+q.steps+'<p><i>This question does not count as correct. Try the next one.</i></p>');finish();
+  save();fb('no','<b class="h">Solution — the answer is: '+E.answerText(q)+'</b>'+q.steps+'<p><i>This question does not count as correct. Try the next one.</i></p>'+missNote);finish();
 }
 function wireProto(){
   const sv=document.querySelector('svg.proto[data-proto]');if(!sv)return;
@@ -1536,7 +1588,7 @@ function revealQ(q){
   sv.querySelector('.marks').insertAdjacentHTML('beforebegin','<g class="rev">'+h+'</g>');
 }
 let finT=0;function finish(){finT=Date.now();revealQ(cur);$('#chk').disabled=true;$('#hnt').disabled=true;$('#sol').style.display='none';$('#nxt').style.display='';$('#nxt').focus();document.querySelectorAll('.choice').forEach(b=>b.disabled=true);document.querySelectorAll('#ans input').forEach(i=>i.disabled=true);document.querySelectorAll('#kp button').forEach(i=>i.disabled=true);renderNavSoft();const lp=document.querySelector('details.hl');if(lp){const o=lp.open;lp.outerHTML=logPanel();const n=document.querySelector('details.hl');if(n)n.open=o}}
-function renderNavSoft(){if(items().some(s=>st.done[s.id]&&!document.querySelector('#nav .mm')))renderNav();const bars=document.querySelectorAll('#nav .bar i');items().forEach((s,i)=>{if(bars[i])bars[i].style.width=Math.min(GOAL,st.prog[s.id]||0)*100/GOAL+'%'});const sd=document.querySelectorAll('.goals .sd');}
+function renderNavSoft(){const ms=$('#msb');if(!ms!==!st.miss.length)renderNav();else if(ms)ms.querySelector('.s').textContent=missText();if(items().some(s=>st.done[s.id]&&!document.querySelector('#nav .mm')))renderNav();const bars=document.querySelectorAll('#nav .bar i');items().forEach((s,i)=>{if(bars[i])bars[i].style.width=Math.min(GOAL,st.prog[s.id]||0)*100/GOAL+'%'});const sd=document.querySelectorAll('.goals .sd');}
 
 /* ---------- test preparation ---------- */
 function startTest(){view=null;free=null;focus=null;test={qs:E.makeTest(),i:0,score:0,log:[]};renderNav();testShow()}
@@ -1552,7 +1604,7 @@ function testShow(){
   const f=$('#in0');if(f)f.focus();
 }
 function testCheck(q,u){
-  done=true;const ok=E.grade(q,u);if(ok)test.score++;revealQ(q);record(q,ok?1:0);
+  done=true;const ok=E.grade(q,u);if(ok)test.score++;revealQ(q);record(q,ok?1:0);save();
   test.log.push({q,ok,u});
   fb(ok?'ok':'no',ok?'<b class="h">Correct</b>'+(q.construct?q.steps:''):'<b class="h">Not correct. The answer is: '+E.answerText(q)+'</b>'+q.steps);
   $('#chk').disabled=true;document.querySelectorAll('.choice').forEach(b=>b.disabled=true);document.querySelectorAll('#ans input').forEach(i=>i.disabled=true);document.querySelectorAll('#kp button').forEach(i=>i.disabled=true);
@@ -1565,7 +1617,8 @@ function testNext(){
   const bd=test.score>=20?award('test'):'';save();
   $('#main').innerHTML='<div class="res"><h2>Your result</h2><div class="grade">'+test.score+' / '+n+'</div><p>That is a '+String(g)+' on a scale of 1 to 10 (a rough guide only).'+bd+'</p>'+
    (wrong.length?'<h3>Look at these again</h3>'+wrong.map(x=>{const gg=goalOfQ(x.q);return '<div class="rev"><div>'+x.q.html+'</div><div><b>Answer: '+E.answerText(x.q)+'</b></div><div class="st">'+x.q.steps+'</div>'+(gg?'<div class="st"><i>Learning goal: '+esc(gg.title)+'</i></div>':'')+'</div>'}).join(''):'<p><b>Everything correct. Great work!</b></p>')+
-   '<div class="btns"><button class="btn" id="again">Try a new test</button></div></div>';
+   (wrong.length?'<p>These questions are saved in <b>My mistakes</b> and come back with new numbers.</p>':'')+'<div class="btns"><button class="btn" id="again">Try a new test</button>'+(wrong.length?'<button class="btn alt" id="tomiss">Practise my mistakes</button>':'')+'</div></div>';
+  renderNavSoft();if(wrong.length)$('#tomiss').onclick=startMiss;
   $('#again').onclick=startTest;
 }
 
@@ -1592,11 +1645,11 @@ function showProgress(){
     '<h3>Levels</h3><p>Green = level reached. Blue = the level you are working on. Reach Extra spicy and answer 3 in a row correctly to unlock the Master Mix.</p><table><tr><th>'+(st.mode==='lesson'&&hasLessons?'Lesson':'Section')+'</th><th>Levels</th><th>Questions</th><th>Master Mix</th></tr>'+rows+'</table>'+
     '<h3>Results by learning objective</h3><p class="stkey">'+['mastered','almost','way','attention','extra','none'].map(statusChip).join(' ')+'</p><p class="mut">The status uses your last six answers on that objective (you need at least three answers).</p><table class="gt"><tr><th>Learning objective</th><th>Status</th><th>Score</th></tr>'+goalRows+'</table>'+
     '<h3>Continue practising</h3>'+(weak.length?'<p>Your weakest objectives right now: '+weak.slice(0,3).map(g=>'<b>'+esc(g.title)+'</b>').join('; ')+'.</p>':'<p>Answer some more questions first, then I can point out what to practise.</p>')+
-    '<div class="btns"><button class="btn" id="fprac">Practise my weakest objectives online</button><button class="btn alt" id="wsheet">Printable practice worksheet</button></div>'+
+    '<div class="btns"><button class="btn" id="fprac">Practise my weakest objectives online</button><button class="btn alt" id="wsheet">Printable practice worksheet</button>'+(st.miss.length?'<button class="btn alt" id="pmiss">My mistakes: '+missText()+'</button>':'')+'</div>'+
     '<h3>Badges</h3><p>'+bad+'</p>'+T+
     '<h3>My data</h3><p class="mut">Your progress is stored on this device only (in this browser). Make a backup if you want to continue on another device.</p><div class="btns"><button class="btn alt" id="rep">Progress report (PDF)</button><button class="btn alt" id="bk">Download backup</button><label class="btn alt filebtn" for="rs">Restore backup<input type="file" id="rs" accept=".json,application/json" hidden></label><button class="btn alt danger" id="rst">Start again</button></div><div id="datamsg" class="mut"></div>'+
     '<div class="btns"><button class="btn" id="back">Back to practice</button></div></div>';
-  $('#back').onclick=()=>next(true);$('#fprac').onclick=startFocus;$('#wsheet').onclick=showWorksheet;$('#rep').onclick=showReport;$('#bk').onclick=backup;$('#rst').onclick=startAgain;$('#rs').onchange=restore;
+  $('#back').onclick=()=>next(true);$('#fprac').onclick=startFocus;if($('#pmiss'))$('#pmiss').onclick=startMiss;$('#wsheet').onclick=showWorksheet;$('#rep').onclick=showReport;$('#bk').onclick=backup;$('#rst').onclick=startAgain;$('#rs').onchange=restore;
 }
 function weakGoals(){return GL.filter(g=>{const s=goalScore(g);return s.pct!==null&&s.n>=3&&s.key!=='mastered'}).sort((a,b)=>goalScore(a).pct-goalScore(b).pct)}
 function weakOrAny(k){let w=weakGoals();if(w.length<k){const att=GL.filter(g=>!w.includes(g)).sort((a,b)=>{const A=goalScore(a),B=goalScore(b);return (A.pct===null?101:A.pct)-(B.pct===null?101:B.pct)});w=w.concat(att)}return w.slice(0,k)}
@@ -1631,7 +1684,7 @@ function restore(ev){
 }
 function startAgain(){
   if(!confirm('Delete all your progress on this page and start again?'))return;
-  st={mode:st.mode,secs:{},done:{},stat:{},best:{},tests:[],sec:st.sec,prog:{},lvl:{},res:{},gen:{},log:[],badges:{},bestRow:0,goalsAll:st.goalsAll,auto:st.auto};mix=false;free=null;focus=null;save();test=null;renderNav();next(true);
+  st={mode:st.mode,secs:{},done:{},stat:{},best:{},tests:[],sec:st.sec,prog:{},lvl:{},res:{},gen:{},log:[],badges:{},bestRow:0,goalsAll:st.goalsAll,auto:st.auto,miss:[]};mix=false;free=null;focus=null;save();test=null;renderNav();next(true);
 }
 document.getElementById('pbtn').onclick=showProgress;
 {const m=/^#plan:(.+)$/.exec(location.hash);if(m){   /* a task from the test countdown: #plan:4.2, #plan:goals=g1,g2 or #plan:test */
@@ -1639,7 +1692,9 @@ document.getElementById('pbtn').onclick=showProgress;
   if(E.SECTIONS.some(x=>x.id===sec)){if(st.mode!=='para'){st.secs[st.mode]=st.sec;st.mode='para'}st.sec=sec}
   const nav=$('.topnav');if(nav)nav.insertAdjacentHTML('afterbegin','<a class="nb" href="../test-countdown/">← My plan</a>');
   if(ids.length)focus={ids,i:0};if(m[1]==='test')setTimeout(startTest,0)}}
+{const n=st.miss.length;st.miss=st.miss.filter(m=>m&&findGen(m.g)&&m.d);if(st.miss.length!==n)save();else missIndex()}   /* question types that are no longer on the page */
 window.__dbg=()=>cur;window.__next=()=>next(false);renderNav();next(true);
+if(startM||E.missPage&&E.missPage.start)startMiss();
 })();
 
 </script>
