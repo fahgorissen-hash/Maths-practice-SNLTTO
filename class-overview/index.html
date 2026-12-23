@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Class overview - Maths practice</title><link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f4f7fa;--card:#fff;--ink:#17222d;--mut:#5b6b7a;--line:#d5dee7;--brand:#1b5fa8;--brand2:#e8f1fb;--stuck:#b3261e;--stuck2:#fbe3e0;--ok:#1d6b3a;--ok2:#d9f0e0}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:Calibri,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.35}
+header{background:var(--brand);color:#fff;padding:12px 20px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:24px}header p{margin:0;opacity:.9;font-size:15px}header a{color:#fff;margin-left:auto}
+main{max-width:1200px;margin:0 auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+h2{margin:0 0 6px;font-size:20px}h3{margin:12px 0 4px;font-size:17px}p{margin:6px 0}.mut{color:var(--mut);font-size:15px}
+textarea{font:15px/1.4 Consolas,monospace;width:100%;height:84px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;resize:vertical}
+button,select{font:inherit}.btn{font-weight:700;padding:7px 14px;border-radius:10px;border:2px solid var(--brand);background:#fff;color:var(--brand);cursor:pointer}.btn:hover{background:var(--brand2)}.btn.main{background:var(--brand);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.tab{font-weight:700;font-size:18px;padding:7px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--brand);cursor:pointer}.tab[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+select{padding:7px 10px;border:2px solid var(--line);border-radius:10px;background:#fff}
+:focus-visible{outline:3px solid #ffb300;outline-offset:1px}
+ol.top{margin:8px 0 0;padding:0;list-style:none}ol.top li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+ol.top .n{font-size:22px;font-weight:700;color:var(--stuck);text-align:center}ol.top small{color:var(--mut);font-size:14px}
+.scroll{overflow:auto;max-height:75vh;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+table{border-collapse:separate;border-spacing:0;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:center;background:#fff}
+thead th{position:sticky;top:0;z-index:2;vertical-align:bottom;min-width:44px}
+thead th button{border:0;background:none;color:var(--brand);font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg);cursor:pointer;max-height:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 0}
+tbody th{position:sticky;left:0;z-index:1;text-align:left;font-weight:400;min-width:230px;max-width:300px}thead th:first-child{left:0;z-index:3;text-align:left}
+tr.ch th{background:var(--brand2);font-weight:700;color:var(--brand)}tr.ch td{background:var(--brand2)}
+td b{display:inline-block;min-width:26px;border-radius:6px;padding:1px 5px;font-weight:700}
+.s1,.s2,.s3,.s4{background:#eceff3;color:#33424f}.s5{background:var(--ok2);color:var(--ok)}.s6{background:var(--stuck);color:#fff}.s7{background:#fff;color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-top:8px}.key b{border-radius:6px;padding:1px 7px;margin-right:4px}
+dialog{border:0;border-radius:14px;padding:20px;max-width:520px;width:calc(100% - 24px)}dialog::backdrop{background:rgba(16,18,46,.6)}dialog ul{padding-left:20px;margin:4px 0}
+@media (max-width:600px){tbody th{min-width:150px;max-width:150px}header p{display:none}}
+</style>
+</head>
+<body>
+<header><h1>Class overview</h1><p>For the teacher. Everything stays in this browser.</p><a href="../">Practice site</a></header>
+<main>
+<section><h2><label for="in">Paste the codes</label></h2>
+<p class="mut">Paste one email or many at once. The page finds the codes in the text. A newer code replaces the student's older one.</p>
+<textarea id="in" spellcheck="false" placeholder="[MP1:...]"></textarea>
+<div class="row"><button class="btn main" id="add">Add to the overview</button><button class="btn" id="demo">Show an example class</button><span id="msg" role="status"></span></div></section>
+<div id="view" hidden>
+<div class="row" id="tabs" role="group" aria-label="Class" style="margin:0 0 14px"></div>
+<section><div class="row" style="margin:0"><h2 id="sum" style="margin:0 auto 0 0"></h2><label>Show <select id="chap"></select></label></div>
+<div id="top"></div></section>
+<section><h2>Every student</h2>
+<div class="key"><span><b class="s6">!</b>stuck</span><span><b class="s1">·</b>started</span><span><b class="s2">1</b><b class="s3">2</b><b class="s4">3</b>level reached</span><span><b class="s5">✓</b>mastered</span><span><b class="s7">½</b>a skill that needs it is mastered</span><span>empty: not practised</span></div>
+<div class="scroll" id="grid" tabindex="0" role="region" aria-label="Table of skills and students"></div>
+<div class="row"><button class="btn" id="copy">Copy all codes</button><button class="btn" id="wipe">Remove this class</button><span class="mut">Copy all codes: paste them into this page on another computer to see the same overview.</span></div></section>
+</div>
+<dialog id="stu" aria-labelledby="stut"></dialog>
+</main>
+<script src="../knowledge-web/skills.js"></script><script src="code.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');   // names come from pasted text
+const KEY = 'class-overview-1', SIGN = ['', '·', '1', '2', '3', '✓', '!', '½'], WORD = ['not practised', 'started', 'level 1', 'level 2', 'level 3', 'mastered', 'stuck', 'half: a skill that needs it is mastered'], { S } = CODE;
+let list = [], demo = false, cls = '', chap = '';
+try { list = (JSON.parse(localStorage.getItem(KEY) || '[]')).map(c => CODE.decode(c)).filter(Boolean); } catch (e) {}
+const save = () => { if (demo) return true; try { localStorage.setItem(KEY, JSON.stringify(list.map(r => r.code))); return true; } catch (e) { return false; } };
+const same = (a, b) => a.cls === b.cls && a.name.toLowerCase() === b.name.toLowerCase();
+const day = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+/* the paragraph where this class meets the skill, or '' for a skill from an earlier year or primary school */
+const para = (id, c) => { const p = KWS[id] && KWS[id].p.find(p => p.c === c && p.s); return p ? p.s[0][0].split(' ')[1] : ''; };
+
+function add(rs) {
+  let n = 0, old = 0;
+  rs.forEach(r => { const i = list.findIndex(x => same(x, r)); if (i < 0) list.push(r); else if (r.day >= list[i].day) list[i] = r; else { old++; return; } n++; cls = r.cls; });
+  return { n, old };
+}
+$('#add').onclick = () => {
+  const { good, bad } = CODE.find($('#in').value), out = [];
+  if (demo && good.length) leaveDemo();
+  const r = add(good), kept = save();
+  if (r.n) out.push(r.n + (r.n === 1 ? ' code added.' : ' codes added.'));
+  if (r.old) out.push(r.old + ' skipped: you already have a newer code from that student.');
+  if (bad) out.push(bad + (bad === 1 ? ' code is' : ' codes are') + ' not complete. Copy it again from the email.');
+  if (!good.length && !bad) out.push('No code found. A code starts with [MP1: and ends with ].');
+  if (!kept) out.push('This browser does not let the page save, so the overview is gone when you close it.');
+  if (good.length && !bad) $('#in').value = '';
+  $('#msg').textContent = out.join(' '); draw();
+};
+function leaveDemo() { demo = false; list = []; cls = ''; try { list = JSON.parse(localStorage.getItem(KEY) || '[]').map(c => CODE.decode(c)).filter(Boolean); } catch (e) {} $('#demo').textContent = 'Show an example class'; }
+$('#demo').onclick = () => {
+  if (demo) { leaveDemo(); $('#msg').textContent = ''; return draw(); }
+  demo = true; list = []; chap = ''; let x = 7; const rnd = () => (x = x * 16807 % 2147483647) / 2147483647;
+  const ids = CODE.IDS.filter(id => /^[12]\./.test(para(id, '2HT'))), hard = new Set(ids.filter((_, i) => i % 6 === 2));
+  ['Student A', 'Student B', 'Student C', 'Student D', 'Student E', 'Student F', 'Student G', 'Student H', 'Student I', 'Student J', 'Student K', 'Student L'].forEach(name => {
+    const st = {}, good = rnd(); ids.forEach(id => { const r = rnd(); st[id] = r < .15 ? 0 : hard.has(id) && r < .75 - good * .4 ? S.STUCK : r < .25 + good * .5 ? S.DONE : r < .8 ? 1 + Math.floor(rnd() * 4) : r < .84 ? S.STUCK : r < .92 ? S.HALF : 0; });
+    list.push(CODE.decode(CODE.encode({ name, cls: '2HT', states: st })));
+  });
+  cls = '2HT'; $('#demo').textContent = 'Close the example'; $('#msg').textContent = 'These students are made up. Nothing is saved.'; draw();
+};
+
+function draw() {
+  const has = CODE.CLASSES.filter(c => list.some(r => r.cls === c)); $('#view').hidden = !has.length; if (!has.length) return;
+  if (!has.includes(cls)) cls = has[0];
+  $('#tabs').innerHTML = has.map(c => `<button class="tab" data-c="${c}" aria-pressed="${c === cls}">${c}</button>`).join('');
+  const R = list.filter(r => r.cls === cls).sort((a, b) => a.name.localeCompare(b.name)), used = id => R.some(r => r.states[id]);
+  const rows = CODE.IDS.filter(id => KWS[id] && (para(id, cls) || used(id))).map(id => { const p = para(id, cls); return { id, p, ch: p ? p.split('.')[0] : 'e', stuck: R.filter(r => r.states[id] === S.STUCK) }; })
+    .sort((a, b) => (a.ch === 'e') - (b.ch === 'e') || a.p.localeCompare(b.p, 'en', { numeric: true }));
+  const chs = [...new Set(rows.map(r => r.ch))], label = c => c === 'e' ? 'Skills from earlier years' : 'Chapter ' + c;
+  if (!chs.includes(chap)) chap = '';
+  $('#chap').innerHTML = '<option value="">everything</option>' + chs.map(c => `<option value="${c}"${c === chap ? ' selected' : ''}>${label(c)}</option>`).join('');
+  const show = rows.filter(r => !chap || r.ch === chap), top = show.filter(r => r.stuck.length).sort((a, b) => b.stuck.length - a.stuck.length);
+  $('#sum').textContent = 'Where ' + cls + ' is stuck';
+  const item = r => `<li><span class="n">${r.stuck.length}</span><div><b>${esc(KWS[r.id].t)}</b> <small>${r.p ? cls + ' ' + r.p : 'earlier years'}</small><br><small>${r.stuck.map(s => esc(s.name)).join(', ')}</small></div></li>`;
+  $('#top').innerHTML = `<p class="mut">${R.length} ${R.length === 1 ? 'student' : 'students'}. Stuck means: two of the last five questions went wrong, and the skill is not mastered.</p>`
+    + (top.length ? '<ol class="top">' + top.slice(0, 8).map(item).join('') + '</ol>' + (top.length > 8 ? `<details><summary>${top.length - 8} more</summary><ol class="top">${top.slice(8).map(item).join('')}</ol></details>` : '') : '<p>Nobody is stuck here.</p>');
+  let h = `<table><thead><tr><th>Skill</th>${R.map(r => `<th><button data-n="${list.indexOf(r)}" title="${esc(r.name)}">${esc(r.name)}</button></th>`).join('')}</tr></thead><tbody>`, was = '';
+  show.forEach(r => {
+    if (r.ch !== was) { was = r.ch; h += `<tr class="ch"><th scope="rowgroup">${label(r.ch)}</th><td colspan="${R.length}"></td></tr>`; }
+    h += `<tr><th scope="row">${r.p ? r.p + ' ' : ''}${esc(KWS[r.id].t)}</th>${R.map(s => { const v = s.states[r.id] || 0; return `<td title="${esc(s.name)}: ${WORD[v]}">${v ? `<b class="s${v}" aria-label="${WORD[v]}">${SIGN[v]}</b>` : ''}</td>`; }).join('')}</tr>`;
+  });
+  $('#grid').innerHTML = h + '</tbody></table>';
+}
+$('#tabs').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { cls = b.dataset.c; chap = ''; draw(); } };
+$('#chap').onchange = e => { chap = e.target.value; draw(); };
+$('#grid').onclick = e => {
+  const b = e.target.closest('[data-n]'); if (!b) return; const r = list[b.dataset.n], of = f => Object.keys(r.states).filter(id => KWS[id] && f(r.states[id]));
+  const ul = ids => ids.length ? '<ul>' + ids.map(id => `<li>${esc(KWS[id].t)}${para(id, r.cls) ? ' <span class="mut">' + para(id, r.cls) + '</span>' : ''}</li>`).join('') + '</ul>' : '<p>None.</p>';
+  $('#stu').innerHTML = `<h2 id="stut">${esc(r.name)}, ${r.cls}</h2><p class="mut">Code from ${day(r.date)}</p><h3>Stuck</h3>${ul(of(v => v === S.STUCK))}<h3>Busy</h3>${ul(of(v => v >= S.START && v <= S.L3))}<p><b>Skills mastered:</b> ${of(v => v === S.DONE).length}</p><div class="row"><button class="btn main" id="sx">Close</button><button class="btn" id="sr">Remove this student</button></div>`;
+  $('#sx').onclick = () => $('#stu').close(); $('#sr').onclick = () => { list = list.filter(x => x !== r); save(); $('#stu').close(); draw(); }; $('#stu').showModal();
+};
+$('#copy').onclick = async () => { const t = list.map(r => r.code).join('\n'); try { await navigator.clipboard.writeText(t); $('#copy').textContent = 'Copied'; setTimeout(() => { $('#copy').textContent = 'Copy all codes'; }, 1500); } catch (e) { $('#in').value = t; $('#in').select(); $('#msg').textContent = 'Copy the codes from the box above.'; } };
+let sure = 0;
+$('#wipe').onclick = () => { if (Date.now() - sure > 4000) { sure = Date.now(); $('#wipe').textContent = 'Press again to remove ' + cls; setTimeout(() => { $('#wipe').textContent = 'Remove this class'; }, 4000); return; } sure = 0; $('#wipe').textContent = 'Remove this class'; list = list.filter(r => r.cls !== cls); save(); $('#msg').textContent = ''; draw(); };
+draw();
+})();
+</script>
+</body>
+</html>
