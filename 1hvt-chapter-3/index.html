@@ -1215,6 +1215,7 @@ if(!hasLessons)st.mode='para';
 if(!st.modeSet&&st.prog&&Object.keys(st.prog).length&&hasLessons)st.mode='para';
 ['secs','done','stat','best','res','badges','gen'].forEach(k=>{st[k]=st[k]||{}});st.tests=st.tests||[];st.log=st.log||[];st.prog=st.prog||{};st.lvl=st.lvl||{};
 if(!st.sec||!items().some(x=>x.id===st.sec))st.sec=defaultFor(st.mode);
+{const want=location.hash.slice(1);if(E.SECTIONS.some(x=>x.id===want)){if(st.mode!=='para'){st.secs[st.mode]=st.sec;st.mode='para'}st.sec=want;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}   /* a link such as #3.5 opens that paragraph */
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({mode:st.mode,modeSet:1,secs:st.secs,sec:st.sec,prog:st.prog,lvl:st.lvl,done:st.done,stat:st.stat,best:st.best,tests:st.tests,res:st.res,gen:st.gen,log:st.log,badges:st.badges,bestRow:st.bestRow,goalsAll:st.goalsAll,auto:st.auto}))}catch(e){}};
 let protoAngle=null;let cur=null,tries=0,done=false,streak=0,wrongRun=0,recent=[],clicked=[],choiceSel=null,hintUsed=false,attempts=[],stepLines=[],row=0;
 let test=null;      // {qs,i,score,log}

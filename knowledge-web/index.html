@@ -26,6 +26,7 @@ select,.btn,textarea,#find{background:var(--bg);border:2px solid var(--line);bor
 #find{width:190px}.zoom{margin-left:auto;display:flex;gap:4px}
 main{flex:1;min-height:0;display:flex;position:relative}
 #map{flex:1;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;background:var(--sky)}
+@media(hover:hover) and (pointer:fine){#map{cursor:grab}}#map.drag,#map.drag *{cursor:grabbing!important;user-select:none}
 #size{position:relative;margin:auto}#world{position:absolute;left:0;top:0;transform-origin:0 0}
 #world svg{position:absolute;left:0;top:0}
 .yr,.strand{position:absolute;white-space:nowrap;pointer-events:none;font-size:calc(22px*var(--k,1))}
@@ -213,7 +214,7 @@ function links(s){
   if(!o.length)return '<div class="none">No class lesson, and not on the practice site. This should be known from primary school.</div>';
   return (s.y?'':'<p class="src">Primary school skill. It comes back in year 1:</p>')+[...o].reverse().map(x=>`<div class="cls"><b>${name(x.c)}</b> <span class="src">KERN ${x.b[2]}, ${x.p} ${esc(x.b[0])}, p. ${x.b[1]}</span><div class="two">`
    +(x.l?`<a target="_blank" rel="noopener" href="${LESSONS+encodeURI(x.l[2])}">Lesson ${x.l[0]} ↗<span>${esc(x.l[1])}</span></a>`:'<div class="none">No lesson</div>')
-   +(x.pr?`<a target="_blank" rel="noopener" href="${PRACTICE+x.u}/">Practice ch. ${x.p[0]} ↗<span>${x.pr==='hard'?'Challenge questions in '+x.p:'Choose '+x.p+' there'}</span></a>`:'<div class="none">Not on the practice site</div>')+'</div></div>').join('');
+   +(x.pr?`<a target="_blank" rel="noopener" href="${PRACTICE+x.u}/#${x.p}">Practice ch. ${x.p[0]} ↗<span>${x.pr==='hard'?'Challenge questions in '+x.p:'Opens at '+x.p}</span></a>`:'<div class="none">Not on the practice site</div>')+'</div></div>').join('');
 }
 // where a primary skill comes from: the reference levels, in the official Dutch wording
 const LV={'1F':'1F, basic level','1S':'1S, target level'};
@@ -302,6 +303,14 @@ const go=s=>{$('#find').value='';$('#find').blur();if(z<.6)zoom(.85);open_(s.id)
 $('#find').oninput=e=>{const v=e.target.value.trim().toLowerCase(),s=S.find(s=>s.t.toLowerCase()===v);if(s)go(s)};
 $('#find').onkeydown=e=>{if(e.key!=='Enter')return;const v=e.target.value.trim().toLowerCase(),s=v&&S.find(s=>s.t.toLowerCase().includes(v));if(s)go(s);else say('No skill with that name')};
 $('#cls').onchange=e=>{cls=e.target.value;if(cur&&!shown(by[cur]))cur=null;draw();card()};
+// mouse: hold the button down and drag to move the map; a click without moving still opens a star (touch screens scroll by themselves)
+{const m=$('#map');let s=null,moved=false;
+ m.addEventListener('pointerdown',e=>{moved=false;const b=m.getBoundingClientRect();if(e.pointerType!=='mouse'||e.button||e.clientX-b.left>m.clientWidth||e.clientY-b.top>m.clientHeight)return;s={x:e.clientX,y:e.clientY,l:m.scrollLeft,t:m.scrollTop}});
+ const stop=()=>{s=null;m.classList.remove('drag')};
+ addEventListener('pointermove',e=>{if(!s)return;if(!(e.buttons&1))return stop();const dx=e.clientX-s.x,dy=e.clientY-s.y;if(!moved&&Math.hypot(dx,dy)<5)return;moved=true;m.classList.add('drag');m.scrollTo({left:s.l-dx,top:s.t-dy,behavior:'instant'})});
+ addEventListener('pointerup',stop);addEventListener('pointercancel',stop);addEventListener('blur',stop);
+ m.addEventListener('dragstart',e=>e.preventDefault());
+ addEventListener('click',e=>{if(moved&&m.contains(e.target)){e.stopPropagation();e.preventDefault()}moved=false},true)}
 {let d0=0,z0=1;const m=$('#map'),dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  m.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);z0=z}},{passive:true});
  m.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();const b=m.getBoundingClientRect(),t=e.touches;zoom(z0*dist(t)/d0,(t[0].clientX+t[1].clientX)/2-b.left,(t[0].clientY+t[1].clientY)/2-b.top)}},{passive:false});
