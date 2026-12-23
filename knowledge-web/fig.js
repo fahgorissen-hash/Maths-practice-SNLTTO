@@ -1,4 +1,4 @@
-/* Figures and maths notation for the theory pages. Colours match the Straet's light style. */
+/* Figures and maths notation for the theory pages. Colours match the practice site's light style. */
 (function (root) {
 'use strict';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

@@ -1,8 +1,8 @@
 /* What a student knows, for the map and for the "Stuck?" box. Everything comes from this browser's own storage:
    - practice in the web: one entry per skill and class (kweb-p|skill|class);
-   - practice on the Straet (only on the same website): st.gen = per question type and level [right in a row now, best row].
+   - practice on the practice site (only on the same website): st.gen = per question type and level [right in a row now, best row].
      A level counts when the questions of the skill were right three times at that level or a harder one.
-     A learning goal that is mastered on the Straet gives half mastery. That also covers practice from before st.gen existed.
+     A learning goal that is mastered on the practice site gives half mastery. That also covers practice from before st.gen existed.
    - rule (Frank, 2026-12-23): a mastered skill gives half mastery to the skills one step before it, and full mastery to the skills two or more steps before it. */
 window.KWM = (function () {
   'use strict';
@@ -13,7 +13,7 @@ window.KWM = (function () {
     const n = o.prog.q || 0, d = !!(o.done && o.done.q), l = Math.max(o.lvl && o.lvl.q || 0, o.best && o.best.q || 0);
     return n || l || d ? { c, n, l, d, p: d ? 1 : Math.max(.06, (l + Math.min(n, 9) / 20) / 4), src: 'web' } : null;
   }
-  function straet(id, c) {
+  function site(id, c) {
     let out = null;
     for (const [cls, key, goals, gens, top] of (window.KWL || {})[id] || []) {
       const o = cls === c && read(key); if (!o) continue;
@@ -22,12 +22,12 @@ window.KWM = (function () {
       const d = l > top, res = goals.map(g => (o.res || {})[g] || []), did = res.reduce((a, r) => a + r.length, 0) || gens.some(g => G[g]);
       const goal = res.every(r => r.length >= 3 && r.slice(-6).reduce((a, b) => a + b, 0) / Math.min(6, r.length) >= .8);
       if (!did) continue;
-      const v = { c, l: Math.min(l, 3), n: 0, d, p: d ? 1 : Math.max(.06, l / 4, goal ? .5 : 0), src: 'straet', goal: goal && l < 2 && !d };
+      const v = { c, l: Math.min(l, 3), n: 0, d, p: d ? 1 : Math.max(.06, l / 4, goal ? .5 : 0), src: 'site', goal: goal && l < 2 && !d };
       if (!out || v.p > out.p) out = v;
     }
     return out;
   }
-  const one = (id, c) => { const a = web(id, c), b = straet(id, c); return a && b ? (b.p > a.p ? b : a) : a || b; };
+  const one = (id, c) => { const a = web(id, c), b = site(id, c); return a && b ? (b.p > a.p ? b : a) : a || b; };
   const best = (id, cs) => cs.map(c => one(id, c)).filter(Boolean).sort((a, b) => b.p - a.p)[0] || null;
   /* before(id) = the skills directly before it. Gives {id: {via, half}} for every skill that is known because a later one is mastered. */
   function known(before) {

@@ -1,5 +1,5 @@
 /* One skill: a theory view or a practice view. The map opens this page in a frame whose name is "skill|view|class|skills you need first".
-   Practice uses the Straet's own engine, screen and questions (ch/*.js), cut down to the questions of this skill. */
+   Practice uses the practice site's own engine, screen and questions (ch/*.js), cut down to the questions of this skill. */
 (function () {
 'use strict';
 const [id, view, want, pre] = (window.name || location.hash.slice(1).replace(/[.]/g, '|') || 'coord|theory').split('|'), K = window.KWS[id], $ = s => document.querySelector(s), F = window.KWF.fmt;
@@ -72,6 +72,6 @@ async function practice() {
   const d = await def(); window.Ch3 = NX.engine(d); window.Ch3.GOALS = d.GOALS; await load('ui.js');
 }
 addEventListener('keydown', e => { if (e.key === 'Escape') try { parent.document.getElementById('skx').click(); } catch (x) {} });   // Esc also closes the skill when you are in the questions
-if (set.s) $('#src').innerHTML = view === 'practice' ? 'These are the questions of the Straet. ' + set.s.map(s => '<a target="_blank" rel="noopener" href="' + s[1] + '">' + s[0] + ' on the Straet ↗</a>').join(' · ') : '';
+if (set.s) $('#src').innerHTML = view === 'practice' ? 'These are the questions of the practice site. ' + set.s.map(s => '<a target="_blank" rel="noopener" href="' + s[1] + '">' + s[0] + ' on the practice site ↗</a>').join(' · ') : '';
 (view === 'practice' ? practice() : theory()).catch(e => { console.error(e); $('#main').innerHTML = '<p>The questions could not load. Check your internet connection and open the skill again.</p>'; });
 })();

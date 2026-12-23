@@ -1,4 +1,4 @@
-/* Practice for skills that the Straet does not cover. Same question format as the Straet: every function gets a level 0, 1 or 2 (Mild, Medium, Spicy).
+/* Practice for skills that the practice site does not cover. Same question format as the practice site: every function gets a level 0, 1 or 2 (Mild, Medium, Spicy).
    SET('skill id', [questions], [challenges]) must stand at the start of a line: build.py reads those lines. Challenges are only used on Extra spicy. */
 (window.KWC = window.KWC || {})['own'] = function () {
 const { ri, pick, shuffle, gcd, fmtNum, gridSVG } = NX, F = KWF;

@@ -76,7 +76,7 @@ Each new chapter: read solutions -> design generators (levels 0-2 + extras) -> w
 
 7. KNOWN GOTCHAS
 ----------------
-- Frank's computer folders (e.g. "The Straet") were not reachable (device bridge disconnected); if linked again, sync there too.
+- Frank's computer folders were not reachable (device bridge disconnected); if linked again, sync there too.
 - The repo remote prints "repository moved" warnings on push; pushes still succeed.
 - The user's stop hook complains about unpushed commits - always push after committing.
 - Frank's tone: wants results, short reports, one clear next step; asks questions only when truly blocked.
