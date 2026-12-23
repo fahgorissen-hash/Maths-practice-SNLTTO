@@ -11,6 +11,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Carlito,Calibri,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
 header{background:var(--sky);color:#fff;padding:12px 16px 0;flex:none}
 h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.05}
+header .home{float:right;color:#ffd54a;border:1px solid #ffd54a;border-radius:10px;padding:6px 12px;font-size:16px;font-weight:700;text-decoration:none}
 header p{margin:4px 0 0;font-size:16px}
 h2{font-size:26px;line-height:1.1;margin:0 0 8px}h3{font-size:18px;margin:20px 0 6px}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -83,7 +84,7 @@ textarea{width:100%;min-height:76px;resize:vertical}
 @media(max-width:899px){#card{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:62%;border:0;border-top:2px solid var(--line);border-radius:16px 16px 0 0;z-index:5}nav a{padding:10px}.bar{padding:6px 10px}header p{font-size:15px}}
 @media(max-width:480px){.bar .t{display:none}#str{width:100%}.bar label[for=str]{flex:1 1 170px}#find{flex:1 1 170px}.zoom{position:absolute;right:10px;bottom:10px;z-index:3}header p{display:none}}
 </style></head><body>
-<header><h1>Maths knowledge web</h1><p>From primary school to the end of year 3</p>
+<header><a class="home" href="https://fahgorissen-hash.github.io/Maths-practice-SNLTTO/">Practice site</a><h1>Maths knowledge web</h1><p>From primary school to the end of year 3</p>
 <nav class="tch"><a href="#map">Map</a><a href="#check">Check connections</a><a href="#gaps">Gaps</a></nav></header>
 <div class="bar" id="bar"><label for="cls"><span class="t">Class</span><select id="cls" aria-label="Class"><option value="">All classes</option><option>1HVT</option><option>2HT</option><option value="2VT">2VTb</option><option>3HT</option><option>3VT</option></select></label>
 <label for="str"><span class="t">Strand</span><select id="str" aria-label="Strand"><option value="">All strands</option></select></label>

@@ -27,7 +27,7 @@ def split_template(html):
 
 def nav_html(cls, current_n):
     chapters = sorted(int(re.search(r'chapter-(\d+)$', p).group(1)) for p in PAGES if PAGES[p]['cls'] == cls)
-    a = ['<a class="nb" href="../">Home</a>']
+    a = ['<a class="nb" href="../">Home</a><a class="nb kw" href="../knowledge-web/">★ Knowledge web</a>']
     for n in chapters:
         if n == current_n:
             a.append('<a class="nb cur" href="../%s-chapter-%d/" aria-current="page">Chapter %d</a>' % (cls.lower(), n, n))
