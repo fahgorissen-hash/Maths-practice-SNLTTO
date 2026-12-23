@@ -1,0 +1,44 @@
+# Which skills each entry check asks (ids from the knowledge web, knowledge-web/skills.js), in the order of the questions.
+# <chapter page>: skill skill ...     skill*2 = two or three questions on that skill (for chapters that build on few things)
+# build.py stops if a skill is not taught before the chapter, or if the chapter does not build on it.
+# A skill that the web does not connect to the chapter needs a reason of its own: skill"reason".
+1hvt-chapter-1: addsub division bigmul ops numline fraction mixed fracof fracwhole fracadd
+1hvt-chapter-2: shapes*3 mirror*3 numline*2"You read a ruler and a protractor like a number line." units*2"You measure lengths in cm and mm."
+1hvt-chapter-3: negline negadd negmul order orderpow powers coord1 missing patterns situation
+1hvt-chapter-4: longdiv round fracsimp readdata coord1 ratiocalc scale pctcalc pctchange angmeas
+1hvt-chapter-5: zeros bigmul decmul units time area powers lines circle*2
+1hvt-chapter-6: negadd negmul fracmul subst findx patterns situation linear linrec graph
+1hvt-chapter-7: area lines angles*2 angmeas tritypes quads*2 sym triarea
+1hvt-chapter-8: division negadd negmul*2 order powers area subst collect*2
+2ht-chapter-1: division bigmul fraction round negmul order powers orderpow factors collect
+2ht-chapter-2: builds quads circle powers fracmul triarea circ circarea volcub area
+2ht-chapter-3: orderpow fracsimp ratio1 sym subst graph linear linrec parab eq2
+2ht-chapter-4: addsub tables readdata fracsimp fracof fracadd1 fracmul powers percent percparts
+2ht-chapter-5: powers orderpow roots rootorder rootest tritypes coord isotri quadprop skew
+2ht-chapter-6: fracmul factors roots collect eq2 eqboth linear parab exp1 exp2
+2ht-chapter-7: powers scale1 ratiotable areaunit volcub tritypes trisum quadprop vertopp corr
+2ht-chapter-8: negadd negmul powers powlaw negexp subst collect multerms exp1 exp2
+2vt-chapter-1: division fraction round negmul order powers orderpow fracsimp factors collect
+2vt-chapter-2: builds quads circle powers fracmul triarea circ circarea volcub area
+2vt-chapter-3: orderpow fracsimp ratio1 sym roots graph linear linrec parab eq2
+2vt-chapter-4: addsub tables readdata fracsimp fracof fracadd1 fracmul powers percent percparts
+2vt-chapter-5: powers orderpow roots rootorder rootest tritypes coord isotri quadprop skew
+2vt-chapter-6: orderpow factors roots rootest collect eqboth linear parab exp1 exp2
+2vt-chapter-7: powers scale1 ratiotable areaunit volcub tritypes trisum quadprop vertopp corr
+2vt-chapter-8: powlaw negexp rootsimp rootcalc collect multerms exp1 exp2 sqbr vform
+3ht-chapter-1: fracdec fracadd1 fracdiv factors powers roots powlaw collect multerms exp1
+3ht-chapter-2: angmeas construct triarea trisum vertopp corr ratiotable simil simside provesim
+3ht-chapter-3: roots datagraph exp1 eq2 zero linear grad2 parab vertex direct
+3ht-chapter-4: round readdata percparts angmeas charts pie datagraph freq mean wmean
+3ht-chapter-5: orderpow rootest nthroot fact1 prodsum eqboth ineq intersect sqform zero
+3ht-chapter-6: findx percparts tritypes simside aa rootest rootcalc pyth leg aux
+3ht-chapter-7: pctcalc percparts percchange percwhole subst linrec vars powers powlaw nthroot
+3ht-chapter-8: subst linear grad2 parab vertex eq2 ineq tree listing without
+3vt-chapter-1: longdiv fracdec fracsimp factors lcm powers roots rootsimp collect rootcalc
+3vt-chapter-2: findx percparts trisum corr simside provesim rootcalc pyth leg aux
+3vt-chapter-3: roots exp1 eq2 zero linear grad2 parab vertex vform direct
+3vt-chapter-4: round readdata percparts angmeas charts pie datagraph freq mean wmean
+3vt-chapter-5: fact1 prodsum special nthroot eqboth eqbr linform hyper ineq sqform
+3vt-chapter-6: pctcalc percparts percchange percwhole linrec vars powers powlaw powpow nthroot
+3vt-chapter-7: ratio1 triarea construct distline trisum isotri vertopp corr quadprop provesim
+3vt-chapter-8: mean coord circle grad2 linept func disc ineq pyth without
