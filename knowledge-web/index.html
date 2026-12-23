@@ -314,7 +314,7 @@ $('#cls').onchange=e=>{cls=e.target.value;if(cur&&!shown(by[cur]))cur=null;draw(
 {let d0=0,z0=1;const m=$('#map'),dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  m.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);z0=z}},{passive:true});
  m.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();const b=m.getBoundingClientRect(),t=e.touches;zoom(z0*dist(t)/d0,(t[0].clientX+t[1].clientX)/2-b.left,(t[0].clientY+t[1].clientY)/2-b.top)}},{passive:false});
- m.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();const b=m.getBoundingClientRect();zoom(z*Math.exp(-e.deltaY/200),e.clientX-b.left,e.clientY-b.top)}},{passive:false})}
+ m.addEventListener('wheel',e=>{if(!e.ctrlKey&&(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)))return;e.preventDefault();const b=m.getBoundingClientRect(),d=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?300:1);zoom(z*Math.exp(-Math.max(-150,Math.min(150,d))/(e.ctrlKey?200:450)),e.clientX-b.left,e.clientY-b.top)},{passive:false})}
 const refresh=()=>{rings();const l=$('#card .prg');if(cur&&l)l.innerHTML=level(by[cur])};
 const view=()=>TEACHER&&['check','gaps'].includes(location.hash.slice(1))?location.hash.slice(1):'map';
 function show(){const v=view();$('#map').hidden=$('#bar').hidden=$('#key').hidden=v!=='map';if(v!=='map')$('#card').hidden=true;else card();$('#check').hidden=v!=='check';$('#gaps').hidden=v!=='gaps';$$('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='map')mark()}
