@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maths words - St. Nicolaas Lyceum</title><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="words.css">
+</head>
+<body>
+<header><nav aria-label="Site navigation"><a class="nb" href="../">Home</a><a class="nb kw" href="../knowledge-web/">★ Knowledge web</a><a class="nb" id="chlink" href="../">Practise the chapter</a></nav><h1>Maths words</h1></header>
+<main>
+<div class="pick" id="pick"></div>
+<div class="modes" role="group" aria-label="View"><button type="button" id="mlist">Words</button><button type="button" id="mprac">Practise</button></div>
+<div id="view" aria-live="polite"></div>
+<p class="note">Your progress is saved in this browser on this device. Nothing is sent anywhere.</p>
+</main>
+<script src="../knowledge-web/fig.js"></script>
+<script src="pics.js"></script>
+<script>window.WORDS = []; window.WORD = (id, word, places, text, example, pic, also) => WORDS.push({ id, word, places, text, example, pic, also: also || [] });</script>
+<script src="words-1.js"></script>
+<script src="words-2.js"></script>
+<script src="trainer.js"></script>
+</body>
+</html>
