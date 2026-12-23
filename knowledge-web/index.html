@@ -143,13 +143,13 @@ const level=s=>{const b=best(s);return b?`<div class="lv" aria-hidden="true">${L
 /* ---------- one skill, full screen: theory or practice ---------- */
 let sk=null,trail=[];   // trail: the skills to go back to after practising a skill that was needed first
 const firstFor=id=>needs(id).filter(a=>votes[a+'__'+id]!=='no').concat(addedTo(id).map(a=>a.from));
-function frame(v,from){
-  const old=$('#skf iframe');let c=startSet(by[sk],from);
+function frame(v,from,miss){
+  const old=$('#skf iframe');let c=miss?from:startSet(by[sk],from);
   try{if(old){const q=old.contentWindow.name.split('|');if(q[0]===sk&&q[2])c=q[2]}}catch(e){}   // keep the class that was chosen inside
   $$('#skill [role=tab]').forEach(t=>{const on=t.dataset.tab===v;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1});
-  const f=document.createElement('iframe');f.name=[sk,v,c,firstFor(sk).join()].join('|');f.title=(v==='theory'?'Theory: ':'Practice: ')+by[sk].t;f.src='skill.html#'+[sk,v,c].join('.');$('#skf').setAttribute('aria-labelledby','tab-'+v);$('#skf').replaceChildren(f);
+  const f=document.createElement('iframe');f.name=[sk,v,c,firstFor(sk).join()].concat(miss?'mistakes':[]).join('|');f.title=(v==='theory'?'Theory: ':'Practice: ')+by[sk].t;f.src='skill.html#'+[sk,v,c].join('.');$('#skf').setAttribute('aria-labelledby','tab-'+v);$('#skf').replaceChildren(f);
 }
-function openSkill(id,v,from){sk=id;$('#skt').textContent=by[id].t;$('#skf').replaceChildren();const t=trail[trail.length-1];$('#skb').hidden=!t;$('#skb').textContent=t?'← Back to '+by[t.id].t:'';frame(v,from);const d=$('#skill');if(!d.open)d.showModal()}
+function openSkill(id,v,from,miss){sk=id;$('#skt').textContent=by[id].t;$('#skf').replaceChildren();const t=trail[trail.length-1];$('#skb').hidden=!t;$('#skb').textContent=t?'← Back to '+by[t.id].t:'';frame(v,from,miss);const d=$('#skill');if(!d.open)d.showModal()}
 // a student who is stuck goes to a skill that is needed first
 addEventListener('message',e=>{const f=$('#skf iframe'),m=e.data;if(!f||e.source!==f.contentWindow||!m||m.kweb!=='go'||!by[m.id]||!['theory','practice'].includes(m.view))return;if(m.id===sk)return frame(m.view);trail.push({id:sk,c:m.c});openSkill(m.id,m.view,m.c)});
 $('#skill').addEventListener('close',()=>{trail=[];$('#skf').replaceChildren();const y=$('#card').scrollTop;rings();card();$('#card').scrollTop=y});
@@ -324,6 +324,8 @@ addEventListener('storage',e=>{if(e.key&&/^(kweb-p[|]|nx-|ch[23]-)/.test(e.key))
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});   // back from the practice site
 draw();check();gapsPage();show();
 if(innerWidth>=900&&view()==='map'){open_('eqps',false);$('#map').scrollLeft=X(by.eqps)*z-$('#map').clientWidth*.62;$('#map').scrollTop=Y(by.eqps)*z-$('#map').clientHeight*.55}
+// a link from "My mistakes" on the home page: #mistakes=skill.class opens the practice of that skill with the questions that went wrong
+{const m=location.hash.match(/^#mistakes=(\w+)\.(\w+)$/);if(m){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(by[m[1]]&&SETS(m[1]).includes(m[2])){open_(m[1],false);openSkill(m[1],'practice',m[2],true)}}}
 (async()=>{
   try{db=window.claude?.use?await claude.use('db'):null}catch(e){db=null}
   if(!db){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){votes=o.votes||{};notes=o.notes||{};added=o.added||{};relist();paint()}}catch(e){}return}

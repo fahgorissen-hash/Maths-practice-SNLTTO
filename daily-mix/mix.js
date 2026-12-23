@@ -32,9 +32,18 @@ function make() {
   if (n < 0) { if (!ended) { ended = true; setTimeout(end, 0); } return cur; }
   at = n; const it = day.items[at]; cur = engines[at].make('q', it.l, []); bar(); return cur;
 }
+/* a question that went wrong also goes on the My mistakes list of its skill in the knowledge web (same form as missed() in ui.js) */
+function saveMistake(q, it) {
+  try {
+    const n = new Date(), t = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'), k = 'kweb-p|' + it.id + '|' + it.c;
+    const o = JSON.parse(localStorage.getItem(k) || 'null') || {}; o.prog = o.prog || {};
+    o.miss = (Array.isArray(o.miss) ? o.miss : []).filter(m => m.g !== q.gen).concat({ g: q.gen, l: q.lvl, n: 0, d: t, w: t }); localStorage.setItem(k, JSON.stringify(o));
+    const I = JSON.parse(localStorage.getItem('mp-mistakes') || '{}') || {}; I[k] = { u: 'knowledge-web/#mistakes=' + it.id + '.' + it.c, t: KWS[it.id].t, d: o.miss.map(m => m.d) }; localStorage.setItem('mp-mistakes', JSON.stringify(I));
+  } catch (e) {}
+}
 window.KWresult = w => {
   if (!cur || day.items[at].w !== null) return;
-  P.answer(S, at, w); bar();
+  P.answer(S, at, w); bar(); if (w === 0) saveMistake(cur, day.items[at]);
   if (P.done(day)) { const b = $('#nxt'); if (b) b.textContent = 'See my result'; }
 };
 const inDays = n => n <= 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days';

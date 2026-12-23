@@ -410,6 +410,15 @@ function engine(def) {
     }
     return q;
   }
+  function makeGen(name, lvl) {   // a new question of one question type, with new numbers (My mistakes); null when the type is not on this page
+    const own = new Set(SECTIONS.map(s => s.id));
+    for (const T of [G, XG || {}]) for (const s of Object.keys(T).sort((a, b) => own.has(b) - own.has(a))) {
+      const fn = T[s].find(x => x.name === name); if (!fn) continue;
+      const q = fn(T === G ? Math.min(lvl, 2) : 2); q.gen = name; q.sec = s; q.lvl = lvl; q.mix = false; if (BOOK[name]) q.book = BOOK[name];
+      q.fp = fingerprint(q); return numOrder(tidy(q));
+    }
+    return null;
+  }
   function makeTest() {   // 24 questions, test level: levels 1-2 only, every generator once before any repeats, def.TEST.skip leaves out practice-only items
     const N = 24, skip = new Set(((def.TEST || {}).skip) || []);
     const pool = SECTIONS.map(s => ({ id: s.id, gens: (G[s.id] || []).filter(fn => !skip.has(fn.name)) })).filter(s => s.gens.length);
@@ -425,7 +434,7 @@ function engine(def) {
       q.gen = e[1].name; q.sec = e[0]; q.lvl = lv[i]; q.mix = false; seen.push(q.fp); q.hint = null; return numOrder(tidy(q));
     });
   }
-  return { KEY: def.key, SECTIONS, LESSONS, G, XG, make, makeTest, grade, check, tidy, answerText, evalNum: s => evalAst(parse(String(s), { noVars: true }), {}), evalAt: (s, env) => evalAst(parse(String(s)), env), parseNum, parsePoint, f, M, parse, defaultMode: def.defaultMode || 'lesson' };
+  return { KEY: def.key, SECTIONS, LESSONS, G, XG, make, makeGen, makeTest, grade, check, tidy, answerText, evalNum: s => evalAst(parse(String(s), { noVars: true }), {}), evalAt: (s, env) => evalAst(parse(String(s)), env), parseNum, parsePoint, f, M, parse, defaultMode: def.defaultMode || 'lesson' };
 }
 
 /* ---------- click grid (shared) ---------- */

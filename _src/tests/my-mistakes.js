@@ -81,5 +81,10 @@ const ok = (c, t) => { console.log(c ? 'ok  ' : 'FAIL', t); if (!c) process.exit
   await fr.click('#back'); await fr.waitForSelector('#chk'); await fr.evaluate(() => document.querySelector('#sol').click()); ok(/1 question to try again/.test(await fr.innerText('#msb')), 'web: saved'); await shot('7-web');
   await p.goto(u + '/'); const li = await p.innerText('#miss a'); await p.click('#miss a'); fr = await (await p.waitForSelector('#skf iframe')).contentFrame(); await fr.waitForSelector('#chk');
   ok(li.includes(sk[2]) && /My mistakes · /.test(await fr.innerText('.top')) && (await fr.evaluate(() => name.split('|')[2])) === sk[1], 'web: home link "' + li + '" opens the right skill and class'); await shot('8-web-link');
+  // 5. daily mix: a wrong question goes on the list of its skill, not on a list of the daily mix itself
+  await p.goto(u + '/daily-mix/'); await p.evaluate(() => { localStorage.clear(); Object.keys(KWS).filter(k => KWS[k].p.some(x => x.c === '1HVT')).slice(0, 9).forEach(k => localStorage.setItem('kweb-p|' + k + '|1HVT', JSON.stringify({ prog: { q: 12 }, lvl: { q: 3 }, done: { q: true } }))); });
+  await p.reload(); await p.waitForSelector('#chk'); const g5 = await p.evaluate(() => { const g = window.__dbg().gen; document.querySelector('#sol').click(); return g; }); await p.waitForTimeout(100);
+  const I5 = await p.evaluate(() => JSON.parse(localStorage['mp-mistakes'])), k5 = Object.keys(I5); ok(k5.length === 1 && /^kweb-p/.test(k5[0]) && (await miss(k5[0]))[0].g === g5 && await nav() === null, 'daily mix: saved for ' + k5);
+  await p.goto(u + '/'); await p.click('#miss a'); fr = await (await p.waitForSelector('#skf iframe')).contentFrame(); await fr.waitForSelector('#chk'); ok((await fr.evaluate(() => window.__dbg().gen)) === g5, 'daily mix: comes back in the web'); 
   ok(!er.length, 'page errors: ' + er.join(' ; ')); await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

@@ -1,8 +1,8 @@
-/* One skill: a theory view or a practice view. The map opens this page in a frame whose name is "skill|view|class|skills you need first".
+/* One skill: a theory view or a practice view. The map opens this page in a frame whose name is "skill|view|class|skills you need first|mistakes" (the last part only to open My mistakes).
    Practice uses the practice site's own engine, screen and questions (ch/*.js), cut down to the questions of this skill. */
 (function () {
 'use strict';
-const [id, view, want, pre] = (window.name || location.hash.slice(1).replace(/[.]/g, '|') || 'coord|theory').split('|'), K = window.KWS[id], $ = s => document.querySelector(s), F = window.KWF.fmt;
+const [id, view, want, pre, mode] = (window.name || location.hash.slice(1).replace(/[.]/g, '|') || 'coord|theory').split('|'), K = window.KWS[id], $ = s => document.querySelector(s), F = window.KWF.fmt;
 const NAME = { own: 'Basics', '1HVT': '1HVT', '2HT': '2HT', '2VT': '2VTb', '3HT': '3HT', '3VT': '3VT' };
 const sets = K.p, set = sets.find(p => p.c === want) || sets[0] || {};
 document.title = K.t;
@@ -69,7 +69,9 @@ function KWresult(w) {
 window.KWresult = KWresult;
 async function practice() {
   classes(); $('#nav').hidden = false;
-  const d = await def(); window.Ch3 = NX.engine(d); window.Ch3.GOALS = d.GOALS; await load('ui.js');
+  const d = await def(); window.Ch3 = NX.engine(d); window.Ch3.GOALS = d.GOALS;
+  window.Ch3.missPage = { u: 'knowledge-web/#mistakes=' + id + '.' + set.c, t: K.t, start: mode === 'mistakes' };   // My mistakes: for the list on the home page
+  await load('ui.js');
 }
 addEventListener('keydown', e => { if (e.key === 'Escape') try { parent.document.getElementById('skx').click(); } catch (x) {} });   // Esc also closes the skill when you are in the questions
 if (set.s) $('#src').innerHTML = view === 'practice' ? 'These are the questions of the practice site. ' + set.s.map(s => '<a target="_blank" rel="noopener" href="' + s[1] + '">' + s[0] + ' on the practice site ↗</a>').join(' · ') : '';

@@ -30,6 +30,7 @@ a.web b{display:block;font-size:20px;color:#ffd54a}a.web:hover,a.web:focus-visib
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:14px}
 a.tool{display:block;background:var(--card);color:var(--mut);border:2px solid var(--brand);border-radius:12px;padding:9px 14px;font-size:15px;text-decoration:none}
 a.tool b{display:block;font-size:18px;color:var(--brand)}a.tool:hover,a.tool:focus-visible{background:var(--brand2);outline:none}
+.miss{background:#fff8e6;border:2px solid #e0a800;border-radius:12px;padding:10px 16px;margin-bottom:14px}.miss[hidden]{display:none}.miss b{font-size:18px}.miss div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.miss a{background:#fff;border:2px solid #e0a800;border-radius:10px;padding:8px 14px;min-height:44px;color:var(--ink);font-weight:700;text-decoration:none}.miss a:hover,.miss a:focus-visible{background:#ffe9b0;outline:none}.miss a span{color:#7a5a00}
 .note{color:var(--mut);font-size:13px;text-align:center;margin:12px 0 0}
 @media (max-width:760px){.cls{grid-template-columns:repeat(2,1fr)}a.card{min-height:0}a.card span{display:none}header p{display:none}.tab{padding:6px 14px;font-size:16px}}
 </style>
@@ -43,6 +44,7 @@ a.tool b{display:block;font-size:18px;color:var(--brand)}a.tool:hover,a.tool:foc
 <a class="tool" href="daily-mix/"><b>Daily mix</b>Five questions a day about skills you already know.</a>
 <a class="tool" href="test-countdown/"><b>Test countdown</b>Choose your test and get a plan for every day.</a>
 </div>
+<section class="miss" id="miss" hidden aria-label="My mistakes"></section>
 <div class="tabs" role="group" aria-label="Class"><span>Class:</span>
 <button type="button" class="tab" data-c="c-1hvt">1HVT</button>
 <button type="button" class="tab" data-c="c-2ht">2HT</button>
@@ -115,6 +117,16 @@ a.tool b{display:block;font-size:18px;color:var(--brand)}a.tool:hover,a.tool:foc
   var start = location.hash ? 'c-' + location.hash.slice(1).toLowerCase() : null;
   if (!start) { try { start = localStorage.getItem(key); } catch (e) {} }
   show(start || tabs[0].getAttribute('data-c'));
+  /* My mistakes: the practice pages write in "mp-mistakes" which pages have questions waiting, and from which day */
+  try {
+    var all = JSON.parse(localStorage.getItem('mp-mistakes') || '{}'), n = new Date(), box = document.getElementById('miss'), sum = 0, row = document.createElement('div');
+    var today = n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2);
+    Object.keys(all).sort().forEach(function (k) {
+      var c = all[k].d.filter(function (d) { return d <= today; }).length; if (!c) return; sum += c;
+      var a = document.createElement('a'), s = document.createElement('span'); a.href = all[k].u; a.textContent = all[k].t + ' '; s.textContent = '(' + c + ')'; a.appendChild(s); row.appendChild(a);
+    });
+    if (sum) { var b = document.createElement('b'); b.textContent = 'My mistakes: ' + sum + (sum === 1 ? ' question' : ' questions') + ' to try again, with new numbers'; box.appendChild(b); box.appendChild(row); box.hidden = false; }
+  } catch (e) {}
 })();
 </script>
 </body>
