@@ -102,4 +102,4 @@ Folder knowledge-web/ is built, not edited by hand: source, build steps and test
 site/knowledge-web/ (README there). It uses the questions, learning goals and saved progress of the chapter pages,
 so build it again after changing a chapter. For this, every page's record() also saves "gen": per question type and
 level, the right answers in a row now and the best row. Add ?teacher to its address for the teacher's tools.
-Not linked from the home page yet.
+Linked at the top of the home page.
