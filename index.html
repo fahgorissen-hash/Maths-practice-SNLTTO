@@ -27,6 +27,9 @@ a.card span{color:var(--mut);font-size:14px;display:-webkit-box;-webkit-line-cla
 header .kw{margin-left:auto;font-size:14px;font-weight:700;color:#ffd54a;border:1px solid #ffd54a;border-radius:10px;padding:5px 12px;text-decoration:none}header .kw:hover{background:rgba(255,255,255,.18)}
 a.web{display:block;background:#10122e;color:#fff;border:2px solid #10122e;border-radius:12px;padding:12px 16px;margin-bottom:14px;text-decoration:none}
 a.web b{display:block;font-size:20px;color:#ffd54a}a.web:hover,a.web:focus-visible{border-color:#ffd54a;outline:none}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:14px}
+a.tool{display:block;background:var(--card);color:var(--mut);border:2px solid var(--brand);border-radius:12px;padding:9px 14px;font-size:15px;text-decoration:none}
+a.tool b{display:block;font-size:18px;color:var(--brand)}a.tool:hover,a.tool:focus-visible{background:var(--brand2);outline:none}
 .note{color:var(--mut);font-size:13px;text-align:center;margin:12px 0 0}
 @media (max-width:760px){.cls{grid-template-columns:repeat(2,1fr)}a.card{min-height:0}a.card span{display:none}header p{display:none}.tab{padding:6px 14px;font-size:16px}}
 </style>
@@ -35,6 +38,9 @@ a.web b{display:block;font-size:20px;color:#ffd54a}a.web:hover,a.web:focus-visib
 <header><h1>Maths practice</h1><p>Choose your class, then a chapter. The questions get harder when you do well.</p><a class="kw" href="knowledge-web/">★ Knowledge web</a></header>
 <main>
 <a class="web" href="knowledge-web/"><b>★ Knowledge web</b>See which skills you have mastered, what comes next, and the theory and practice for each skill.</a>
+<div class="tools">
+<a class="tool" href="daily-mix/"><b>Daily mix</b>Five questions a day about skills you already know.</a>
+</div>
 <div class="tabs" role="group" aria-label="Class"><span>Class:</span>
 <button type="button" class="tab" data-c="c-1hvt">1HVT</button>
 <button type="button" class="tab" data-c="c-2ht">2HT</button>
