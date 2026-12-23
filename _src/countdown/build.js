@@ -5,7 +5,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
 const ROOT = path.join(__dirname, '..', '..'), PAGES = require('../pages.json');
 global.window = {}; new Function('window', fs.readFileSync(ROOT + '/knowledge-web/links.js', 'utf8'))(global.window);
 new Function('window', fs.readFileSync(ROOT + '/knowledge-web/skills.js', 'utf8'))(global.window);
-const KWL = global.window.KWL;
+const KWL = global.window.KWL, { tests, holidays, nodates } = require('./tests.json');
 
 /* runs in the chapter page; the learning goal numbers (g0, g1, ...) are made in the same way as in the page itself (buildGoals) */
 function read() {
@@ -29,10 +29,9 @@ function read() {
     const goals = d.goals.map(g => {
       const hit = Object.entries(KWL).map(([id, v]) => [id, Math.max(0, ...v.filter(e => e[0] === cls && e[1] === d.key).map(e => e[3].filter(x => g.gens.includes(x)).length))]).filter(e => e[1]).sort((a, b) => b[1] - a[1]);
       return Object.assign({ id: g.id, s: g.sec, t: g.t }, g.x ? { x: 1 } : {}, hit.length && !g.x ? { k: hit.slice(0, 3).map(e => e[0]) } : {}); });
-    out[slug] = { cls, n, title: PAGES[slug].title, key: d.key, secs: d.secs.filter(s => s.has).map(s => ({ id: s.id, t: s.t })), goals, lessons: d.lessons.map(l => Object.assign({ d: l.d, t: l.t, sub: l.sub.replace(/^\w{3} \d+ \w{3}( · )?/, '').trim().replace(/^\+ /, ''), s: l.secs }, l.rev ? { rev: 1 } : {})) };
+    out[slug] = { cls, n, title: PAGES[slug].title, key: d.key, secs: d.secs.filter(s => s.has).map(s => ({ id: s.id, t: s.t })), goals, lessons: (nodates.includes(slug) ? [] : d.lessons).map(l => Object.assign({ d: l.d, t: l.t, sub: l.sub.replace(/^\w{3} \d+ \w{3}( · )?/, '').trim().replace(/^\+ /, ''), s: l.secs }, l.rev ? { rev: 1 } : {})) };
   }
   await b.close();
-  const { tests, holidays } = require('./tests.json');
   for (const t of tests) for (const n of t.ch) { const c = out[t.cls.toLowerCase() + '-chapter-' + n]; if (!c) throw Error('no page for ' + t.id); for (const s of t.secs || []) if (!c.secs.some(x => x.id === s)) throw Error(t.id + ': no paragraph ' + s); }
   fs.writeFileSync(ROOT + '/test-countdown/data.js', '/* made by _src/countdown/build.js, do not edit */\nwindow.TCD=' + JSON.stringify({ tests, holidays, ch: out, skill: Object.fromEntries(Object.entries(global.window.KWS).map(([k, v]) => [k, v.t])) }) + ';\n');
   console.log(Object.keys(out).length, 'chapters,', tests.length, 'tests,', fs.statSync(ROOT + '/test-countdown/data.js').size, 'bytes');

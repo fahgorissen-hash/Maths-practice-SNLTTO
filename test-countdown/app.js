@@ -43,10 +43,10 @@
     const t = D.tests.find(x => x.id === F.test), own = F.test === 'own', chosen = !!F.test, tom = T.add(today(), 1);
     let h = '<div class="box"><h2>' + (F.edit ? 'Change your plan' : 'Make your plan') + '</h2><p style="margin:0 0 16px">Choose your test. You get a plan for each day, until the day before the test.</p>' +
       '<fieldset><legend>Your class</legend><div class="row">' + CLS.map(c => radio('cls', c, F.cls === c, c)).join('') + '</div></fieldset>';
-    if (F.cls) h += '<fieldset><legend>Your test</legend><div class="tests">' + upcoming(F.cls).map(x => radio('test', x.id, F.test === x.id, esc(testName(x)) + '<em>' + (x.week ? 'test week ' + x.week + ', from ' : '') + nice(x.date) + '</em>')).join('') + radio('test', 'own', own, 'Another test<em>choose the chapters and the date yourself</em>') + '</div></fieldset>';
+    if (F.cls) h += '<fieldset><legend>Your test</legend><div class="tests">' + upcoming(F.cls).map(x => radio('test', x.id, F.test === x.id, esc(testName(x)) + '<em>' + (x.week ? 'test week ' + x.week + ', from ' : x.wk ? 'week ' + x.wk + ', from ' : '') + nice(x.date) + '</em>')).join('') + radio('test', 'own', own, 'Another test<em>choose the chapters and the date yourself</em>') + '</div></fieldset>';
     if (chosen) {
       h += '<fieldset><legend><label for="date">Date of the test</label></legend><input class="date" type="date" id="date" value="' + esc(F.date) + '" min="' + tom + '">' +
-        (t && t.week ? '<p class="tip warn">Test week ' + t.week + ' starts on ' + nice(t.date) + '. Look in your test schedule and fill in the day of your maths test.</p>' : t ? '<p class="tip">This date comes from the study guide. Did your teacher change it? Then change it here too.</p>' : '') + '</fieldset>';
+        (t && t.week ? '<p class="tip warn">Test week ' + t.week + ' starts on ' + nice(t.date) + '. Look in your test schedule and fill in the day of your maths test.</p>' : t && t.wk ? '<p class="tip warn">This test is in week ' + t.wk + ', from ' + nice(t.date) + '. Fill in the day when your teacher tells you.</p>' : t ? '<p class="tip">This date comes from the study guide. Did your teacher change it? Then change it here too.</p>' : '') + '</fieldset>';
       if (own) h += '<fieldset><legend>Chapters in the test</legend><div class="row">' + [1, 2, 3, 4, 5, 6, 7, 8].map(n => pbox('ch', n, !!F.scope[slug(F.cls, n)], n)).join('') + '</div></fieldset>';
       const sl = Object.keys(F.scope).sort();
       if (sl.length) h += '<fieldset><legend>Paragraphs in the test</legend>' + sl.map(s => '<div class="chh">Chapter ' + D.ch[s].n + ' · ' + esc(D.ch[s].title) + '</div>' + D.ch[s].secs.map(x => '<label class="chk"><input type="checkbox" name="sec" value="' + s + '#' + x.id + '"' + (F.scope[s].includes(x.id) ? ' checked' : '') + '><span>' + x.id + ' ' + esc(x.t) + '</span></label>').join('')).join('') + '</fieldset>';
@@ -140,6 +140,7 @@
       main.innerHTML = h + note(); return;
     }
     const hol = T.holiday(D, d), nextDay = r.days.find(x => x.tasks.length), undone = N.filter(t => !t.done).length, extra = undone ? null : early(r);
+    if (!/^own-/.test(P.id) && !D.tests.some(x => x.id === P.id)) h += '<p class="tip warn">The study guide has changed: this test is not in it any more, or it is about other chapters. Press “Another test” and choose again. <button type="button" class="lk" id="del">Delete this plan</button></p>';
     h += '<h2>Today, ' + nice(d) + '</h2>';
     if (P.missed) h += '<p class="tip" style="margin:0 0 10px">You did not finish ' + plural(P.missed, 'task') + ' last time. The plan has been changed so that everything still fits as well as possible.</p>';
     h += N.map((t, i) => taskHTML(t, i, P)).join('');

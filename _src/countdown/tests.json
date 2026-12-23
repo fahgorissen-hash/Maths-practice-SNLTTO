@@ -1,6 +1,7 @@
 {
- "about": "Test dates from the study guides 2026-2027 (periods 2 and 3). week: true = a test week, the exact day comes from the school's test schedule. After a change: node _src/countdown/build.js",
+ "about": "Test dates from the study guides 2026-2027 (periods 2 and 3). week: 2 = test week 2, the exact day comes from the school's test schedule. wk: 20 = a test in week 20, the day is not known yet. A test that changes gets a new id; a plan for an old id gets a warning. nodates = chapters whose lesson dates on the page are out of date. After a change: node _src/countdown/build.js",
  "holidays": [["2026-12-19", "2027-01-03", "Christmas break"], ["2027-02-20", "2027-02-28", "Spring break"], ["2027-04-24", "2027-05-09", "May break"]],
+ "nodates": ["3vt-chapter-7"],
  "tests": [
   {"id": "1hvt-ch4", "cls": "1HVT", "date": "2027-01-27", "ch": [4]},
   {"id": "1hvt-ch6", "cls": "1HVT", "date": "2027-03-03", "ch": [6]},
@@ -26,8 +27,8 @@
   {"id": "3ht-tw3", "cls": "3HT", "date": "2027-06-18", "ch": [7, 8], "week": 3},
 
   {"id": "3vt-ch3", "cls": "3VT", "date": "2027-01-12", "ch": [3]},
-  {"id": "3vt-ch5", "cls": "3VT", "date": "2027-02-12", "ch": [5]},
   {"id": "3vt-tw2", "cls": "3VT", "date": "2027-03-18", "ch": [5, 6], "week": 2},
-  {"id": "3vt-tw3", "cls": "3VT", "date": "2027-06-18", "ch": [6, 7], "week": 3}
+  {"id": "3vt-ch7", "cls": "3VT", "date": "2027-05-18", "ch": [7], "wk": 20},
+  {"id": "3vt-tw3-78", "cls": "3VT", "date": "2027-06-18", "ch": [7, 8], "week": 3}
  ]
 }
