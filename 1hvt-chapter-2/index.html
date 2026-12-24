@@ -1512,6 +1512,7 @@ const canType=q=>q.type==='num'||(q.type==='expr'&&!!E.check);
 function stepMode(q){
   if(q&&q.eqStep&&E.evalAt)return test?'':'eq';
   if(!q||q.noStep)return '';
+  if(q.paper)return 'note';   /* column work: ask for it on paper */
   if(q.type==='num'&&E.evalAt&&!DISC.has(String(genName(q)||'').replace(/^X/,''))&&/\b(sin|cos|tan)\b|sin⁻|cos⁻|tan⁻/.test(String(q.steps||'').replace(/<[^>]+>/g,'')))return test?'note':'trig';
   const gn=String(genName(q)||'').replace(/^X/,'');
   const st_=String(q.steps||'');
@@ -1755,9 +1756,43 @@ function badMsg(w){
   const sh=t=>esc(String(t).replace(/\*/g,' × ').replace(/\//g,' : ').replace(/\s+/g,' ').replace(/([+^])/g,' $1 ').replace(/(\d)-/g,'$1 − ').replace(/\s+/g,' ').trim());
   return '<b class="h">One = sign is not true: '+sh(w.l)+' = '+sh(w.r)+'.</b>'+sh(w.l)+' is '+sh(w.lv)+', but '+sh(w.r)+' is '+sh(w.rv)+'. Every = sign must be true.'+(w.fix?' Write it as one calculation, <i>'+sh(w.fix)+'</i>, or as separate steps.':' Check it and try again.');
 }
+/* One typed calculation, for questions where the page asks for the working. It reads what the code further down does not:
+   a division such as 56 : 7 (a step, not a fraction answer), 20% of 480 and amounts with €.
+   q.calc: the calculation or fraction in the question; typing it again is not a step.   q.mid: more in-between results that are right.
+   Gives true: dealt with (a message is shown); a text: the final answer at the end of a right calculation; false: not for this function. */
+function ownStep(q,u){
+  if(/\d\s+\d/.test(String(u).replace(/(\d)[ \u2009\u202f](?=\d{3}(?!\d))/g,'$1')))return false;   /* two calculations behind each other */
+  const raw=String(u).replace(/[−–—]/g,'-').replace(/÷/g,':').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)[ \u2009\u202f](?=\d{3}(?!\d))/g,'$1').replace(/(\d|\)|%)\s*(?:[xX×]|of\b)\s*(?=[€\d(√])/g,'$1*').replace(/[€°\s]/g,'');
+  const pl=t=>/^-?[\d.]+%?$/.test(t),rs=raw.split('=');if(rs.some(t=>!t)||!/\d/.test(raw)||(q.type==='expr'?rs.every(pl):pl(rs[0])))return false;
+  if(q.calc&&!stepLines.length&&rs.slice(1).every(pl)){const c=String(q.calc).replace(/−/g,'-').replace(/×/g,'*').replace(/(\d) (?=\d{3}(?!\d))/g,'$1').replace(/\s/g,'');
+    if(rs[0]===c||rs[0].replace(/\//g,':')===c){fb('hint','<b class="h">That is the question itself.</b>Type the first calculation that you do to work it out, for example one part of it.');return true}}
+  const num=q.type==='num',tol=q.tol||1e-9;
+  if(!q.mid&&!(num&&(/^[\d.]+[:\/][\d.]+$/.test(rs[0])||/[%€]/.test(String(u)))))return false;
+  const val=t=>{try{return E.evalNum(t.replace(/:/g,'/').replace(/(\d+(?:\.\d+)?)%/g,'($1/100)'))}catch(e){return NaN}},vs=rs.map(val);if(vs.some(v=>!isFinite(v)))return false;
+  for(let i=1;i<vs.length;i++){const d=(rs[i].split('.')[1]||'').replace('%','').length,pc=/%$/.test(rs[i]);if(Math.abs(vs[i]-vs[i-1])>(pl(rs[i])&&(d||(i===vs.length-1&&/round|nearest/i.test(plain(q.html))))?0.5*Math.pow(10,-d)/(pc?100:1)+1e-9:1e-6)){
+    if(!q.mid&&!/[%€]/.test(String(u)))return false;
+    fb('hint',badMsg({l:rs[i-1],r:rs[i],lv:fmtV(vs[i-1]),rv:fmtV(vs[i])}));return true}}
+  const v=vs[0],last=rs[rs.length-1],full=num&&(Math.abs(v-q.ans)<=Math.max(tol,/round|decimal/i.test(plain(q.html))?trigTol(q):0)||(q.pct&&Math.abs(100*v-q.ans)<=Math.max(tol,q.tol?trigTol(q):0)));
+  if(num&&full&&rs.length===1&&/^[\d.]+\/[\d.]+$/.test(raw)&&!q.mid&&chk(q,u).ok)return false;   /* here a/b can be the answer itself */
+  if(!num){let a=NaN;try{a=E.evalNum(String(q.ans))}catch(e){}
+    if(Math.abs(v-a)<1e-9){   /* a fraction answer: before it is finished it is a step */
+      const fr=t=>/^[\d.]+(\/[\d.]+)?$/.test(t),pre=rs.slice(0,-1).filter(t=>!pl(t));
+      if(rs.length===1&&fr(raw))return false;
+      if(fr(last)&&chk(q,last).ok&&rs.length>1){if(!pre.length&&!stepLines.length){fb('hint','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. Type an in-between step first, then type your final answer.');return true}
+        pre.forEach(t=>{if(stepLines.indexOf(t)<0)stepLines.push(t)});const i2=$('#in0');if(i2)i2.value=last;drawSteps();return last}
+      const t=String(u).trim();if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();const i3=$('#in0');if(i3){i3.value='';i3.focus()}const p3=$('#pv');if(p3)p3.innerHTML='';
+      fb('hint','<b class="h">✓ Good step.</b>That has the right value. Work it out and type the final answer.');return true}}
+  const near=(m,w)=>Math.abs(m-w)<=1e-5*Math.max(1,Math.abs(m));
+  if(!full&&!(q.mid&&q.mid.some(m=>near(m,v)||(/%/.test(raw)&&near(m,100*v))))&&!(num&&trigHit(q,v)))return false;
+  const add=t=>{t=t.trim();if(stepLines.indexOf(t)<0)stepLines.push(t)};
+  if(full&&rs.length>1&&pl(last)){String(u).split('=').slice(0,-1).forEach(add);const i1=$('#in0'),f=String(u).split('=').pop().trim();if(i1)i1.value=f;drawSteps();return f.replace(/€\s*/,'')}
+  add(String(u));drawSteps();const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML='';
+  fb('hint',full?'<b class="h">✓ That calculation is right.</b>Now work it out and type the <b>final number</b> as your answer.':'<b class="h">✓ Good step.</b>That is right. Type your next step, and finish with the answer.');return true;
+}
 function check(){
   if(done)return;const q=cur;let u=userAns(q);
   if(empty(q,u)){fb('hint','Fill in your answer first.');return}
+  if(!test&&typeof u==='string'&&E.evalNum&&stepMode(q)==='enforce'){const o=ownStep(q,u);if(o===true)return;if(o)u=o}
   if(q.eqStep&&E.evalAt&&typeof u==='string'){
     const ip=()=>{const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML=''};
     if(u.indexOf('=')>=0){const fin=eqFinal(q,u);
