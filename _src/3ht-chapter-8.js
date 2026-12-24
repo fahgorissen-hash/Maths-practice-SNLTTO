@@ -198,7 +198,8 @@ if (P.cls === '3VT') {
       return frq(p('You throw two dice and add the pips. What is the probability that the sum is <b>' + (most ? 'at most ' : 'at least ') + k + '</b>?'), c, 36, 'Add the numbers of outcomes for every sum that fits. There are 36 outcomes.', 'Outcomes per sum: ' + parts.join(' + ') + ' = ' + c + '<br>P = ' + fr(c, 36) + (gcd(c, 36) > 1 ? ' = ' + fl(c, 36) : ''));
     },
     function drawTwo(l) {
-      const o = ri(2, 6), w = ri(2, 6), N = o + w, k = ri(0, 2), repl = l === 2 && Math.random() < .5;
+      let o, w; do { o = ri(2, 8); w = ri(2, 8); } while (Math.abs(o - w) < 2 && Math.random() < .9);   // almost equal amounts always give a fraction of 1/2
+      const N = o + w, k = ri(0, 2), repl = l === 2 && Math.random() < .5;
       const D = repl ? N * N : N * (N - 1), n = k === 2 ? o * (repl ? o : o - 1) : k === 0 ? w * (repl ? w : w - 1) : 2 * o * w;
       const st = k === 1 ? fr(o, N) + ' · ' + fr(w, repl ? N : N - 1) + ' + ' + fr(w, N) + ' · ' + fr(o, repl ? N : N - 1) : k === 2 ? fr(o, N) + ' · ' + fr(repl ? o : o - 1, repl ? N : N - 1) : fr(w, N) + ' · ' + fr(repl ? w : w - 1, repl ? N : N - 1);
       return frq(p('A bag has ' + o + ' orange and ' + w + ' white marbles. You take two marbles ' + (repl ? '<b>with</b> replacement' : 'without replacement') + '. ' + X('X') + ' is the number of orange marbles. Calculate P(' + X('X') + ' = ' + k + ').'), n, D, 'Use a tree diagram. ' + (k === 1 ? 'One orange marble can happen in two orders: OW and WO.' : '') + (repl ? '' : ' After the first draw there is one marble less.'), 'P(' + X('X') + ' = ' + k + ') = ' + st + ' = ' + fr(n, D) + (gcd(n, D) > 1 ? ' = ' + fl(n, D) : ''));
