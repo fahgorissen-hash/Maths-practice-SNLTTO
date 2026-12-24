@@ -83,6 +83,7 @@ svg.fig{max-width:430px;width:100%;height:auto;display:block;margin:6px 0 10px}
 .ws .wq{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);break-inside:avoid}.ws .wn{font-weight:700;color:var(--brand);min-width:26px}.ws .wl{margin-top:10px;color:var(--mut)}.ws .wo{margin:4px 0}.ws .wa{padding:6px 0;border-bottom:1px solid #eef2f6;font-size:16px}.pbreak{page-break-before:always;break-before:page}
 @media print{body.printing header,body.printing nav,body.printing .noprint,body.printing .goals{display:none!important}body.printing .wrap{display:block;margin:0;padding:0}body.printing main{border:0;padding:0}body{background:#fff}}
 .autoc{display:block;margin:.6rem 0 0;font-size:.9rem;color:var(--mut,#556)}.autoc input{margin-right:.4rem}
+.subb{margin-bottom:.9rem}.subb label{display:block;margin-bottom:.3rem}.subk{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}.subk button{font:inherit;min-width:2.6rem;min-height:2.6rem;border:2px solid var(--line,#b8c4d0);border-radius:9px;background:transparent;color:inherit;cursor:pointer}
 .stp .stl{font-size:1.15rem;margin:.35rem 0;color:var(--ink,inherit)}.stp .eq{margin-left:.15rem;font-weight:700}
 .stp .stl{display:flex;gap:.6rem;align-items:flex-start}.ci{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid #22a050;color:#22a050;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1;margin-top:.1rem}.ci.open{color:transparent}.ci.full{background:#22a050;color:#fff}.fnote{font-size:.85rem;color:#16803c;margin-top:.1rem}.bookref{margin:.35rem 0 0;font-size:.82rem;color:#5b6b7a}@media (prefers-color-scheme:dark){.bookref{color:#a9b6c2}}.stepnote{margin:.5rem 0;padding:.45rem .7rem;border-left:4px solid #b7791f;background:#fff7e6;border-radius:6px;font-size:.92rem;color:#5a3d00}@media (prefers-color-scheme:dark){.stepnote{background:#3a2d12;color:#f3d9a4}}
 </style>
@@ -1058,7 +1059,7 @@ const TRIGNOTE='<p class="stepnote"><b>Show your steps.</b> Type each step and p
 const solidNote=q=>'<p class="stepnote"><b>Show both steps.</b> First use Pythagoras for '+q.pyth.t+', for example <i>√(6² + 8²) = 10</i>. Then use sin, cos or tan, for example <i>'+(/°$/.test(E.answerText(q))?'tan(x) = 7/10':'tan(40°) = x/10')+'</i>. Press Check after each step, and finish with the rounded answer.</p>';
 const STEPNOTE='<p class="stepnote"><b>Steps count.</b> Showing your steps is part of a correct answer. '+'This page can only check the final answer of this question, so write your working on paper too (in a test you always must).</p>';
 function qHTML(q){
-  let h='<div class="q">'+q.html+'</div>'+(q.book?'<p class="bookref">Like book '+q.book+'</p>':'')+(stepMode(q)==='note'?STEPNOTE:stepMode(q)==='eq'?EQNOTE:stepMode(q)==='trig'?(q.pyth?solidNote(q):TRIGNOTE):'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">';
+  let h='<div class="q">'+q.html+'</div>'+(q.book?'<p class="bookref">Like book '+q.book+'</p>':'')+(subNote(q)&&stepMode(q)!=='eq'?subNote(q):stepMode(q)==='note'?STEPNOTE:stepMode(q)==='eq'?subNote(q)+EQNOTE:stepMode(q)==='trig'?(q.pyth?solidNote(q):TRIGNOTE):'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">'+subHTML(q);
   if(q.type==='num')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'your answer')+'">'+kpad(q);
   else if(q.type==='expr')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'type your answer')+'">'+kpad(q);
   else if(q.type==='point')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" autocomplete="off" placeholder="(x, y)">';
@@ -1089,7 +1090,7 @@ function renderQ(){
   m.innerHTML='<div class="top">'+(q.mix?'<span class="badge lm">Master Mix</span> ':'')+'<span class="badge l'+q.lvl+'">'+lvLabel+'</span><span class="streak">'+(focus&&focus.miss?missText():focus?'Free practice':(free!==null&&free<lvl()?'':'In a row: '+[0,1,2].map(i=>'<span class="dot'+(i<streak?' on':'')+'"></span>').join('')+' &nbsp; ')+'Done: '+Math.min(GOAL,st.prog[st.sec]||0)+'/'+GOAL)+'</span></div>'+modeBar()+goalsPanel(q)+
    qHTML(q)+'<div class="btns"><button class="btn" id="chk">Check</button><button class="btn alt" id="hnt">Hint</button><button class="btn alt" id="sol" style="display:none">Show solution</button><button class="btn alt" id="nxt" style="display:none">Next question</button></div><label class="autoc"><input type="checkbox" id="autoc"'+(st.auto===false?'':' checked')+'> Go to the next question automatically after a correct answer</label><div class="fb" id="fb"></div><div id="hist"></div>'+logPanel();
   wire();wireChrome();
-  const f=$('#in0');if(f)f.focus();
+  const f=$('#sub0')||$('#in0');if(f)f.focus();
 }
 function logPanel(){
   if(!st.log.length)return '';
@@ -1139,6 +1140,7 @@ function kpad(q){
   return '<div class="kp" id="kp">'+ks.map(k=>'<button type="button" data-k="'+k+'"'+(k==='FR'?' aria-label="fraction"':'')+'>'+(k==='FR'?FRK:k.replace(/^F:/,''))+'</button>').join('')+'<button type="button" data-k="⌫" aria-label="delete">⌫</button></div><div class="pv" id="pv" aria-live="polite"></div>';
 }
 function wireExpr(){
+  subWire();
   const kp=document.getElementById('kp');if(!kp)return;const inp=$('#in0'),pv=$('#pv');
   const nv=cur.noVars||(cur.type==='num'&&!cur.eqStep);const upd=()=>{const v=inp.value.trim();if(!v||(cur.type==='num'&&!/[\/√^π·*()]/.test(v))||/[=∠]/.test(v)){pv.innerHTML='';return}let h=null;try{h=E.M(v,nv?{noVars:true}:{})}catch(e){}pv.innerHTML=h&&E.parse&&(()=>{try{E.parse(v,nv?{noVars:true}:{});return true}catch(e){return false}})()?'<span class="pl">Your answer reads:</span> '+h:'<span class="pl">I cannot read that yet. Check your brackets and symbols.</span>'};
   inp.addEventListener('input',upd);
@@ -1466,8 +1468,162 @@ function solidStep(q,u){
   }
   if(!py&&!part)return false;if(py)q.pyOk=true;add(u);ip();return say('✓ Good step.',py?next():'Go on with Pythagoras.');
 }
+/* SUBSTITUTION: whenever numbers are filled into a formula, or one equation into another, that line must be typed, at every level.
+   SUBT: question type -> which lines of the solution are the substitution: a = every line with a calculation, f = the first, l = the last,
+   e = the first equation with an unknown, or a function that makes the lines from the question. */
+const subTx=h=>{let s=String(h||'').replace(/<svg[\s\S]*?<\/svg>/g,' ').replace(/<table[\s\S]*?<\/table>/g,' ; ').replace(/<br\s*\/?>|<\/(?:p|div|li)>/g,' ; ');
+  const d=document.createElement('div');d.innerHTML=s;
+  for(let e;(e=[...d.querySelectorAll('.rt,.fr,sup:not(.ix)')].find(x=>!x.querySelector('.rt,.fr,sup:not(.ix)')));){const g=c=>e.querySelector(c).textContent;
+    if(e.matches('.rt')){const ix=e.querySelector('.ix'),n=ix?ix.textContent.trim():'';e.replaceWith((n==='3'?'³':n&&n!=='2'?n:'')+'√('+g('.ov')+')')}
+    else if(e.matches('.fr'))e.replaceWith('('+g('.nu')+')/('+g('.de')+')');
+    else e.replaceWith(/^[\w.]+$/.test(e.textContent.trim())?'^'+e.textContent.trim():'^('+e.textContent+')')}
+  return d.textContent.replace(/\s+/g,' ').replace(/(\d) (?=\d{3}(?!\d))/g,'$1').trim()};
+/* one way of writing: minus signs, times, division, powers, no units and no labels */
+const subNm=t=>dv(supN(String(t).replace(/sqrt/gi,'√').replace(/^\s*(?!sqrt)[A-Za-z][A-Za-z ]{2,}\s*:\s*/,'').replace(/^\s*(?:(?:if|at|for|put)\s+)?[A-Za-z]\s*=\s*\(?\s*[-−]?\s*[\d.]+\s*\)?\s*[:,;]\s+(?=.*[=+*(−-])/i,''))).replace(/[−–—]/g,'-').replace(/\s+/g,' ').replace(/½/g,'(1/2)').replace(/⅓/g,'(1/3)').replace(/⅔/g,'(2/3)').replace(/¼/g,'(1/4)').replace(/¾/g,'(3/4)').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d) (?=\d{3}(?!\d))/g,'$1').replace(/[°€£]/g,'').replace(/≈/g,'=').replace(/[α-ω]/g,m=>m==='π'?m:'x').replace(/\?/g,'x')
+  .replace(/(\d|\))\s*[×·∙•]\s*/g,'$1*').replace(/(\d|\)|π)\s*[xX]\s*(?=[\d(√π])/g,'$1*').replace(/[×·∙•]/g,'*').replace(/(\d)\s*(?:km\/h|m\/s|km|dm|cm|mm|kg|litres?|hours?|euros?|years?|[mL])(?:\^[23])?\s*(?==|$)/g,'$1')
+  .replace(/^\s*(?:if |at |for |put )?\s*[A-Za-z]\s*=\s*\(?\s*-?\s*[\d.]+\s*\)?\s*[:,;]\s*/i,'')
+  .replace(/(^|[^A-Za-z])(?:[A-Za-z]{1,2}\d?|[A-Z][a-z]{3,8})\s*\(\s*(?:-?\s*[\d.]+|\(-?[\d.]+\)|[A-Za-z](?:\s*[+-]\s*[\d.]+)?)\s*\)\s*(?==|$)/g,(m,a)=>/^[^A-Za-z]?[xX]\s*\(/.test(m)?m:a+'NN ').replace(/P\s*\([^()=]*(?:=[^()=]*)?\)/g,'NN ').replace(/(?<![A-Za-z])[A-Z]{2,3}(?![A-Za-z(])/g,'NN').trim();
+const subSd=t=>subNm(t).split('=').map(x=>x.trim()).filter(Boolean);
+const subLt=t=>[...new Set(String(t).replace(/NN/g,'X').replace(/sqrt|pi/g,'').match(/[A-Za-z]/g)||[])];
+const subEv=(t,o)=>{try{const e={};let r=String(t).replace(/NN/g,'X').replace(/(\d+(?:\.\d+)?)\s*%/g,'($1/100)');E.evalAt(r,e);const m={};for(const k of Object.keys(e))m[k]=typeof o==='function'?o(k):o;return E.evalAt(r,m)}catch(x){return NaN}};
+const subOp=t=>/[+*\/^√²³(]|[\dA-Za-z)]\s*-|\d[A-Za-z]/.test(t);
+/* the numbers in a line; powers ², ³ do not count, √49 counts as 7, ½ as 0.5 */
+const subTk=t=>(String(t).replace(/\^\s*\(?[23]\)?(?![\d.])/g,'').replace(/\(?(?<![\d.])([1-9])\s*\/\s*([248])(?![\d.])\)?/g,(m,a,b)=>+a<+b?' '+a/b+' ':m).replace(/√\s*\(?\s*(\d+)\s*\)?(?!\s*[\d.*+\-\/])/g,(m,n)=>Number.isInteger(Math.sqrt(+n))?String(Math.sqrt(+n)):m).match(/\d+(?:\.\d+)?|\.\d+/g)||[]).map(Number);
+const subNd=t=>subTk(String(t).replace(/\(?1\s*\/\s*3(?![\d.])\)?/g,' 3 ').replace(/(?<![\d.])1\s*\*\s*/g,'').replace(/\*\s*1\s*\)/g,')').replace(/(?<=[\d)A-Za-z]\s*)[+-]\s*0(?![\d.])/g,''));
+const subZ=t=>String(t).replace(/(?<=[\d)A-Za-z]\s*)[+-]\s*0(?![\d.])/g,'');
+const subHas=(line,need)=>subHs(line,need)||subZ(line)!==line&&subHs(subZ(line),need);
+const subHs=(line,need)=>{const L=subTk(line);return need.every(n=>{let i=L.findIndex(x=>Math.abs(x-n)<1e-9);if(i<0&&n===.5&&/\/\s*2(?!\d)/.test(line))i=L.indexOf(2);if(i<0&&n>1&&Number.isInteger(Math.sqrt(n))){const k=Math.sqrt(n);if(new RegExp('(?<![\\d.])'+k+'\\s*\\)?\\s*(?:\\^\\s*2|\\*\\s*\\(?-?'+k+')(?![\\d.])').test(line))i=L.indexOf(k)}if(i<0)return false;L.splice(i,1);return true})};
+const subEq=(a,b)=>isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(a));
+/* f(x) or y = ... in the question: [name, letter, right side] */
+const subFs=q=>{const T=subTx(q.html).replace(/[−–]/g,'-').replace(/(\d)\. /g,'$1 ; '),r=[];T.replace(/([A-Za-z])(?:_?\d)?\s*(?:\(\s*([a-z])\s*\))?\s*=\s*([^=;?]*?)(?=\s*(?:;|\?|,(?! ?\d)|\.(?!\d)|=|\b(?:and|with|in|on|is|the|for|Calculate|Plan|Taxi|has|where|which|intersects?|cross(?:es)?|[a-z]:|metres|litres|euros?|if|after|to|gives?|passes|goes|belongs?|for)\b|\((?=[A-Za-z]{1,2} (?:in|and))|$))/g,(m,n,v,ex)=>{ex=ex.trim();const L=subLt(ex);if(L.length===1&&!/[A-Za-z]{3}/.test(ex)&&(L[0]===v||!v)&&n!==L[0])r.push([n+(v?'('+v+')':''),L[0],ex])});return r};
+const subIn=(ex,v,x)=>{const X=x<0||/^\(/.test(x)?'('+x+')':String(x);return subNm(ex).replace(new RegExp('(\\d|\\))?\\s*(?<![A-Za-z])'+v+'(?![A-Za-z])','g'),(m,d)=>(d?d+'*':'')+X)};
+const subNo=q=>(subTx(q.html).replace(/[−–]/g,'-').match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
+const subPt=q=>{const m=subTx(q.html).replace(/[−–]/g,'-').match(/\(\s*(-?[\d.]+|[a-z])\s*,\s*(-?[\d.]+|[a-z])\s*\)/);return m?[+m[1],+m[2]]:null};
+const subLines=q=>subTx(q.steps).split(/;|, (?=so\b|and\b)|\b(?:gives|and|so|or)\b|→|(?<=\d)\. |(?<=π)\. |✓|✗/).map(s=>s.replace(/^\s*(?:so\b|because\b|[A-Z][a-z]+ \d+,[^:=]*:|(?:Gradient|y-intercept|Substitute|Check|Last term|bottom|left|right|midpoints)\b[^:=]*:(?:\s*put[^:]*:)?)\s*/,'').trim()).filter(Boolean);
+const subIsN=t=>!subLt(t).length&&!/NN/.test(t),subCalc=l=>{const s=subSd(l.replace(/\((?=[A-Za-z]{3})[^()]*\)/g,''));const i=s.findIndex(t=>subIsN(t)&&subOp(t)&&!/^\(?-?[\d.]+\)?$/.test(t)&&!/^\(?-?\d+\)?\/\(?\d+\)?$/.test(t)&&isFinite(subEv(t,1)));return i<0?'':s[i].replace(/^\((.*)\)$/,(m,x)=>/^[^()]*$/.test(x)?x:m)};
+const subAll=q=>subLines(q).map(subCalc).filter(Boolean),subEqs=q=>subLines(q).filter(l=>{const s=subSd(l);return s.length>=2&&subLt(s.join(' ')).length===1&&subTk(l).length>1&&!s.some(t=>/NN/.test(t)&&!subLt(t.replace(/NN/g,'')).length&&/^NN$/.test(t))});
+const subF0=(q,x)=>{const f=subFs(q)[0];return f&&isFinite(x)?[f[0].replace(/\([a-z]\)/,'('+x+')')+' = '+subIn(f[2],f[1],x)]:[]};
+const subY=(q,y)=>{const f=subFs(q)[0];return f&&isFinite(y)?[subNm(f[2])+' = '+y]:[]};
+const subVal=(q,n)=>{const m=subTx(q.html).replace(/[−–]/g,'-').match(new RegExp('(?:^|[^A-Za-z])(?:'+n+')\\s*(?:=|is)\\s*(-?[\\d.]*\\d)(?![\\d.]*[A-Za-z(√^*·])(?!\\s*[-+·*/√])'));return m?+m[1]:NaN};
+const subYof=q=>{const f=subFs(q)[0];if(!f)return[];const n=f[0].replace(/[()]/g,'\\$&').replace(/^([A-Za-z]).*$/,(m,a)=>a+'(?:\\([a-z]\\))?');let y=subVal(q,n);return subY(q,isNaN(y)&&subPt(q)?subPt(q)[1]:y)};
+const subSys=q=>{const T=subTx(/x \+ y|[a-z] [+-] \d*[a-z]/.test(subTx(q.html).replace(/−/g,'-'))?q.html:String(q.steps).replace(/<\/p>|<br>|<\/?div[^>]*>|<p[^>]*>/g,' ; '));return (T.replace(/−/g,'-').match(/-?\s*[\d.]*[a-z]\s*[+-]\s*[\d.]*[a-z]\s*=\s*-?[\d.]*\d/g)||[]).slice(0,2)};
+const subBack=q=>{const A=q.ans,e=subSys(q);return e.flatMap(s=>{const L=(s.match(/[a-z]/g)||[]);return L.length<2?[]:[subIn(s.replace(/=.*/,''),L[0],A[0])+' ='+s.split('=')[1],subIn(s.replace(/=.*/,''),L[1],A[1])+' ='+s.split('=')[1]]})};
+const subD=q=>{const L=subAll(q);return L.filter(t=>/4\s*\*/.test(t)&&/-/.test(t)).slice(0,1)};
+const subGrow=q=>{const T=subTx(q.html+' ; '+q.steps).replace(/−/g,'-'),m=T.match(/(\d+(?:\.\d+)?)\s*·\s*(\d+(?:\.\d+)?)\^(?:\(?t)/)||(/€\s*([\d.]+) at ([\d.]+)%/.test(T)?[0,RegExp.$1,1+RegExp.$2/100]:null);if(!m)return[];const g=+(+m[2]).toFixed(6);return [m[1]+'*'+g+'^'+q.ans]};
+const subPy=q=>{const L=subLines(q).filter(l=>/\d\)*(?:\^2|²)/.test(l)&&/[+]|-/.test(l)&&/=/.test(l)).map(l=>l.split('=').slice(0,2).map(x=>x.trim()).join(' = '));return L.filter(l=>subTk(subNm(l)).length>=2).slice(0,2)};
+const SUBT={};
+(o=>Object.keys(o).forEach(k=>k.split(' ').forEach(n=>SUBT[n]=o[k])))({
+  'substitute substQuad valueAt tableValue context inverseContext squareArea symmetryLine yIntercept startValue sqrtValue rootValue evalLinear evalQuad fValue powerValue powerTable evalFp substituteTwo completeTable averageCost gradTwoPoints gradientTwoPoints canCalc onLine circleO':'f',
+  'makeFormula':'l',
+  'triArea rightTriArea areaParallelogram areaKite areaTrapezium circleArea circumference cuboidVolume cubeVolume surfaceArea perimeterRect areaRect':'f',
+  'volPrism volPyramid volCylinder volCone volSphere volHemisphere surfSphere surfCylinder surfCone surfCuboid':q=>subAll(q).filter(t=>/\*|\d[πa-z(]/.test(t)&&subTk(t).length>1),
+  'maxHeight bridgeArch vertexPoint vertexAbc maxMin table quadTable howManyOn checkSol checkSolution':'a',
+  'yAxisCross':q=>subF0(q,0),
+  'factoredVertex maxMinFactored':q=>subAll(q).slice(-1),
+  'findA vertexFormFind factoredFind bFromGradientPoint parallelThrough shiftThroughPoint':'e',
+  'formulaFromPoints lineTwoPoints':q=>{const p=[...subTx(q.html).replace(/−/g,'-').matchAll(/\((-?[\d.]+), (-?[\d.]+)\)/g)].map(m=>[+m[1],+m[2]]);if(p.length<2)return[];const m=Array.isArray(q.ans)?q.ans[0]:+(subEv(q.ans,1)-subEv(q.ans,0)).toFixed(6);return [subAll(q)[0],p.map(a=>a[1]+' = '+m+'*'+(a[0]<0?'('+a[0]+')':a[0])+'+b')]},
+  'lineThrough':q=>{const p=subPt(q),m=subEv(q.ans,1)-subEv(q.ans,0);return p?[p[1]+' = '+m+'*'+(p[0]<0?'('+p[0]+')':p[0])+'+b']:[]},
+  'fahrenheit':q=>subF0(q,subVal(q,'F')),
+  'onGraph':q=>q.type==='num'?subEqs(q).slice(0,1):subPt(q)?subF0(q,subPt(q)[0]):[],
+  'plotLine':q=>{const T=subTx(q.html).match(/x = (\S+) and x = ([^\s.]+)/);return T&&subOp(subFs(q)[0]?subNm(subFs(q)[0][2]):'')?[T[1],T[2]].map(x=>subF0(q,+x.replace('−','-'))[0]):[]},
+  'avgGradient':q=>{const m=subTx(q.html).replace(/−/g,'-').match(/\[(-?[\d.]+), (-?[\d.]+)\]/);return m?[subF0(q,+m[1])[0],subF0(q,+m[2])[0]]:[]},
+  'avgSpeed':q=>{const m=subTx(q.html).match(/t = ([\d.]+) and t = ([\d.]*\d)/);return m?[subF0(q,+m[1])[0],subF0(q,+m[2])[0]]:[]},
+  'difference':q=>{const m=subTx(q.html).replace(/−/g,'-').match(/[a-z]\((-?[\d.]+)\) - [a-z]\((-?[\d.]+)\)/);return m?[subF0(q,+m[1])[0],subF0(q,+m[2])[0]]:[]},
+  'missingCoord':q=>{const p=subPt(q);return p&&isFinite(p[0])?subF0(q,p[0]):subYof(q)},
+  'solveFx fSolve solveFromY solveRoot':subYof,
+  'xIntercept xIntercepts rationalZero vertexFormZeros factoredZeros tankDrain':q=>subY(q,0),
+  'vertexFromZeros':q=>subF0(q,q.ans[0]),
+  'axisPoints':q=>q.ans[0]===0?subF0(q,0):subY(q,0),
+  'axisIntercepts':q=>{const s=(subTx(q.html).replace(/−/g,'-').match(/-?[\d.]*x\s*[+-]\s*[\d.]*y\s*=\s*-?[\d.]*\d/)||[])[0];if(!s)return[];const v=q.ans[0]===0?'x':'y';return [subIn(s.split('=')[0],v,0)+' ='+s.split('=')[1]]},
+  'intersect':q=>{const f=subFs(q);return f.length<2?[]:[subNm(f[0][2])+' = '+subNm(f[1][2]),[subIn(f[0][2],f[0][1],q.ans[0]),subIn(f[1][2],f[1][1],q.ans[0])]]},
+  'equalCost':q=>subFs(q).slice(0,2).map(f=>f[0]+' = '+subIn(f[2],f[1],q.ans[0])),
+  'eulerEdges':q=>subAll(q).slice(0,1),
+  'newFunction':q=>{const l=subLines(q)[0];return [subNm(l).split('=')[1].trim()]},
+  'oneSolution':q=>[subNm(subLines(q)[0]).split('=')[1].trim()],
+  'discriminant numSolutions intersectCount':subD,
+  'abcExact abcRounded abcRearrange parabolaLine':q=>{const L=subAll(q);return [subD(q)[0],L.filter(t=>/√/.test(t)&&/\//.test(t)).slice(0,2)]},
+  'substitution':q=>[subEqs(q).filter(l=>/\([^()]*[a-z]/.test(subNm(l))).slice(0,1),subBack(q)],
+  'elimination cafePrices':q=>[subBack(q)],
+  'tickets':q=>[subEqs(q).filter(l=>/\([^()]*[a-z]/.test(subNm(l))).slice(0,1).concat(subBack(q))],
+  'deerYears whenBelow savingsGoal':q=>[subGrow(q)[0]],
+  'doublingTime':q=>{const g=subLines(q).map(subNm).join(' ').match(/([\d.]+)\^([\d.]+)/);return g?[[g[1]+'^'+g[2],...subGrow(q)]]:[]},
+  'trialRound':q=>[subAll(q).filter(t=>/\^/.test(t))],
+  'hypInt findHyp findLeg legInt exactSide rootSides hypotenuse leg rectDiag faceDiag':q=>subPy(q).slice(0,1),
+  'isoHeight trapSide rhombusSide apothem spaceDiag twoTriangles isoTrapArea kiteAux areaThenHyp':subPy
+});
+/* the substitutions that this question needs: each one a list with other ways that are also right */
+function subNeed(q){
+  if(!q||q.pyth||q.own||q.subs)return q&&q.subs||[];
+  const k=String(genName(q)||'').replace(/^X/,''),f=SUBT[k];let r=[];
+  if(f)try{r=typeof f==='function'?f(q):f==='a'?subAll(q):f==='f'?subAll(q).slice(0,1):f==='l'?subAll(q).slice(-1):subEqs(q).slice(0,1)}catch(e){r=[]}
+  q.subs=(r||[]).map(a=>(Array.isArray(a)?a:[a]).filter(Boolean)).filter(a=>a.length).map(a=>{const alt=a.map(t=>subNm(t).split('=').slice(0,2).map(x=>x.trim()).join(' = '));return {t:alt[0],p:a[0],alt}}).filter(s=>subTk(s.t).length>1||/π/.test(s.t)||/[\^√]/.test(s.t)&&!/=/.test(s.t));
+  /* the solution shows the line too */
+  const L=subLines(q),miss=q.subs.filter(s=>!L.some(l=>subOK(q,l,s)));
+  if(miss.length)q.steps='<p>Substitution: '+miss.map(s=>subShow(s.p)).join(' &nbsp;and&nbsp; ')+'</p>'+q.steps;
+  return q.subs}
+/* does the typed line show substitution s? */
+function subOK(q,line,s){
+  if(/NN/.test(s.t))line=String(line).replace(/(?<![A-Za-z])[a-z]{2}(?![A-Za-z(])/g,m=>m.toUpperCase());
+  const sd=subSd(line);if(!sd.length)return false;
+  const num=sd.filter(subIsN).map(t=>subEv(t,1));if(num.some(v=>!isFinite(v))||num.some((v,i)=>i&&Math.abs(v-num[i-1])>Math.max(1e-6,.006*Math.abs(v),subRd(v,num[i-1],sd.join()))))return false;
+  if(!q.subKn){const k=new Set(),A=[].concat(q.ans).map(a=>typeof a==='number'?a:subEv(a,0)),add=v=>{if(isFinite(v)){k.add(v);k.add(-v)}};A.forEach(a=>{add(a);add(a*a)});subLines(q).concat(subTx(q.html)).forEach(l=>{subTk(l).forEach(add);subSd(l).filter(subIsN).forEach(t=>add(subEv(t,1)))});[...k].forEach(v=>{if(v>0)add(Math.sqrt(v))});if(q.type==='expr')add(subEv(q.ans,1)-subEv(q.ans,0));q.subKn=[...k]}
+  const kn=q.subKn,ax=q.type==='expr'?x=>subEv(q.ans,x):null;
+  return s.alt.some(t=>{const S=subSd(t).filter(x=>!/^(?:NN|[A-Za-z])$/.test(x)),need=subNd(S.join(' = ')),n1=S.length===1&&subIsN(S[0])?subEv(S[0],1):NaN,eq=S.length>1,vs=S.length===1&&!subIsN(S[0]);
+    if(sd.some(c=>subIsN(c)&&subOp(c)&&subHas(c,need)&&(isFinite(n1)?subEq(subEv(c,1),n1)||subPyV(c,n1):eq&&kn.some(v=>subEq(v,subEv(c,1))))))return true;
+    if(vs&&sd.some(c=>!subIsN(c)&&subHas(c,need)&&([1.3,2.7].every(x=>subEq(subEv(c,x),subEv(S[0],x)))||ax&&[1.3,2.7].every(x=>subEq(subEv(c,x),ax(x))))))return true;
+    for(let i=1;i<sd.length;i++){const p=sd[i-1]+' = '+sd[i],L=subLt(p);if(!L.length&&!/NN/.test(p)||!subHas(p,need)||!subOp(sd[i-1])&&!subOp(sd[i]))continue;
+      const h=o=>subEq(subEv(sd[i-1],o),subEv(sd[i],o));
+      if(L.length===2&&ax&&L.includes('x')&&L.includes('y')&&[1.3,2.7].every(x=>h(k=>k==='y'?ax(x):x)))return true;
+      if(L.length<=1||/NN/.test(p)&&L.length===1){if(kn.some(c=>h(c)&&!(h(c+1.1)&&h(c+2.3))))return true}}
+    return false})}
+/* how far a rounded result may be off: half a unit of its last decimal */
+const subRd=(a,b,t)=>{const d=x=>new RegExp('(?<![\\d.])'+String(Math.abs(x)).replace('.','\\.')+'(?![\\d.])').test(t)?(String(x).split('.')[1]||'').length:9,n=Math.min(d(a),d(b));return Number.isInteger(a)&&Number.isInteger(b)||n>8?0:.51*10**-n};
+const subPyV=(c,v)=>/√/.test(c)&&v>0&&subEq(subEv(c,1),Math.sqrt(v));
+const subShow=t=>esc(String(t).replace(/NN/g,'…').replace(/√\((\d+)\)/g,'√$1').replace(/\*/g,' · ').replace(/\//g,' / ').replace(/\s*=\s*/g,' = ').replace(/([\d)A-Za-z²]|\^\d+)\s*([+-])\s*/g,'$1 $2 ').replace(/-/g,'−').replace(/\s+/g,' ').trim()).replace(/\^\(([^()]*)\)|\^(−?[\d.]+)/g,(m,a,b)=>'<sup>'+(a||b)+'</sup>');
+const subBox=q=>q.type!=='num'&&q.type!=='expr'&&q.type!=='proto';
+const subWhat=s=>/=/.test(s.t)&&subLt(s.t).length&&!/^\s*(?:NN|[A-Za-z])\s*=/.test(s.t)?'the equation that you get when you fill in what you know':'the formula again, with the numbers filled in';
+function subLabel(q){const n=q.subs.length,d=q.subs.filter(s=>s.ok).length;return d===n?'✓ You showed the substitution. Now give your answer.':'Substitution'+(n>1?', one line at a time ('+d+' of '+n+' done)'+(q.type==='multi'?'. You can also type a line in the answer box itself, with its result behind it':''):'')+(n>1?'.':':')}
+const subNote=q=>!subNeed(q).length?'':'<p class="stepnote"><b>Show the substitution.</b> '+(subBox(q)?'Type '+(q.subs.length>1?'the lines':'the line')+' with the numbers filled in.'+(stepMode(q)==='note'?' Write the rest of your working on paper (in a test you always must).':''):'First type the line with the numbers filled in and press Check.'+(stepMode(q)==='eq'?'':' Then give your answer.'))+'</p>';
+function subHTML(q){if(!subNeed(q).length||!subBox(q))return '';
+  return '<div class="subb"><div id="subl" class="stp"></div><label for="sub0" id="subt">'+subLabel(q)+'</label><input type="text" id="sub0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="substitution"><div class="subk" id="subk">'+['²','√','·','/','−','(',')'].map(k=>'<button type="button" data-k="'+k+'">'+k+'</button>').join('')+'</div></div>'}
+function subWire(){const i=$('#sub0');if(!i)return;document.querySelectorAll('#subk button').forEach(b=>b.onclick=()=>{if(done)return;const s=i.selectionStart,e=i.selectionEnd,k=b.dataset.k;i.value=i.value.slice(0,s)+k+i.value.slice(e);i.focus();i.setSelectionRange(s+k.length,s+k.length)});i.focus()}
+function subAsk(q,s,typed){
+  const n=s.ask=(s.ask||0)+1,many=q.subs.length>1?' You need '+q.subs.length+' of these lines; this is number '+(q.subs.indexOf(s)+1)+'.':'';
+  if(test){fb('hint','<b class="h">Show the substitution.</b>Write '+subWhat(s)+'.'+many+(typed?'':' Without that line your answer does not count. If you cannot do it, press Check again.'));return true}
+  const p=subShow(s.p);if(n>2)hintUsed=true;
+  fb('hint','<b class="h">'+(typed?'That is not the substitution yet.':'Show the substitution first.')+'</b>'+(n<2?'Write '+subWhat(s)+'.'+many:n===2?'The line looks like this, with a number in every box: <i>'+p.replace(/(<sup>)?[\d.]+/g,(m,a)=>a&&/>[23]$/.test(m)?m:(a||'')+'▢')+'</i>':'This is the line: <i>'+p+'</i>. Look where every number comes from, and type it yourself.'));return true}
+/* true: the message is on the screen; a text: go on with this answer; nothing: go on */
+function subGate(q,u){
+  const need=subNeed(q);if(!need.length)return;const left=()=>need.filter(s=>!s.ok);if(!left().length&&!($('#sub0')&&$('#sub0').value.trim()))return;
+  const hit=t=>{const h=left().filter(s=>subOK(q,t,s));if(!h.length)String(t).split(/;|\band\b/).forEach(x=>left().forEach(s=>{if(subOK(q,x,s))h.push(s)}));h.forEach(s=>{s.ok=true});return h.length>0};
+  if(subBox(q)){
+    const b=$('#sub0');if(!b)return;let t=b.value.trim(),got=false;
+    const draw=l=>{const d=$('#subl');if(d)d.insertAdjacentHTML('beforeend','<div class="stl"><span class="ci open" aria-label="correct step">○</span><span class="sv">'+subShow(l)+'</span></div>');$('#subt').textContent=subLabel(q)};
+    const untrue=t=>{const w=subSd(t).filter(subIsN).map(x=>[x,subEv(x,1)]),i=w.findIndex((x,i)=>i&&Math.abs(x[1]-w[i-1][1])>.51);if(i<1)return false;
+      fb('hint','<b class="h">One = sign is not true.</b>'+subShow(w[i-1][0])+' is '+fmtV(w[i-1][1])+', but '+subShow(w[i][0])+' is '+fmtV(w[i][1])+'. Every = sign must be true. Check that line and type it again.');return true};
+    if(!t&&q.type==='point'&&!/^\s*\([^()=]*[,;][^()=]*\)\s*$/.test(String(u))&&/[=+*·^²√\/]|\d\s*[-−]/.test(String(u))&&hit(u)){draw(u);$('#in0').value='';u='';got=true}
+    if(q.type==='multi'&&left().length&&u.some(v=>/=/.test(v)&&untrue(v)))return true;
+    if(q.type==='multi')u.forEach(v=>{if(String(v).trim()&&left().length&&hit(v)){draw(v);got=true}});
+    if(t){if(hit(t)){draw(t);b.value='';got=true}else{
+      if(left().length&&untrue(t))return true;
+      if(left().length)return subAsk(q,left()[0],true);b.value=''}}
+    if(left().length){if(got&&(t||q.type!=='multi')){fb('hint','<b class="h">✓ Good step.</b>Now the next substitution: '+(need.length-left().length)+' of '+need.length+' done.');b.focus();return true}
+      if(test&&left()[0].ask){q.noSub=true;return}
+      return subAsk(q,left()[0])}
+    if(got&&empty(q,u)){fb('hint','<b class="h">✓ Good step.</b>Now give your answer.');const n=$('#in0');if(n)n.focus();return true}
+    return}
+  const t=String(u).trim();if(!t)return;const sd=t.split('='),last=sd[sd.length-1].trim(),clear=()=>{const i=$('#in0');i.value='';i.focus();const pv=$('#pv');if(pv)pv.innerHTML=''};
+  if(hit(t)){if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();
+    if(!left().length&&sd.length>1&&!q.eqStep&&chk(q,last).ok){$('#in0').value=last;return last}
+    clear();fb('hint','<b class="h">✓ Good step.</b>You filled in the numbers. '+(left().length?'There is one more substitution to show ('+(need.length-left().length)+' of '+need.length+' done).':'Type your next step, and finish with the answer.'));return true}
+  const v=last.replace(/^[A-Za-z]\s*=\s*/,''),fin=q.type==='num'?!isNaN(E.parseNum(v))&&(sd.length<2||chk(q,v).ok||sd.length===2&&/^\s*[A-Za-z]\s*$/.test(sd[0])&&Math.abs(E.parseNum(v)-q.ans)<1e-9):chk(q,v).ok;
+  if(!fin)return;
+  if(test&&left()[0].ask){q.noSub=true;return}
+  return subAsk(q,left()[0])}
+/* end of substitution */
 function check(){
   if(done)return;const q=cur;let u=userAns(q);
+  {const g=subGate(q,u);if(g===true)return;if(g!==undefined)u=g}
   if(q.pyth&&!test&&typeof u==='string'&&E.evalNum&&!empty(q,u)){const o=solidStep(q,u);if(o===true)return;if(o)u=o}
   if(empty(q,u)){fb('hint','Fill in your answer first.');return}
   if(q.type==='num'&&typeof u==='string'){const rt=String(q.steps||'').match(/<sup[^>]*>([3-9])<\/sup>(?:<span[^>]*>)?√/);if(rt)u=u.replace(new RegExp('(^|[^\\d.,^)a-z])'+rt[1]+'\\s*√','g'),(m,p)=>p+'⁰¹²³⁴⁵⁶⁷⁸⁹'[+rt[1]]+'√')}   /* "3√49" typed for the cube root of 49 */
@@ -1613,12 +1769,12 @@ function testShow(){
   document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(done)return;choiceSel=+b.dataset.i;document.querySelectorAll('.choice').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
   document.querySelectorAll('#ans input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}}));
   wireExpr();wireGrid();
-  const f=$('#in0');if(f)f.focus();
+  const f=$('#sub0')||$('#in0');if(f)f.focus();
 }
 function testCheck(q,u){
-  done=true;const ok=E.grade(q,u);if(ok)test.score++;revealQ(q);record(q,ok?1:0);save();
+  done=true;const val=E.grade(q,u),ok=val&&!q.noSub;if(ok)test.score++;revealQ(q);record(q,ok?1:0);save();
   test.log.push({q,ok,u});
-  fb(ok?'ok':'no',ok?'<b class="h">Correct</b>'+(q.construct?q.steps:''):'<b class="h">Not correct. The answer is: '+E.answerText(q)+'</b>'+q.steps);
+  fb(ok?'ok':'no',ok?'<b class="h">Correct</b>'+(q.construct?q.steps:''):'<b class="h">'+(val?'Your answer is right, but you did not show the substitution, so it does not count.':'Not correct. The answer is: '+E.answerText(q))+'</b>'+q.steps);
   $('#chk').disabled=true;document.querySelectorAll('.choice').forEach(b=>b.disabled=true);document.querySelectorAll('#ans input').forEach(i=>i.disabled=true);document.querySelectorAll('#kp button').forEach(i=>i.disabled=true);
   $('#nxt').style.display='';$('#nxt').focus();
 }

@@ -119,3 +119,13 @@ solution has more than one step) and ONPAPER (several answers: only the note "wr
 stepGap() asks for a missing step (at most twice per question), lineStep() reads a typed line with = signs,
 TRY holds the types where a student tries values. All 40 pages have the same script: change all of them, then build the knowledge web and the entry check again.
 Test (types only the answer, the full solution, and a wrong answer after it): node _src/tests/steps-screen.js [first page] [last page]
+
+SUBSTITUTION (24 Dec 2026)
+Whenever numbers are filled into a formula, or one equation into another, the student types that line, at every level. A bare answer never counts.
+Script 3 of every chapter page, between "SUBSTITUTION:" and "end of substitution". The list SUBT says which question types and which lines of the
+solution are the substitution; subNeed() makes the lines, subOK() reads a typed line (any correct form), subGate() runs before check().
+NEW QUESTION TYPE with a substitution: add its name to SUBT in all 40 pages. If the solution does not show the line, subNeed() adds it.
+Number and expression questions use the normal answer box; other questions get an extra box (a table line may also go in its own answer box).
+Help: 1st time what to write, 2nd time the line with empty boxes, 3rd time the line itself (counts as a hint). Test preparation: one warning, then not counted.
+Left out: proportional tables, graph reading, "for which x" by working backwards (1HVT chapter 3), y = x and y = -x, trigonometry (asks for the ratio already).
+Test: node _src/tests/substitution.js [first page] [last page] [samples]

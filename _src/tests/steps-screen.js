@@ -5,7 +5,7 @@
    C  one line of the solution, then the answer (every line in turn) -> listed when it is accepted although the solution has more lines
    Run: NODE_PATH=$(npm root -g) node _src/tests/steps-screen.js [first page] [last page] [out.json] */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), O = path.resolve(__dirname, '..', '..');
-const H = 'window.__T={mode:q=>stepMode(q),set:q=>{q.gaps=0;cur=q;tries=0;done=false;hintUsed=false;stepLines=[];attempts=[];test=null;renderQ()},get E(){return E}};\nfunction renderQ(){';
+const H = 'window.__T={mode:q=>stepMode(q),set:q=>{q.gaps=0;q.subs=null;q.noSub=false;cur=q;tries=0;done=false;hintUsed=false;stepLines=[];attempts=[];test=null;renderQ()},get E(){return E}};\nfunction renderQ(){';
 const scan = () => {
   let s; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const out = [], $ = x => document.querySelector(x);
@@ -45,7 +45,7 @@ const scan = () => {
   await b.close();
   const n = {}, ex = {}, add = (k, r, t) => { n[k] = (n[k] || 0) + 1; const id = r.g; (ex[k] = ex[k] || {})[id] = ex[k][id] || r.f + ' L' + r.l + ' ' + t; };
   for (const r of R) {
-    add('tried', r, ''); if (!/Show your|Pythagoras|sin, cos/.test(r.a)) add('A bare answer accepted', r, r.q + ' | ' + r.A + ' => ' + r.a);
+    add('tried', r, ''); if (!/Show (?:your|the sub)|Pythagoras|sin, cos/.test(r.a)) add('A bare answer accepted', r, r.q + ' | ' + r.A + ' => ' + r.a);
     const e = r.b[r.b.length - 1] || ''; if (r.C.length && !/^Correct/.test(e)) add('B own solution not accepted', r, r.q + ' | ' + r.C.join(' ;; ') + ' ;; ' + r.A + ' => ' + r.b.join(' >> '));
     if (/^Correct/.test(r.d)) add('D wrong answer accepted', r, r.q + ' | ' + r.W);
     if (r.c.length && r.c.some(x => /^Correct/.test(x[x.length - 1]))) add('C one line was enough', r, r.C.join(' ;; '));
