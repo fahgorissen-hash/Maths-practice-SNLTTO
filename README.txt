@@ -126,6 +126,9 @@ Equations with two solutions (a question with the boxes smallest / largest) use 
 "x = 3 or x = 5", in any order (twoOf, twoGate). x^2 = 4 and equations that are already factorised need no step. Test: node _src/tests/two-solutions.js
 Filling in a table (fillTable(): a table with "missing value", "missing number" or "complete the table" in the question) asks for no steps and no
 substitution line; a typed line is still read. One value to calculate from a formula does need its line. Test: node _src/tests/fill-table.js
+The verb decides: "calculate" means that a calculation must be shown, also for one missing value in a table. Exceptions: a bare sum, where the
+question is the calculation (2/3 x 2/3, -4 + 9, 6^3), and equal angles, where there is nothing to calculate. Points and choices get the extra box
+(list CALCT). Test, with the list of exceptions: node _src/tests/calculate.js
 
 SUBSTITUTION (24 Dec 2026)
 Whenever numbers are filled into a formula, or one equation into another, the student types that line, at every level. A bare answer never counts.

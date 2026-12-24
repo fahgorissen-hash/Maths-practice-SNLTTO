@@ -1157,22 +1157,25 @@ const eqN=q=>(String(q.steps||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[
 const canType=q=>q.type==='num'||(q.type==='expr'&&!!E.check);
 /* which questions must show working, by name (screening of every question type against a full solution, 24 December 2026).
    MUSTN: number answers, MUSTX: fraction, root or formula answers, MUSTIF: only when the solution has an in-between form, ONPAPER: several answers or ordering data, so the page asks for the working on paper */
-const MUSTN=new Set('fractionOf riverShare tempBelow tempDiff yearsBC compositeArea semicircle substitute valueAt missingCoord yIntercept context inverseContext findK findKInv symmetryLine axisFromPoints timeConvert speedConvert avgSpeed perimeterRect areaRect areHectare circumference percentAngle totalFreq barRead relFreq expectedCount convertProb volPrism volPyramid volCylinder volSphere surfCuboid surfSphere boxFit maxSideAcute squaresArea eulerEdges prismFromEdges prismDiagonals scaleFactor missingSide polySide nested hourglass twoWays mapArea shadow similarPyth towerShadow cubeArea areaEq boxVolume ineqContext gridSize choiceCount codeCount arrangeCount committee oddFirstDifferent numbersFromDigits atMostHeads vennCalc vennRead heartbeat tankDrain altitudeArea twoAltitudes growthFactor exactPower withFactor trialRound doublingTime whenBelow deerYears savingsGoal solveFx familyP onGraph oddPower shiftedPower slopePct slopeRun tanRatioSide sinHyp vertexFormFind factoredFind crossMultiply rationalZero soundSpeed soilMoisture solveRoot oneSolution fracExponent centroidSplit parallelThrough baseChange'.split(' '));
-const MUSTX=new Set('mixedLike mixedUnlike missingFrac missingFraction powerMix lineTwoPoints parallelThrough formulaFromText lineThrough rectExpr bracketsSimplify doubleBracket areaExpr special lShape expandSimplify squaresDiff squareHole twoBrackets mixedRules numberSquare boxVolume expandRoot negFactor rootsCombined multiplyShift newFunction volCylinder volCone volSphere surfSphere cylinderNet volHemisphere volComposite frustum exactSide tiltedSide tri4545 drawTwo gamesWon missingProb targetProb areaProb'.split(' '));
+const MUSTN=new Set('identity tanFromSinCos hcfTwo lcmTwo threeNumbers fractionOf riverShare tempBelow tempDiff yearsBC compositeArea semicircle substitute valueAt missingCoord yIntercept context inverseContext findK findKInv symmetryLine axisFromPoints timeConvert speedConvert avgSpeed perimeterRect areaRect areHectare circumference percentAngle totalFreq barRead relFreq expectedCount convertProb volPrism volPyramid volCylinder volSphere surfCuboid surfSphere boxFit maxSideAcute squaresArea eulerEdges prismFromEdges prismDiagonals scaleFactor missingSide polySide nested hourglass twoWays mapArea shadow similarPyth towerShadow cubeArea areaEq boxVolume ineqContext gridSize choiceCount codeCount arrangeCount committee oddFirstDifferent numbersFromDigits atMostHeads vennCalc vennRead heartbeat tankDrain altitudeArea twoAltitudes growthFactor exactPower withFactor trialRound doublingTime whenBelow deerYears savingsGoal solveFx familyP onGraph oddPower shiftedPower slopePct slopeRun tanRatioSide sinHyp vertexFormFind factoredFind crossMultiply rationalZero soundSpeed soilMoisture solveRoot oneSolution fracExponent centroidSplit parallelThrough baseChange'.split(' '));
+const MUSTX=new Set('exactRatios tri3060 mixedLike mixedUnlike missingFrac missingFraction powerMix lineTwoPoints parallelThrough formulaFromText lineThrough rectExpr bracketsSimplify doubleBracket areaExpr special lShape expandSimplify squaresDiff squareHole twoBrackets mixedRules numberSquare boxVolume expandRoot negFactor rootsCombined multiplyShift newFunction volCylinder volCone volSphere surfSphere cylinderNet volHemisphere volComposite frustum exactSide tiltedSide tri4545 drawTwo gamesWon missingProb targetProb areaProb'.split(' '));
 const MUSTIF=new Set('mulFrac divFrac fracDivInt diceProb bagProb cardProb gridProb spinnersPrime diceSum diceAtMost fracTimesInt likeAdd'.split(' '));
 const ONPAPER=new Set('productSum special squareEq bracketSq roundedSq commonFactorEq negSquare rearrange abcExact abcRounded abcRearrange parabolaLine csForm csSolve csWithA evenPower powerRounded shiftedPower vertexFormZeros slopeForm substitution elimination completeSquare tickets cafePrices investigation boxFromTable fiveNumbers tableMedian measureList'.split(' '));
-const mustStep=q=>{if(q.own)return false;const g=String(genName(q)||'').replace(/^X/,'');return q.type==='num'?MUSTN.has(g):q.type==='expr'?MUSTX.has(g)||(MUSTIF.has(g)&&eqN(q)>=2):false};
+const RATIO=new Set('identity tanFromSinCos exactRatios'.split(' '));   /* sin, cos or tan is in the solution, but the working is an ordinary calculation */
+const isRatio=q=>RATIO.has(String(genName(q)||'').replace(/^X/,''));
+const mustStep=q=>{if(q.own)return false;if(/^(?:hcf|lcm)Two$/.test(genName(q))&&!/calculate/i.test(q.html))return false;const g=String(genName(q)||'').replace(/^X/,'');return q.type==='num'?MUSTN.has(g):q.type==='expr'?MUSTX.has(g)||(MUSTIF.has(g)&&eqN(q)>=2):false};
 /* the example in "Show your working first" fits the kind of question */
 const EQT=new Set('solveRoot soundSpeed soilMoisture familyP vertexP touchP oneSolution factoredFind vertexFormFind findA crossMultiply rationalZero crossCondition withFactor exactPower solveFx tankDrain areaEq missingCoord bFromGradientPoint oddPower shiftedPower anglesWithX threeOnLine bisectedFull'.split(' '));
 function stepEx(q){
   const t=plain(String(q.steps||'')).replace(/\^2/g,'²'),g=String(genName(q)||'').replace(/^X/,'');
+  if(/^(?:hcfTwo|lcmTwo|threeNumbers|hcfLcmPrimes)$/.test(g))return 'Write each number as a product of primes first (for example <i>20 = 2 · 2 · 5</i>), then type the final answer.';
   if(TRY.has(g))return 'Type the calculations that you try (for example <i>5 · 1.2^3 = 8.64</i>), then type the answer.';
   if(EQT.has(g))return 'Type your first step as an equation (for example <i>2x + 6 = 20</i>), then work towards the final answer.';
   if(/a² \+ b²|[A-Z]{2}² [+−] [A-Z]{2}²|\d² [+−] [\d.]+² =/.test(t))return 'Type the steps with Pythagoras (for example <i>6² + 8² = 100</i> and then <i>√100 = 10</i>) and every other calculation you do, then type the final answer.';
   return 'Type the first calculation you do (for example <i>(4+5)*9</i> or <i>9*9</i>), then work towards the final answer.';
 }
-/* filling in a table: no calculations asked, a typed line is still read */
-const fillTable=q=>!!q&&/<table/.test(q.html)&&/\b(?:complete the (?:\w+ )?table|missing (?:values?|numbers?))\b/i.test(String(q.html).replace(/<[^>]+>/g,''));
+/* filling in a table: no calculations asked, a typed line is still read; "calculate" in the question means that a calculation must be shown */
+const fillTable=q=>!!q&&/<table/.test(q.html)&&/\b(?:complete the (?:\w+ )?table|missing (?:values?|numbers?))\b/i.test(String(q.html).replace(/<[^>]+>/g,''))&&!/\bcalculate\b/i.test(String(q.html).replace(/<[^>]+>/g,' '));
 /* the formula of a table (y = 2x + 3): right when it fits every column that is given */
 function tabFormula(q,u){
   const s=subSd(u);if(s.length!==2)return false;const L=subLt(s.join(' '));if(L.length!==2)return false;
@@ -1180,11 +1183,17 @@ function tabFormula(q,u){
   if(R.length!==2||!L.every(v=>R.some(r=>r[0]===v)))return false;
   const C=R[0].slice(1).map((a,i)=>[a,R[1][i+1]]).filter(c=>c.every(x=>/^-?[\d.]+$/.test(x)));
   return C.length>1&&C.every(c=>{const o=k=>+c[R[0][0]===k?0:1],a=subEv(s[0],o),b=subEv(s[1],o);return Math.abs(a-b)<=Math.max(1e-6,.006*Math.abs(b))})}
+/* a line with sin, cos or tan in a question about the ratios themselves, such as sin²α + (12/13)² = 1 */
+function ratioLine(q,u){
+  const T=subTx(q.html),v=n=>{const m=T.match(new RegExp(n+' α = \\(?(\\d+)\\)?/\\(?(\\d+)'));return m?m[1]/m[2]:NaN},L=T.match(/legs are (\d+) and (\d+)/);
+  let s=v('sin'),c=v('cos'),t=L?L[1]/L[2]:v('tan');if(isNaN(s))s=isNaN(c)?t/Math.sqrt(1+t*t):Math.sqrt(1-c*c);c=Math.sqrt(1-s*s);t=s/c;
+  const V={sin:s,cos:c,tan:t},r=supN(u).replace(/[−–]/g,'-').replace(/(sin|cos|tan)\s*(?:\^\s*\(?2\)?\s*(?:\(\s*[αa]\s*\)|[αa])?|\(\s*[αa]\s*\)\s*\^\s*2|\(\s*(?:sin|cos|tan)[^()]*\)\s*\^\s*2)/gi,(m,n)=>'('+V[n.toLowerCase()]**2+')').replace(/(sin|cos|tan)\s*\(?\s*[αa]\s*\)?/gi,(m,n)=>'('+V[n.toLowerCase()]+')');
+  const w=r.split('=').map(x=>subEv(subNm(x),1));return w.length>1&&w.every(x=>isFinite(x)&&Math.abs(x-w[0])<.006)&&/\d/.test(u)&&!plain(q.html).replace(/\s/g,'').includes(String(u).replace(/\s/g,''))}
 const workMode=(q,u)=>q.type==='num'&&fillTable(q)&&isNaN(E.parseNum(u))?'enforce':stepMode(q);
 function stepMode(q){
   if(fillTable(q))return '';
   if(q&&q.eqStep&&E.evalAt)return 'eq';
-  if(q&&mustStep(q)&&solLines(q).length&&canType(q)&&!q.paper&&(E.parse||test)&&!/\b(sin|cos|tan)\b|sin⁻|cos⁻|tan⁻/.test(String(q.steps||'').replace(/<[^>]+>/g,' ')))return 'enforce';
+  if(q&&mustStep(q)&&solLines(q).length&&canType(q)&&!q.paper&&(E.parse||test)&&(isRatio(q)||!/\b(sin|cos|tan)\b|sin⁻|cos⁻|tan⁻/.test(String(q.steps||'').replace(/<[^>]+>/g,' '))))return 'enforce';
   if(q&&q.type==='multi'&&ONPAPER.has(String(genName(q)||'').replace(/^X/,'')))return 'note';
   if(!q||q.noStep)return '';
   if(q.paper)return 'note';   /* column work: ask for it on paper */
@@ -1663,10 +1672,24 @@ const subBack=q=>{const A=q.ans,e=subSys(q);return e.flatMap(s=>{const L=(s.matc
 const subD=q=>{const L=subAll(q);return L.filter(t=>/4\s*\*/.test(t)&&/-/.test(t)).slice(0,1)};
 const subGrow=q=>{const T=subTx(q.html+' ; '+q.steps).replace(/−/g,'-'),m=T.match(/(\d+(?:\.\d+)?)\s*·\s*(\d+(?:\.\d+)?)\^(?:\(?t)/)||(/€\s*([\d.]+) at ([\d.]+)%/.test(T)?[0,RegExp.$1,1+RegExp.$2/100]:null);if(!m)return[];const g=+(+m[2]).toFixed(6);return [m[1]+'*'+g+'^'+q.ans]};
 const subPy=q=>{const L=subLines(q).filter(l=>/\d\)*(?:\^2|²)/.test(l)&&/[+]|-/.test(l)&&/=/.test(l)).map(l=>l.split('=').slice(0,2).map(x=>x.trim()).join(' = '));return L.filter(l=>subTk(subNm(l)).length>=2).slice(0,2)};
+/* "calculate" with a point or a choice as answer: the calculation goes in the same extra box, but it is called a calculation */
+const CALCT=new Set('midpoint rightCircumcentre vertexFromCentroid endpoint circumCentre equalDistanceAxis checkQuotients'.split(' '));
+const subW=q=>CALCT.has(String(genName(q)||'').replace(/^X/,''))?'calculation':'substitution';
+const subPts=q=>[...subTx(q.html).replace(/[−–]/g,'-').matchAll(/\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g)].map(m=>[+m[1],+m[2]]);
+const subB=n=>n<0?'('+n+')':String(n);
+/* the two averages for the midpoint of A and B; an equal coordinate needs no calculation */
+const subMid=(A,B,more)=>[0,1].filter(i=>A[i]!==B[i]).map(i=>['('+A[i]+' + '+subB(B[i])+') / 2',...(more?more(i):[])]);
 const SUBT={};
 (o=>Object.keys(o).forEach(k=>k.split(' ').forEach(n=>SUBT[n]=o[k])))({
   'substitute substQuad valueAt tableValue context inverseContext squareArea symmetryLine yIntercept startValue sqrtValue rootValue evalLinear evalQuad fValue powerValue powerTable evalFp substituteTwo completeTable averageCost gradTwoPoints gradientTwoPoints canCalc onLine circleO':'f',
   'makeFormula':'l',
+  'midpoint':q=>{const P=subPts(q);return q.type!=='point'||P.length<2?[]:subMid(P[0],P[1])},
+  'rightCircumcentre':q=>{const P=subPts(q);return subMid(P[1],P[2])},
+  'vertexFromCentroid':q=>{const [K,L,Z]=subPts(q);return [0,1].map(i=>['('+K[i]+' + '+subB(L[i])+') / 2','3 * '+subB(Z[i])+' - '+subB(K[i])+' - '+subB(L[i])])},
+  'endpoint':q=>subLines(q).filter(l=>/=\s*0$/.test(l)).slice(0,1),
+  'circumCentre':q=>{const [,B,C]=subPts(q),h=B[0]/2;return [[h+'^2 + k^2 = ('+h+' - '+C[0]+')^2 + (k - '+C[1]+')^2',h+'^2 + k^2 = ('+C[0]+' - '+h+')^2 + ('+C[1]+' - k)^2']]},
+  'equalDistanceAxis':q=>{const [A,B]=subPts(q),d=(P,s)=>'(x - '+subB(P[0])+')^2 + '+(s?P[1]*P[1]:subB(P[1])+'^2');return [[d(A)+' = '+d(B),d(A,1)+' = '+d(B,1)]]},
+  'checkQuotients':q=>{const d=document.createElement('div');d.innerHTML=q.html;const r=[...d.querySelectorAll('tr')].map(t=>[...t.children].slice(1).map(c=>+c.textContent.replace(/[^\d.]/g,''))).pop()||[];return r.slice(1).map((v,i)=>v+' / '+r[i])},
   'triArea rightTriArea areaParallelogram areaKite areaTrapezium circleArea circumference cuboidVolume cubeVolume surfaceArea perimeterRect areaRect':'f',
   'volPrism volPyramid volCylinder volCone volSphere volHemisphere surfSphere surfCylinder surfCone surfCuboid':q=>subAll(q).filter(t=>/\*|\d[πa-z(]/.test(t)&&subTk(t).length>1),
   'maxHeight bridgeArch vertexPoint vertexAbc maxMin table quadTable howManyOn checkSol checkSolution':'a',
@@ -1708,10 +1731,10 @@ function subNeed(q){
   if(!q||q.pyth||q.own||q.subs)return q&&q.subs||[];
   const k=String(genName(q)||'').replace(/^X/,''),f=SUBT[k];let r=[];
   if(f)try{r=typeof f==='function'?f(q):f==='a'?subAll(q):f==='f'?subAll(q).slice(0,1):f==='l'?subAll(q).slice(-1):subEqs(q).slice(0,1)}catch(e){r=[]}
-  q.subs=(r||[]).map(a=>(Array.isArray(a)?a:[a]).filter(Boolean)).filter(a=>a.length).map(a=>{const alt=a.map(t=>subNm(t).split('=').slice(0,2).map(x=>x.trim()).join(' = '));return {t:alt[0],p:a[0],alt}}).filter(s=>subTk(s.t).length>1||/π/.test(s.t)||/[\^√]/.test(s.t)&&!/=/.test(s.t));
+  q.subs=(r||[]).map(a=>(Array.isArray(a)?a:[a]).filter(Boolean)).filter(a=>a.length).map(a=>{const alt=a.map(t=>subNm(t).split('=').slice(0,2).map(x=>x.trim()).join(' = '));return {t:alt[0],p:a[0],alt}}).filter(s=>subTk(s.t).length>1||/[a-z].*=.*[a-z]/.test(s.t)||/π/.test(s.t)||/[\^√]/.test(s.t)&&!/=/.test(s.t));
   /* the solution shows the line too */
   const L=subLines(q),miss=q.subs.filter(s=>!L.some(l=>subOK(q,l,s)));
-  if(miss.length)q.steps='<p>Substitution: '+miss.map(s=>subShow(s.p)).join(' &nbsp;and&nbsp; ')+'</p>'+q.steps;
+  if(miss.length)q.steps='<p>'+(subW(q)==='calculation'?'Calculation: ':'Substitution: ')+miss.map(s=>subShow(s.p)).join(' &nbsp;and&nbsp; ')+'</p>'+q.steps;
   if(fillTable(q))q.subs=[];   /* the solution shows the lines, but the student does not have to */
   return q.subs}
 /* does the typed line show substitution s? */
@@ -1734,17 +1757,17 @@ const subRd=(a,b,t)=>{const d=x=>new RegExp('(?<![\\d.])'+String(Math.abs(x)).re
 const subPyV=(c,v)=>/√/.test(c)&&v>0&&subEq(subEv(c,1),Math.sqrt(v));
 const subShow=t=>esc(String(t).replace(/NN/g,'…').replace(/√\((\d+)\)/g,'√$1').replace(/\*/g,' · ').replace(/\//g,' / ').replace(/\s*=\s*/g,' = ').replace(/([\d)A-Za-z²]|\^\d+)\s*([+-])\s*/g,'$1 $2 ').replace(/-/g,'−').replace(/\s+/g,' ').trim()).replace(/\^\(([^()]*)\)|\^(−?[\d.]+)/g,(m,a,b)=>'<sup>'+(a||b)+'</sup>');
 const subBox=q=>!q.two&&q.type!=='num'&&q.type!=='expr'&&q.type!=='proto';
-const subWhat=s=>/=/.test(s.t)&&subLt(s.t).length&&!/^\s*(?:NN|[A-Za-z])\s*=/.test(s.t)?'the equation that you get when you fill in what you know':'the formula again, with the numbers filled in';
-function subLabel(q){const n=q.subs.length,d=q.subs.filter(s=>s.ok).length;return d===n?'✓ You showed the substitution. Now give your answer.':'Substitution'+(n>1?', one line at a time ('+d+' of '+n+' done)'+(q.type==='multi'?'. You can also type a line in the answer box itself, with its result behind it':''):'')+(n>1?'.':':')}
-const subNote=q=>!subNeed(q).length?'':'<p class="stepnote"><b>Show the substitution.</b> '+(subBox(q)?'Type '+(q.subs.length>1?'the lines':'the line')+' with the numbers filled in.'+(stepMode(q)==='note'?' Write the rest of your working on paper (in a test you always must).':''):'First type the line with the numbers filled in and press Check.'+(q.two||stepMode(q)==='eq'?'':' Then give your answer.'))+'</p>';
+const subWhat=(s,q)=>subW(q)==='calculation'&&!/=/.test(s.t)?'the calculation with the numbers of this question':/=/.test(s.t)&&subLt(s.t).length&&!/^\s*(?:NN|[A-Za-z])\s*=/.test(s.t)?'the equation that you get when you fill in what you know':'the formula again, with the numbers filled in';
+function subLabel(q){const W=subW(q),n=q.subs.length,d=q.subs.filter(s=>s.ok).length;return d===n?'✓ You showed the '+W+'. Now give your answer.':W[0].toUpperCase()+W.slice(1)+(n>1?', one line at a time ('+d+' of '+n+' done)'+(q.type==='multi'?'. You can also type a line in the answer box itself, with its result behind it':''):'')+(n>1?'.':':')}
+const subNote=q=>!subNeed(q).length?'':'<p class="stepnote"><b>Show the '+subW(q)+'.</b> '+(subBox(q)?(subW(q)==='calculation'?'Type '+(q.subs.length>1?q.subs.length+' calculations, one at a time':'the calculation or the equation that you use')+'. Then give your answer.':'Type '+(q.subs.length>1?'the lines':'the line')+' with the numbers filled in.')+(stepMode(q)==='note'?' Write the rest of your working on paper (in a test you always must).':''):'First type the line with the numbers filled in and press Check.'+(q.two||stepMode(q)==='eq'?'':' Then give your answer.'))+'</p>';
 function subHTML(q){if(!subNeed(q).length||!subBox(q))return '';
-  return '<div class="subb"><div id="subl" class="stp"></div><label for="sub0" id="subt">'+subLabel(q)+'</label><input type="text" id="sub0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="substitution"><div class="subk" id="subk">'+['²','√','·','/','−','(',')'].map(k=>'<button type="button" data-k="'+k+'">'+k+'</button>').join('')+'</div></div>'}
+  return '<div class="subb"><div id="subl" class="stp"></div><label for="sub0" id="subt">'+subLabel(q)+'</label><input type="text" id="sub0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+subW(q)+'"><div class="subk" id="subk">'+['²','√','·','/','−','(',')'].map(k=>'<button type="button" data-k="'+k+'">'+k+'</button>').join('')+'</div></div>'}
 function subWire(){const i=$('#sub0');if(!i)return;document.querySelectorAll('#subk button').forEach(b=>b.onclick=()=>{if(done)return;const s=i.selectionStart,e=i.selectionEnd,k=b.dataset.k;i.value=i.value.slice(0,s)+k+i.value.slice(e);i.focus();i.setSelectionRange(s+k.length,s+k.length)});i.focus()}
 function subAsk(q,s,typed){
   const n=s.ask=(s.ask||0)+1,many=q.subs.length>1?' You need '+q.subs.length+' of these lines; this is number '+(q.subs.indexOf(s)+1)+'.':'';
-  if(test){fb('hint','<b class="h">Show the substitution.</b>Write '+subWhat(s)+'.'+many+(typed?'':' Without that line your answer does not count. If you cannot do it, press Check again.'));return true}
+  if(test){fb('hint','<b class="h">Show the '+subW(q)+'.</b>Write '+subWhat(s,q)+'.'+many+(typed?'':' Without that line your answer does not count. If you cannot do it, press Check again.'));return true}
   const p=subShow(s.p);if(n>2)hintUsed=true;
-  fb('hint','<b class="h">'+(typed?'That is not the substitution yet.':'Show the substitution first.')+'</b>'+(n<2?'Write '+subWhat(s)+'.'+many:n===2?'The line looks like this, with a number in every box: <i>'+p.replace(/(<sup>)?[\d.]+/g,(m,a)=>a&&/>[23]$/.test(m)?m:(a||'')+'▢')+'</i>':'This is the line: <i>'+p+'</i>. Look where every number comes from, and type it yourself.'));return true}
+  fb('hint','<b class="h">'+(typed?'That is not the '+subW(q)+' yet.':'Show the '+subW(q)+' first.')+'</b>'+(n<2?'Write '+subWhat(s,q)+'.'+many:n===2?'The line looks like this, with a number in every box: <i>'+p.replace(/(<sup>)?[\d.]+/g,(m,a)=>a&&/>[23]$/.test(m)?m:(a||'')+'▢')+'</i>':'This is the line: <i>'+p+'</i>. Look where every number comes from, and type it yourself.'));return true}
 /* true: the message is on the screen; a text: go on with this answer; nothing: go on */
 function subGate(q,u){
   const need=subNeed(q);if(!need.length)return;const left=()=>need.filter(s=>!s.ok);if(!left().length&&!($('#sub0')&&$('#sub0').value.trim()))return;
@@ -1760,7 +1783,7 @@ function subGate(q,u){
     if(t){if(hit(t)){draw(t);b.value='';got=true}else{
       if(left().length&&untrue(t))return true;
       if(left().length)return subAsk(q,left()[0],true);b.value=''}}
-    if(left().length){if(got&&(t||q.type!=='multi')){fb('hint','<b class="h">✓ Good step.</b>Now the next substitution: '+(need.length-left().length)+' of '+need.length+' done.');b.focus();return true}
+    if(left().length){if(got&&(t||q.type!=='multi')){fb('hint','<b class="h">✓ Good step.</b>Now the next '+subW(q)+': '+(need.length-left().length)+' of '+need.length+' done.');b.focus();return true}
       if(test&&left()[0].ask){q.noSub=true;return}
       return subAsk(q,left()[0])}
     if(got&&empty(q,u)){fb('hint','<b class="h">✓ Good step.</b>Now give your answer.');const n=$('#in0');if(n)n.focus();return true}
@@ -1926,7 +1949,11 @@ function check(){
   if(empty(q,u)){fb('hint','Fill in your answer first.');return}
   if(q.type==='num'&&typeof u==='string'){const rt=String(q.steps||'').match(/<sup[^>]*>([3-9])<\/sup>(?:<span[^>]*>)?√/);if(rt)u=u.replace(new RegExp('(^|[^\\d.,^)a-z])'+rt[1]+'\\s*√','g'),(m,p)=>p+'⁰¹²³⁴⁵⁶⁷⁸⁹'[+rt[1]]+'√')}   /* "3√49" typed for the cube root of 49 */
   if((q.type==='expr'&&!/=/.test(String(q.ans))||q.type==='num')&&!test&&!q.eqStep&&!q.pyth&&typeof u==='string'&&/=/.test(u)&&E.evalAt){const o=lineStep(q,u);if(o===true)return;if(o)u=o}
-  if(q.type==='num'&&fillTable(q)&&/=/.test(String(u))){   /* "x = 5: y = 14" is the answer 14 */
+  if(q.type!=='choice'&&isRatio(q)){const m=String(u).match(/^\s*(?:sin|cos|tan)\s*[αa]?\s*=\s*(.+)$/i);
+    if(m&&chk(q,m[1].split('=').pop().trim()).ok)u=m[1].trim();
+    else if(m&&subTx(q.html).replace(/[\s()]/g,'').includes(String(u).replace(/[\s()]/g,''))){fb('hint','<b class="h">That is what you know already.</b>Use it in your first calculation.');return}}
+  if(q.type!=='choice'&&isRatio(q)&&/=/.test(String(u))&&/sin|cos|tan/i.test(u)&&!chk(q,String(u).split('=').pop()).ok&&ratioLine(q,u)){const t=String(u).trim();if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();const i0=$('#in0');i0.value='';i0.focus();fb('hint','<b class="h">✓ Good step.</b>Type your next step, and finish with the answer.');return}
+  if(q.type==='num'&&/<table/.test(q.html)&&/=/.test(String(u))){   /* "x = 5: y = 14" is the answer 14 */
     const m=String(u).match(/^\s*[a-z]\s*=\s*[-−]?\s*[\d.]+\s*[:,;]\s*[a-z]\s*=\s*([-−]?\s*[\d.]+)\s*$/i);if(m)u=m[1].replace(/\s/g,'');
     else if(tabFormula(q,u)){const t=String(u).trim();if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();const i0=$('#in0');i0.value='';i0.focus();fb('hint','<b class="h">✓ Good step.</b>That formula fits the table. Type your next step, and finish with the answer.');return}}
   if(!test&&typeof u==='string'&&E.evalNum&&workMode(q,u)==='enforce'){const o=ownStep(q,u);if(o===true)return;if(o)u=o}
@@ -2078,7 +2105,7 @@ function testShow(){
 function testCheck(q,u){
   done=true;const val=E.grade(q,u),ok=val&&!q.noSub&&!q.noWork;if(ok)test.score++;revealQ(q);record(q,ok?1:0);save();
   test.log.push({q,ok,u});
-  fb(ok?'ok':'no',ok?'<b class="h">Correct</b>'+(q.construct?q.steps:''):'<b class="h">'+(val?'Your answer is right, but you did not show '+(q.noSub?'the substitution':'the steps')+', so it does not count.':'Not correct. The answer is: '+E.answerText(q))+'</b>'+q.steps);
+  fb(ok?'ok':'no',ok?'<b class="h">Correct</b>'+(q.construct?q.steps:''):'<b class="h">'+(val?'Your answer is right, but you did not show '+(q.noSub?'the '+subW(q):'the steps')+', so it does not count.':'Not correct. The answer is: '+E.answerText(q))+'</b>'+q.steps);
   $('#chk').disabled=true;document.querySelectorAll('.choice').forEach(b=>b.disabled=true);document.querySelectorAll('#ans input').forEach(i=>i.disabled=true);document.querySelectorAll('#kp button').forEach(i=>i.disabled=true);
   $('#nxt').style.display='';$('#nxt').focus();
 }

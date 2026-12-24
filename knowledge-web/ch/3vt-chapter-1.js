@@ -15,6 +15,7 @@ const V = () => pick(['a', 'b', 'c', 'd', 'k', 'm', 'n', 'p', 'q', 'x', 'y', 'z'
 const V2 = () => { const a = V(); let b; do { b = V(); } while (b === a); return [a, b]; };
 const pw = (v, e) => e === 1 ? v : v + '^' + e;
 const radStr = (c, r) => (c === 1 && r > 1 ? '' : String(c)) + (r > 1 ? '√' + r : '');
+const pfLines = a => a.map(n => n + ' = ' + primeFactors(n).join(' · ') + '<br>').join(''), hcfTxt = g => (isPrime(g) ? '' : primeFactors(g).join(' · ') + ' = ') + g;
 const pf = n => { const c = {}; primeFactors(n).forEach(x => c[x] = (c[x] || 0) + 1); return Object.keys(c).map(Number).sort((a, b) => a - b).map(k => c[k] > 1 ? k + '^' + c[k] : String(k)).join('*'); };
 const alg = (html, src, form, hint, extraSteps, extra) => { const ans = ALG.canon(src); return ex(html, ans, form, hint, M(src) + ' = ' + M(ans) + '.' + (extraSteps ? ' ' + extraSteps : ''), Object.assign({ negExp: false }, extra || {})); };
 const sgn = (c, first) => c < 0 ? '-' : first ? '' : '+';
@@ -164,11 +165,11 @@ const hcf = (a, b) => gcd(a, b);
 G['1.5'] = [
   function hcfTwo(l) {
     const g = pick(l === 0 ? [4, 5, 6] : [7, 8, 9, 12, 15]), a = ri(2, 9), b = ri(2, 9); if (gcd(a, b) > 1) return G['1.5'][0](l);
-    return nu(p('Calculate the <b>HCF</b> of <b>' + g * a + '</b> and <b>' + g * b + '</b>.'), g, 'Prime factorise both numbers and multiply the primes they share (with the smallest exponent).', 'HCF(' + g * a + ', ' + g * b + ') = ' + g + '.');
+    return nu(p('Calculate the <b>HCF</b> of <b>' + g * a + '</b> and <b>' + g * b + '</b>.'), g, 'Prime factorise both numbers and multiply the primes they share (with the smallest exponent).', pfLines([g * a, g * b]) + 'Shared: HCF = ' + hcfTxt(g));
   },
   function lcmTwo(l) {
     const g = LR(l, 2, 9), a = LR(l, 2, 8), b = LR(l, 2, 8); if (gcd(a, b) > 1) return G['1.5'][1](l);
-    return nu(p('Calculate the <b>LCM</b> of <b>' + g * a + '</b> and <b>' + g * b + '</b>.'), g * a * b, 'LCM = all prime factors, with the biggest exponent. Or: product ÷ HCF.', 'LCM(' + g * a + ', ' + g * b + ') = ' + g * a * b + '.');
+    return nu(p('Calculate the <b>LCM</b> of <b>' + g * a + '</b> and <b>' + g * b + '</b>.'), g * a * b, 'LCM = all prime factors, with the biggest exponent. Or: product ÷ HCF.', pfLines([g * a, g * b]) + 'LCM = ' + primeFactors(g * a * b).join(' · ') + ' = ' + g * a * b);
   },
   function euclid(l) {
     const g = pick([3, 7, 11, 13, 17]), a = LR(l, 4, 12), b = LR(l, 2, a - 1); if (gcd(a, b) > 1) return G['1.5'][2](l); let x = g * a, y = g * b; const steps = [];
@@ -187,7 +188,7 @@ G['1.5'] = [
 ];
 XG['1.5'] = [
   function euclidBig(l) { const g = pick([13, 17, 19, 23, 29, 31]), a = ri(12, 40), b = ri(5, a - 1); if (gcd(a, b) > 1) return XG['1.5'][0](l); let x = g * a, y = g * b, n = 0; while (y) { [x, y] = [y, x % y]; n++; } return nu(p('Use the Euclidean algorithm for the HCF of <b>' + g * a + '</b> and <b>' + g * b + '</b>.'), g, 'Repeat "divide and take the remainder" until the remainder is 0.', 'HCF = ' + g + ' (found in ' + n + ' divisions).'); },
-  function threeNumbers(l) { const g = pick([6, 12, 14, 15, 18, 21]); const m = [ri(2, 9), ri(2, 9), ri(2, 9)]; if (gcd(gcd(m[0], m[1]), m[2]) > 1 || new Set(m).size < 3) return XG['1.5'][1](l); return nu(p('Calculate the HCF of <b>' + m.map(x => g * x).join(', ') + '</b>.'), g, 'First take out the common factor of all three.', 'HCF = ' + g + '.'); },
+  function threeNumbers(l) { const g = pick([6, 12, 14, 15, 18, 21]); const m = [ri(2, 9), ri(2, 9), ri(2, 9)]; if (gcd(gcd(m[0], m[1]), m[2]) > 1 || new Set(m).size < 3) return XG['1.5'][1](l); return nu(p('Calculate the HCF of <b>' + m.map(x => g * x).join(', ') + '</b>.'), g, 'First take out the common factor of all three.', pfLines(m.map(x => g * x)) + 'Shared: HCF = ' + hcfTxt(g)); },
   function lcmHcfSum(l) { const a = pick([12, 18, 24, 30, 36, 48]), b = pick([20, 27, 28, 32, 42, 45, 50]); const g = gcd(a, b), L2 = a * b / g; return nu(p('Calculate LCM(' + a + ', ' + b + ') + HCF(' + a + ', ' + b + ').'), L2 + g, 'Find both separately, then add.', 'LCM = ' + L2 + ', HCF = ' + g + ', sum = ' + (L2 + g) + '.'); }
 ];
 

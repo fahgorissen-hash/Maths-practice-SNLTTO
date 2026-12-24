@@ -219,7 +219,7 @@ G['2.5'] = [
 XG['2.5'] = [
   function rightCircumcentre(l) {
     const x1 = ri(-6, 2), y1 = ri(-6, 2), x2 = x1 + 2 * ri(1, 4), y2 = y1 + 2 * ri(1, 4), m = [(x1 + x2) / 2, (y1 + y2) / 2];
-    return pt(p('Triangle ABC has A(' + x1 + ', ' + y1 + '), B(' + x2 + ', ' + y1 + ') and C(' + x1 + ', ' + y2 + '). The angle at A is 90°. Calculate the centre M of the circumscribed circle. Type for example <b>(3, -1)</b>.'), m, 'In a right-angled triangle the perpendicular bisectors meet on the hypotenuse, at its midpoint.', 'The hypotenuse is BC. Its midpoint is ((' + x2 + ' + ' + x1 + ') ÷ 2, (' + y1 + ' + ' + y2 + ') ÷ 2) = (' + m.join(', ') + ').');
+    return pt(p('Triangle ABC has A(' + x1 + ', ' + y1 + '), B(' + x2 + ', ' + y1 + ') and C(' + x1 + ', ' + y2 + '). The angle at A is 90°. Calculate the centre M of the circumscribed circle. Type for example <b>(3, -1)</b>.'), m, 'In a right-angled triangle the perpendicular bisectors meet on the hypotenuse, at its midpoint.', 'The hypotenuse is BC. M is its midpoint.<br>x = (' + x2 + ' + ' + (x1 < 0 ? '(' + x1 + ')' : x1) + ') / 2 = ' + m[0] + '<br>y = (' + y1 + ' + ' + (y2 < 0 ? '(' + y2 + ')' : y2) + ') / 2 = ' + m[1] + '<br>M = (' + m.join(', ') + ')');
   },
   function circumRadius(l) {
     const M2 = [ri(-3, 3), ri(-3, 3)], d = pick([[3, 4], [4, 3], [2, 3], [1, 3], [3, 1], [2, 1], [1, 2], [4, 1], [6, 8], [5, 5]]), A = [M2[0] + d[0] * pick([1, -1]), M2[1] + d[1] * pick([1, -1])];

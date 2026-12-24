@@ -160,7 +160,7 @@ const __def = (function (NX, P) {
         steps: poly([[m, 'x'], [b, '']]) + ' = 0 gives ' + f(m) + 'x = ' + f(-b) + ', so x = ' + f(x) + '.' };
     },
     function missingCoord(l) {
-      const m = nz(-4, 4), b = ri(-6, 6), x = ri(-4, 5), y = m * x + b, askY = Math.random() < .5;
+      const m = nz(-4, 4), b = Math.abs(m) === 1 ? nz(-6, 6) : ri(-6, 6), x = ri(-4, 5), y = m * x + b, askY = Math.random() < .5;
       return { type: 'num', ans: askY ? y : x, correct: String(askY ? y : x),
         html: '<p>The point <b>' + (askY ? '(' + f(x) + ', p)' : '(p, ' + f(y) + ')') + '</b> lies on the line <b>y = ' + poly([[m, 'x'], [b, '']]) + '</b>. Calculate <b>p</b>.</p>',
         hint: askY ? 'Substitute x = ' + f(x) + ' in the formula.' : 'Substitute y = ' + f(y) + ' in the formula and solve for x.',

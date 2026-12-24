@@ -117,7 +117,7 @@ G['7.2'] = [
   function checkQuotients(l) {
     const g = pick([1.15, 0.97, 1.08, 0.85]), b = l >= 2 ? ri(2000, 6000) : ri(200, 600), exp = Math.random() < .5, dv = l >= 2 ? [0, 0, -.015, .02] : [0, 0, -.04, .08], ys = [0, 1, 2, 3].map(t => Math.round(b * Math.pow(g, t) * (exp ? 1 : 1 + dv[t])));   // spicy: a smaller difference
     const qs = ys.slice(1).map((y, i) => rd(y / ys[i], 3)), ok = Math.max(...qs) - Math.min(...qs) < .006;
-    return ch(p('Is the growth approximately exponential? Calculate the quotients of successive values.') + tbl('year', 'number', [2021, 2022, 2023, 2024], ys), ok ? 'yes, the quotients are about equal' : 'no, the quotients differ too much', [ok ? 'no, the quotients differ too much' : 'yes, the quotients are about equal'], 'Divide each value by the value before it.', 'Quotients: ' + qs.join(', ') + '. ' + (ok ? 'These are about the same: approximately exponential with g ≈ ' + rd(qs[0], 2) + '.' : 'These differ too much: not exponential.'));
+    return ch(p('Is the growth approximately exponential? Calculate the quotients of successive values.') + tbl('year', 'number', [2021, 2022, 2023, 2024], ys), ok ? 'yes, the quotients are about equal' : 'no, the quotients differ too much', [ok ? 'no, the quotients differ too much' : 'yes, the quotients are about equal'], 'Divide each value by the value before it.', ys.slice(1).map((y, i) => y + ' / ' + ys[i] + ' ≈ ' + qs[i]).join('<br>') + '<br>' + (ok ? 'These are about the same: approximately exponential with g ≈ ' + rd(qs[0], 2) + '.' : 'These differ too much: not exponential.'));
   }
 ];
 XG['7.2'] = [

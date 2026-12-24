@@ -168,8 +168,8 @@ G['2.3'] = [
   },
   function tanFromSinCos(l) {
     const t = pick([[3, 5, 4], [5, 13, 12], [8, 17, 15], [7, 25, 24]]); const s = t[0] / t[1], c = t[2] / t[1];
-    if (l >= 2) return nu(p('sin α = <b>' + t[0] + '/' + t[1] + '</b> (α is an acute angle). Calculate tan α (as a decimal, 2 decimals). <small>Do not calculate α itself.</small>'), r2(s / c), 'First find cos α with sin²α + cos²α = 1. Then tan α = sin α ÷ cos α.', 'cos²α = 1 − (' + t[0] + '/' + t[1] + ')² = ' + t[2] ** 2 + '/' + t[1] ** 2 + ', so cos α = ' + t[2] + '/' + t[1] + '.<br>tan α = ' + t[0] + '/' + t[1] + ' ÷ ' + t[2] + '/' + t[1] + ' = ' + t[0] + '/' + t[2] + ' ≈ ' + r2(s / c) + '.', { tol: .006 });   // spicy: cos must be found first
-    return nu(p('sin α = <b>' + t[0] + '/' + t[1] + '</b> and cos α = <b>' + t[2] + '/' + t[1] + '</b>. Calculate tan α (as a decimal, 2 decimals).'), r2(s / c), 'tan α = sin α ÷ cos α.', t[0] + '/' + t[1] + ' ÷ ' + t[2] + '/' + t[1] + ' = ' + t[0] + '/' + t[2] + ' ≈ ' + r2(s / c) + '.', { tol: .006 });
+    if (l >= 2) return nu(p('sin α = <b>' + t[0] + '/' + t[1] + '</b> (α is an acute angle). Calculate tan α (as a decimal, 2 decimals). <small>Do not calculate α itself.</small>'), r2(s / c), 'First find cos α with sin²α + cos²α = 1. Then tan α = sin α ÷ cos α.', 'cos²α = 1 − (' + t[0] + '/' + t[1] + ')² = ' + t[2] ** 2 + '/' + t[1] ** 2 + ', so cos α = ' + t[2] + '/' + t[1] + '.<br>tan α = (' + t[0] + '/' + t[1] + ') ÷ (' + t[2] + '/' + t[1] + ') = ' + t[0] + '/' + t[2] + ' ≈ ' + r2(s / c) + '.', { tol: .006 });   // spicy: cos must be found first
+    return nu(p('sin α = <b>' + t[0] + '/' + t[1] + '</b> and cos α = <b>' + t[2] + '/' + t[1] + '</b>. Calculate tan α (as a decimal, 2 decimals).'), r2(s / c), 'tan α = sin α ÷ cos α.', '(' + t[0] + '/' + t[1] + ') ÷ (' + t[2] + '/' + t[1] + ') = ' + t[0] + '/' + t[2] + ' ≈ ' + r2(s / c) + '.', { tol: .006 });
   },
   function identity(l) {
     const t = pick([[3, 5, 4], [5, 13, 12], [8, 17, 15], [7, 25, 24], [20, 29, 21]]); const askCos = Math.random() < .5; const a = askCos ? t[0] / t[1] : t[2] / t[1]; const ans = askCos ? t[2] / t[1] : t[0] / t[1];
