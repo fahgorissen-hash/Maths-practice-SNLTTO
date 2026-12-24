@@ -139,3 +139,10 @@ Number and expression questions use the normal answer box; other questions get a
 Help: 1st time what to write, 2nd time the line with empty boxes, 3rd time the line itself (counts as a hint). Test preparation: one warning, then not counted.
 Left out: proportional tables, graph reading, "for which x" by working backwards (1HVT chapter 3), y = x and y = -x, trigonometry (asks for the ratio already).
 Test: node _src/tests/substitution.js [first page] [last page] [samples]
+
+FORMULA EDITOR (24 Dec 2026)
+formula-editor/editor.js turns every typed answer box (#in0, #in1, ..., #sub0) into a box that shows fractions, powers and roots as written on paper.
+One file, loaded at the end of every chapter page, the knowledge web's skill page, the daily mix and the entry check (new pages get it from the template).
+It does not touch script 3: the old text box stays in the page, hidden, and holds the answer as plain text, so the checker reads what it always read.
+Typing a line gives exactly that line back. / ^ and a typed root close by themselves (1/2+1/3); boxes made with a button stay open until the arrow key, Tab or a click.
+A page copied without this file falls back to the plain text box. New kinds of answer text: check them with node _src/tests/formula-editor.js
