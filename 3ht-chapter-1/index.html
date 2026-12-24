@@ -1157,7 +1157,7 @@ function stepMode(q){
   if(q&&q.eqStep&&E.evalAt)return test?'':'eq';
   if(!q||q.noStep)return '';
   if(q.paper)return 'note';   /* column work: ask for it on paper */
-  if(q.type==='num'&&E.evalAt&&!DISC.has(String(genName(q)||'').replace(/^X/,''))&&/\b(sin|cos|tan)\b|sin⁻|cos⁻|tan⁻/.test(String(q.steps||'').replace(/<[^>]+>/g,'')))return test?'note':'trig';
+  if(q.type==='num'&&E.evalAt&&!DISC.has(String(genName(q)||'').replace(/^X/,''))&&/\b(sin|cos|tan)\b|sin⁻|cos⁻|tan⁻/.test(String(q.steps||'').replace(/<[^>]+>/g,' ')))return test?'note':'trig';
   const gn=String(genName(q)||'').replace(/^X/,'');
   const st_=String(q.steps||'');
   if(!(q.needStep||eqN(q)>=2||ADDMULTI.has(gn)))return '';
@@ -1166,16 +1166,17 @@ function stepMode(q){
     if(q.needStep)return E.parse?'enforce':'note';
     if(q.type==='expr'&&!EXPRSTEP.has(gn))return '';
     if(NOSTEP.has(gn))return '';
-    if(DISC.has(gn)||/\b(sin|cos|tan)\b|sin⁻|cos⁻|tan⁻/.test(st_.replace(/<[^>]+>/g,'')))return 'note';
+    if(DISC.has(gn)||/\b(sin|cos|tan)\b|sin⁻|cos⁻|tan⁻/.test(st_.replace(/<[^>]+>/g,' ')))return 'note';
     return E.parse?'enforce':'note';   /* pages on the older engine cannot parse typed working, so they only show the note */
   }
   return NODISC.has(gn)?'':'note';
 }
 const EQNOTE='<p class="stepnote"><b>Show the balance method.</b> Type each step as an equation (for example <i>4x = 12</i>) and press Check. Finish with the answer, for example <i>x = 3</i>.</p>';
 const TRIGNOTE='<p class="stepnote"><b>Show your steps.</b> Type each step and press Check, for example <i>sin(60°) = x/8</i>, then <i>x = 8 · sin(60°)</i>. Finish with the rounded answer.</p>';
+const solidNote=q=>'<p class="stepnote"><b>Show both steps.</b> First use Pythagoras for '+q.pyth.t+', for example <i>√(6² + 8²) = 10</i>. Then use sin, cos or tan, for example <i>'+(/°$/.test(E.answerText(q))?'tan(x) = 7/10':'tan(40°) = x/10')+'</i>. Press Check after each step, and finish with the rounded answer.</p>';
 const STEPNOTE='<p class="stepnote"><b>Steps count.</b> Showing your steps is part of a correct answer. '+'This page can only check the final answer of this question, so write your working on paper too (in a test you always must).</p>';
 function qHTML(q){
-  let h='<div class="q">'+q.html+'</div>'+(q.book?'<p class="bookref">Like book '+q.book+'</p>':'')+(stepMode(q)==='note'?STEPNOTE:stepMode(q)==='eq'?EQNOTE:stepMode(q)==='trig'?TRIGNOTE:'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">';
+  let h='<div class="q">'+q.html+'</div>'+(q.book?'<p class="bookref">Like book '+q.book+'</p>':'')+(stepMode(q)==='note'?STEPNOTE:stepMode(q)==='eq'?EQNOTE:stepMode(q)==='trig'?(q.pyth?solidNote(q):TRIGNOTE):'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">';
   if(q.type==='num')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'your answer')+'">'+kpad(q);
   else if(q.type==='expr')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'type your answer')+'">'+kpad(q);
   else if(q.type==='point')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" autocomplete="off" placeholder="(x, y)">';
@@ -1433,8 +1434,51 @@ function ownStep(q,u){
   add(String(u));drawSteps();const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML='';
   fb('hint',full?'<b class="h">✓ That calculation is right.</b>Now work it out and type the <b>final number</b> as your answer.':'<b class="h">✓ Good step.</b>That is right. Type your next step, and finish with the answer.');return true;
 }
+/* Angles in solids (q.pyth): two steps must be shown, Pythagoras for the diagonal and then sin, cos or tan. The order is free, and
+   an exact root inside the trig step (tan(x) = 5/√50) shows both.   q.pyth.v: the lengths that Pythagoras may give, q.pyth.l: the sides
+   that go in, q.pyth.t: the name of the diagonal.   Gives true: a message is shown; a text: the final answer; false: not for this function. */
+function solidStep(q,u){
+  const P=q.pyth,deg=/°$/.test(E.answerText(q)),tol=trigTol(q),ip=()=>{drawSteps();const i=$('#in0');if(i){i.value='';i.focus()}const v=$('#pv');if(v)v.innerHTML=''},add=t=>{t=String(t).trim();if(stepLines.indexOf(t)<0)stepLines.push(t)};
+  const s=String(u).replace(/[−–—]/g,'-').replace(/[÷:]/g,'/').replace(/[×·]/g,'*').replace(/²/g,'^2').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d|\))\s*[xX]\s*(?=\d|√)/g,'$1*').replace(/(\d|\))\s*(?=√)/g,'$1*').replace(/√\s*(\d+(?:\.\d+)?)/g,'√($1)').replace(/≈/g,'=').replace(/[αβγθφ]/g,'x').replace(/\s*(cm|m)\b(?!\s*[²^])/g,'').trim();
+  const say=(h,t)=>{fb('hint','<b class="h">'+h+'</b>'+t);return true},val=t=>{try{return E.evalNum(t.replace(/°/g,''))}catch(e){return NaN}},pl=t=>/^-?[\d.]+°?$/.test(t);
+  const askP='Type how you calculate '+P.t+' with Pythagoras, for example <i>√(6² + 8²)</i> or <i>6² + 8² = 100</i>.',askT='Type the step with sin, cos or tan, for example <i>'+(deg?'tan(x) = 7/10':'tan(40°) = x/10')+'</i>.';
+  const next=()=>q.pyOk&&q.trOk?'Now work it out, round it, and type the answer.':q.trOk?askP:askT;
+  const final=f=>{if(!chk(q,f).ok)return f;if(q.pyOk&&q.trOk)return f;
+    return say('Show your working first.',!q.pyOk&&!q.trOk?'This question has two steps. '+askP+' After that, use sin, cos or tan.':(q.pyOk?'':'One step is missing. ')+next())};
+  const early=v=>say('Almost: you rounded too early.','Your step gives about '+Math.round(v*100)/100+(deg?'°':'')+'. Keep the root (for example √50), or use at least 3 decimals for '+P.t+'.');
+  const lab=t=>/^[∠<]?\s*[A-Za-z][A-Za-z ]{0,20}(\^2)?$/.test(t)&&!/sin|cos|tan/i.test(t);
+  if(/sin|cos|tan/i.test(s)){
+    const root=/√|\^2|sqrt/i.test(s),good=()=>{q.trOk=true;if(root)q.pyOk=true};
+    const ts=deg&&/=/.test(s)?trigStep(q,s):'';
+    if(ts==='bad'){const m=s.match(/^\s*(sin|cos|tan)[^=]*=\s*(.+)$/i),x=m?val(m[2]):NaN,g=m&&isFinite(x)?(m[1].toLowerCase()==='tan'?Math.atan(x):m[1].toLowerCase()==='sin'?Math.asin(x):Math.acos(x))*180/Math.PI:NaN;if(Math.abs(g-q.ans)<1&&/\./.test(m[2]))return early(g);return false}
+    if(ts==='ok'){good();add(u);ip();return say('✓ '+(q.pyOk?'Good step.':'That ratio is right.'),q.pyOk?'Now use the inverse ('+s.match(/sin|cos|tan/i)[0].toLowerCase()+'⁻¹ on your calculator) and type the angle.':'But where does '+P.t+' come from? '+askP)}
+    const ps=s.split('=').map(t=>t.trim()).filter(t=>t&&!lab(t)),vs=ps.map(val);
+    if(ps.length&&vs.every(isFinite)){const v=vs[0];
+      if(Math.abs(v-q.ans)>tol){if(Math.abs(v-q.ans)<(deg?1:.02*q.ans)&&/\d\.\d/.test(ps[0]))return early(v);return say('That calculation does not give the right answer.','It gives about '+Math.round(v*100)/100+'. Which right-angled triangle do you use? One of its sides is '+P.t+', and you find that with Pythagoras.')}
+      const f=ps[ps.length-1];
+      if(pl(f)){if(Math.abs(vs[vs.length-1]-v)>tol)return false;good();String(u).split(/[=≈]/).slice(0,-1).filter(t=>/sin|cos|tan/i.test(t)).forEach(add);const i=$('#in0');if(i)i.value=f;drawSteps();return final(f)}
+      good();add(u);ip();return say('✓ That calculation is right.',q.pyOk?'Now work it out, round it, and type the answer.':'But where does '+P.t+' come from? '+askP)}
+    const w=trigWork(q,s);if(!w.ok)return false;good();add(u);ip();return say('✓ '+(q.pyOk?'Good step.':'That equation is right.'),q.pyOk?'Now get the unknown on its own.':'But where does '+P.t+' come from? '+askP);
+  }
+  if(pl(s)){const v=val(s),d=(s.replace('°','').split('.')[1]||'').length;
+    if(!chk(q,s).ok&&!q.pyOk&&P.v.some(L=>Math.abs(L-v)<=.5*Math.pow(10,-d)&&(d||Math.abs(L-v)<1e-9)))return say('That is a length, not the answer yet.',askP);
+    const f=final(s);return f===true?true:f===s?false:f}
+  /* one or more Pythagoras lines, such as d² = 3² + 4² = 25, d = √25 = 5 */
+  let py=false,part=false;const near=(a,L,t)=>{const d=pl(t)?(t.split('.')[1]||'').length:0;return Math.abs(a-L)<=(d?.5*Math.pow(10,-d)+1e-9:1e-6*Math.max(1,L))};
+  for(const g of s.split(/;|,\s+|\n|\bso\b|→|⇒/).map(t=>t.trim()).filter(Boolean)){
+    const all=g.split('=').map(t=>t.trim());if(all.some(t=>!t))return false;
+    const ls=all.filter(lab),ns=all.filter(t=>!lab(t)),vs=ns.map(val);if(!ns.length||!vs.every(isFinite))return false;
+    for(let i=1;i<vs.length;i++)if(!near(vs[i-1],vs[i],ns[i])&&!near(vs[i],vs[i-1],ns[i-1])&&!(pl(ns[i])&&near(vs[i-1],vs[i],ns[i])))return say(badMsg({l:ns[i-1],r:ns[i],lv:fmtV(vs[i-1]),rv:fmtV(vs[i])}).replace(/^<b class="h">|<\/b>[\s\S]*$/g,''),'Every = sign must be true.');
+    const sq=ls.some(t=>/\^2$/.test(t)),one=ls.some(t=>!/\^2$/.test(t)),len=P.v.some(L=>vs.some((v,i)=>near(v,L,ns[i])&&vs.every(z=>Math.abs(z-L)<.6))),area=P.v.some(L=>vs.some((v,i)=>near(v,L*L,ns[i]))),wk=ns.some(t=>!pl(t));
+    if((len&&!sq)||(area&&!one)){if(wk)py=true;else if(!py&&!q.pyOk)return say('That is right, but show how you found it.',askP);continue}
+    if(P.l.some(L=>vs.some(v=>Math.abs(v-L*L)<1e-6))||P.l.some(L=>vs.some((v,i)=>Math.abs(v-L)<1e-6&&/^[\d.]+\/2$/.test(ns[0])))){part=true;continue}
+    return say('That does not give '+P.t+'.',(vs.length?'It gives about '+Math.round(vs[0]*100)/100+(sq&&P.v.some(L=>Math.abs(vs[0]-L)<1e-6)||one&&area?'. Look again: is it the length or the length squared?':'.'):'')+' Use Pythagoras in the right-angled triangle that has '+P.t+' as its longest side.');
+  }
+  if(!py&&!part)return false;if(py)q.pyOk=true;add(u);ip();return say('✓ Good step.',py?next():'Go on with Pythagoras.');
+}
 function check(){
   if(done)return;const q=cur;let u=userAns(q);
+  if(q.pyth&&!test&&typeof u==='string'&&E.evalNum&&!empty(q,u)){const o=solidStep(q,u);if(o===true)return;if(o)u=o}
   if(empty(q,u)){fb('hint','Fill in your answer first.');return}
   if(!test&&typeof u==='string'&&E.evalNum&&stepMode(q)==='enforce'){const o=ownStep(q,u);if(o===true)return;if(o)u=o}
   if(q.eqStep&&E.evalAt&&typeof u==='string'){
