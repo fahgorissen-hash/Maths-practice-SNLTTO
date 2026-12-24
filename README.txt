@@ -112,3 +112,10 @@ at the same level or harder count too. My mistakes does not change Done or the l
 localStorage "mp-mistakes" = {storage key: {u: page, t: title, d: [days]}}; the home page reads it. <page>/#mistakes opens the list.
 The knowledge web has the same per skill (knowledge-web/#mistakes=<skill>.<class>); the daily mix saves its mistakes there.
 All in script 3 of 2ht-chapter-2 (the template): after a change build every page again. Test: node _src/tests/my-mistakes.js
+
+STEPS IN THE WORKING (24 Dec 2026)
+Which question types ask for in-between steps: the lists MUSTN (number answers), MUSTX (expressions), MUSTIF (only when the
+solution has more than one step) and ONPAPER (several answers: only the note "write it on paper") in script 3 of every chapter page.
+stepGap() asks for a missing step (at most twice per question), lineStep() reads a typed line with = signs,
+TRY holds the types where a student tries values. All 40 pages have the same script: change all of them, then build the knowledge web and the entry check again.
+Test (types only the answer, the full solution, and a wrong answer after it): node _src/tests/steps-screen.js [first page] [last page]

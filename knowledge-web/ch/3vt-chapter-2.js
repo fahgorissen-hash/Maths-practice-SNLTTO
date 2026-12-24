@@ -188,7 +188,7 @@ XG['2.3'] = [
     const k = pick([[3, 4], [5, 12], [8, 15], [7, 24]]); const m = ri(2, 5); return nu(p('In a right-angled triangle tan α = <b>' + k[0] + '/' + k[1] + '</b>. The side adjacent to α is <b>' + k[1] * m + ' cm</b>. How long is the opposite side (in cm)?'), k[0] * m, 'tan α = opposite ÷ adjacent, so opposite = tan α × adjacent.', k[0] + '/' + k[1] + ' × ' + k[1] * m + ' = ' + k[0] * m + ' cm.');
   },
   function sinHyp(l) {
-    const k = pick([[3, 5], [5, 13], [8, 17], [7, 25]]); const m = ri(2, 6); return nu(p('sin α = <b>' + k[0] + '/' + k[1] + '</b>. The side opposite α is <b>' + k[0] * m + ' cm</b>. How long is the hypotenuse (in cm)?'), k[1] * m, 'hypotenuse = opposite ÷ sin α.', k[0] * m + ' ÷ ' + k[0] + '/' + k[1] + ' = ' + k[1] * m + ' cm.');
+    const k = pick([[3, 5], [5, 13], [8, 17], [7, 25]]); const m = ri(2, 6); return nu(p('sin α = <b>' + k[0] + '/' + k[1] + '</b>. The side opposite α is <b>' + k[0] * m + ' cm</b>. How long is the hypotenuse (in cm)?'), k[1] * m, 'hypotenuse = opposite ÷ sin α.', k[0] * m + ' ÷ (' + k[0] + '/' + k[1] + ') = ' + k[1] * m + ' cm.');
   },
   function exactTrig(l) {
     const a = ri(2, 9), kind = pick(['hyp', 'legs']), small = Math.random() < .5;

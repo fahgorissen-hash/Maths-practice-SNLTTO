@@ -142,6 +142,7 @@ function tokenize(src, o) {
   return t;
 }
 function parse(src, o) {
+  if (/[:÷]/.test(src) && /\//.test(src)) src = String(src).replace(/(^|[^\d.^√)\w\/])(\d+)\/(\d+)(?![\d.\/^])/g, '$1($2/$3)');   // in 4/33 : 4/11 and 30 : 5/13 the / makes a fraction
   const T = tokenize(src, o); let p = 0;
   const peek = () => T[p], isOp = v => T[p] && T[p].k === 'op' && T[p].v === v;
   const startsFactor = () => { const k = T[p]; return k && (k.k === 'num' || k.k === 'var' || k.k === 'pi' || k.k === 'sqrt' || k.k === 'fn' || (k.k === 'op' && k.v === '(')); };
@@ -1103,8 +1104,26 @@ const NODISC=new Set('primeOrNot readPoint gradientIntercept abc vertex table fr
 const DIVSTEP=new Set('bisectAngle'.split(' '));   /* a typed a/b is a division step here, not a fraction answer */
 const eqN=q=>(String(q.steps||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,'').match(/=/g)||[]).length;
 const canType=q=>q.type==='num'||(q.type==='expr'&&!!E.check);
+/* which questions must show working, by name (screening of every question type against a full solution, 24 December 2026).
+   MUSTN: number answers, MUSTX: fraction, root or formula answers, MUSTIF: only when the solution has an in-between form, ONPAPER: several answers or ordering data, so the page asks for the working on paper */
+const MUSTN=new Set('fractionOf riverShare tempBelow tempDiff yearsBC compositeArea semicircle substitute valueAt missingCoord yIntercept context inverseContext findK findKInv symmetryLine axisFromPoints timeConvert speedConvert avgSpeed perimeterRect areaRect areHectare circumference percentAngle totalFreq barRead relFreq expectedCount convertProb volPrism volPyramid volCylinder volSphere surfCuboid surfSphere boxFit maxSideAcute squaresArea eulerEdges prismFromEdges prismDiagonals scaleFactor missingSide polySide nested hourglass twoWays mapArea shadow similarPyth towerShadow cubeArea areaEq boxVolume ineqContext gridSize choiceCount codeCount arrangeCount committee oddFirstDifferent numbersFromDigits atMostHeads vennCalc vennRead heartbeat tankDrain altitudeArea twoAltitudes growthFactor exactPower withFactor trialRound doublingTime whenBelow deerYears savingsGoal solveFx familyP onGraph oddPower shiftedPower slopePct slopeRun tanRatioSide sinHyp vertexFormFind factoredFind crossMultiply rationalZero soundSpeed soilMoisture solveRoot oneSolution fracExponent centroidSplit parallelThrough baseChange'.split(' '));
+const MUSTX=new Set('mixedLike mixedUnlike missingFrac missingFraction powerMix lineTwoPoints parallelThrough formulaFromText lineThrough rectExpr bracketsSimplify doubleBracket areaExpr special lShape expandSimplify squaresDiff squareHole twoBrackets mixedRules numberSquare boxVolume expandRoot negFactor rootsCombined multiplyShift newFunction volCylinder volCone volSphere surfSphere cylinderNet volHemisphere volComposite frustum exactSide tiltedSide tri4545 drawTwo gamesWon missingProb targetProb areaProb'.split(' '));
+const MUSTIF=new Set('mulFrac divFrac fracDivInt diceProb bagProb cardProb gridProb spinnersPrime diceSum diceAtMost fracTimesInt likeAdd'.split(' '));
+const ONPAPER=new Set('productSum special squareEq bracketSq roundedSq commonFactorEq negSquare rearrange abcExact abcRounded abcRearrange parabolaLine csForm csSolve csWithA evenPower powerRounded shiftedPower vertexFormZeros slopeForm substitution elimination completeSquare tickets cafePrices investigation boxFromTable fiveNumbers tableMedian measureList'.split(' '));
+const mustStep=q=>{if(q.own)return false;const g=String(genName(q)||'').replace(/^X/,'');return q.type==='num'?MUSTN.has(g):q.type==='expr'?MUSTX.has(g)||(MUSTIF.has(g)&&eqN(q)>=2):false};
+/* the example in "Show your working first" fits the kind of question */
+const EQT=new Set('solveRoot soundSpeed soilMoisture familyP vertexP touchP oneSolution factoredFind vertexFormFind findA crossMultiply rationalZero crossCondition withFactor exactPower solveFx tankDrain areaEq missingCoord bFromGradientPoint oddPower shiftedPower anglesWithX threeOnLine bisectedFull'.split(' '));
+function stepEx(q){
+  const t=plain(String(q.steps||'')).replace(/\^2/g,'²'),g=String(genName(q)||'').replace(/^X/,'');
+  if(TRY.has(g))return 'Type the calculations that you try (for example <i>5 · 1.2^3 = 8.64</i>), then type the answer.';
+  if(EQT.has(g))return 'Type your first step as an equation (for example <i>2x + 6 = 20</i>), then work towards the final answer.';
+  if(/a² \+ b²|[A-Z]{2}² [+−] [A-Z]{2}²|\d² [+−] [\d.]+² =/.test(t))return 'Type the steps with Pythagoras (for example <i>6² + 8² = 100</i> and then <i>√100 = 10</i>) and every other calculation you do, then type the final answer.';
+  return 'Type the first calculation you do (for example <i>(4+5)*9</i> or <i>9*9</i>), then work towards the final answer.';
+}
 function stepMode(q){
   if(q&&q.eqStep&&E.evalAt)return test?'':'eq';
+  if(q&&mustStep(q)&&canType(q)&&!q.paper&&(E.parse||test)&&!/\b(sin|cos|tan)\b|sin⁻|cos⁻|tan⁻/.test(String(q.steps||'').replace(/<[^>]+>/g,' ')))return test?'note':'enforce';
+  if(q&&q.type==='multi'&&ONPAPER.has(String(genName(q)||'').replace(/^X/,'')))return 'note';
   if(!q||q.noStep)return '';
   if(q.paper)return 'note';   /* column work: ask for it on paper */
   if(q.type==='num'&&E.evalAt&&!DISC.has(String(genName(q)||'').replace(/^X/,''))&&/\b(sin|cos|tan)\b|sin⁻|cos⁻|tan⁻/.test(String(q.steps||'').replace(/<[^>]+>/g,' ')))return test?'note':'trig';
@@ -1270,7 +1289,7 @@ function eqFinal(q,u){
    check that every "=" is true and return the last value as the answer */
 /* a trig step on an angle question, such as "cos B = 15/17": 'ok', 'bad', or '' when it is not one */
 function trigStep(q,u){
-  const m=String(u).replace(/[−–—]/g,'-').match(/^\s*(sin|cos|tan)\s*\(?\s*(?:∠|<|angle\s*)?\s*[A-Za-z]{0,3}\s*\)?\s*=\s*(.+)$/i);
+  const m=String(u).replace(/[α-ω]/g,m=>m==='π'?m:'x').replace(/[−–—]/g,'-').match(/^\s*(sin|cos|tan)\s*\(?\s*(?:∠|<|angle\s*)?\s*[A-Za-z]{0,3}\s*\)?\s*=\s*(.+)$/i);
   if(!m)return '';const R=m[2].trim().replace(/[÷:]/g,'/').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)\s*[xX×]\s*(?=\d)/g,'$1*');
   let v=NaN;try{v=E.evalNum(R)}catch(e){}if(!isFinite(v))return 'bad';
   const D=Math.PI/180,fn=m[1].toLowerCase(),t=a=>fn==='sin'?Math.sin(a*D):fn==='cos'?Math.cos(a*D):Math.tan(a*D);
@@ -1287,12 +1306,15 @@ function trigTol(q){
 /* one typed trig step: {ok:true} | {fin} (a final number, maybe with its steps) | {bad:msg} */
 /* values that a correct step may give: the answer, or a value from the worked solution (multi-step questions) */
 function trigHit(q,v){
+  if(q.pct&&Math.abs(100*v-q.ans)<=trigTol(q))return true;
   if(Math.abs(v-q.ans)<=trigTol(q))return true;
+  if(stepNums(q).some(n=>Math.abs(Math.abs(v)-n)<=1e-6*Math.max(1,n)))return true;
   const t=String(q.steps||'').replace(/<[^>]+>/g,' ').replace(/−/g,'-').replace(/(\d)[ \u2009\u202f](?=\d{3}(?!\d))/g,'$1');
   return (t.match(/\d+(?:\.\d+)?/g)||[]).some(n=>{const d=(n.split('.')[1]||'').length;return Math.abs(Math.abs(v)-parseFloat(n))<=(d?0.5*Math.pow(10,-d):0.05)+0.006});
 }
 function trigWork(q,u){
-  const s=String(u).replace(/½/g,'(1/2)').replace(/⅓/g,'(1/3)').replace(/¼/g,'(1/4)').replace(/²/g,'^2').replace(/³/g,'^3').replace(/(?<![A-Za-z])[A-Z]{2,3}(?![a-z(])/g,'X').replace(/[−–—]/g,'-').replace(/[÷:]/g,'/').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d|\))\s*[×]\s*/g,'$1*').replace(/(\d|\))\s*[xX]\s*(?=\d|\(|sin|cos|tan)/g,'$1*').replace(/°/g,'');
+  if(q.pct&&/%/.test(u)){const w=trigWork(q,String(u).replace(/%/g,''));if(w.fin!==undefined&&/%\s*$/.test(u))w.fin+='%';return w}
+  const s=dv(supN(u)).replace(/\?/g,'x').replace(/[α-ω]/g,m=>m==='π'?m:'x').replace(/½/g,'(1/2)').replace(/⅓/g,'(1/3)').replace(/¼/g,'(1/4)').replace(/(?<![A-Za-z])[A-Z]{2,3}(?![a-z(])/g,'X').replace(/[−–—]/g,'-').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d|\))\s*[×]\s*/g,'$1*').replace(/(\d|\))\s*[xX]\s*(?=\d|\(|sin|cos|tan)/g,'$1*').replace(/°/g,'');
   const tol=trigTol(q),ps=s.split('=').map(t=>t.trim());if(ps.some(t=>!t))return {bad:''};
   const isLab=t=>/^(?:∠|<|angle\s*)?[A-Za-z]{1,3}$/.test(t)&&!/^(sin|cos|tan)$/i.test(t);
   const vars=t=>{const env={};try{E.evalAt(t,env)}catch(e){return null}return Object.keys(env)};
@@ -1305,6 +1327,7 @@ function trigWork(q,u){
     return isFinite(t)&&Math.abs(g(t))<1e-7*Math.max(1,Math.abs(E.evalAt(ps[1],{[v]:t})))&&trigHit(q,t)?{ok:true}:{bad:'eq'};
   }
   const nums=real.map(t=>{try{return E.evalNum(t)}catch(e){return NaN}});if(nums.some(n=>!isFinite(n)))return {bad:''};
+  if(real.length===1&&/^[\d.]+\s*\/\s*[\d.]+$/.test(real[0])&&Math.abs(nums[0]-q.ans)>tol&&trigHit(q,nums[0]))return {ok:true};   /* 10.5 : 14 is a step */
   if(real.length===1&&!isNaN(E.parseNum(real[0])))return {fin:real[0],steps:[]};
   if(nums.some(n=>!trigHit(q,n)))return {bad:'calc',v:nums.find(n=>!trigHit(q,n))};
   const last=real[real.length-1],plain=!isNaN(E.parseNum(last));
@@ -1314,7 +1337,7 @@ function trigWork(q,u){
 }
 function freeWork0(u,alg){
   if(/\b(sin|cos|tan)/i.test(String(u)))return null;
-  const s=String(u).replace(/[−–—]/g,'-').replace(/(\d)\s*[xX×]\s*(?=[\d(])/g,'$1*').replace(/(\d)\s*×\s*(?=-)/g,'$1*').replace(/[÷:]/g,'/').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)\s*°/g,'$1')
+  const s=dv(u).replace(/[−–—]/g,'-').replace(/(\d)\s*[xX×]\s*(?=[\d(])/g,'$1*').replace(/(\d)\s*×\s*(?=-)/g,'$1*').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)\s*°/g,'$1')
     /* a part with a letter in a calculation, such as the formula "3x + 1" in y = 3x + 1 = 3 x 2 + 1 = 7, is not checked as a number */
         .split('=').map(p=>alg&&/\d\s*[a-z](?![a-z])|(?<![a-z])[a-z]\s*[\^²]|(?<![a-z])[a-z]\s*[+\-*\/]\s*[\d(]|[\d)]\s*[+\-*\/]\s*[a-z](?![a-z])/i.test(p)?' ; ':p).join('=');
   const runs=[];s.split(/[^0-9.+\-*\/^()√π=\s]+/).forEach(r=>r.split(/(?<=[\d)π])\s+(?=[\d(√π])/).forEach(t=>{t=t.trim().replace(/^[=+*\/^]+|[=+\-*\/^]+$/g,'').trim();if(/\d/.test(t))runs.push(t)}));
@@ -1348,22 +1371,126 @@ function freeWork(u){
 }
 /* the message for a working line with an "=" that is not true */
 function badMsg(w){
-  const sh=t=>esc(String(t).replace(/\*/g,' × ').replace(/\//g,' : ').replace(/\s+/g,' ').replace(/([+^])/g,' $1 ').replace(/(\d)-/g,'$1 − ').replace(/\s+/g,' ').trim());
+  const sh=t=>esc(String(t).replace(/\*/g,' × ').replace(/\//g,cur&&cur.type==='expr'?'/':' : ').replace(/\s+/g,' ').replace(/([+^])/g,' $1 ').replace(/(\d)-/g,'$1 − ').replace(/\s+/g,' ').trim());
   return '<b class="h">One = sign is not true: '+sh(w.l)+' = '+sh(w.r)+'.</b>'+sh(w.l)+' is '+sh(w.lv)+', but '+sh(w.r)+' is '+sh(w.rv)+'. Every = sign must be true.'+(w.fix?' Write it as one calculation, <i>'+sh(w.fix)+'</i>, or as separate steps.':' Check it and try again.');
 }
 /* One typed calculation, for questions where the page asks for the working. It reads what the code further down does not:
    a division such as 56 : 7 (a step, not a fraction answer), 20% of 480 and amounts with €.
    q.calc: the calculation or fraction in the question; typing it again is not a step.   q.mid: more in-between results that are right.
    Gives true: dealt with (a message is shown); a text: the final answer at the end of a right calculation; false: not for this function. */
+/* the calculation that the question itself asks for ("Calculate 3 × (4 + 5)"), when its solution has more steps */
+function askedCalc(q){
+  if(q.calc!==undefined)return q.calc;if(eqN(q)<2)return '';
+  const t=String(q.html||'').replace(/<svg[\s\S]*?<\/svg>/g,' ').replace(/<span class="nu">([\s\S]*?)<\/span><span class="de">([\s\S]*?)<\/span>/g,' $1/$2 ').replace(/<sup>([\s\S]*?)<\/sup>/g,'^$1').replace(/<\/p>/g,' . ').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/−/g,'-');
+  const m=t.match(/^\s*(?:Calculate|Simplify|Expand|Expand and simplify|Expand the brackets(?: and simplify)?|Calculate and simplify)\s*:?\s+(.+?)(?=\s+and\s|\s*[.?]\s|\s*\(?(?:Type|Give|Write|Round)|\s*$)/);
+  return m&&/^[\d\s.a-z+\-*×·÷:\/()^√π²³]+$/.test(m[1])&&!/[a-z]{2}/.test(m[1])&&/\d|[a-z]/.test(m[1])?m[1].trim():'';
+}
+const midOf=q=>q.mid||(q.type==='expr'&&stepMode(q)==='enforce'?(q.mid=((String(q.steps||'').replace(/<span class="sq"><\/span>/g,'√').replace(/<span class="nu">([\s\S]*?)<\/span><span class="de">([\s\S]*?)<\/span>/g,' $1/$2 ').replace(/<br\s*\/?>/g,' ; ').replace(/<[^>]+>/g,'').replace(/−/g,'-').match(/[=→]\s*-?\s*(?=[\d√])\d*(?:\.\d+)?(?:√\d+)?(?:\/\d+)?π?(?!\.?\d|[\/√πa-zA-Z^(]|\s*[·√])/g)||[]).map(t=>{try{return E.evalNum(t.replace(/^[=→]\s*/,''))}catch(e){return NaN}}).filter(isFinite))):null);
+/* Is a step missing between the typed working and the right answer? A number that comes from another calculation in the solution
+   (such as a diagonal or a total) must be shown too, unless it is one easy calculation away from what is known. Asked at most twice. */
+const plainNums=h=>(String(h||'').replace(/<sup>2<\/sup>/g,'²').replace(/<[^>]+>/g,' ').replace(/−/g,'-').replace(/(\d)[ \u2009\u202f](?=\d{3}(?!\d))/g,'$1').replace(/(\d),(\d)/g,'$1.$2').match(/\d+(?:\.\d+)?/g)||[]);
+const nearNum=(n,v)=>{const d=(String(n).split('.')[1]||'').length;return Math.abs(parseFloat(n)-v)<=(d?.5*Math.pow(10,-d)+1e-9:1e-6*Math.max(1,Math.abs(v)))};
+function stepVals(l){const v=[];dv(supN(l).replace(/(\d)\s*(?:km\/h|m\/s|km|dm|cm|mm|dam|hm|ha|kg|mg|ml|min|[mgshL])(?:\^[23])?\s*(?==|$)/g,'$1').replace(/[−–—]/g,'-')).replace(/[×·]/g,'*').replace(/(\d|\))\s*[xX]\s*(?=[\d(√])/g,'$1*').replace(/(\d),(\d)/g,'$1.$2').replace(/[€°]/g,'').replace(/(\d)\s*%/g,'$1/100').replace(/(\d|\))\s*of\s+(?=[\d(√])/g,'$1*').split('=').forEach(p=>{try{const x=E.evalNum(p.trim());if(isFinite(x))v.push(x)}catch(e){}});return v}
+function stepGap(q){
+  const gn_=String(genName(q)||'').replace(/^X/,'');if(TRY.has(gn_)||/^(commonFactorCount|pictoPie|nrDivisors|smallestCube|smallestSquare|rootFactor|bigOrSmall|longDiv|restStory|addDigits|repDigit)$/.test(gn_))return null;
+  const tol=Math.max(trigTol(q),1e-6),A=q.ans,lines=stepLines.slice(),cands=[...new Set([A,...plainNums(plain(String(q.steps||'').replace(/<(?:br|\/p|\/td)[^>]*>/g,' ; '))).map(Number)])].slice(0,40);
+  /* an equation, such as tan(37°) = x/20 or r³ = 216: the value from the solution that fits */
+  const eqv=l=>{const sv=stepVals(l);if(!/=/.test(l)||sv.length>=l.split('=').length&&sv.every(v=>Math.abs(v-sv[0])<=.6))return [];const t=dv(supN(l).replace(/[−–—]/g,'-')).replace(/[α-ω]/g,m=>m==='π'?m:'x').replace(/∠/g,'').replace(/(?<![A-Za-z])[A-Z]{1,3}(?![a-z(])/g,'x').replace(/\?/g,'x').replace(/(\d|\))\s*[×·]\s*/g,'$1*').replace(/(\d),(\d)/g,'$1.$2').replace(/°/g,'').split('=');
+    const d=c=>{try{const e={};E.evalAt(t[0],e);E.evalAt(t[t.length-1],e);const ks=Object.keys(e);if(ks.length!==1)return NaN;const o={[ks[0]]:c};return E.evalAt(t[0],o)-E.evalAt(t[t.length-1],o)}catch(x){return NaN}};
+    return cands.filter(c=>Math.abs(d(c))<=Math.max(1e-7,Math.abs(d(c+Math.max(tol,.06))-d(c-Math.max(tol,.06)))))};
+  const vals=lines.flatMap(l=>stepVals(l).concat(eqv(l)));
+  const svg=(String(q.html).match(/<text[\s\S]*?<\/text>/g)||[]).join(' '),K=[1,2,3,4,60,90,100,180,360],T10=[10,100,1000,1e4,1e5,1e6,1e8,1e9,1e10];
+  const base=[...new Set(plainNums(String(q.html).replace(/<svg[\s\S]*?<\/svg>/g,' ')+' '+svg).map(Number))].slice(0,40);
+  /* results of a calculation in the solution; a number that the solution uses before it is a result was read from the figure or the table */
+  const mid=[],first=new Set(base.map(String));
+  String(q.steps||'').replace(/<br\s*\/?>|<\/(p|td|tr)>/g,' ; ').replace(/<sup>2<\/sup>/g,'²').replace(/<[^>]+>/g,' ').replace(/(\d)[ \u2009\u202f](?=\d{3}(?!\d))/g,'$1').split(/;/).forEach(l=>{
+    let op=false;l.split(/[=≈]/).forEach((p,i)=>{const ns=plainNums(p);ns.forEach((n,j)=>{if(i&&j===0&&op&&/^\s*[-−]?\s*\d/.test(p)&&!first.has(n))mid.push(n);first.add(n)});if(/[+·×÷:\/√²³∛^*]|\d\s*[-−]|\bf|sin|cos|tan/.test(p)&&ns.length)op=true})});
+  const one=(x,S,t)=>{const T=S.concat(K);
+    if(K.concat(T10).some(k=>Math.abs(k-x)<=1e-9)||S.some(a=>Math.abs(a-x)<=t||Math.abs(a*a-x)<=t||a>=0&&vals.includes(a)&&(Math.abs(Math.sqrt(a)-x)<=t||Math.abs(Math.cbrt(a)-x)<=t)||T10.some(k=>Math.abs(a*k-x)<=t||Math.abs(a/k-x)<=t)))return true;
+    return S.some(a=>T.some(b=>[a+b,a-b,b-a,a*b,b?a/b:NaN,a?b/a:NaN,(a+b)/2].some(z=>Math.abs(Math.abs(z)-Math.abs(x))<=t)))};
+  if(lines.some(l=>supN(l).replace(/[\s()]/g,'').replace(/[−–—]/g,'-').split('^').slice(1).some(e=>parseFloat(e)===A)))return null;   /* the answer is an exponent in the working */
+  let seen=base.slice(),pv=NaN;
+  for(const l of lines){const v0=stepVals(l),go=v0.length&&Math.abs(v0[0]-pv)<=Math.max(tol,.06);if(v0.length)pv=v0[v0.length-1];   /* the next part of the same chain */
+    const ns=go?[]:plainNums(l.split('=')[0].replace(/\^\s*\d+/g,''));
+    for(const n of ns){const x=parseFloat(n);if(x<=2||seen.some(s=>nearNum(n,Math.abs(s)))||nearNum(n,Math.abs(A)))continue;
+      if(mid.some(m=>nearNum(n,parseFloat(m))||nearNum(m,x))&&!one(x,seen,Math.max(1e-6,.5*Math.pow(10,-((n.split('.')[1]||'').length||9)))))return {n}}
+    seen=seen.concat(plainNums(l).map(Number),stepVals(l).map(Math.abs),eqv(l).map(Math.abs))}
+  if(vals.some(v=>Math.abs(v-A)<=tol||(q.pct&&Math.abs(100*v-A)<=tol)))return null;
+  if(Number.isInteger(A)&&/whole|how many|nearest (?:cm|m|euro|degree)|at least|at most|largest|longest/i.test(q.html)&&!/decimal/i.test(q.html)&&seen.some(a=>!Number.isInteger(a)&&Math.abs(a-A)<1))return null;   /* rounded up or down */
+  /* the answer must be one easy calculation away from something that the student worked out */
+  const B_=Math.abs(A),own=[...new Set(vals.map(Math.abs))].filter(v=>!base.some(b=>Math.abs(b-v)<1e-9)),src=own.length?own:[...new Set(seen)],T=src.concat(seen,K);
+  if(own.some(a=>Math.abs(a-B_)<=tol||Math.abs(Math.sqrt(a)-B_)<=tol||Math.abs(Math.cbrt(a)-B_)<=tol||T10.some(k=>Math.abs(a*k-B_)<=tol||Math.abs(a/k-B_)<=tol)))return null;
+  return src.some(a=>T.some(b=>[a+b,a-b,b-a,a*b,b?a/b:NaN,a?b/a:NaN,(a+b)/2].some(z=>Math.abs(Math.abs(z)-Math.abs(A))<=tol)))?null:{last:true};
+}
+/* A typed line with "=" on any question where the working can be typed: "BC² = 11² + 9² = 202", "5/6 + 3/4 = 19/12", "x + 5 = 16", "x = 38".
+   A true line that belongs to this question is a step. On a fraction, root or formula question a line that is not true gets an explanation. Neither counts as a wrong answer.
+   Gives true: dealt with (a message is shown); a text: the final answer at the end of the line; false: not for this function. */
+const TRY=new Set('deerYears savingsGoal doublingTime whenBelow trialRound breakEven townsMeet baseTimesHeight findEndpoint numberBetween'.split(' '));   /* found by trying values */
+const dv=t=>(/[÷:]/.test(t)?String(t).replace(/(^|[^\d.^√)\w\/])(\d+)\/(\d+)(?![\d.\/^])/g,'$1($2/$3)'):String(t)).replace(/[÷:]/g,'/');   /* a : b becomes a / b, and a fraction such as 4/11 stays together */
+const supN=t=>String(t).replace(/⁻¹/g,'^-1').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+(?!√|[⁰¹²³⁴⁵⁶⁷⁸⁹])/g,m=>'^'+[...m].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join(''));
+function lineStep(q,u){
+  const ex=q.type==='expr';if(/sin|cos|tan/i.test(u))return false;
+  let s=dv(supN(u).replace(/[α-ω]/g,m=>m==='π'?m:'x').replace(/^\s*(?!sin|cos|tan)[A-Za-z ]{3,}:\s+(?=[\d(√])/,'').replace(/^\s*20\d\d\s*:\s+/,'')).replace(/½/g,'(1/2)').replace(/⅓/g,'(1/3)').replace(/[−–—]/g,'-').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)[ \u2009\u202f](?=\d{3}(?!\d))/g,'$1').replace(/[°€]/g,'').replace(/(\d|\))\s*[×·]\s*/g,'$1*').replace(/(\d|\))\s*[xX]\s*(?=[\d(√])/g,'$1*').replace(/≈/g,'=');
+  const un=!ex&&/\d\s*(?:km\/h|m\/s|km|dm|cm|mm|dam|hm|ha|kg|mg|ml|cl|dl|min|[mgshL])(?:\^[23])?\s*(?:=|$)/.test(s);if(un)s=s.replace(/(\d)\s*(?:km\/h|m\/s|km|dm|cm|mm|dam|hm|ha|kg|mg|ml|cl|dl|min|[mgshL])(?:\^[23])?\s*(?==|$)/g,'$1');
+  s=s.replace(/^\s*[a-z]\s*=\s*-?[\d.]+\s*\/\s*(?=.*=)/,'').replace(/(\d|\)|%)\s*of\s+(?=[\d(])/g,'$1*').replace(/\?/g,'x').replace(/\|([A-Z]{2})\|/g,'$1').replace(/^\s*(?:[a-zA-Z]'?\(\s*-?[\d.]+\s*\)|[A-Z]\d)\s*(?==)/,'NN').replace(/P\s*\([^()=]*(?:=\s*[^()=]*)?\)/g,'NN').replace(/∠\s*[A-Z]{1,3}\d?/g,'NN').replace(/(?<![A-Za-z])[A-Z]{2,3}'?(?![a-z(])/g,'NN');
+  const all=s.split('=').map(t=>t.trim());if(all.some(t=>!t))return false;
+  const nn=t=>(t.match(/NN/g)||[]).length,lab=t=>/^(?:NN|[A-Za-z]'?|[a-zA-Z]\([a-zA-Z]\)|[A-Za-z][a-z]{2,}(?: [a-z]+)*)(?:\^[23])?$/.test(t),powLab=t=>/\^[23]$/.test(t);
+  /* a rule without numbers, such as a² + b² = c², may stand in the line */
+  const bare=t=>!/\d/.test(t.replace(/\^\s*\d/g,''))&&/[A-Za-z]/.test(t)&&!/π/.test(t);
+  if(all.length>1&&all.every(bare)){if(/^[xyz]$/i.test(all[0]))return false;fb('hint','<b class="h">That is the rule.</b>Now fill in the numbers of this question, and type that line.');return true}
+  const pow=all.some(t=>lab(t)&&powLab(t)),named=all.some(lab)||all.some(nn);
+  let ps=all.filter(t=>!(lab(t)||bare(t)&&(nn(t)||new Set(t.match(/[a-z]/gi)).size>1)));if(!ps.length)return false;
+  const cl=t=>!/[A-Za-z]/.test(t);if(ps.some(cl))ps=ps.filter(t=>!nn(t));if(!ex&&named&&ps.some(cl))ps=ps.filter(cl);
+  const vars=new Set(),env=(t,m)=>{const e={};try{E.evalAt(t,e)}catch(x){return null}const o={};Object.keys(e).forEach(v=>{vars.add(v);o[v]=m(v)});return o},at=(t,m)=>{t=t.replace(/NN/g,'X').replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');const e=env(t,m);if(!e)return NaN;try{return E.evalAt(t,e)}catch(x){return NaN}};
+  const rnd=k=>v=>[1.37,2.91,0.73][k]+v.charCodeAt(0)%7/10,V=[0,1,2].map(k=>ps.map(t=>at(t,rnd(k))));
+  const conv=[10,100,1e3,1e4,1e5,1e6,1e8,1e9,1e10,60,3600,3.6,24],same=(a,b,t)=>un&&a&&b&&conv.some(k=>Math.abs(a/b-k)<1e-6*k||Math.abs(b/a-k)<1e-6*k)||Math.abs(a-b)<=(/^-?\d+\.\d+$/.test(t)?.5*Math.pow(10,-t.split('.')[1].length)+1e-9:/^-?\d+$/.test(t)&&Math.abs(a)>1&&!Number.isInteger(a)&&t===ps[ps.length-1]&&(Math.abs(a)>100||/round|nearest/i.test(plain(q.html)))?.5:1e-7*Math.max(1,Math.abs(a)));
+  const done=t=>{t=String(t).trim();if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML='';
+    fb('hint','<b class="h">✓ Good step.</b>That is right. Type your next step, and finish with the answer.');return true};
+  const nums=plainNums(plain((q.html+' ; '+q.steps).replace(/<(?:br|\/p|\/td)[^>]*>/g,' ; '))).map(Number),A=ex?(()=>{try{return E.evalNum(String(q.ans))}catch(e){return NaN}})():q.ans,last=ps[ps.length-1],op=t=>/[+*\/^√∛π(]|.-/.test(t),pl=t=>/^-?\d+(?:\.\d+)?%?$/.test(t);
+  const hit=v=>stepNums(q).some(n=>Math.abs(Math.abs(v)-n)<=1e-6*Math.max(1,n))||nums.some(n=>nearNum(String(n),Math.abs(v)));
+  if(vars.size){
+    const L=[...vars];if(L.length===1&&ps.length>1){const c0=[...new Set([A,...nums,...stepNums(q)].filter(isFinite))];   /* an equation, such as 5 = 3 · 1 + b: right when a number from the solution fits */
+      for(const c of [...c0,...c0.map(c=>-c)]){const w=ps.map(t=>at(t,()=>c));if(w.every(isFinite)&&w.every((x,i)=>!i||same(w[i-1],x,ps[i]))&&!V.every(r=>r.every((x,i)=>!i||same(r[i-1],x,ps[i]))))return done(u)}
+    if(!ex&&L.length===1&&ps.length>1){const g=t=>at(ps[0],()=>t)-at(ps[ps.length-1],()=>t);let t=q.ans;for(let k=0;k<50;k++){const h=1e-6*Math.max(1,Math.abs(t)),g0=g(t),d=(g(t+h)-g(t-h))/(2*h);if(!isFinite(g0)||!d||!isFinite(d))break;t-=g0/d}
+      if(isFinite(t)&&ps.every((p,i)=>!i||same(at(ps[i-1],()=>t),at(p,()=>t),p))&&trigHit(q,t))return done(u)}}
+    if(!ex)return false;
+    if(V.some(r=>r.some(v=>!isFinite(v))))return false}
+  else if(V[0].some(v=>!isFinite(v)))return false;
+  let i=1;for(;i<ps.length;i++)if(!V.every(r=>same(r[i-1],r[i],ps[i]))&&!(/%$/.test(ps[i])&&/\*\s*100$/.test(ps[i-1])&&Math.abs(V[0][i-1]/100-V[0][i])<=.005*Math.pow(10,-(ps[i].split('.')[1]||'%').length+1)+1e-9))break;
+  if(i<ps.length){if(!ex&&!named)return false;
+    if(vars.has('y')&&ex){const w=k=>{const x=rnd(k)('x'),y=(()=>{try{return E.evalAt(String(q.ans),{x})}catch(e){return NaN}})(),m=v=>v==='y'?y:x;return ps.map(t=>at(t,m))};if([0,1].every(k=>w(k).every((x,j,W)=>!j||same(W[j-1],x,ps[j]))))return done(u)}
+    if(vars.size&&[...vars].some(v=>!String(q.ans).includes(v)))fb('hint','<b class="h">I cannot check that line here.</b>Write it on paper, and type a line with only the numbers and letters of your answer.');
+    else if(vars.size)fb('hint','<b class="h">That line is not right.</b>'+esc(ps[i-1])+' and '+esc(ps[i])+' are not the same. Check that step and type it again.');
+    else{const m=ps[i].replace(/\s+/g,'').match(/^(-?[\d.]+)([+\-*\/^].*)$/);let fix='';if(m&&Math.abs(parseFloat(m[1])-V[0][i-1])<1e-9){const o=ps[i-1]+m[2],ov=at(o,()=>0);if(isFinite(ov))fix=o+' = '+fmtV(ov)}
+      fb('hint',badMsg({l:ps[i-1],r:ps[i],lv:fmtV(V[0][i-1]),rv:fmtV(V[0][i]),fix}))}
+    return true}
+  const v=V[0][ps.length-1];
+  if(!pow&&(chk(q,last).ok||q.pct&&!ex&&chk(q,last+'%').ok&&/100$/.test(ps[ps.length-2]||''))){if(!ex&&!named&&!un&&!q.pct&&!/\d\/\d+\s*[:÷]|[:÷]\s*\d+\/\d/.test(u))return false;
+    const nm=t=>t.replace(/[\s()]/g,'').replace(/\*/g,''),c0=nm(String(askedCalc(q)||'\n').replace(/[·×]/g,'*').replace(/[−–—]/g,'-').replace(/[÷:]/g,'/').replace(/²/g,'^2').replace(/³/g,'^3'));
+    ps.slice(0,-1).filter(t=>op(t)&&nm(t)!==c0&&nm(t)!==nm(last)).forEach(t=>{if(stepLines.indexOf(t)<0)stepLines.push(t)});const i0=$('#in0');if(i0)i0.value=last;drawSteps();return last}
+  if(ps.length===1&&pl(ps[0]))return (named&&hit(v)&&(pow||!isFinite(A)||Math.abs(v-A)>1e-9)&&(pow||ex||!nearNum(String(ps[0]),q.ans)))?done(u):(!pow&&named&&ex?ps[0]:false);   /* "x = 38" or "BC² = 202" */
+  if(!vars.size&&!ex){if(q.pct&&!/%$/.test(last)&&Math.abs(100*v-q.ans)<=Math.max(q.tol||0,.06)){stepLines.push(String(u).trim());drawSteps();const i0=$('#in0');i0.value='';i0.focus();fb('hint','<b class="h">✓ Good step.</b>Now write it as a percentage, with the % sign.');return true}
+    if(/%/.test(last)&&nums.some(n=>nearNum(String(n),Math.abs(100*v)))&&!chk(q,last).ok)return done(u);
+    const kn=plainNums(u).some(n=>nums.includes(Number(n)));if(kn&&(TRY.has(String(genName(q)||'').replace(/^X/,''))||ps.filter(op).length>1&&Math.abs(v-q.ans)>trigTol(q)))return done(u);   /* trying values, or writing the same thing in another way */
+    return hit(v)&&(pow||!chk(q,last).ok)?done(u):false}
+  if(!ps.some(op))return false;
+  if(!vars.size&&!plainNums(u).some(n=>nums.includes(Number(n)))){fb('hint','<b class="h">That is true, but I do not see how it helps here.</b>Start with the numbers in the question.');return true}
+  return done(u);
+}
+/* the numbers in the solution that are written as a root or a fraction: √32, 11/7 */
+function stepNums(q){if(q._sn)return q._sn;const o=[],t=String(q.steps||'').replace(/<span class="sq"><\/span>/g,'√').replace(/<span class="nu">([\s\S]*?)<\/span><span class="de">([\s\S]*?)<\/span>/g,' $1/$2 ').replace(/<[^>]+>/g,'').replace(/(\d)[ \u2009\u202f](?=\d{3}(?!\d))/g,'$1');
+  (t.match(/√\(?\d+(?:\.\d+)?/g)||[]).forEach(m=>o.push(Math.sqrt(parseFloat(m.replace(/[√(]/g,'')))));(t.match(/\d+(?:\.\d+)?\s*[\/:÷]\s*\d+(?:\.\d+)?/g)||[]).forEach(m=>{const [a,b]=m.split(/[\/:÷]/).map(parseFloat);if(b)o.push(a/b)});
+  plainNums(t).slice(0,60).forEach(n=>{const r=Math.sqrt(+n);if(/\u00b2|√/.test(t))o.push(r)});Object.defineProperty(q,'_sn',{value:o,enumerable:false,configurable:true});return o}
 function ownStep(q,u){
+  const calc=askedCalc(q);midOf(q);
   if(/\d\s+\d/.test(String(u).replace(/(\d)[ \u2009\u202f](?=\d{3}(?!\d))/g,'$1')))return false;   /* two calculations behind each other */
   const raw=String(u).replace(/[−–—]/g,'-').replace(/÷/g,':').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)[ \u2009\u202f](?=\d{3}(?!\d))/g,'$1').replace(/(\d|\)|%)\s*(?:[xX×]|of\b)\s*(?=[€\d(√])/g,'$1*').replace(/[€°\s]/g,'');
   const pl=t=>/^-?[\d.]+%?$/.test(t),rs=raw.split('=');if(rs.some(t=>!t)||!/\d/.test(raw)||(q.type==='expr'?rs.every(pl):pl(rs[0])))return false;
-  if(q.calc&&!stepLines.length&&rs.slice(1).every(pl)){const c=String(q.calc).replace(/−/g,'-').replace(/×/g,'*').replace(/(\d) (?=\d{3}(?!\d))/g,'$1').replace(/\s/g,'');
+  if(calc&&!stepLines.length&&rs.slice(1).every(pl)){const c=String(calc).replace(/−/g,'-').replace(/×/g,'*').replace(/(\d) (?=\d{3}(?!\d))/g,'$1').replace(/\s/g,'');
     if(rs[0]===c||rs[0].replace(/\//g,':')===c){fb('hint','<b class="h">That is the question itself.</b>Type the first calculation that you do to work it out, for example one part of it.');return true}}
   const num=q.type==='num',tol=q.tol||1e-9;
   if(!q.mid&&!(num&&(/^[\d.]+[:\/][\d.]+$/.test(rs[0])||/[%€]/.test(String(u)))))return false;
-  const val=t=>{try{return E.evalNum(t.replace(/:/g,'/').replace(/(\d+(?:\.\d+)?)%/g,'($1/100)'))}catch(e){return NaN}},vs=rs.map(val);if(vs.some(v=>!isFinite(v)))return false;
+  const val=t=>{try{return E.evalNum(dv(t).replace(/(\d+(?:\.\d+)?)%/g,'($1/100)'))}catch(e){return NaN}},vs=rs.map(val);if(vs.some(v=>!isFinite(v)))return false;
   for(let i=1;i<vs.length;i++){const d=(rs[i].split('.')[1]||'').replace('%','').length,pc=/%$/.test(rs[i]);if(Math.abs(vs[i]-vs[i-1])>(pl(rs[i])&&(d||(i===vs.length-1&&/round|nearest/i.test(plain(q.html))))?0.5*Math.pow(10,-d)/(pc?100:1)+1e-9:1e-6)){
     if(!q.mid&&!/[%€]/.test(String(u)))return false;
     fb('hint',badMsg({l:rs[i-1],r:rs[i],lv:fmtV(vs[i-1]),rv:fmtV(vs[i])}));return true}}
@@ -1372,7 +1499,7 @@ function ownStep(q,u){
   if(!num){let a=NaN;try{a=E.evalNum(String(q.ans))}catch(e){}
     if(Math.abs(v-a)<1e-9){   /* a fraction answer: before it is finished it is a step */
       const fr=t=>/^[\d.]+(\/[\d.]+)?$/.test(t),pre=rs.slice(0,-1).filter(t=>!pl(t));
-      if(rs.length===1&&fr(raw))return false;
+      if(rs.length===1&&(fr(raw)||chk(q,u).ok))return false;
       if(fr(last)&&chk(q,last).ok&&rs.length>1){if(!pre.length&&!stepLines.length){fb('hint','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. Type an in-between step first, then type your final answer.');return true}
         pre.forEach(t=>{if(stepLines.indexOf(t)<0)stepLines.push(t)});const i2=$('#in0');if(i2)i2.value=last;drawSteps();return last}
       const t=String(u).trim();if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();const i3=$('#in0');if(i3){i3.value='';i3.focus()}const p3=$('#pv');if(p3)p3.innerHTML='';
@@ -1430,12 +1557,15 @@ function check(){
   if(done)return;const q=cur;let u=userAns(q);
   if(q.pyth&&!test&&typeof u==='string'&&E.evalNum&&!empty(q,u)){const o=solidStep(q,u);if(o===true)return;if(o)u=o}
   if(empty(q,u)){fb('hint','Fill in your answer first.');return}
+  if(q.type==='num'&&typeof u==='string'){const rt=String(q.steps||'').match(/<sup[^>]*>([3-9])<\/sup>(?:<span[^>]*>)?√/);if(rt)u=u.replace(new RegExp('(^|[^\\d.,^)a-z])'+rt[1]+'\\s*√','g'),(m,p)=>p+'⁰¹²³⁴⁵⁶⁷⁸⁹'[+rt[1]]+'√')}   /* "3√49" typed for the cube root of 49 */
+  if((q.type==='expr'&&!/=/.test(String(q.ans))||q.type==='num')&&!test&&!q.eqStep&&!q.pyth&&typeof u==='string'&&/=/.test(u)&&E.evalAt){const o=lineStep(q,u);if(o===true)return;if(o)u=o}
   if(!test&&typeof u==='string'&&E.evalNum&&stepMode(q)==='enforce'){const o=ownStep(q,u);if(o===true)return;if(o)u=o}
   if(q.eqStep&&E.evalAt&&typeof u==='string'){
     const ip=()=>{const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML=''};
     if(u.indexOf('=')>=0){const fin=eqFinal(q,u);
       if(fin!==null){u=fin}
       else if(test){}
+      else if(!stepLines.length&&String(q.html).replace(/<[^>]+>/g,'').replace(/−/g,'-').replace(/\s+/g,'').includes(String(u).replace(/−/g,'-').replace(/\s+/g,''))){fb('hint','<b class="h">That is the question itself.</b>Do the same thing on both sides, and type the new equation.');return}
       else if(eqLine(q,u)){const t=String(u).trim();if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();ip();fb('hint','<b class="h">✓ Good step.</b>Both sides are still in balance. Type your next step, and finish with '+q.eqStep+' = …');return}
       else{fb('hint','<b class="h">That step is not right.</b>Check that you did the same thing on both sides, and that you calculated correctly. Then type the step again.');return}}
     if(!test&&!stepLines.length&&chk(q,u).ok){fb('hint','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. Type the first step of the balance method as an equation (for example <i>4'+q.eqStep+' = 12</i>), then work towards '+q.eqStep+' = …');return}
@@ -1492,12 +1622,14 @@ function check(){
     if(q.type==='expr'&&E.check){const r0=E.check(q,u);if(!r0.ok&&r0.why==='form'&&stepLines.length<4){stepLines.push(String(u).trim());drawSteps();fb('hint','<b class="h">✓ Good step.</b>That has the right value, but it is not finished yet. '+(q.needPi?'Work it out to one number times π (for example 180π).':'Work it out and type the final answer'+(r0.msg?' ('+esc(r0.msg)+')':'')+'.'));const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML='';return}}return testCheck(q,u)}   /* test preparation: a right but unfinished expression is a step (open circle), not a wrong answer */
   const sm=stepMode(q);
   const slashCalc=q.type==='num'&&DIVSTEP.has(String(genName(q)||'').replace(/^X/,''))&&/^\s*\d+(?:[.,]\d+)?\s*\/\s*\d+(?:[.,]\d+)?\s*$/.test(String(u));
-  if(sm==='enforce'&&q.type==='num'&&!stepLines.length&&!isNaN(E.parseNum(u))&&!slashCalc){fb('hint','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. Type the first calculation you do (for example <i>(4+5)*9</i> or <i>9*9</i>), then work towards the final answer.');return}
+  if(sm==='enforce'&&q.type==='num'&&!stepLines.length&&!isNaN(E.parseNum(u))&&!slashCalc){fb('hint','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. '+stepEx(q)+'');return}
+  if((sm==='enforce'||sm==='trig')&&q.type==='num'&&!q.pyth&&stepLines.length&&(q.gaps||0)<2&&chk(q,u).ok){const g=stepGap(q);if(g){q.gaps=(q.gaps||0)+1;fb('hint','<b class="h">One step is missing.</b>'+(g.n?'You use '+esc(g.n)+', but where does it come from? Type that calculation too, and then your answer again.':'Your answer does not follow from your steps yet. Type the calculation that gives your answer.'));return}}
   let calcWrong=false;
   if(q.type==='num'&&(isNaN(E.parseNum(u))||slashCalc)&&E.parse){let calc=false;try{E.parse(String(u),{noVars:true});calc=true}catch(e){}
     if(calc){let rr;if(q.tol&&E.evalNum){let vv=NaN;try{vv=E.evalNum(u)}catch(e){}rr={ok:Math.abs(vv-q.ans)<=q.tol}}else rr=E.check({type:'expr',ans:String(q.ans),form:'any',noVars:true},u);
       if(rr.ok){fb('hint','<b class="h">✓ That calculation is right.</b>Now work it out and type the <b>final number</b> as your answer.');stepLines.push(String(u).trim());drawSteps();const i0=$('#in0');i0.value='';i0.focus();const pv=$('#pv');if(pv)pv.innerHTML='';return}calcWrong=true}}
   if(q.type==='expr'&&E.check){const r0=E.check(q,u);
+    if(r0.ok&&sm==='enforce'&&!stepLines.length&&(/[*×·:]/.test(u)||/^-?\d+(?:\/\d+)?$/.test(String(q.ans))&&/\d\s*[+−-]\s*\d/.test(u))&&!/10\s*\^/.test(u)&&!/[*]/.test(String(q.ans))){stepLines.push(String(u).trim());drawSteps();const i0=$('#in0');i0.value='';i0.focus();fb('hint','<b class="h">✓ Good step.</b>Now work it out and type the final answer.');return}
     if(r0.ok){if(sm==='enforce'&&!stepLines.length){fb('hint','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. Type an in-between step first (for example before you simplify or add things up), then type your final answer.');return}}
     else if(r0.why==='form'&&stepLines.length<4){stepLines.push(String(u).trim());drawSteps();fb('hint','<b class="h">✓ Good step.</b>That has the right value, but it is not finished yet. '+(q.needPi?'Work it out to one number times π (for example 180π).':'Now work it out and type the final answer'+(r0.msg?' ('+esc(r0.msg)+')':'')+'.'));const i0=$('#in0');i0.value='';i0.focus();const pv=$('#pv');if(pv)pv.innerHTML='';return}}
   const R_=chk(q,u),ok=R_.ok;tries++;

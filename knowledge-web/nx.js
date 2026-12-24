@@ -47,6 +47,7 @@ function tokenize(src, o) {
   return t;
 }
 function parse(src, o) {
+  if (/[:÷]/.test(src) && /\//.test(src)) src = String(src).replace(/(^|[^\d.^√)\w\/])(\d+)\/(\d+)(?![\d.\/^])/g, '$1($2/$3)');   // in 4/33 : 4/11 and 30 : 5/13 the / makes a fraction
   const T = tokenize(src, o); let p = 0;
   const peek = () => T[p], isOp = v => T[p] && T[p].k === 'op' && T[p].v === v;
   const startsFactor = () => { const k = T[p]; return k && (k.k === 'num' || k.k === 'var' || k.k === 'pi' || k.k === 'sqrt' || k.k === 'fn' || (k.k === 'op' && k.v === '(')); };

@@ -221,11 +221,11 @@ const PROBS = [[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 10], 
 G['4.3'] = [
   function convertProb(l) {
     const [n, d] = PL(l, PROBS), v = n / d, kind = pick(['f2p', 'p2f', 'd2f', 'f2d', 'in2p']);
-    if (kind === 'f2p') return nu(p('Write ' + fr(n, d) + ' as a <b>percentage</b>. (Write the % sign.)'), v * 100, 'Divide the top by the bottom to get a decimal. Then multiply by 100.', n + ' ÷ ' + d + ' = ' + dec(v) + ', so ' + dec(v) + ' · 100 = ' + dec(v * 100) + '%.', { tol: 1e-9, pct: true, ansText: dec(v * 100) + '%' });
+    if (kind === 'f2p') return nu(p('Write ' + fr(n, d) + ' as a <b>percentage</b>. (Write the % sign.)'), v * 100, 'Divide the top by the bottom to get a decimal. Then multiply by 100.', n + ' ÷ ' + d + ' = ' + dec(v) + ', so ' + dec(v) + ' · 100% = ' + dec(v * 100) + '%.', { tol: 1e-9, pct: true, ansText: dec(v * 100) + '%' });
     if (kind === 'p2f') return frq(p('Write <b>' + dec(v * 100) + '%</b> as a fraction in lowest terms.'), n, d, 'A percentage is a fraction out of 100. Then cancel.', dec(v * 100) + '% = ' + fr(dec(v * 100), 100) + ' = ' + fl(n, d) + '.');
     if (kind === 'd2f') return frq(p('Write <b>' + dec(v) + '</b> as a fraction in lowest terms.'), n, d, 'Write the decimal as a fraction with 10, 100 or 1000 at the bottom. Then cancel.', dec(v) + ' = ' + fr(Math.round(v * 1000), 1000) + ' = ' + fl(n, d) + '.');
     if (kind === 'f2d') return nu(p('Write ' + fr(n, d) + ' as a <b>decimal</b>.'), v, 'Divide the top by the bottom.', n + ' ÷ ' + d + ' = ' + dec(v) + '.', { ansText: dec(v) });
-    const k = pick([2, 5, 10]); return nu(p('The chance of rain is <b>' + n + ' in ' + d + '</b>. What is this as a <b>percentage</b>? (Write the % sign.)'), v * 100, 'Write it as a fraction first.', n + ' in ' + d + ' = ' + fr(n, d) + ' = ' + dec(v) + ', so ' + dec(v) + ' · 100 = ' + dec(v * 100) + '%.', { tol: 1e-9, pct: true, ansText: dec(v * 100) + '%' });
+    const k = pick([2, 5, 10]); return nu(p('The chance of rain is <b>' + n + ' in ' + d + '</b>. What is this as a <b>percentage</b>? (Write the % sign.)'), v * 100, 'Write it as a fraction first.', n + ' in ' + d + ' = ' + fr(n, d) + ' = ' + dec(v) + ', so ' + dec(v) + ' · 100% = ' + dec(v * 100) + '%.', { tol: 1e-9, pct: true, ansText: dec(v * 100) + '%' });
   },
   function probCheck(l) {
     const valid = shuffle(['0', '1', '0.5', '3/4', '25%', '100%', '0.02', '7/8', '0.9', '1/3']).slice(0, 3), bad = pick(['1.2', '3/2', '125%', '−0.1', '9/8', '150%', '−1/4', '2.5']);
@@ -258,7 +258,7 @@ G['4.3'] = [
   function relFreq(l) {
     const N = PL(l, [20, 25, 40, 50, 100, 200, 250, 500]), k = ri(Math.ceil(N * .1), Math.floor(N * .9)), what = pick([['A drawing pin is dropped', 'lands point up'], ['A basketball player takes free throws and scores', 'scores'], ['A bus is checked and arrives', 'on time']]), pc = l > 0 && Math.random() < .5;
     const t1 = { 'A drawing pin is dropped': 'A drawing pin is dropped ' + N + ' times. It lands point up ' + k + ' times.', 'A basketball player takes free throws and scores': 'A basketball player takes ' + N + ' free throws and scores ' + k + ' times.', 'A bus is checked and arrives': 'A bus is checked on ' + N + ' days. It arrives on time on ' + k + ' of those days.' }[what[0]];
-    return nu(p(t1 + ' What is the <b>relative frequency</b> of the successful result, as a ' + (pc ? '<b>percentage</b>? (Write the % sign.)' : '<b>decimal</b>?')), pc ? k / N * 100 : k / N, 'Relative frequency = number of times it happened ÷ total number of tries.', k + ' ÷ ' + N + ' = ' + dec(k / N) + (pc ? ', so ' + dec(k / N) + ' · 100 = ' + dec(k / N * 100) + '%.' : '.'), { tol: 1e-9, pct: !!pc, ansText: pc ? dec(k / N * 100) + '%' : dec(k / N) });
+    return nu(p(t1 + ' What is the <b>relative frequency</b> of the successful result, as a ' + (pc ? '<b>percentage</b>? (Write the % sign.)' : '<b>decimal</b>?')), pc ? k / N * 100 : k / N, 'Relative frequency = number of times it happened ÷ total number of tries.', k + ' ÷ ' + N + ' = ' + dec(k / N) + (pc ? ', so ' + dec(k / N) + ' · 100% = ' + dec(k / N * 100) + '%.' : '.'), { tol: 1e-9, pct: !!pc, ansText: pc ? dec(k / N * 100) + '%' : dec(k / N) });
   },
   function expectedCount(l) {
     const t = pick([[1, 6, 'a six when you throw a die', 'throws'], [1, 4, 'a heart when you draw a card from a deck of 4 suits (each with equal numbers)', 'draws'], [2, 5, 'the red area on a spinner', 'spins'], [3, 10, 'rain on a day in this area', 'days'], [1, 2, 'heads', 'flips'], [1, 5, 'a faulty product', 'products']]);
