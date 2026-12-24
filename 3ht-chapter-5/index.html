@@ -1486,7 +1486,7 @@ function renderQ(){
 }
 function logPanel(){
   if(!st.log.length)return '';
-  return '<details class="hl"><summary>My recent answers ('+Math.min(st.log.length,15)+')</summary><ul>'+st.log.slice(-15).reverse().map(l=>'<li><span class="'+(l.ok?'ok':'no')+'">'+(l.ok?'✓':'✗')+'</span> <span class="lq">'+esc(l.t)+'</span> → <b>'+esc(l.a)+'</b></li>').join('')+'</ul></details>';
+  return '<details class="hl"><summary>My recent answers ('+Math.min(st.log.length,15)+')</summary><ul>'+st.log.slice(-15).reverse().map(l=>'<li><span class="'+(l.ok?'ok':'no')+'">'+(l.ok?'✓':'✗')+'</span> <span class="lq">'+esc(l.t)+'</span> → <b>'+(l.m&&asTyped(l.a)||esc(l.a))+'</b></li>').join('')+'</ul></details>';
 }
 function wireChrome(){
   document.querySelectorAll('.pmbar .pm').forEach(b=>b.onclick=()=>{const f=b.dataset.f;free=f==='a'?null:+f;focus=null;mix=false;next(true)});
@@ -1566,12 +1566,14 @@ function fb(cls,t){const b=$('#fb');b.className='fb show '+cls;b.innerHTML=t}
 function hint(){if(cur.hint){hintUsed=true;fb('hint','<b class="h">Hint</b>'+cur.hint)}}
 function empty(q,u){if(q.type==='proto')return u===null;if(q.type==='num'||q.type==='point'||q.type==='expr')return !String(u).trim();if(q.type==='multi')return u.some(v=>!String(v).trim());if(q.type==='choice')return u===null;return u.length===0}
 function logAnswer(q,u,ok){
-  let a=ansText(q,u);if(q.type==='num'&&!/°/.test(a)&&!isNaN(E.parseNum(a))&&/°$/.test(E.answerText(q)))a+='°';attempts.push({a,ok});
-  st.log.push({t:plain(String(q.html).replace(/<table[\s\S]*?<\/table>/g,' [table] ').replace(/<\/p>/g,' ')).replace(/\s+/g,' ').trim().slice(0,90),a:a.slice(0,60),ok,d:todayISO()});if(st.log.length>40)st.log.splice(0,st.log.length-40);
-  const h=$('#hist');if(h)h.innerHTML='<div class="at">Your answers on this question: '+attempts.map(x=>'<span class="'+(x.ok?'ok':'no')+'">'+(x.ok?'✓':'✗')+' '+esc(x.a)+'</span>').join(' ')+'</div>';
+  let a=ansText(q,u);if(q.type==='num'&&!/°/.test(a)&&!isNaN(E.parseNum(a))&&/°$/.test(E.answerText(q)))a+='°';const m=q.type==='num'||q.type==='expr'||q.type==='multi'||q.two?1:0;attempts.push({a,ok,m});
+  st.log.push({t:plain(String(q.html).replace(/<table[\s\S]*?<\/table>/g,' [table] ').replace(/<\/p>/g,' ')).replace(/\s+/g,' ').trim().slice(0,90),a:a.slice(0,60),m,ok,d:todayISO()});if(st.log.length>40)st.log.splice(0,st.log.length-40);
+  const h=$('#hist');if(h)h.innerHTML='<div class="at">Your answers on this question: '+attempts.map(x=>'<span class="'+(x.ok?'ok':'no')+'">'+(x.ok?'✓':'✗')+' '+(x.m&&asTyped(x.a)||esc(x.a))+'</span>').join(' ')+'</div>';
 }
 const chk=(q,u)=>E.check?E.check(q,u):{ok:E.grade(q,u)};
-function fmtStep(t){if(cur&&cur.two)return subShow(t);if(/=/.test(t))return t.split('=').map(x=>fmtStep(x.trim())).join(' <span class="eq">=</span> ');let h=null;if(/\//.test(t)||(cur&&cur.type==='expr'&&/[\^√]/.test(t))){try{h=E.M(t,{noVars:cur&&cur.type!=='expr'})}catch(e){}}else h=esc(t).replace(/\*|·/g,'×').replace(/-/g,'−');return h||esc(t)}
+/* a typed line, shown the way the student typed it in the box (formula-editor/editor.js); null without that file */
+const asTyped=t=>{try{return window.FormulaEditor?FormulaEditor.html(t):null}catch(e){return null}};
+function fmtStep(t){const h0=asTyped(t);if(h0)return h0;if(cur&&cur.two)return subShow(t);if(/=/.test(t))return t.split('=').map(x=>fmtStep(x.trim())).join(' <span class="eq">=</span> ');let h=null;if(/\//.test(t)||(cur&&cur.type==='expr'&&/[\^√]/.test(t))){try{h=E.M(t,{noVars:cur&&cur.type!=='expr'})}catch(e){}}else h=esc(t).replace(/\*|·/g,'×').replace(/-/g,'−');return h||esc(t)}
 function drawSteps(fin){const d=$('#stp');if(!d)return;d.innerHTML=stepLines.map(t=>'<div class="stl"><span class="ci open" aria-label="correct step">○</span><span class="sv">'+fmtStep(t)+(/=/.test(t)?'':' <span class="eq">=</span>')+'</span></div>').join('')+(fin?'<div class="stl fin"><span class="ci full" aria-label="correct final answer">✓</span><span class="sv">'+fmtStep(fin)+'<div class="fnote">Completely correct! This is the correct final answer.</div></span></div>':'')}
 function stepEq(q,pt){
   if(q.type==='num'){if(q.tol&&E.evalNum){try{return Math.abs(E.evalNum(pt)-q.ans)<=q.tol}catch(e){return false}}try{E.parse(pt,{noVars:true})}catch(e){return false}return E.check({type:'expr',ans:String(q.ans),form:'any',noVars:true},pt).ok}
@@ -1679,7 +1681,7 @@ function freeWork(u){
 }
 /* the message for a working line with an "=" that is not true */
 function badMsg(w){
-  const sh=t=>esc(String(t).replace(/\*/g,' × ').replace(/\//g,cur&&cur.type==='expr'?'/':' : ').replace(/\s+/g,' ').replace(/([+^])/g,' $1 ').replace(/(\d)-/g,'$1 − ').replace(/\s+/g,' ').trim());
+  const bx=$('#in0'),fr=!!bx&&/\//.test(bx.value)&&!/[:÷]/.test(bx.value),sh=t=>fr&&asTyped(t)||esc(String(t).replace(/\*/g,' × ').replace(/\//g,cur&&cur.type==='expr'?'/':' : ').replace(/\s+/g,' ').replace(/([+^])/g,' $1 ').replace(/(\d)-/g,'$1 − ').replace(/\s+/g,' ').trim());
   return '<b class="h">One = sign is not true: '+sh(w.l)+' = '+sh(w.r)+'.</b>'+sh(w.l)+' is '+sh(w.lv)+', but '+sh(w.r)+' is '+sh(w.rv)+'. Every = sign must be true.'+(w.fix?' Write it as one calculation, <i>'+sh(w.fix)+'</i>, or as separate steps.':' Check it and try again.');
 }
 /* One typed calculation, for questions where the page asks for the working. It reads what the code further down does not:
@@ -1769,7 +1771,7 @@ function lineStep(q,u){
   if(i<ps.length){if(!ex&&!named)return false;
     if(vars.has('y')&&ex){const w=k=>{const x=rnd(k)('x'),y=(()=>{try{return E.evalAt(String(q.ans),{x})}catch(e){return NaN}})(),m=v=>v==='y'?y:x;return ps.map(t=>at(t,m))};if([0,1].every(k=>w(k).every((x,j,W)=>!j||same(W[j-1],x,ps[j]))))return done(u)}
     if(vars.size&&[...vars].some(v=>!String(q.ans).includes(v)))fb('hint','<b class="h">I cannot check that line here.</b>Write it on paper, and type a line with only the numbers and letters of your answer.');
-    else if(vars.size)fb('hint','<b class="h">That line is not right.</b>'+esc(ps[i-1])+' and '+esc(ps[i])+' are not the same. Check that step and type it again.');
+    else if(vars.size)fb('hint','<b class="h">That line is not right.</b>'+(asTyped(ps[i-1])||esc(ps[i-1]))+' and '+(asTyped(ps[i])||esc(ps[i]))+' are not the same. Check that step and type it again.');
     else{const m=ps[i].replace(/\s+/g,'').match(/^(-?[\d.]+)([+\-*\/^].*)$/);let fix='';if(m&&Math.abs(parseFloat(m[1])-V[0][i-1])<1e-9){const o=ps[i-1]+m[2],ov=at(o,()=>0);if(isFinite(ov))fix=o+' = '+fmtV(ov)}
       fb('hint',badMsg({l:ps[i-1],r:ps[i],lv:fmtV(V[0][i-1]),rv:fmtV(V[0][i]),fix}))}
     return true}
@@ -2007,9 +2009,9 @@ function subGate(q,u){
   const hit=t=>{if(q.two&&/x/i.test(t)&&!twoRight(q,t))return false;if(q.two)t=twoX(t);const h=left().filter(s=>subOK(q,t,s));if(!h.length)String(t).split(/;|\band\b/).forEach(x=>left().forEach(s=>{if(subOK(q,x,s))h.push(s)}));h.forEach(s=>{s.ok=true});return h.length>0};
   if(subBox(q)){
     const b=$('#sub0');if(!b)return;let t=b.value.trim(),got=false;
-    const draw=l=>{const d=$('#subl');if(d)d.insertAdjacentHTML('beforeend','<div class="stl"><span class="ci open" aria-label="correct step">○</span><span class="sv">'+subShow(l)+'</span></div>');$('#subt').textContent=subLabel(q)};
+    const draw=l=>{const d=$('#subl');if(d)d.insertAdjacentHTML('beforeend','<div class="stl"><span class="ci open" aria-label="correct step">○</span><span class="sv">'+(asTyped(l)||subShow(l))+'</span></div>');$('#subt').textContent=subLabel(q)};
     const untrue=t=>{const w=subSd(t).filter(subIsN).map(x=>[x,subEv(x,1)]),i=w.findIndex((x,i)=>i&&Math.abs(x[1]-w[i-1][1])>.51);if(i<1)return false;
-      fb('hint','<b class="h">One = sign is not true.</b>'+subShow(w[i-1][0])+' is '+fmtV(w[i-1][1])+', but '+subShow(w[i][0])+' is '+fmtV(w[i][1])+'. Every = sign must be true. Check that line and type it again.');return true};
+      fb('hint','<b class="h">One = sign is not true.</b>'+(asTyped(w[i-1][0])||subShow(w[i-1][0]))+' is '+fmtV(w[i-1][1])+', but '+(asTyped(w[i][0])||subShow(w[i][0]))+' is '+fmtV(w[i][1])+'. Every = sign must be true. Check that line and type it again.');return true};
     if(!t&&q.type==='point'&&!/^\s*\([^()=]*[,;][^()=]*\)\s*$/.test(String(u))&&/[=+*·^²√\/]|\d\s*[-−]/.test(String(u))&&hit(u)){draw(u);$('#in0').value='';u='';got=true}
     if(q.type==='multi'&&left().length&&u.some(v=>/=/.test(v)&&untrue(v)))return true;
     if(q.type==='multi')u.forEach(v=>{if(String(v).trim()&&left().length&&hit(v)){draw(v);got=true}});
