@@ -128,15 +128,16 @@ const needs=id=>by[id].pre.map(p=>p[0]),leads=id=>lead(id).map(s=>s.id);
 /* ---------- progress: saved by the practice pages in this browser, one entry per skill and class ---------- */
 const SETS=id=>(window.KWS&&KWS[id]||{p:[]}).p.map(p=>p.c),LEVEL=['Mild','Medium','Spicy','Extra spicy'],setName=c=>c==='own'?'Basics':name(c);
 const setsFor=s=>{const all=SETS(s.id),r=cls&&s.y?all.filter(c=>route().includes(c)):all;return r.length?r:all};
-const own=s=>KWM.best(s.id,setsFor(s));let known={};   // known: skills that follow from a later one that is mastered
+const own=s=>KWM.best(s.id,setsFor(s));let known={};   // known: skills that later, mastered skills show
 const best=s=>KWM.merge(own(s),known[s.id]);
-const lookAgain=()=>{KWM.fresh();known=KWM.known(firstFor)};
+const lookAgain=()=>{KWM.fresh();known=KWM.known()};
 // which class's questions open first: where you were, otherwise the first set (or the latest one on the chosen class's route)
 const startSet=(s,c)=>{const b=own(s),q=setsFor(s);if(b)return b.c;const r=D.routes[c]?q.filter(x=>D.routes[c].includes(x)):cls?q:[];return s.y&&r.length?r[r.length-1]:q[0]};
 function ring(id){const n=document.querySelector(`.n[data-id="${id}"]`),b=best(by[id]);if(!n)return;n.querySelectorAll('u,b').forEach(e=>e.remove());if(b){n.style.setProperty('--p',b.p);n.insertAdjacentHTML('beforeend','<u></u>'+(b.d?'<b aria-label="mastered">★</b>':''))}}
 function rings(){lookAgain();const v=S.filter(shown),a=v.map(best).filter(Boolean);v.forEach(s=>ring(s.id));$('#key').textContent=a.length?`${a.length} of ${v.length} started, ${a.filter(b=>b.d).length} ★ mastered`:'Tap a star for its theory and practice'}
-const howFar=(s,b)=>b.via&&b.d?`★ Counts as mastered, because you mastered “${esc(by[b.via].t)}”`
-  :b.half?`Half mastered, because you mastered “${esc(by[b.via].t)}”`
+const viaT=b=>b.via.slice(0,2).map(k=>`“${esc(by[k].t)}”`).join(' and ');
+const howFar=(s,b)=>b.via&&b.d?`★ Counts as mastered, because you mastered ${viaT(b)}`
+  :b.half?`Half mastered, because you mastered ${viaT(b)}, and you need this skill there. Practise it to get full mastery`
   :b.src==='site'?(b.d?'★ Mastered on the practice site':b.goal?'Half mastered: you mastered this learning goal on the practice site':'Started on the practice site, level: '+LEVEL[b.l])+` (${setName(b.c)})`
   :(b.d?'★ All four levels completed':'Level: '+LEVEL[b.l]+', '+b.n+(b.n===1?' question':' questions')+' done')+(SETS(s.id).length>1?` (${setName(b.c)} questions)`:'');
 const level=s=>{const b=best(s);return b?`<div class="lv" aria-hidden="true">${LEVEL.map((_,i)=>`<i class="${b.d||i<Math.max(b.l,b.half||b.goal?2:0)?'on':i===b.l?'half':''}" style="--h:${i===b.l?Math.min(90,10+b.n*8):0}%"></i>`).join('')}</div><p class="src">${howFar(s,b)}</p>`:'<p class="src">Practice has four levels: Mild, Medium, Spicy and Extra spicy.</p>'};

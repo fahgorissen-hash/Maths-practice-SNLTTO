@@ -3,7 +3,8 @@
    - practice on the practice site (only on the same website): st.gen = per question type and level [right in a row now, best row].
      A level counts when the questions of the skill were right three times at that level or a harder one.
      A learning goal that is mastered on the practice site gives half mastery. That also covers practice from before st.gen existed.
-   - rule (Frank, 2026-12-23): a mastered skill gives half mastery to the skills one step before it, and full mastery to the skills two or more steps before it. */
+   - rule (Frank, 2026-12-24): one mastered later skill that really shows an earlier skill gives that skill half mastery, a second one gives full mastery.
+     Which skills count is judged pair by pair in shows.py; the lines on the map do not matter here. */
 window.KWM = (function () {
   'use strict';
   let box = {};   // parsed entries, for one look at the storage
@@ -29,20 +30,18 @@ window.KWM = (function () {
   }
   const one = (id, c) => { const a = web(id, c), b = site(id, c); return a && b ? (b.p > a.p ? b : a) : a || b; };
   const best = (id, cs) => cs.map(c => one(id, c)).filter(Boolean).sort((a, b) => b.p - a.p)[0] || null;
-  /* before(id) = the skills directly before it. Gives {id: {via, half}} for every skill that is known because a later one is mastered. */
-  function known(before) {
+  /* Gives {id: {via: [skills], half}} for every skill that is known because later ones are mastered. KWS[id].s = what a mastered skill really shows (shows.py).
+     Only the student's own mastery counts here: a skill that came for free never gives another one. */
+  function known() {
     const out = {};
     for (const id in KWS) {
+      if (!(KWS[id].s || []).length) continue;
       const b = best(id, KWS[id].p.map(p => p.c)); if (!b || !b.d) continue;
-      const seen = {}; let row = [id];   // longest way back counts, so a skill that is both one and two steps back is mastered
-      for (let step = 1; row.length && step < 60; step++) {
-        const next = new Set(); row.forEach(s => before(s).forEach(a => { if (KWS[a] && a !== id && (seen[a] || 0) < Math.min(step, 2)) { seen[a] = Math.min(step, 2); next.add(a); } })); row = [...next];
-      }
-      for (const a in seen) if (!out[a] || out[a].half && seen[a] === 2) out[a] = { via: id, half: seen[a] === 1 };
+      KWS[id].s.forEach(a => { const o = out[a] = out[a] || { via: [], half: true }; o.via.push(id); o.half = o.via.length < 2; });
     }
     return out;
   }
-  /* the state to show: own practice, or what follows from a later skill, whichever is more */
+  /* the state to show: own practice, or what follows from later skills, whichever is more */
   function merge(own, k) {
     if (!k || own && own.d) return own;
     if (!k.half) return Object.assign({ c: '', n: 0, l: 0 }, own, { d: true, p: 1, via: k.via });

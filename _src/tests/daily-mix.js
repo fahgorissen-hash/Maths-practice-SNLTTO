@@ -67,7 +67,7 @@ const ok = (c, t) => { console.log(c ? 'ok  ' : 'FAIL', t); if (!c) process.exit
   }); ok(!sets.bad.length, sets.n + ' question sets work ' + sets.bad.slice(0, 5));
 
   // 5. mastery through later skills, and three skills only
-  const via = await p.evaluate(() => { localStorage.clear(); const id = Object.keys(KWS).find(k => KWS[k].p.some(x => x.c === '3HT')&&KWS[k].n.length>1); localStorage.setItem('kweb-p|' + id + '|3HT', JSON.stringify({ prog: { q: 12 }, lvl: { q: 3 }, done: { q: true } })); return DMP.pool().all.map(x => x.c); });
+  const via = await p.evaluate(() => { localStorage.clear(); const id = Object.keys(KWS).find(k => KWS[k].p.some(x => x.c === '3HT') && KWS[k].s.length > 1 && KWS[k].s.every(a => KWS[a].p.some(x => x.c !== 'own'))); localStorage.setItem('kweb-p|' + id + '|3HT', JSON.stringify({ prog: { q: 12 }, lvl: { q: 3 }, done: { q: true } })); return DMP.pool().all.map(x => x.c); });
   ok(via.length > 1 && !via.includes('own') && !via.includes('2VT') && !via.includes('3VT'), 'skills known through a 3HT skill: ' + via.length + ', classes ' + [...new Set(via)]);
   await p.evaluate(() => localStorage.clear()); await master(p, ['round', 'percent', 'time'], '1HVT', true); await p.reload(); await p.waitForSelector('#chk'); s = await state(p);
   ok(s.day.items.length === 5 && s.day.items.every((x, i) => !i || x.id !== s.day.items[i - 1].id), 'three almost mastered skills: five questions, not twice in a row');

@@ -50,7 +50,7 @@ let last = [];
 const before = k => KWS[k].n.map(n => n[0]);
 function needFirst() {
   const why = Object.fromEntries(K.n), ids = pre === undefined ? K.n.map(n => n[0]) : pre.split(',').filter(k => KWS[k]);   // the map leaves out connections that the teacher marked as wrong
-  KWM.fresh(); const known = KWM.known(before);
+  KWM.fresh(); const known = KWM.known();
   return ids.map(k => { const own = KWM.best(k, KWS[k].p.map(p => p.c)), m = KWM.merge(own, known[k]); return { k, t: KWS[k].t, why: why[k] || '', p: m ? m.p : 0, own: own ? own.p : 0 }; }).sort((a, b) => a.p - b.p || a.own - b.own);
 }
 function KWresult(w) {
@@ -60,7 +60,7 @@ function KWresult(w) {
   box.className = 'stuck'; box.setAttribute('role', 'status');
   if (!L.length) box.innerHTML = '<h3>Stuck?</h3><p>Read the theory of this skill again and look at the examples.</p>' + go(id, 'theory', 'Go to the theory');
   else { const f = L[0], more = L.slice(1, 3);
-    box.innerHTML = '<h3>Stuck? Practise this first</h3><p><b>' + E(f.t) + '</b>' + (f.why ? '<br>' + E(f.why) : '') + (f.own === 1 ? '<br>You completed it before, but repeating it can help.' : f.p === 1 ? '<br>It counts as mastered because of a later skill, but there may still be a gap.' : '') + '</p><div class="btns">' + go(f.k, 'practice', 'Practise it') + go(f.k, 'theory', 'Theory', ' alt') + '</div>'
+    box.innerHTML = '<h3>Stuck? Practise this first</h3><p><b>' + E(f.t) + '</b>' + (f.why ? '<br>' + E(f.why) : '') + (f.own === 1 ? '<br>You completed it before, but repeating it can help.' : f.p === 1 ? '<br>It counts as mastered because of later skills, but there may still be a gap.' : '') + '</p><div class="btns">' + go(f.k, 'practice', 'Practise it') + go(f.k, 'theory', 'Theory', ' alt') + '</div>'
       + (more.length ? '<p class="also">You also need: ' + more.map(m => '<button type="button" data-k="' + m.k + '" data-v="practice">' + E(m.t) + '</button>').join(' ') + '</p>' : ''); }
   box.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return;
     if (parent !== window) parent.postMessage({ kweb: 'go', id: b.dataset.k, view: b.dataset.v, c: set.c }, '*'); else { window.name = [b.dataset.k, b.dataset.v, set.c].join('|'); location.reload(); } };

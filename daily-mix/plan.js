@@ -12,18 +12,17 @@ window.DMP = (function () {
     s = s && typeof s === 'object' ? s : {}; s.sk = s.sk || {}; s.hist = s.hist || {}; return s;
   }
   const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
-  const before = k => KWS[k].n.map(n => n[0]);
 
   /* every skill the student may be asked: {id, c: class of the questions, own: practised it, full: mastered (or only almost)} */
   function pool() {
-    KWM.fresh(); const known = KWM.known(before), out = [], close = [];
+    KWM.fresh(); const known = KWM.known(), out = [], close = [];
     for (const id in KWS) {
       const sets = KWS[id].p.map(p => p.c), own = KWM.best(id, sets), k = known[id];
       if (own && (own.d || own.p >= .5)) { out.push({ id, c: own.c, own: true, full: own.d || !!(k && !k.half) }); continue; }
       if (own) close.push({ id, c: own.c, p: own.p });
       if (!k) continue;
-      /* known because of a later skill: questions from the class of that later skill, or from a year before it. Not the primary school skills, there are too many of them. */
-      const via = KWM.best(k.via, KWS[k.via].p.map(p => p.c)), c = (PATH[via && via.c] || []).find(x => sets.includes(x));
+      /* known because later skills need it: questions from the class of the first of those later skills, or from a year before it. Not the primary school skills, there are too many of them. */
+      const v = k.via[0], via = KWM.best(v, KWS[v].p.map(p => p.c)), c = (PATH[via && via.c] || []).find(x => sets.includes(x));
       if (c && c !== 'own') out.push({ id, c, own: false, full: !k.half });
     }
     return { all: out, close: close.sort((a, b) => b.p - a.p).slice(0, 3) };
