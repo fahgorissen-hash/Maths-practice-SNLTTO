@@ -21,6 +21,7 @@ const ok = (c, t) => { console.log(c ? 'ok  ' : 'FAIL', t); if (!c) process.exit
     else if (t.type === 'num' && !t.own) { await p.fill('#in0', String(+(+t.ans).toFixed(10)) + (t.pct ? '%' : '')); await p.click('#chk'); }
     else if (t.type === 'expr' && !t.own) { await p.fill('#in0', String(t.ans)); await p.click('#chk'); }
     else if (t.type === 'point') { await p.fill('#in0', '(' + t.ans.join(', ') + ')'); await p.click('#chk'); }
+    else if (t.type === 'multi' && !await p.$('#in1')) { await p.fill('#in0', t.ans.map(a => 'x = ' + a).join(' or ')); await p.click('#chk'); }
     else if (t.type === 'multi') { for (let i = 0; i < t.ans.length; i++) await p.fill('#in' + i, String(t.ans[i])); await p.click('#chk'); }
     else { await p.evaluate(() => { const g = Ch3.grade; Ch3.grade = () => true; EC.unknown(); Ch3.grade = g; }); return 'direct ' + t.type; }
     if (await p.isVisible('#dk')) { await p.evaluate(() => { const g = Ch3.grade; Ch3.grade = () => true; EC.unknown(); Ch3.grade = g; }); return 'other form ' + t.gen; }   // right value, but the page asks for a certain way of writing

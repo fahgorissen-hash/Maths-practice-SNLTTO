@@ -1375,22 +1375,33 @@ function stepEx(q){
   if(/a² \+ b²|[A-Z]{2}² [+−] [A-Z]{2}²|\d² [+−] [\d.]+² =/.test(t))return 'Type the steps with Pythagoras (for example <i>6² + 8² = 100</i> and then <i>√100 = 10</i>) and every other calculation you do, then type the final answer.';
   return 'Type the first calculation you do (for example <i>(4+5)*9</i> or <i>9*9</i>), then work towards the final answer.';
 }
+/* filling in a table: no calculations asked, a typed line is still read */
+const fillTable=q=>!!q&&/<table/.test(q.html)&&/\b(?:complete the (?:\w+ )?table|missing (?:values?|numbers?))\b/i.test(String(q.html).replace(/<[^>]+>/g,''));
+/* the formula of a table (y = 2x + 3): right when it fits every column that is given */
+function tabFormula(q,u){
+  const s=subSd(u);if(s.length!==2)return false;const L=subLt(s.join(' '));if(L.length!==2)return false;
+  const d=document.createElement('div');d.innerHTML=q.html;const R=[...d.querySelectorAll('table tr')].map(r=>[...r.children].map(c=>c.textContent.trim().replace(/[−–]/g,'-').replace(/(\d)\s(?=\d{3})/g,'$1')));
+  if(R.length!==2||!L.every(v=>R.some(r=>r[0]===v)))return false;
+  const C=R[0].slice(1).map((a,i)=>[a,R[1][i+1]]).filter(c=>c.every(x=>/^-?[\d.]+$/.test(x)));
+  return C.length>1&&C.every(c=>{const o=k=>+c[R[0][0]===k?0:1],a=subEv(s[0],o),b=subEv(s[1],o);return Math.abs(a-b)<=Math.max(1e-6,.006*Math.abs(b))})}
+const workMode=(q,u)=>q.type==='num'&&fillTable(q)&&isNaN(E.parseNum(u))?'enforce':stepMode(q);
 function stepMode(q){
-  if(q&&q.eqStep&&E.evalAt)return test?'':'eq';
-  if(q&&mustStep(q)&&canType(q)&&!q.paper&&(E.parse||test)&&!/\b(sin|cos|tan)\b|sin⁻|cos⁻|tan⁻/.test(String(q.steps||'').replace(/<[^>]+>/g,' ')))return test?'note':'enforce';
+  if(fillTable(q))return '';
+  if(q&&q.eqStep&&E.evalAt)return 'eq';
+  if(q&&mustStep(q)&&solLines(q).length&&canType(q)&&!q.paper&&(E.parse||test)&&!/\b(sin|cos|tan)\b|sin⁻|cos⁻|tan⁻/.test(String(q.steps||'').replace(/<[^>]+>/g,' ')))return 'enforce';
   if(q&&q.type==='multi'&&ONPAPER.has(String(genName(q)||'').replace(/^X/,'')))return 'note';
   if(!q||q.noStep)return '';
   if(q.paper)return 'note';   /* column work: ask for it on paper */
-  if(q.type==='num'&&E.evalAt&&!DISC.has(String(genName(q)||'').replace(/^X/,''))&&/\b(sin|cos|tan)\b|sin⁻|cos⁻|tan⁻/.test(String(q.steps||'').replace(/<[^>]+>/g,' ')))return test?'note':'trig';
+  if(q.type==='num'&&E.evalAt&&!DISC.has(String(genName(q)||'').replace(/^X/,''))&&/\b(sin|cos|tan)\b|sin⁻|cos⁻|tan⁻/.test(String(q.steps||'').replace(/<[^>]+>/g,' ')))return 'trig';
   const gn=String(genName(q)||'').replace(/^X/,'');
   const st_=String(q.steps||'');
   if(!(q.needStep||eqN(q)>=2||ADDMULTI.has(gn)))return '';
   if(canType(q)){
-    if(test)return 'note';
-    if(q.needStep)return E.parse?'enforce':'note';
+    if(q.needStep&&solLines(q).length)return E.parse?'enforce':'note';
     if(q.type==='expr'&&!EXPRSTEP.has(gn))return '';
     if(NOSTEP.has(gn))return '';
     if(DISC.has(gn)||/\b(sin|cos|tan)\b|sin⁻|cos⁻|tan⁻/.test(st_.replace(/<[^>]+>/g,' ')))return 'note';
+    if(!solLines(q).length)return '';
     return E.parse?'enforce':'note';   /* pages on the older engine cannot parse typed working, so they only show the note */
   }
   return NODISC.has(gn)?'':'note';
@@ -1400,10 +1411,12 @@ const TRIGNOTE='<p class="stepnote"><b>Show your steps.</b> Type each step and p
 const solidNote=q=>'<p class="stepnote"><b>Show both steps.</b> First use Pythagoras for '+q.pyth.t+', for example <i>√(6² + 8²) = 10</i>. Then use sin, cos or tan, for example <i>'+(/°$/.test(E.answerText(q))?'tan(x) = 7/10':'tan(40°) = x/10')+'</i>. Press Check after each step, and finish with the rounded answer.</p>';
 const STEPNOTE='<p class="stepnote"><b>Steps count.</b> Showing your steps is part of a correct answer. '+'This page can only check the final answer of this question, so write your working on paper too (in a test you always must).</p>';
 function qHTML(q){
-  let h='<div class="q">'+q.html+'</div>'+(q.book?'<p class="bookref">Like book '+q.book+'</p>':'')+(subNote(q)&&stepMode(q)!=='eq'?subNote(q):stepMode(q)==='note'?STEPNOTE:stepMode(q)==='eq'?subNote(q)+EQNOTE:stepMode(q)==='trig'?(q.pyth?solidNote(q):TRIGNOTE):'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">'+subHTML(q);
+  twoOf(q);
+  let h='<div class="q">'+q.html+'</div>'+(q.book?'<p class="bookref">Like book '+q.book+'</p>':'')+(twoOf(q)?subNote(q)+TWONOTE:subNote(q)&&stepMode(q)!=='eq'?subNote(q):stepMode(q)==='note'?STEPNOTE:stepMode(q)==='eq'?subNote(q)+EQNOTE:stepMode(q)==='trig'?(q.pyth?solidNote(q):TRIGNOTE):'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">'+subHTML(q);
   if(q.type==='num')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'your answer')+'">'+kpad(q);
   else if(q.type==='expr')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'type your answer')+'">'+kpad(q);
   else if(q.type==='point')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" autocomplete="off" placeholder="(x, y)">';
+  else if(q.two)h+='<label class="sr" for="in0">Your step or both solutions</label><input type="text" id="in0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="a step, or x = … or x = …">'+kpad(q);
   else if(q.type==='multi')q.fields.forEach((f,i)=>{h+='<label for="in'+i+'">'+f+'</label><input type="text" id="in'+i+'" autocomplete="off">'});
   else if(q.type==='choice'){h+='<div class="choices">'+q.opts.map((o,i)=>'<button type="button" class="choice" data-i="'+i+'" aria-pressed="false">'+o+'</button>').join('')+'</div>'}
   h+='</div>';return h;
@@ -1473,7 +1486,7 @@ function wireGrid(){
 /* symbol keys under the answer box; FR inserts a fraction to fill in */
 const FRK='<span class="frk"><span>□</span><span>□</span></span>';
 function kpad(q){
-  let ks=q.type==='expr'?(q.keys||['√','³√','⁴√','^','/','·','(',')','π']).slice():['°','/','√','^','·','(',')','π'];
+  let ks=q.two?['x','=',' or ','²','^','√','FR','(',')','·']:q.type==='expr'?(q.keys||['√','³√','⁴√','^','/','·','(',')','π']).slice():['°','/','√','^','·','(',')','π'];
   if(ks.indexOf('/')>=0)ks.splice(ks.indexOf('/'),0,'FR');
   if(q.type==='num'&&/∠|angle/i.test(q.html||''))ks.splice(1,0,'∠');
   if(q.eqStep){ks=ks.filter(k=>k!=='°'&&k!=='∠');ks.unshift(q.eqStep,'=')}
@@ -1483,7 +1496,7 @@ function kpad(q){
 function wireExpr(){
   subWire();
   const kp=document.getElementById('kp');if(!kp)return;const inp=$('#in0'),pv=$('#pv');
-  const nv=cur.noVars||(cur.type==='num'&&!cur.eqStep);const upd=()=>{const v=inp.value.trim();if(!v||(cur.type==='num'&&!/[\/√^π·*()]/.test(v))||/[=∠]/.test(v)){pv.innerHTML='';return}let h=null;try{h=E.M(v,nv?{noVars:true}:{})}catch(e){}pv.innerHTML=h&&E.parse&&(()=>{try{E.parse(v,nv?{noVars:true}:{});return true}catch(e){return false}})()?'<span class="pl">Your answer reads:</span> '+h:'<span class="pl">I cannot read that yet. Check your brackets and symbols.</span>'};
+  const nv=cur.noVars||(cur.type==='num'&&!cur.eqStep);const upd=()=>{const v=inp.value.trim();if(!v||(cur.type==='num'&&!/[\/√^π·*()]/.test(v))||/[=∠]/.test(v)||cur.two){pv.innerHTML='';return}let h=null;try{h=E.M(v,nv?{noVars:true}:{})}catch(e){}pv.innerHTML=h&&E.parse&&(()=>{try{E.parse(v,nv?{noVars:true}:{});return true}catch(e){return false}})()?'<span class="pl">Your answer reads:</span> '+h:'<span class="pl">I cannot read that yet. Check your brackets and symbols.</span>'};
   inp.addEventListener('input',upd);
   kp.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(done)return;const k=b.dataset.k,s=inp.selectionStart,e=inp.selectionEnd,v=inp.value;
     if(k==='⌫'){if(s!==e){inp.value=v.slice(0,s)+v.slice(e);inp.setSelectionRange(s,s)}else if(s>0){inp.value=v.slice(0,s-1)+v.slice(s);inp.setSelectionRange(s-1,s-1)}}
@@ -1497,6 +1510,7 @@ function drawMarks(sv){
   sv.querySelector('.marks').innerHTML=clicked.map(p=>{const cx=pad+(p[0]-xmin)*u,cy=pad+(ymax-p[1])*u;return sv.dataset.cell?'<rect x="'+(cx-u/2+1)+'" y="'+(cy-u/2+1)+'" width="'+(u-2)+'" height="'+(u-2)+'" fill="#f4a58a" stroke="#d1471f" stroke-width="2"/>':'<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="#d1471f" stroke="#fff" stroke-width="1.5"/>'}).join('');
 }
 function userAns(q){
+  if(q.two)return $('#in0').value;
   if(q.type==='proto')return protoAngle;
   if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value;
   if(q.type==='multi')return q.fields.map((_,i)=>$('#in'+i).value);
@@ -1519,7 +1533,7 @@ function logAnswer(q,u,ok){
   const h=$('#hist');if(h)h.innerHTML='<div class="at">Your answers on this question: '+attempts.map(x=>'<span class="'+(x.ok?'ok':'no')+'">'+(x.ok?'✓':'✗')+' '+esc(x.a)+'</span>').join(' ')+'</div>';
 }
 const chk=(q,u)=>E.check?E.check(q,u):{ok:E.grade(q,u)};
-function fmtStep(t){if(/=/.test(t))return t.split('=').map(x=>fmtStep(x.trim())).join(' <span class="eq">=</span> ');let h=null;if(/\//.test(t)||(cur&&cur.type==='expr'&&/[\^√]/.test(t))){try{h=E.M(t,{noVars:cur&&cur.type!=='expr'})}catch(e){}}else h=esc(t).replace(/\*|·/g,'×').replace(/-/g,'−');return h||esc(t)}
+function fmtStep(t){if(cur&&cur.two)return subShow(t);if(/=/.test(t))return t.split('=').map(x=>fmtStep(x.trim())).join(' <span class="eq">=</span> ');let h=null;if(/\//.test(t)||(cur&&cur.type==='expr'&&/[\^√]/.test(t))){try{h=E.M(t,{noVars:cur&&cur.type!=='expr'})}catch(e){}}else h=esc(t).replace(/\*|·/g,'×').replace(/-/g,'−');return h||esc(t)}
 function drawSteps(fin){const d=$('#stp');if(!d)return;d.innerHTML=stepLines.map(t=>'<div class="stl"><span class="ci open" aria-label="correct step">○</span><span class="sv">'+fmtStep(t)+(/=/.test(t)?'':' <span class="eq">=</span>')+'</span></div>').join('')+(fin?'<div class="stl fin"><span class="ci full" aria-label="correct final answer">✓</span><span class="sv">'+fmtStep(fin)+'<div class="fnote">Completely correct! This is the correct final answer.</div></span></div>':'')}
 function stepEq(q,pt){
   if(q.type==='num'){if(q.tol&&E.evalNum){try{return Math.abs(E.evalNum(pt)-q.ans)<=q.tol}catch(e){return false}}try{E.parse(pt,{noVars:true})}catch(e){return false}return E.check({type:'expr',ans:String(q.ans),form:'any',noVars:true},pt).ok}
@@ -1593,7 +1607,7 @@ function trigWork(q,u){
 }
 function freeWork0(u,alg){
   if(/\b(sin|cos|tan)/i.test(String(u)))return null;
-  const s=dv(u).replace(/[−–—]/g,'-').replace(/(\d)\s*[xX×]\s*(?=[\d(])/g,'$1*').replace(/(\d)\s*×\s*(?=-)/g,'$1*').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)\s*°/g,'$1')
+  const s=dv(supN(u)).replace(/[−–—]/g,'-').replace(/\s*[·∙•]\s*/g,'*').replace(/(\d)\s*[xX×]\s*(?=[\d(])/g,'$1*').replace(/(\d)\s*×\s*(?=-)/g,'$1*').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)\s*°/g,'$1')
     /* a part with a letter in a calculation, such as the formula "3x + 1" in y = 3x + 1 = 3 x 2 + 1 = 7, is not checked as a number */
         .split('=').map(p=>alg&&/\d\s*[a-z](?![a-z])|(?<![a-z])[a-z]\s*[\^²]|(?<![a-z])[a-z]\s*[+\-*\/]\s*[\d(]|[\d)]\s*[+\-*\/]\s*[a-z](?![a-z])/i.test(p)?' ; ':p).join('=');
   const runs=[];s.split(/[^0-9.+\-*\/^()√π=\s]+/).forEach(r=>r.split(/(?<=[\d)π])\s+(?=[\d(√π])/).forEach(t=>{t=t.trim().replace(/^[=+*\/^]+|[=+\-*\/^]+$/g,'').trim();if(/\d/.test(t))runs.push(t)}));
@@ -1669,6 +1683,7 @@ function stepGap(q){
   for(const l of lines){const v0=stepVals(l),go=v0.length&&Math.abs(v0[0]-pv)<=Math.max(tol,.06);if(v0.length)pv=v0[v0.length-1];   /* the next part of the same chain */
     const ns=go?[]:plainNums(l.split('=')[0].replace(/\^\s*\d+/g,''));
     for(const n of ns){const x=parseFloat(n);if(x<=2||seen.some(s=>nearNum(n,Math.abs(s)))||nearNum(n,Math.abs(A)))continue;
+      if(lines.some(o=>o!==l&&stepVals(o).concat(eqv(o)).some(v=>nearNum(n,Math.abs(v)))))continue;   /* shown in a line that was typed later */
       if(mid.some(m=>nearNum(n,parseFloat(m))||nearNum(m,x))&&!one(x,seen,Math.max(1e-6,.5*Math.pow(10,-((n.split('.')[1]||'').length||9)))))return {n}}
     seen=seen.concat(plainNums(l).map(Number),stepVals(l).map(Math.abs),eqv(l).map(Math.abs))}
   if(vals.some(v=>Math.abs(v-A)<=tol||(q.pct&&Math.abs(100*v-A)<=tol)))return null;
@@ -1777,7 +1792,7 @@ function solidStep(q,u){
   const askP='Type how you calculate '+P.t+' with Pythagoras, for example <i>√(6² + 8²)</i> or <i>6² + 8² = 100</i>.',askT='Type the step with sin, cos or tan, for example <i>'+(deg?'tan(x) = 7/10':'tan(40°) = x/10')+'</i>.';
   const next=()=>q.pyOk&&q.trOk?'Now work it out, round it, and type the answer.':q.trOk?askP:askT;
   const final=f=>{if(!chk(q,f).ok)return f;if(q.pyOk&&q.trOk)return f;
-    return say('Show your working first.',!q.pyOk&&!q.trOk?'This question has two steps. '+askP+' After that, use sin, cos or tan.':(q.pyOk?'':'One step is missing. ')+next())};
+    needAsk(q,q.pyOk?'trig':'pyth','<b class="h">Show your working first.</b>'+(!q.pyOk&&!q.trOk?'This question has two steps. '+askP+' After that, use sin, cos or tan.':(q.pyOk?'':'One step is missing. ')+next()));return true};
   const early=v=>say('Almost: you rounded too early.','Your step gives about '+Math.round(v*100)/100+(deg?'°':'')+'. Keep the root (for example √50), or use at least 3 decimals for '+P.t+'.');
   const lab=t=>/^[∠<]?\s*[A-Za-z][A-Za-z ]{0,20}(\^2)?$/.test(t)&&!/sin|cos|tan/i.test(t);
   if(/sin|cos|tan/i.test(s)){
@@ -1901,6 +1916,7 @@ function subNeed(q){
   /* the solution shows the line too */
   const L=subLines(q),miss=q.subs.filter(s=>!L.some(l=>subOK(q,l,s)));
   if(miss.length)q.steps='<p>Substitution: '+miss.map(s=>subShow(s.p)).join(' &nbsp;and&nbsp; ')+'</p>'+q.steps;
+  if(fillTable(q))q.subs=[];   /* the solution shows the lines, but the student does not have to */
   return q.subs}
 /* does the typed line show substitution s? */
 function subOK(q,line,s){
@@ -1921,10 +1937,10 @@ function subOK(q,line,s){
 const subRd=(a,b,t)=>{const d=x=>new RegExp('(?<![\\d.])'+String(Math.abs(x)).replace('.','\\.')+'(?![\\d.])').test(t)?(String(x).split('.')[1]||'').length:9,n=Math.min(d(a),d(b));return Number.isInteger(a)&&Number.isInteger(b)||n>8?0:.51*10**-n};
 const subPyV=(c,v)=>/√/.test(c)&&v>0&&subEq(subEv(c,1),Math.sqrt(v));
 const subShow=t=>esc(String(t).replace(/NN/g,'…').replace(/√\((\d+)\)/g,'√$1').replace(/\*/g,' · ').replace(/\//g,' / ').replace(/\s*=\s*/g,' = ').replace(/([\d)A-Za-z²]|\^\d+)\s*([+-])\s*/g,'$1 $2 ').replace(/-/g,'−').replace(/\s+/g,' ').trim()).replace(/\^\(([^()]*)\)|\^(−?[\d.]+)/g,(m,a,b)=>'<sup>'+(a||b)+'</sup>');
-const subBox=q=>q.type!=='num'&&q.type!=='expr'&&q.type!=='proto';
+const subBox=q=>!q.two&&q.type!=='num'&&q.type!=='expr'&&q.type!=='proto';
 const subWhat=s=>/=/.test(s.t)&&subLt(s.t).length&&!/^\s*(?:NN|[A-Za-z])\s*=/.test(s.t)?'the equation that you get when you fill in what you know':'the formula again, with the numbers filled in';
 function subLabel(q){const n=q.subs.length,d=q.subs.filter(s=>s.ok).length;return d===n?'✓ You showed the substitution. Now give your answer.':'Substitution'+(n>1?', one line at a time ('+d+' of '+n+' done)'+(q.type==='multi'?'. You can also type a line in the answer box itself, with its result behind it':''):'')+(n>1?'.':':')}
-const subNote=q=>!subNeed(q).length?'':'<p class="stepnote"><b>Show the substitution.</b> '+(subBox(q)?'Type '+(q.subs.length>1?'the lines':'the line')+' with the numbers filled in.'+(stepMode(q)==='note'?' Write the rest of your working on paper (in a test you always must).':''):'First type the line with the numbers filled in and press Check.'+(stepMode(q)==='eq'?'':' Then give your answer.'))+'</p>';
+const subNote=q=>!subNeed(q).length?'':'<p class="stepnote"><b>Show the substitution.</b> '+(subBox(q)?'Type '+(q.subs.length>1?'the lines':'the line')+' with the numbers filled in.'+(stepMode(q)==='note'?' Write the rest of your working on paper (in a test you always must).':''):'First type the line with the numbers filled in and press Check.'+(q.two||stepMode(q)==='eq'?'':' Then give your answer.'))+'</p>';
 function subHTML(q){if(!subNeed(q).length||!subBox(q))return '';
   return '<div class="subb"><div id="subl" class="stp"></div><label for="sub0" id="subt">'+subLabel(q)+'</label><input type="text" id="sub0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="substitution"><div class="subk" id="subk">'+['²','√','·','/','−','(',')'].map(k=>'<button type="button" data-k="'+k+'">'+k+'</button>').join('')+'</div></div>'}
 function subWire(){const i=$('#sub0');if(!i)return;document.querySelectorAll('#subk button').forEach(b=>b.onclick=()=>{if(done)return;const s=i.selectionStart,e=i.selectionEnd,k=b.dataset.k;i.value=i.value.slice(0,s)+k+i.value.slice(e);i.focus();i.setSelectionRange(s+k.length,s+k.length)});i.focus()}
@@ -1936,7 +1952,7 @@ function subAsk(q,s,typed){
 /* true: the message is on the screen; a text: go on with this answer; nothing: go on */
 function subGate(q,u){
   const need=subNeed(q);if(!need.length)return;const left=()=>need.filter(s=>!s.ok);if(!left().length&&!($('#sub0')&&$('#sub0').value.trim()))return;
-  const hit=t=>{const h=left().filter(s=>subOK(q,t,s));if(!h.length)String(t).split(/;|\band\b/).forEach(x=>left().forEach(s=>{if(subOK(q,x,s))h.push(s)}));h.forEach(s=>{s.ok=true});return h.length>0};
+  const hit=t=>{if(q.two&&/x/i.test(t)&&!twoRight(q,t))return false;if(q.two)t=twoX(t);const h=left().filter(s=>subOK(q,t,s));if(!h.length)String(t).split(/;|\band\b/).forEach(x=>left().forEach(s=>{if(subOK(q,x,s))h.push(s)}));h.forEach(s=>{s.ok=true});return h.length>0};
   if(subBox(q)){
     const b=$('#sub0');if(!b)return;let t=b.value.trim(),got=false;
     const draw=l=>{const d=$('#subl');if(d)d.insertAdjacentHTML('beforeend','<div class="stl"><span class="ci open" aria-label="correct step">○</span><span class="sv">'+subShow(l)+'</span></div>');$('#subt').textContent=subLabel(q)};
@@ -1955,21 +1971,169 @@ function subGate(q,u){
     return}
   const t=String(u).trim();if(!t)return;const sd=t.split('='),last=sd[sd.length-1].trim(),clear=()=>{const i=$('#in0');i.value='';i.focus();const pv=$('#pv');if(pv)pv.innerHTML=''};
   if(hit(t)){if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();
-    if(!left().length&&sd.length>1&&!q.eqStep&&chk(q,last).ok){$('#in0').value=last;return last}
-    clear();fb('hint','<b class="h">✓ Good step.</b>You filled in the numbers. '+(left().length?'There is one more substitution to show ('+(need.length-left().length)+' of '+need.length+' done).':'Type your next step, and finish with the answer.'));return true}
+    if(!left().length&&sd.length>1&&!q.eqStep&&!q.two&&chk(q,last).ok){$('#in0').value=last;return last}
+    clear();fb('hint','<b class="h">✓ Good step.</b>You filled in the numbers. '+(left().length?'There is one more substitution to show ('+(need.length-left().length)+' of '+need.length+' done).':'Type your next step, and finish with '+(q.two?'both solutions: x = … or x = …':'the answer.')));return true}
+  if(q.two){const p=twoSplit(t.replace(/(\d),(\d)/g,'$1.$2'));if(p.length!==2||p.some(x=>twoVal(x)===null))return;if(test&&left()[0].ask){q.noSub=true;return}return subAsk(q,left()[0])}
   const v=last.replace(/^[A-Za-z]\s*=\s*/,''),fin=q.type==='num'?!isNaN(E.parseNum(v))&&(sd.length<2||chk(q,v).ok||sd.length===2&&/^\s*[A-Za-z]\s*$/.test(sd[0])&&Math.abs(E.parseNum(v)-q.ans)<1e-9):chk(q,v).ok;
   if(!fin)return;
   if(test&&left()[0].ask){q.noSub=true;return}
   return subAsk(q,left()[0])}
 /* end of substitution */
+/* STEPS: a correct answer includes the steps. needAsk() asks for a missing step, helps a student who is stuck, and never lets the answer count without it.
+   In test preparation (testSteps) there is one warning; after that the answer does not count.
+   Equations with two solutions (twoOf) have one answer box: first the steps, then both solutions in one line, "x = 3 or x = 5", in either order. */
+let probe=null;
+const needKey=t=>subLt(t).length+'|'+String(subNm(t)).replace(/\s+/g,'').replace(/√\((\d+)\)/g,'√$1').toLowerCase();
+/* lines of the page's own solution that a student could type */
+const SOLU=/(\d|\)|π|°|√\d+)\s*(?:cm|mm|km|dm|dam|hm|m|g|kg|mg|L|ml|h|s|min|km\/h|m\/s|euros?|hours?|minutes?|seconds?|routes?|students?|people|tiles|boys|girls|parts|triangles|angles|ways|[a-z]{4,})(?:[²³]|\^[23])?(?: (?:per|for|of|in) [a-z ]+)?\s*$/;
+const solLines=q=>{
+  const T=subTx(String(q.steps||'').replace(/<tr[^>]*>\s*<t[dh][^>]*>([\s\S]*?)<\/t[dh]>[\s\S]*?<\/tr>/g,' ; $1 ; ').replace(/<\/?table[^>]*>/g,' ; ')).replace(/€\s*/g,'').replace(/(\d+(?:\.\d+)?%) of (?=\d)/g,'$1 × ');
+  if(q.two)return T.split(/;|→|\bgives\b|\bso\b/).map(l=>l.replace(/\((?=[^()]*[A-Za-z]{4})[^()]*\)/g,' ').replace(/^.*?[a-z]{3,}[^:=]*:\s*(?=[^:]*=)/,'').replace(/\s*[.,]\s*$/,'').trim()).filter(l=>/x|D\s*=/.test(l)&&/\d/.test(l)&&/=/.test(l)&&!/[A-Za-z]{4,}/.test(l));
+  const R=T.split(/;|→|✓|✗|, (?!\d)|\.\s+(?=[A-Z(\d√½⅓¼-])|\.$|\b(?:so|and|then|gives|because)\b/i).map(l=>{
+    l=l.replace(/\((?=[^()]*[A-Za-z]{4})[^()]*\)/g,' ').replace(/^.*[A-Za-z]{3,}[^:=]*:\s+(?=[^:]*\d)/,'').replace(/^\s*[a-z ]{1,12}:\s+/i,'');
+    let sd=l.split(/\s*[=≈]\s*/).map(x=>{x=x.trim();for(let i=0;i<3;i++)x=x.replace(SOLU,'$1').trim();return x.replace(/^(?:[A-Za-z]{2,}\s+)+(?=[\d√½⅓¼⅔(−-])/,'').trim()}).filter(Boolean);
+    const word=x=>/[A-Za-z]{3,}|[A-Za-z]{2,} [A-Za-z]/.test(x.replace(/sin|cos|tan|sqrt|[A-Z]{2,4}/g,''));while(sd.length&&word(sd[0]))sd.shift();const w=sd.findIndex(word);if(w>=0)sd=sd.slice(0,w);
+    const v=x=>/[A-Za-z]/.test(x.replace(/sin|cos|tan/g,''))?NaN:subEv(subNm(x),1);if(sd.length>1&&/^[\d.]+$/.test(sd[0])&&isFinite(v(sd[1]))&&Math.abs(v(sd[0])-v(sd[1]))>.01*Math.abs(v(sd[0])))sd.shift();
+    return sd.join(' = ').replace(/^[^()]*\)\s*:\s*/,'').replace(/\.$/,'')}).filter((l,i,z)=>z.indexOf(l)===i&&/\d/.test(l)&&l.split('=').some(x=>/[+·×*:÷\/√^²³%−]|sin|cos|tan|\d\s*[-−]\s*\d/.test(x.trim().replace(/^[-−]/,''))||/\d[a-z]|[A-Za-z]\s*[-−+]|^[-−][a-z]$/.test(x)));
+  return R.length?R:solX(q)};
+/* solutions that give only results: the calculation that they skip, from two numbers of the question or the solution */
+const SOLX=new Set('lcmHcfSum frustum volComposite pyramidsCube missingFrac numFracAdd numFracMulDiv'.split(' '));
+function solX(q){
+  if(q.solX)return q.solX;q.solX=[];if(!SOLX.has(String(genName(q)||'').replace(/^X/,'')))return q.solX;
+  const T=(subTx(q.steps)+' ; '+subTx(q.html).replace(/(\d)\((\d+)\)\/\((\d+)\)/g,(m,a,b,c)=>' ('+(+a*+c+ +b)+')/('+c+')')).replace(/⅓/g,' (1)/(3) '),N=[...new Set((T.match(/\(\d+\)\/\(\d+\)|\d+(?:\.\d+)?π?/g)||[]).map(x=>x.replace(/[()]/g,'')))],v=x=>subEv(x.replace('π','*π'),1),A=subEv(String(q.ans),1);
+  for(const a of N)for(const b of N)if(a!==b||N.length<3)for(const o of ['−','+','×',':']){const x=v(a),y=v(b),z=o==='−'?x-y:o==='+'?x+y:o==='×'?x*y:x/y;if(Math.abs(z-A)<1e-9&&x!==A&&y!==A&&Math.abs(y)!==1)return q.solX=[a+' '+o+' '+b]}
+  return q.solX}
+/* ask for a step. k: 'none' (no step yet), 'gap' (g: what is missing) or 'two'. The third time the page shows the line to type over. */
+function needAsk(q,k,msg,g){
+  if(g&&!solLines(q).some(l=>!stepLines.some(s=>needKey(s)===needKey(l))))return 'pass';   /* every line of the page's own solution is there */
+  if(probe){probe.ask=true;return}
+  const n=q.asked=(q.asked||0)+1;
+  if(n<3){fb('hint',msg);return}
+  const L=solLines(q).filter(l=>!stepLines.some(s=>needKey(s)===needKey(l))),has=(l,x)=>l.split(/[=≈]/).slice(1).some(p=>plainNums(p).some(m=>nearNum(m,parseFloat(x))||nearNum(String(x),parseFloat(m))));
+  const l=q.two?twoShow(q):g&&g.n?L.find(x=>has(x,g.n))||L[0]:g?L.slice().reverse().find(x=>has(x,q.ans))||L[L.length-1]:k==='pyth'?L.find(x=>!/sin|cos|tan/.test(x)&&/√|²|\^2/.test(x)):k==='trig'?L.find(x=>/sin|cos|tan/.test(x)):L.find(x=>subCalc(x)||/=/.test(x))||L[0];
+  if(!l){$('#sol').style.display='';fb('hint',msg+' If you do not know how, press <b>Show solution</b> and try the next question.');return}
+  hintUsed=true;q.shown=l;q.shownFor=g?(g.n||'last'):k;
+  fb('hint',msg.replace(/<\/b>[\s\S]*$/,'</b>')+'This is the line: <i>'+subShow(l)+'</i>. Look where every number comes from, and type it yourself.'+(g?' After that, type your answer again.':''))}
+/* the line that the page showed, typed over */
+function shownStep(q,u){
+  if(!q.shown||typeof u!=='string')return false;const f=t=>needKey(t).replace(/^\d+\|/,''),a=f(u),b=f(q.shown);
+  if(a!==b&&a!==b.split('=').slice(0,2).join('=')&&!(a.length>2&&/[+*\/^√(-]/.test(a.slice(1))&&b.split('=').includes(a)))return false;
+  if(q.pyth){if(/sin|cos|tan/.test(u))q.trOk=true;else q.pyOk=true}
+  if(stepLines.indexOf(u.trim())<0)stepLines.push(u.trim());(q.gapOK=q.gapOK||[]).push(q.shownFor);q.shown=null;drawSteps();
+  const i=$('#in0');i.value='';i.focus();const pv=$('#pv');if(pv)pv.innerHTML='';fb('hint','<b class="h">✓ Good step.</b>Type your next step, and finish with the answer.');return true}
+/* a calculation that is right but not worked out, such as (3 × 1)/(8 × 10), is a step and not the answer */
+function unfinished(q,u){
+  if(q.type!=='expr'||typeof u!=='string'||/10\s*\^/.test(u))return false;const a=String(q.ans),t=supN(u).replace(/[−–—]/g,'-').replace(/^\s*\(([^()]*)\)\s*$/,'$1').trim();
+  if(/^-?\s*\d+(?:\s*\/\s*\d+)?$/.test(a))return /[*×·:÷^√]|\d\s*[xX]\s*\d|\)\s*\(|\d\s*[+-]\s*\(?-?\d|\/[^\/]*\//.test(t);
+  return !/\d\s*[*×·]\s*\d/.test(a)&&/\d\s*[*×·]\s*\d/.test(t)}
+/* 5 x 7/7 x 8 typed for (5 x 7)/(7 x 8) */
+function bracketHint(q,u){
+  if(q.type!=='expr'&&q.type!=='num'||typeof u!=='string')return false;const m=u.replace(/\s+/g,'').match(/^(-?\d+[x×*·]\d+)\/(\d+[x×*·]\d+)$/i);if(!m)return false;
+  const e=x=>{try{return E.evalNum(x.replace(/[x×·]/gi,'*'))}catch(z){return NaN}};let a=NaN;try{a=E.evalNum(String(q.ans))}catch(z){}
+  if(Math.abs(e(m[1])/e(m[2])-a)>1e-9)return false;
+  fb('hint','<b class="h">Put brackets around the top and the bottom.</b>Type <i>('+esc(m[1])+')/('+esc(m[2])+')</i>. Without brackets it means something else.');return true}
+/* test preparation: the steps are read as in practice, but a missing step is asked for only once */
+function testSteps(q,u){
+  if(q.noSub)q.warned=true;
+  const T=test,p=probe={};test=null;$('#fb').innerHTML='';let e0=null;try{check()}catch(e){e0=e}finally{test=T;probe=null}if(e0)throw e0;
+  const eqn=!q.two&&(/=/.test(u)||q.type==='num'&&isNaN(E.parseNum(u))),line=()=>{fb('hint','<b class="h">I cannot use that line.</b>Check it and type it again, or type only your answer.')};
+  if('final' in p){if(eqn&&!chk(q,p.final).ok)return line();return testCheck(q,p.final)}
+  const bare=q.two?p.two:u.split('=').pop().replace(/≈/g,'').trim(),isFin=q.two?!!p.two:p.ask||chk(q,bare).ok||!eqn&&q.type==='num'&&!isNaN(E.parseNum(bare));
+  if(!isFin||/^\s*✓/.test($('#fb').textContent))return;
+  if(eqn&&!chk(q,bare).ok)return line();
+  if(!chk(q,bare).ok&&!p.ask)return testCheck(q,bare);
+  if(!chk(q,bare).ok||q.warned){if(chk(q,bare).ok)q.noWork=true;return testCheck(q,bare)}
+  q.warned=true;fb('hint','<b class="h">Show your steps.</b>A step is missing. Type your working, one line at a time, and then your answer. Without the steps your answer does not count. If you cannot do it, press Check again.')}
+
+/* ---------- two solutions ---------- */
+const TWOANS=q=>q.ans.map(fmtN2).join(' or ');const fmtN2=x=>'x = '+String(Math.round(x*1e6)/1e6).replace('-','−');
+function twoOf(q){
+  if(!q||q.type!=='multi'||q.own||!q.fields||q.fields.length!==2||!/^small/.test(plain(q.fields[0]).trim())||!/^larg/.test(plain(q.fields[1]).trim()))return false;
+  if(!q.two){q.two=true;q.html=String(q.html).replace(/(?:<br\s*\/?>\s*)?Type the smallest(?: solution)? first\.?/g,'').replace(/\s*\(smaller first\)/g,'').replace(/<p[^>]*>\s*<\/p>/g,'')}
+  return true}
+{const at=E.answerText;E.answerText=q=>twoOf(q)?q.ans.map(a=>fmtN2(a).replace(/= /,q.tol>1e-6?'≈ ':'= ')).join(' or '):at(q)}
+const TWONOTE='<p class="stepnote"><b>Show your steps.</b> Type each step and press Check. This equation has two solutions: finish with both in one line, for example <i>x = 3 or x = 5</i>. The order does not matter.</p>';
+const twoG=(L,R)=>x=>subEv(L,x)-subEv(R,x);
+/* the equation of the question, the exact solutions */
+function twoEq(q){
+  if(q.eq2)return q.eq2;const c=[],near=(g,a)=>{const h=Math.max(1e-3,Math.abs(a)*1e-3,q.tol||0);const d=Math.abs(g(a+h)-g(a-h));return Math.abs(g(a))<=Math.max(1e-7,d*1.01)&&d>0};
+  [q.html,q.steps].forEach(h=>subTx(h).replace(/\?/g,' ').split(/;|:|, |\.(?!\d)|\bor\b|\band\b/).forEach(s=>{const m=s.replace(/[−–]/g,'-').match(/[-\dx(√][-\d.x()^√+*\/·×²³⁴⁵⁶ ]*=[-\d.x()^√+*\/·×²³⁴⁵⁶ ]+/g);(m||[]).forEach(t=>c.push(t))}));
+  for(const t of c){const s=subSd(twoX(t));if(s.length!==2||!/x/.test(t))continue;const g=twoG(s[0],s[1]);if(!q.ans.every(a=>isFinite(g(a))&&near(g,a)))continue;
+    const r=q.ans.map(a=>{let x=a;for(let i=0;i<25;i++){const h=1e-6*Math.max(1,Math.abs(x)),d=(g(x+h)-g(x-h))/(2*h);if(!d)break;const n=x-g(x)/d;if(!isFinite(n)||Math.abs(n-a)>.1)break;x=n}return Math.abs(x-a)<1e-7?a:x});
+    return q.eq2={L:s[0],R:s[1],r,t}}
+  return q.eq2={r:q.ans.slice(),t:''}}
+/* key line: a product that is 0, a square (or another power) that is a number, or "… or …" with two easy equations */
+function twoKey(t){
+  const s=subSd(twoX(t));if(s.length!==2)return '';for(const [a,b] of [[s[0],s[1]],[s[1],s[0]]]){if(!subIsN(b)||!/x/i.test(a))continue;
+    const z=a.replace(/\s+/g,'').replace(/(?<=[\dx)])(?=\()|(?<=\))(?=[x\d])/gi,'*');let d=0,top=[''],plus=false;for(const c of z){if(c==='(')d++;if(c===')')d--;if(!d&&/[+-]/.test(c)&&top.join('')!=='')plus=true;if(!d&&c==='*')top.push('');else top[top.length-1]+=c}
+    if(plus)continue;const f=top.filter(x=>/x/i.test(x));
+    if(Math.abs(subEv(b,1))<1e-12&&f.length>1)return 'product';
+    if(f.length===1&&/^-?\d*(?:x|\([^()]*x[^()]*\))\^\(?\d+\)?$/i.test(f[0]))return /\(/.test(f[0])?'square':'power'}
+  return ''}
+const twoX=t=>String(t).replace(/(\d)\s*x\s*(?=\([^()]*x)/gi,'$1*x*');   /* 2x(x − 7): here the first x is not a times sign */
+const twoSplit=t=>twoX(t).replace(/≈/g,'=').replace(/\^\s*\(?([2-9])\)?\s*√/g,(m,n)=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+n]+'√').replace(/\bx\s*_?\s*[12₁₂]\s*=/gi,'x =').trim().replace(/\.$/,'').split(/\s+(?:or|of|and|v)\s+|(?<=\d)\s+(?=x\s*=)|\s*(?:∨|;|,(?=\s))\s*/i).flatMap(p=>/±|\+\s*\/\s*-/.test(p)?[p.replace(/±|\+\s*\/\s*-/,'-'),p.replace(/±|\+\s*\/\s*-/,'+')]:[p]).map(p=>p.replace(/=\s*\+/,'= ').trim()).filter(Boolean);
+const twoVal=p=>{const v=p.replace(/^\s*x\s*=\s*/i,'').replace(/\s*=\s*x\s*$/i,'').replace(/[−–—]/g,'-').trim();return /^-?\s*\d+(?:[.,]\d+)?$|^-?\s*(?:\d+\s+)?\d+\s*\/\s*\d+$|^-?\s*[.,]\d+$/.test(v)?v.replace(/^-\s+/,'-'):null};
+/* is this typed line true for this question? '' = no, 'one' = right for only one solution, 'all' = right */
+function twoRight(q,t){
+  const r=twoEq(q).r,ps=twoSplit(t),hit=r.map(()=>false);let any=true;
+  for(const p of ps){const s=subSd(p);if(s.length<2||!s.some(x=>/x/i.test(x)))return '';
+    const dec=(p.match(/\.\d+/g)||[]).reduce((m,x)=>Math.max(m,x.length-1),0),tol=dec?.51*10**-dec:0,f=x=>Math.max(...s.slice(1).map((y,i)=>Math.abs(subEv(y,x)-subEv(s[i],x)))),ok=r.map(x=>{const e=f(x);return isFinite(e)&&e<=Math.max(tol,1e-6*Math.max(1,Math.abs(subEv(s[0],x))))});
+    if([1.1,2.3].every(d=>f(r[0]+d)<1e-9))return '';ok.forEach((o,i)=>{if(o)hit[i]=true});if(!ok.some(Boolean))any=false}
+  const res=any?hit.every(Boolean)?'all':'one':'',rt=String(t).replace(/(?<![\d.)x])\s*([3-9])\s*√/gi,(m,n)=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+n]+'√');return res||rt===String(t)?res:twoRight(q,rt)}
+/* what must be shown before the solutions: '' nothing, 'any' a key line, 'or' the line with "or", 'square' completing the square */
+function twoNeed(q){
+  const g=String(genName(q)||'').replace(/^X/,'');if(/^abc|^parabolaLine/.test(g)&&q.subs&&q.subs.length)return '';
+  if(/^(csSolve|completeSquare)$/.test(g))return 'square';const k=twoKey(twoEq(q).t);
+  if(k==='product')return '';if(k==='power')return q.ans.every(Number.isInteger)&&/^\s*x\s*\^\s*\d+\s*$/.test(twoEq(q).L)?'':'or';if(k==='square')return 'or';return 'any'}
+function twoHas(q){
+  const n=twoNeed(q),L=stepLines.filter(t=>twoRight(q,t)==='all'),or=L.some(t=>twoSplit(t).length>1);
+  return !n||or&&n!=='square'||n==='any'&&L.some(t=>twoKey(t))||n==='square'&&L.some(t=>twoKey(t)==='square')||(q.gapOK||[]).includes('two')}
+/* the line to show to a student who is stuck */
+function twoShow(q){
+  const n=twoNeed(q),L=solLines(q).filter(t=>twoRight(q,t)==='all'),nt=t=>twoSplit(t).some(p=>twoVal(p)===null),r=twoEq(q).r;
+  const l=n==='or'?L.find(t=>twoSplit(t).length>1&&nt(t)):L.find(t=>twoKey(t)&&(n!=='square'||twoKey(t)==='square'));if(l)return l;
+  const p=+((r[0]+r[1])/2).toFixed(6),d=+(((r[1]-r[0])/2)**2).toFixed(4),b=p?'x '+(p<0?'+ '+-p:'- '+p):'x',e=twoEq(q),m=e.L&&subNm(e.L).match(/^\(?([^()]*)\)?\^\(?(\d+)\)?$/);
+  if(n!=='or')return (p?'('+b+')':'x')+'^2 = '+d;
+  if(m&&subIsN(e.R)){const c=subEv(e.R,1),rt=Math.pow(c,1/+m[2]),w=Math.abs(rt-Math.round(rt))<1e-9?String(Math.round(rt)):+m[2]===2?'√'+e.R:'';if(w)return m[1].trim()+' = -'+w+' or '+m[1].trim()+' = '+w}
+  const h=Math.sqrt(d);return b+' = '+(Number.isInteger(h)?-h:'-√'+d)+' or '+b+' = '+(Number.isInteger(h)?h:'√'+d)}
+/* true: the message is on the screen; an array: both solutions, smallest first */
+function twoGate(q,u){
+  const t=String(u).trim(),say=(h,x)=>{fb('hint','<b class="h">'+h+'</b>'+x);return true};if(!t)return say('Type a step','or both solutions, for example <i>x = 3 or x = 5</i>.');
+  const good=(x,h)=>{if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();const i=$('#in0');i.value='';i.focus();return say(h||'✓ Good step.',x||'Type your next step, and finish with both solutions: x = … or x = …')};
+  const ps=twoSplit(t.replace(/(\d),(\d)/g,'$1.$2')),vs=ps.map(twoVal),e=twoEq(q);
+  if(ps.length===2&&vs.every(v=>v!==null)){const f=vs.slice().sort((a,b)=>E.parseNum(a)-E.parseNum(b));if(probe)probe.two=f;
+    if(!twoHas(q)){needAsk(q,'two',twoNeed(q)==='square'?'<b class="h">One step is missing.</b>Complete the square first: write the equation as <i>(x + …)² = …</i> or <i>(x − …)² = …</i>.':twoNeed(q)==='or'?'<b class="h">Show your working first.</b>Take the root on both sides. Type two equations with <i>or</i> between them, for example <i>x − 1 = −3 or x − 1 = 3</i>.':'<b class="h">'+(stepLines.length?'One step is missing.':'Show your working first.')+'</b>How do you get to the solutions? Type the line with the factors, for example <i>(x + 2)(x − 5) = 0</i>, or another line that gives the two solutions.');return true}
+    return f}
+  if(ps.length===1&&vs[0]!==null){const v=E.parseNum(vs[0]);return q.ans.some(a=>Math.abs(a-v)<=(q.tol||1e-9))?say('That is one of the two solutions.','Type both in one line: x = … or x = …'):say('This equation has two solutions.','Type both in one line: x = … or x = …')}
+  const nk=x=>subNm(x).replace(/\s+/g,'').toLowerCase();
+  if(e.t&&nk(e.t)===nk(t)&&subTx(q.html).replace(/[−–]/g,'-').replace(/\s+/g,'').includes(e.t.replace(/\s+/g,'')))return say('That is the question itself.','Type the next line of your working.');
+  const abc=t.replace(/[−–]/g,'-').replace(/\band\b/g,',').match(/^\s*a\s*=\s*(-?[\d.]+)\s*[,;]?\s*b\s*=\s*(-?[\d.]+)\s*[,;]?\s*c\s*=\s*(-?[\d.]+)\s*$/i);
+  if(abc){const [a,b,c]=abc.slice(1).map(Number);return e.r.every(x=>Math.abs(a*x*x+b*x+c)<1e-5*Math.max(1,Math.abs(b*x)))&&a?good('Now calculate the discriminant.'):say('That is not right.','Make one side 0 first. Then read a, b and c, with their minus signs.')}
+  if(!/x/i.test(subSd(t).join(' '))){   /* only numbers: a discriminant, or trying two factors */
+    const N=ps.map(p=>subSd(p.replace(/^\s*√?\s*D\s*=/i,'')).map(z=>subEv(z,1)));if(N.some(v=>!v.length||v.some(z=>!isFinite(z))))return say('I cannot read this line.','Type an equation, for example <i>(x + 2)(x − 5) = 0</i>.');
+    if(N.some(v=>v.some((z,i)=>i&&Math.abs(z-v[i-1])>.006*Math.max(1,Math.abs(z)))))return say('One = sign is not true.','Check your calculation and type the line again.');
+    if(/^\s*D\s*=/i.test(t)&&q.subs&&q.subs[0]){const D=subEv(subSd(q.subs[0].t).filter(subIsN)[0]||'',1);if(isFinite(D)&&Math.abs(D-N[0][0])>1e-6)return say('That is not the discriminant.','D = b² − 4ac. Check your minus signs.')}
+    return good()}
+  const k=twoRight(q,t);
+  if(k==='all')return good();
+  if(k==='one')return say('That is right for one solution.','This equation has two solutions. Write both equations in one line, with <i>or</i> between them.');
+  return say('That line is not right.','Check that you did the same thing on both sides, and check your minus signs. Then type the line again.')}
+/* end of steps */
 function check(){
   if(done)return;const q=cur;let u=userAns(q);
-  {const g=subGate(q,u);if(g===true)return;if(g!==undefined)u=g}
+  if(shownStep(q,u))return;
+  if(!probe){const g=subGate(q,u);if(g===true)return;if(g!==undefined)u=g}
+  if(test&&(q.two||q.pyth||/^(?:enforce|trig|eq)$/.test(stepMode(q))||(q.type==='num'||q.type==='expr')&&/=/.test(String(u))||q.type==='num'&&isNaN(E.parseNum(u)))&&typeof u==='string'&&u.trim())return testSteps(q,u);
+  if(typeof u==='string'&&(q.type==='num'||q.type==='expr'))u=u.replace(/(?<![\d.])([½⅓⅔¼¾])(?=\s*[a-z(√])/gi,(m,c)=>'('+{'½':'1/2','⅓':'1/3','⅔':'2/3','¼':'1/4','¾':'3/4'}[c]+')');
+  if(q.two){u=twoGate(q,u);if(u===true)return}
   if(q.pyth&&!test&&typeof u==='string'&&E.evalNum&&!empty(q,u)){const o=solidStep(q,u);if(o===true)return;if(o)u=o}
   if(empty(q,u)){fb('hint','Fill in your answer first.');return}
   if(q.type==='num'&&typeof u==='string'){const rt=String(q.steps||'').match(/<sup[^>]*>([3-9])<\/sup>(?:<span[^>]*>)?√/);if(rt)u=u.replace(new RegExp('(^|[^\\d.,^)a-z])'+rt[1]+'\\s*√','g'),(m,p)=>p+'⁰¹²³⁴⁵⁶⁷⁸⁹'[+rt[1]]+'√')}   /* "3√49" typed for the cube root of 49 */
   if((q.type==='expr'&&!/=/.test(String(q.ans))||q.type==='num')&&!test&&!q.eqStep&&!q.pyth&&typeof u==='string'&&/=/.test(u)&&E.evalAt){const o=lineStep(q,u);if(o===true)return;if(o)u=o}
-  if(!test&&typeof u==='string'&&E.evalNum&&stepMode(q)==='enforce'){const o=ownStep(q,u);if(o===true)return;if(o)u=o}
+  if(q.type==='num'&&fillTable(q)&&/=/.test(String(u))){   /* "x = 5: y = 14" is the answer 14 */
+    const m=String(u).match(/^\s*[a-z]\s*=\s*[-−]?\s*[\d.]+\s*[:,;]\s*[a-z]\s*=\s*([-−]?\s*[\d.]+)\s*$/i);if(m)u=m[1].replace(/\s/g,'');
+    else if(tabFormula(q,u)){const t=String(u).trim();if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();const i0=$('#in0');i0.value='';i0.focus();fb('hint','<b class="h">✓ Good step.</b>That formula fits the table. Type your next step, and finish with the answer.');return}}
+  if(!test&&typeof u==='string'&&E.evalNum&&workMode(q,u)==='enforce'){const o=ownStep(q,u);if(o===true)return;if(o)u=o}
   if(q.eqStep&&E.evalAt&&typeof u==='string'){
     const ip=()=>{const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML=''};
     if(u.indexOf('=')>=0){const fin=eqFinal(q,u);
@@ -1978,7 +2142,7 @@ function check(){
       else if(!stepLines.length&&String(q.html).replace(/<[^>]+>/g,'').replace(/−/g,'-').replace(/\s+/g,'').includes(String(u).replace(/−/g,'-').replace(/\s+/g,''))){fb('hint','<b class="h">That is the question itself.</b>Do the same thing on both sides, and type the new equation.');return}
       else if(eqLine(q,u)){const t=String(u).trim();if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();ip();fb('hint','<b class="h">✓ Good step.</b>Both sides are still in balance. Type your next step, and finish with '+q.eqStep+' = …');return}
       else{fb('hint','<b class="h">That step is not right.</b>Check that you did the same thing on both sides, and that you calculated correctly. Then type the step again.');return}}
-    if(!test&&!stepLines.length&&chk(q,u).ok){fb('hint','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. Type the first step of the balance method as an equation (for example <i>4'+q.eqStep+' = 12</i>), then work towards '+q.eqStep+' = …');return}
+    if(!test&&!stepLines.length&&chk(q,u).ok){needAsk(q,'none','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. Type the first step of the balance method as an equation (for example <i>4'+q.eqStep+' = 12</i>), then work towards '+q.eqStep+' = …');return}
   }
   if(!q.eqStep&&(q.type==='num'||(q.type==='expr'&&E.check&&!/=/.test(String(q.ans))))&&typeof u==='string'&&u.indexOf('=')>0&&E.parse){
     const raw=u.split('=').map(x=>x.trim()).filter(Boolean);
@@ -1997,9 +2161,9 @@ function check(){
     if(w.bad==='calc'){fb('hint','<b class="h">That calculation does not give the right answer.</b>It gives about '+(Math.round(w.v*100)/100)+'. Check the ratio (SOH CAH TOA) and whether you multiply or divide.');return}
     if(w.fin!==undefined){if(!test)w.steps.forEach(add);u=w.fin}
     else if(w.bad===''){fb('hint','<b class="h">I cannot read this step.</b>Write it like <i>sin(60) = x/8</i>, <i>x = 8 · sin(60)</i> or <i>B = cos⁻¹(15/17)</i>. Use one letter for the unknown.');return}
-    if(!stepLines.length&&chk(q,u).ok){fb('hint','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. Type a step first, for example <i>sin(60) = x/8</i> or <i>x = 8 · sin(60)</i>, then type the rounded answer.');return}
+    if(!stepLines.length&&chk(q,u).ok){needAsk(q,'none','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. Type a step first, for example <i>sin(60) = x/8</i> or <i>x = 8 · sin(60)</i>, then type the rounded answer.');return}
   }
-  else if(stepMode(q)==='enforce'&&q.type==='num'&&!test&&typeof u==='string'&&E.evalAt&&isNaN(E.parseNum(u))&&!(()=>{try{return E.check({type:'expr',ans:String(q.ans),form:'any',noVars:true},u).ok}catch(e){return false}})()){
+  else if(workMode(q,u)==='enforce'&&q.type==='num'&&!test&&typeof u==='string'&&E.evalAt&&isNaN(E.parseNum(u))&&!(()=>{try{return E.check({type:'expr',ans:String(q.ans),form:'any',noVars:true},u).ok}catch(e){return false}})()){
     const w=trigWork(q,u),add=t=>{if(stepLines.indexOf(t)<0)stepLines.push(t)},ip=()=>{drawSteps();const i0=$('#in0');i0.value='';i0.focus();const pv=$('#pv');if(pv)pv.innerHTML=''};
     if(w.ok){add(String(u).trim());ip();fb('hint','<b class="h">✓ Good step.</b>'+(/=/.test(u)&&/[a-z]/i.test(String(u).replace(/sin|cos|tan|sqrt/gi,''))&&!/^\s*[A-Za-z∠]{1,3}\s*=/.test(u)?'That equation is right. Now get the unknown on its own.':'That is right. Type your next step, and finish with the answer.'));return}
     if(w.bad==='eq'){fb('hint','<b class="h">That equation is not right.</b>Check that you used the right numbers and the right rule. Then type the step again.');return}
@@ -2027,21 +2191,24 @@ function check(){
       if(w.label&&fx&&fx[1].toLowerCase()===w.label.v.toLowerCase()&&Math.abs(E.parseNum(fx[2])-w.label.x)>1e-9){if(test){v2[i]='';continue}fb('hint','<b class="h">'+nm+'this box is for '+esc(fx[1])+' = '+esc(fx[2])+', but your working starts with '+esc(w.label.v)+' = '+fmtV(w.label.x)+'.</b>Check which value goes in which box.');return}
       v2[i]=w.fin}
     u=v2}
+  if(unfinished(q,u)&&chk(q,u).ok){const t=String(u).trim();if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();const i0=$('#in0');i0.value='';i0.focus();const pv=$('#pv');if(pv)pv.innerHTML='';fb('hint','<b class="h">✓ Good step.</b>Now work it out and type the final answer.');return}
+  if(!test&&bracketHint(q,u))return;
   if(test){if(q.type==='num'&&!isNaN(E.parseNum(u))&&stepLines.length<4){const rf=E.check(q,u);if(!rf.ok&&rf.why==='form'){stepLines.push(String(u).trim());drawSteps();fb('hint','<b class="h">✓ Right value.</b>'+esc(rf.msg||'Now finish it.'));const i0=$('#in0');if(i0){i0.value='';i0.focus()}return}}
     if(q.type==='num'&&isNaN(E.parseNum(u))&&E.evalNum&&stepLines.length<4){let vv=NaN;try{vv=E.evalNum(String(u))}catch(e){}if(isFinite(vv)&&Math.abs(vv-q.ans)<=(q.tol||1e-9)+1e-9){stepLines.push(String(u).trim());drawSteps();fb('hint','<b class="h">✓ That calculation is right.</b>Now work it out and type the <b>final number</b>'+(q.tol?', rounded as asked':'')+'.');const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML='';return}}   /* a right calculation is a step (open circle); the final number is still needed */
     if(q.type==='expr'&&E.check){const r0=E.check(q,u);if(!r0.ok&&r0.why==='form'&&stepLines.length<4){stepLines.push(String(u).trim());drawSteps();fb('hint','<b class="h">✓ Good step.</b>That has the right value, but it is not finished yet. '+(q.needPi?'Work it out to one number times π (for example 180π).':'Work it out and type the final answer'+(r0.msg?' ('+esc(r0.msg)+')':'')+'.'));const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML='';return}}return testCheck(q,u)}   /* test preparation: a right but unfinished expression is a step (open circle), not a wrong answer */
-  const sm=stepMode(q);
+  const sm=workMode(q,u);
   const slashCalc=q.type==='num'&&DIVSTEP.has(String(genName(q)||'').replace(/^X/,''))&&/^\s*\d+(?:[.,]\d+)?\s*\/\s*\d+(?:[.,]\d+)?\s*$/.test(String(u));
-  if(sm==='enforce'&&q.type==='num'&&!stepLines.length&&!isNaN(E.parseNum(u))&&!slashCalc){fb('hint','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. '+stepEx(q)+'');return}
-  if((sm==='enforce'||sm==='trig')&&q.type==='num'&&!q.pyth&&stepLines.length&&(q.gaps||0)<2&&chk(q,u).ok){const g=stepGap(q);if(g){q.gaps=(q.gaps||0)+1;fb('hint','<b class="h">One step is missing.</b>'+(g.n?'You use '+esc(g.n)+', but where does it come from? Type that calculation too, and then your answer again.':'Your answer does not follow from your steps yet. Type the calculation that gives your answer.'));return}}
+  if(sm==='enforce'&&q.type==='num'&&!stepLines.length&&!isNaN(E.parseNum(u))&&!slashCalc){needAsk(q,'none','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. '+stepEx(q));return}
+  if((sm==='enforce'||sm==='trig')&&q.type==='num'&&!q.pyth&&stepLines.length&&chk(q,u).ok){const g=stepGap(q);if(g&&!(q.gapOK||[]).includes(g.n||'last')){if(needAsk(q,'gap','<b class="h">One step is missing.</b>'+(g.n?'You use '+esc(g.n)+', but where does it come from? Type that calculation too, and then your answer again.':'Your answer does not follow from your steps yet. Type the calculation that gives your answer.'),g)!=='pass')return}}
   let calcWrong=false;
   if(q.type==='num'&&(isNaN(E.parseNum(u))||slashCalc)&&E.parse){let calc=false;try{E.parse(String(u),{noVars:true});calc=true}catch(e){}
     if(calc){let rr;if(q.tol&&E.evalNum){let vv=NaN;try{vv=E.evalNum(u)}catch(e){}rr={ok:Math.abs(vv-q.ans)<=q.tol}}else rr=E.check({type:'expr',ans:String(q.ans),form:'any',noVars:true},u);
       if(rr.ok){fb('hint','<b class="h">✓ That calculation is right.</b>Now work it out and type the <b>final number</b> as your answer.');stepLines.push(String(u).trim());drawSteps();const i0=$('#in0');i0.value='';i0.focus();const pv=$('#pv');if(pv)pv.innerHTML='';return}calcWrong=true}}
   if(q.type==='expr'&&E.check){const r0=E.check(q,u);
     if(r0.ok&&sm==='enforce'&&!stepLines.length&&(/[*×·:]/.test(u)||/^-?\d+(?:\/\d+)?$/.test(String(q.ans))&&/\d\s*[+−-]\s*\d/.test(u))&&!/10\s*\^/.test(u)&&!/[*]/.test(String(q.ans))){stepLines.push(String(u).trim());drawSteps();const i0=$('#in0');i0.value='';i0.focus();fb('hint','<b class="h">✓ Good step.</b>Now work it out and type the final answer.');return}
-    if(r0.ok){if(sm==='enforce'&&!stepLines.length){fb('hint','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. Type an in-between step first (for example before you simplify or add things up), then type your final answer.');return}}
+    if(r0.ok){if(sm==='enforce'&&!stepLines.length){needAsk(q,'none','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. Type an in-between step first (for example before you simplify or add things up), then type your final answer.');return}}
     else if(r0.why==='form'&&stepLines.length<4){stepLines.push(String(u).trim());drawSteps();fb('hint','<b class="h">✓ Good step.</b>That has the right value, but it is not finished yet. '+(q.needPi?'Work it out to one number times π (for example 180π).':'Now work it out and type the final answer'+(r0.msg?' ('+esc(r0.msg)+')':'')+'.'));const i0=$('#in0');i0.value='';i0.focus();const pv=$('#pv');if(pv)pv.innerHTML='';return}}
+  if(probe){probe.final=u;return}
   const R_=chk(q,u),ok=R_.ok;tries++;
   logAnswer(q,u,ok);
   const S=focus&&focus.miss?{}:st.stat[st.sec]=st.stat[st.sec]||{n:0,ok:0};
@@ -2113,9 +2280,9 @@ function testShow(){
   const f=$('#sub0')||$('#in0');if(f)f.focus();
 }
 function testCheck(q,u){
-  done=true;const val=E.grade(q,u),ok=val&&!q.noSub;if(ok)test.score++;revealQ(q);record(q,ok?1:0);save();
+  done=true;const val=E.grade(q,u),ok=val&&!q.noSub&&!q.noWork;if(ok)test.score++;revealQ(q);record(q,ok?1:0);save();
   test.log.push({q,ok,u});
-  fb(ok?'ok':'no',ok?'<b class="h">Correct</b>'+(q.construct?q.steps:''):'<b class="h">'+(val?'Your answer is right, but you did not show the substitution, so it does not count.':'Not correct. The answer is: '+E.answerText(q))+'</b>'+q.steps);
+  fb(ok?'ok':'no',ok?'<b class="h">Correct</b>'+(q.construct?q.steps:''):'<b class="h">'+(val?'Your answer is right, but you did not show '+(q.noSub?'the substitution':'the steps')+', so it does not count.':'Not correct. The answer is: '+E.answerText(q))+'</b>'+q.steps);
   $('#chk').disabled=true;document.querySelectorAll('.choice').forEach(b=>b.disabled=true);document.querySelectorAll('#ans input').forEach(i=>i.disabled=true);document.querySelectorAll('#kp button').forEach(i=>i.disabled=true);
   $('#nxt').style.display='';$('#nxt').focus();
 }

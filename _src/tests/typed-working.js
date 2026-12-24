@@ -7,14 +7,14 @@ const cases = [
  ['label + correct working', (a,b,x,y)=>`x = ${x}: y = ${a}x${x}+${b} = ${y}`, /Correct/],
  ['label, no space, * times', (a,b,x,y)=>`x=${x}:y=${a}*${x}+${b}=${y}`, /Correct/],
  ['no label, x as times', (a,b,x,y)=>`y = ${a}x${x}+${b} = ${y}`, /Correct/],
- ['separate steps', (a,b,x,y)=>`x = ${x}: ${a} x ${x} = ${a*x}, ${a*x} + ${b} = ${y}`, /Show the substitution first/],
+ ['separate steps', (a,b,x,y)=>`x = ${x}: ${a} x ${x} = ${a*x}, ${a*x} + ${b} = ${y}`, /Correct/],
  ['formula first', (a,b,x,y)=>`y = ${a}x + ${b} = ${a} x ${x} + ${b} = ${y}`, /Correct/],
  ['brackets', (a,b,x,y)=>`x = ${x}: y = ${a}x(${x})+${b} = ${y}`, /Correct/],
- ['plain number', (a,b,x,y)=>`${y}`, /Show the substitution first/],
+ ['plain number', (a,b,x,y)=>`${y}`, /Correct/],
  ['broken chain (screenshot)', (a,b,x,y)=>`x = ${x}: y = ${a}x${x}=${a*x}+${b||1}=${a*x+(b||1)}`, /One = sign is not true/],
  ['label for wrong x', (a,b,x,y)=>`x = ${x+7}: y = ${a}x${x}+${b} = ${y}`, /this box is for/],
  ['wrong final number', (a,b,x,y)=>`y = ${a}*${x}+${b}; ${y+1}`, /Not yet/],
- ['true chain, wrong answer', (a,b,x,y)=>`y = ${a}x${x+1}+${b} = ${a*(x+1)+b}`, /Show the substitution first/],
+ ['true chain, wrong answer', (a,b,x,y)=>`y = ${a}x${x+1}+${b} = ${a*(x+1)+b}`, /Not yet/],
 ];
 (async () => {
   const br = await chromium.launch(); const pg = await br.newPage(); let fail = 0;

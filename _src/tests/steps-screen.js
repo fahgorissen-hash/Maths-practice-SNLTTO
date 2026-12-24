@@ -5,7 +5,7 @@
    C  one line of the solution, then the answer (every line in turn) -> listed when it is accepted although the solution has more lines
    Run: NODE_PATH=$(npm root -g) node _src/tests/steps-screen.js [first page] [last page] [out.json] */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), O = path.resolve(__dirname, '..', '..');
-const H = 'window.__T={mode:q=>stepMode(q),set:q=>{q.gaps=0;q.subs=null;q.noSub=false;cur=q;tries=0;done=false;hintUsed=false;stepLines=[];attempts=[];test=null;renderQ()},get E(){return E}};\nfunction renderQ(){';
+const H = 'window.__T={mode:q=>stepMode(q),done:()=>done,exam:()=>{test={qs:[cur],i:0,score:0,log:[]}},score:()=>test.score,set:q=>{q.asked=0;q.gapOK=null;q.shown=null;q.warned=false;q.noWork=false;q.pyOk=q.trOk=false;q.subs=null;q.noSub=false;cur=q;tries=0;done=false;hintUsed=false;stepLines=[];attempts=[];test=null;renderQ()},get E(){return E}};\nfunction renderQ(){';
 const scan = () => {
   let s; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const out = [], $ = x => document.querySelector(x);
@@ -30,7 +30,12 @@ const scan = () => {
     if (!/enforce|trig/.test(m) || !/num|expr/.test(q.type)) continue;
     const mx = /mixed fraction\b(?!s)/.test(q.html) && String(q.ans).match(/^(-?)(\d+)\/(\d+)$/), A = mx && +mx[2] > +mx[3] ? mx[1] + Math.floor(mx[2] / mx[3]) + ' ' + mx[2] % mx[3] + '/' + mx[3] : String(q.ans) + (q.pct ? '%' : ''), C = calcs(q.steps), run = L => { __T.set(q); return type(L); };
     const a = run([A]).pop(), b = run([...C, A]), W = q.type === 'num' ? String(+(q.ans + Math.max(1, Math.ceil(Math.abs(q.ans) / 20))).toFixed(6)) + (q.pct ? '%' : '') : '(' + q.ans + ')+1', fin = b.findIndex(x => /^Correct/.test(x)), d = run([...C.slice(0, fin < 0 ? C.length : fin), W]).pop() || '', c = C.length > 1 ? C.map(x => run([x, A])) : [];
-    out.push({ g: X + f.name, l, t: q.type, m, q: pl(q.html).slice(0, 260), st: pl(q.steps).slice(0, 300), A, C, a, b, c, d, W });
+    /* E: only the answer, and the line that the page shows typed over, until it is right */
+    let e = '', sh = ''; __T.set(q); for (let j = 0; j < 14 && !__T.done(); j++) { const n = $('#fb i'); if (/This is the line/.test($('#fb').innerText) && n) { const x = n.cloneNode(true); x.querySelectorAll('sup').forEach(y => y.replaceWith('^' + (/^[\d.]+$/.test(y.textContent) ? y.textContent : '(' + y.textContent + ')'))); sh = x.textContent; e = type([sh]).pop() || ''; if (!/✓|^Correct/.test(e)) break; } e = type([A]).pop() || e; if (/Show solution/.test(e)) break; }
+    /* F: test preparation, only the answer; G: with the steps that were right in B */
+    __T.set(q); __T.exam(); const f1 = type([A]).pop(), d1 = __T.done(), f2 = d1 ? '' : type([A, A]).pop(), F = d1 ? 'no warning' : !__T.done() ? 'does not end' : __T.score() ? 'counted' : '';
+    let G_ = ''; if (fin >= 0) { __T.set(q); __T.exam(); for (const u of [...C, A].slice(0, fin + 1)) if (!__T.done()) G_ = type([u]).pop() || G_; if (!__T.done()) G_ = type([A]).pop() || G_; G_ = __T.done() && __T.score() ? '' : G_ || '?'; }
+    out.push({ e, sh, F, f1, f2, G: G_, g: X + f.name, l, t: q.type, m, q: pl(q.html).slice(0, 260), st: pl(q.steps).slice(0, 300), A, C, a, b, c, d, W });
   }
   return out;
 };
@@ -50,8 +55,10 @@ const scan = () => {
     if (/^Correct/.test(r.d)) add('D wrong answer accepted', r, r.q + ' | ' + r.W);
     if (r.c.length && r.c.some(x => /^Correct/.test(x[x.length - 1]))) add('C one line was enough', r, r.C.join(' ;; '));
   }
+  for (const r of R) { if (!/^Correct/.test(r.e)) add('E stuck student cannot get on', r, r.q + ' | ' + r.st + ' | shown ' + r.sh + ' => ' + r.e); if (r.F) add('F test preparation, bare answer: ' + r.F, r, r.q + ' | ' + r.A + ' => ' + r.f1 + ' >> ' + r.f2); if (r.G) add('G test preparation, steps not counted', r, r.q + ' | ' + r.C.join(' ;; ') + ' ;; ' + r.A + ' => ' + r.G); }
   if (process.argv[4]) fs.writeFileSync(process.argv[4], JSON.stringify(R));
   for (const k in n) console.log(k + ':', n[k], 'questions,', Object.keys(ex[k]).length, 'types');
   for (const id in ex['D wrong answer accepted'] || {}) console.log('D', id, ex['D wrong answer accepted'][id]);
+  for (const k in ex) if (/^[EFG]/.test(k)) for (const id in ex[k]) console.log(k[0], id, ex[k][id].slice(0, 420));
   process.exitCode = bad || n['A bare answer accepted'] || n['D wrong answer accepted'] ? 1 : 0;
 })();
