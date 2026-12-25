@@ -114,7 +114,7 @@ G['1.3'] = [
   },
   function rationalise(l) {
     const c = ri(1, 9), b = pick([2, 3, 5, 6, 7, 10]); const d = l === 0 ? 1 : ri(2, 5); if (gcd(c, d) > 1 && d > 1) return G['1.3'][1](l);
-    const num = c, den = d > 1 ? d + '√' + b : '√' + b; const ans = d > 1 ? (c > 1 ? c : '') + '√' + b + '/' + d * b : c + '√' + b + '/' + b; const g = gcd(c, d * b); const cc = c / g, dd = d > 1 ? d * b / g : b / g;
+    const num = c, den = d > 1 ? '(' + d + '√' + b + ')' : '√' + b; const ans = d > 1 ? (c > 1 ? c : '') + '√' + b + '/' + d * b : c + '√' + b + '/' + b; const g = gcd(c, d * b); const cc = c / g, dd = d > 1 ? d * b / g : b / g;
     const out = (d > 1 ? (c === 1 ? '' : c) + '√' + b + '/' + (d * b) : c + '√' + b + '/' + b);
     return ex(p('Write <b>' + M(c + '/' + den) + '</b> without a root in the denominator, and simplify.'), ALL_R(c, d, b), 'root', 'Multiply the top and the bottom by √' + b + ' and simplify the fraction.', M(c + '/' + den) + ' = ' + M(ALL_R(c, d, b)) + '.');
   },

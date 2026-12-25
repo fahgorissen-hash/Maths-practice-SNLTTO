@@ -385,7 +385,7 @@ function fmtNum(n) {
   if (Math.abs(n * 1e4 - Math.round(n * 1e4)) > 1e-6) for (let d = 5; d <= 9; d++) { const v = Math.abs(n) * Math.pow(10, d); if (Math.abs(v - Math.round(v)) < 1e-6) return Math.round(v) ? (n < 0 ? '−' : '') + Math.abs(n).toFixed(d) : f(n); }   // an exact answer such as 0.00015 is shown in full
   return f(Math.round(n * 1e4) / 1e4); }
 /* an angle answer: the worked solution writes the answer with a degree sign */
-function isDeg(q) { const t = String(q.steps || '').replace(/<[^>]+>/g, '').replace(/−/g, '-').replace(/(\d),(\d)/g, '$1.$2'), a = String(Math.round(q.ans * 1e4) / 1e4).replace(/^-/, ''); return new RegExp('(^|[^\\d.])' + a.replace('.', '\\.') + '\\s*°').test(t); }
+function isDeg(q) { const t = String(q.steps || '').replace(/<[^>]+>/g, '').replace(/−/g, '-').replace(/(\d),(\d)/g, '$1.$2'), a = String(Math.round(q.ans * 1e4) / 1e4).replace(/^-/, ''); return new RegExp('(^|[^\\d.])' + a.replace('.', '\\.') + '\\s*°(?!\\s*C)').test(t); }
 function ratText(n, d) { const g = gcd(n, d); n /= g; d /= g; if (d < 0) { n = -n; d = -d; } return d === 1 ? String(n) : n + '/' + d; }
 
 /* ================= grading ================= */
@@ -1260,11 +1260,17 @@ function eqFinal(q,u){
 /* a trig step on an angle question, such as "cos B = 15/17": 'ok', 'bad', or '' when it is not one */
 function trigStep(q,u){
   const m=String(u).replace(/[α-ω]/g,m=>m==='π'?m:'x').replace(/[−–—]/g,'-').match(/^\s*(sin|cos|tan)\s*\(?\s*(?:∠|<|angle\s*)?\s*[A-Za-z]{0,3}\s*\)?\s*=\s*(.+)$/i);
-  if(!m)return '';const R=m[2].trim().replace(/[÷:]/g,'/').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)\s*[xX×]\s*(?=\d)/g,'$1*');
-  let v=NaN;try{v=E.evalNum(R)}catch(e){}if(!isFinite(v))return 'bad';
+  if(!m)return '';
+  /* the sides may stand in between, and the decimal behind it: cos(B) = AB / BC = 6/10 = 0.6 */
+  const P=m[2].replace(/[½⅓⅔¼¾]/g,c=>({'½':'1/2','⅓':'1/3','⅔':'2/3','¼':'1/4','¾':'3/4'})[c]).replace(/[÷:]/g,'/').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)\s*[xX×]\s*(?=\d)/g,'$1*').split('=').map(t=>t.trim()).filter(t=>!/^[A-Z]{2}\s*\/\s*[A-Z]{2}$/.test(t));if(!P.length)return '';
+  const R=P[0],vs=P.map(t=>{try{return E.evalNum(t)}catch(e){return NaN}}),v=vs[0];if(!vs.every(isFinite))return 'bad';
+  if(vs.some((w,i)=>i&&Math.abs(w-v)>(/^-?\d*\.\d+$/.test(P[i])?0.5*Math.pow(10,-P[i].split('.')[1].length):0)+1e-9))return 'bad';
   const D=Math.PI/180,fn=m[1].toLowerCase(),t=a=>fn==='sin'?Math.sin(a*D):fn==='cos'?Math.cos(a*D):Math.tan(a*D);
-  const dec=/^-?\d*\.(\d+)$/.test(R)?R.split('.')[1].length:-1,tl=Math.abs(t(q.ans+0.06)-t(q.ans))+Math.abs(t(q.ans-0.06)-t(q.ans))+(dec>=0?0.5*Math.pow(10,-dec):0)+1e-9;
-  return Math.abs(v-t(q.ans))<=tl?'ok':'bad';
+  const dec=/^-?\d*\.(\d+)$/.test(R)?R.split('.')[1].length:-1,da=Math.max(0.06,q.tol||0),tl=Math.max(Math.abs(t(q.ans+da)-t(q.ans)),Math.abs(t(q.ans-da)-t(q.ans)))+(dec>=0?0.5*Math.pow(10,-dec):0)+1e-9;
+  if(Math.abs(v-t(q.ans))<=tl)return 'ok';
+  /* another angle that the solution uses first, such as tan(BAS) = 11/8 for half of angle BAD */
+  const lb=x=>x.toLowerCase().replace(/[^a-zα-ω]/g,'').replace(/^(sin|cos|tan)(angle)?/,'$1'),me=lb(String(u).split('=')[0]);
+  return plain(String(q.steps||'').replace(/<(?:br|\/p)[^>]*>/g,' ; ')).split(/ ; |→/).some(l=>{const c=l.replace(/−/g,'-').replace(/½/g,'1/2').split(/[=≈]/);return c.length>1&&lb(c[0])===me&&c.slice(1).some(x=>{let w=NaN;try{w=E.evalNum(x.trim())}catch(e){}return Math.abs(w-v)<1e-6})})?'ok':'bad';
 }
 /* trig questions: how far a step may be from the rounded answer */
 function trigTol(q){
@@ -1403,7 +1409,8 @@ function lineStep(q,u){
   const ex=q.type==='expr';if(/sin|cos|tan/i.test(u))return false;
   let s=dv(supN(u).replace(/[α-ω]/g,m=>m==='π'?m:'x').replace(/^\s*(?!sin|cos|tan)[A-Za-z ]{3,}:\s+(?=[\d(√])/,'').replace(/^\s*20\d\d\s*:\s+/,'')).replace(/½/g,'(1/2)').replace(/⅓/g,'(1/3)').replace(/[−–—]/g,'-').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)[ \u2009\u202f](?=\d{3}(?!\d))/g,'$1').replace(/[°€]/g,'').replace(/(\d|\))\s*[×·]\s*/g,'$1*').replace(/(\d|\))\s*[xX]\s*(?=[\d(√])/g,'$1*').replace(/≈/g,'=');
   const un=!ex&&/\d\s*(?:km\/h|m\/s|km|dm|cm|mm|dam|hm|ha|kg|mg|ml|cl|dl|min|[mgshL])(?:\^[23])?\s*(?:=|$)/.test(s);if(un)s=s.replace(/(\d)\s*(?:km\/h|m\/s|km|dm|cm|mm|dam|hm|ha|kg|mg|ml|cl|dl|min|[mgshL])(?:\^[23])?\s*(?==|$)/g,'$1');
-  s=s.replace(/^\s*[a-z]\s*=\s*-?[\d.]+\s*\/\s*(?=.*=)/,'').replace(/(\d|\)|%)\s*of\s+(?=[\d(])/g,'$1*').replace(/\?/g,'x').replace(/\|([A-Z]{2})\|/g,'$1').replace(/^\s*(?:[a-zA-Z]'?\(\s*-?[\d.]+\s*\)|[A-Z]\d)\s*(?==)/,'NN').replace(/P\s*\([^()=]*(?:=\s*[^()=]*)?\)/g,'NN').replace(/∠\s*[A-Z]{1,3}\d?/g,'NN').replace(/(?<![A-Za-z])[A-Z]{2,3}'?(?![a-z(])/g,'NN');
+  s=s.replace(/^\s*[a-z]\s*=\s*-?[\d.]+\s*\/\s*(?=.*=)/,m=>{const v=s.split('=').slice(1).map(t=>{try{return E.evalNum(t)}catch(e){return NaN}});return v.length>1&&v.every(x=>Math.abs(x-v[0])<1e-9)?m:''})   /* r = 8 : 2 = 4 is a division, x = 2: ... is a label */
+    .replace(/(\d|\)|%)\s*of\s+(?=[\d(])/g,'$1*').replace(/\?/g,'x').replace(/\|([A-Z]{2})\|/g,'$1').replace(/^\s*(?:[a-zA-Z]'?\(\s*-?[\d.]+\s*\)|[A-Z]\d)\s*(?==)/,'NN').replace(/P\s*\([^()=]*(?:=\s*[^()=]*)?\)/g,'NN').replace(/∠\s*[A-Z]{1,3}\d?/g,'NN').replace(/(?<![A-Za-z])[A-Z]{2,3}'?(?![a-z(])/g,'NN');
   const all=s.split('=').map(t=>t.trim());if(all.some(t=>!t))return false;
   const nn=t=>(t.match(/NN/g)||[]).length,lab=t=>/^(?:NN|[A-Za-z]'?|[a-zA-Z]\([a-zA-Z]\)|[A-Za-z][a-z]{2,}(?: [a-z]+)*)(?:\^[23])?$/.test(t),powLab=t=>/\^[23]$/.test(t);
   /* a rule without numbers, such as a² + b² = c², may stand in the line */
@@ -1457,6 +1464,7 @@ function ownStep(q,u){
   if(/\d\s+\d/.test(String(u).replace(/(\d)[ \u2009\u202f](?=\d{3}(?!\d))/g,'$1')))return false;   /* two calculations behind each other */
   const raw=String(u).replace(/[−–—]/g,'-').replace(/÷/g,':').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)[ \u2009\u202f](?=\d{3}(?!\d))/g,'$1').replace(/(\d|\)|%)\s*(?:[xX×]|of\b)\s*(?=[€\d(√])/g,'$1*').replace(/[€°\s]/g,'');
   const pl=t=>/^-?[\d.]+%?$/.test(t),rs=raw.split('=');if(rs.some(t=>!t)||!/\d/.test(raw)||(q.type==='expr'?rs.every(pl):pl(rs[0])))return false;
+  if(q.type==='expr'&&/x/.test(String(q.ans))&&/x/i.test(raw))return false;   /* here x is a letter: the answer -2x-1 is not -2 times -1 */
   if(calc&&!stepLines.length&&rs.slice(1).every(pl)){const c=String(calc).replace(/−/g,'-').replace(/×/g,'*').replace(/(\d) (?=\d{3}(?!\d))/g,'$1').replace(/\s/g,'');
     if(rs[0]===c||rs[0].replace(/\//g,':')===c){fb('hint','<b class="h">That is the question itself.</b>Type the first calculation that you do to work it out, for example one part of it.');return true}}
   const num=q.type==='num',tol=q.tol||1e-9;
@@ -1835,10 +1843,13 @@ function twoGate(q,u){
 /* end of steps */
 function check(){
   if(done)return;const q=cur;let u=userAns(q);
+  if(typeof u==='string'&&(q.type==='num'||q.type==='expr'))u=u.replace(/≈/g,'=').replace(/(\d)\s*°\s*C(?![a-z])/g,'$1').replace(/(?<![\d.,\/^])[1-9]\d{0,2}(?:[ \u2009\u202f]\d{3})+(?![\d\/])/g,m=>m.replace(/\D/g,'')).replace(/^\s*term\s*(?:number\s*)?\d+\s*=\s*/i,'');   /* 69 : 4 ≈ 17.25, 45 °C, 1 200 and term 13 = 50 */
+  /* sin(B) = AC / BC = 16/34 = 0.47, where the ratio itself is the answer */
+  if(typeof u==='string'&&(q.type==='num'||q.type==='expr')&&!isRatio(q)&&!/°$/.test(E.answerText(q))){const m=u.match(/^\s*(?:sin|cos|tan)\s*\(?\s*(?:∠|<|angle\s*)?\s*[A-Zα-ω]\s*\)?\s*=\s*(.+)$/),r=m&&m[1].replace(/^[A-Z]{2}\s*[\/:÷]\s*[A-Z]{2}\s*=\s*/,'');if(r&&!/[A-Za-z]/.test(r))u=r}
   if(shownStep(q,u))return;
   if(!probe){const g=subGate(q,u);if(g===true)return;if(g!==undefined)u=g}
   if(test&&(q.two||q.pyth||/^(?:enforce|trig|eq)$/.test(stepMode(q))||(q.type==='num'||q.type==='expr')&&/=/.test(String(u))||q.type==='num'&&isNaN(E.parseNum(u)))&&typeof u==='string'&&u.trim())return testSteps(q,u);
-  if(typeof u==='string'&&(q.type==='num'||q.type==='expr'))u=u.replace(/(?<![\d.])([½⅓⅔¼¾])(?=\s*[a-z(√])/gi,(m,c)=>'('+{'½':'1/2','⅓':'1/3','⅔':'2/3','¼':'1/4','¾':'3/4'}[c]+')');
+  if(typeof u==='string'&&(q.type==='num'||q.type==='expr'))u=u.replace(/(?<![\d.])([½⅓⅔¼¾])(?=\s*[a-z(√·×*:÷])/gi,(m,c)=>'('+{'½':'1/2','⅓':'1/3','⅔':'2/3','¼':'1/4','¾':'3/4'}[c]+')');
   if(q.two){u=twoGate(q,u);if(u===true)return}
   if(q.pyth&&!test&&typeof u==='string'&&E.evalNum&&!empty(q,u)){const o=solidStep(q,u);if(o===true)return;if(o)u=o}
   if(empty(q,u)){fb('hint','Fill in your answer first.');return}
