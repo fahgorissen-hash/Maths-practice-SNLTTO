@@ -147,3 +147,11 @@ It does not touch script 3: the old text box stays in the page, hidden, and hold
 Typing a line gives exactly that line back. / ^ and a typed root close by themselves (1/2+1/3); boxes made with a button stay open until the arrow key, Tab or a click.
 A page copied without this file falls back to the plain text box. New kinds of answer text: check them with node _src/tests/formula-editor.js
 Answers shown back (accepted steps, recent answers, messages about a typed line) use the same drawing: asTyped() in script 3, FormulaEditor.html().
+
+WEEKLY CHECK (25 Dec 2026)
+_src/tests/weekly-check.js answers every question type of the 40 chapter pages and the knowledge web the way a student would, with new numbers every day.
+Target: 0 broken questions (BROKEN), 0 correct answers refused (REFUSED), 0 true steps called wrong (STEP), 0 problems in the knowledge web (WEB).
+It types the answer in several correct ways, follows the steps that the page asks for, works out the calculations in every solution again by itself,
+and opens the theory and practice screen of every skill. It prints one example per problem, with a seed: the same seed gives the same questions.
+Run: node _src/tests/weekly-check.js [seed] [samples] [one page, for example 2ht-chapter-4 or web/own]. About 2 minutes.
+It cannot tell if a question is unclear or a drawing is wrong, and an answer that is wrong in the same way in the solution is only found when a calculation in it is not true.

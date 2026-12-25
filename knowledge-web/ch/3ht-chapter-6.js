@@ -273,7 +273,7 @@ const SECTIONS = [
 /* book: 30°-60°-90° and 45°-45°-90° triangles are investigating exercises in 6.1 (ex. 21-23, not in the study guide) */
 ['tri3060', 'tri4545'].forEach(n => { const i = G['6.2'].findIndex(f => f.name === n); XG['6.1'].push(G['6.2'].splice(i, 1)[0]); });
 /* slope percentages: the % sign is demanded */
-G['6.4'] = G['6.4'].map(f => { if (!['slopePercent', 'percentFromAngle'].includes(f.name)) return f; const w = function (l) { const q = f(l); q.pct = true; return q; }; Object.defineProperty(w, 'name', { value: f.name }); return w; });
+G['6.4'] = G['6.4'].map(f => { if (!['slopePercent', 'percentFromAngle'].includes(f.name)) return f; const w = function (l) { const q = f(l); q.pct = /%$/.test(q.ansText); return q; }; Object.defineProperty(w, 'name', { value: f.name }); return w; });
 const GOALS = [
   ['6.1', 'I know when two right-angled triangles are similar and I can calculate lengths with similarity and Pythagoras\' theorem', ['hypotenuse', 'leg', 'isRight', 'similarRight'], 'The hypotenuse is opposite the right angle: a² + b² = c².'],
   ['6.2', 'I know the trigonometric ratios sine, cosine and tangent and I can recognise the opposite side, the adjacent side and the hypotenuse', ['nameRatio', 'exactRatio', 'tanSide'], 'SOH CAH TOA'],
