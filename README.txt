@@ -146,3 +146,4 @@ One file, loaded at the end of every chapter page, the knowledge web's skill pag
 It does not touch script 3: the old text box stays in the page, hidden, and holds the answer as plain text, so the checker reads what it always read.
 Typing a line gives exactly that line back. / ^ and a typed root close by themselves (1/2+1/3); boxes made with a button stay open until the arrow key, Tab or a click.
 A page copied without this file falls back to the plain text box. New kinds of answer text: check them with node _src/tests/formula-editor.js
+Answers shown back (accepted steps, recent answers, messages about a typed line) use the same drawing: asTyped() in script 3, FormulaEditor.html().
