@@ -89,7 +89,7 @@ G['7.1'] = [
   function triSum(l) {
     const n = pick(LET); let a, b; do { a = LR(l, 25, 100); b = LR(l, 25, 100); } while (a + b > 160);
     const c = 180 - a - b, right = l === 1 && Math.random() < .5;
-    if (right) { const x = ri(20, 70); return angQ(p('In triangle ' + n + ' angle ' + n[0] + ' = 90° and ' + A_(n[1]) + ' = ' + deg(x) + '. Calculate ' + A_(n[2]) + '.') + triFig(n, 90, x, ['90°', deg(x), '?']), 90 - x, 'The angles of a triangle add up to 180°.' + HINT_STEP, A_(n[2]) + ' = 180° − 90° − ' + deg(x) + ' = ' + deg(90 - x) + ' (sum of the angles in a triangle)', true); }
+    if (right) { const x = ri(20, 70); return angQ(p('In triangle ' + n + ' angle ' + n[0] + ' = 90° and ' + A_(n[1]) + ' = ' + deg(x) + '. Calculate ' + A_(n[2]) + '.') + triFig(n, 90, x, ['', deg(x), '?'], { right: [[n[0], n[1], n[2]]] }), 90 - x, 'The angles of a triangle add up to 180°.' + HINT_STEP, A_(n[2]) + ' = 180° − 90° − ' + deg(x) + ' = ' + deg(90 - x) + ' (sum of the angles in a triangle)', true); }
     return angQ(p('In triangle ' + n + ', ' + A_(n[0]) + ' = ' + deg(a) + ' and ' + A_(n[1]) + ' = ' + deg(b) + '. Calculate ' + A_(n[2]) + '.') + triFig(n, a, b, [deg(a), deg(b), '?']), c, 'The angles of a triangle add up to 180°.' + HINT_STEP, A_(n[2]) + ' = 180° − ' + deg(a) + ' − ' + deg(b) + ' = ' + deg(c) + ' (sum of the angles in a triangle)', true);
   },
   function isoTri(l) {
@@ -184,7 +184,7 @@ G['7.2'] = [
   },
   function rectSimilar(l) {
     const a = ri(2, 8), b = ri(a + 1, 12), k = kOf(l), sim = Math.random() < .5, c = a * k[0] / k[1], d = sim ? b * k[0] / k[1] : b * k[0] / k[1] + pick([1, 2, -1]);
-    if (d <= 0 || c === d) return rectSimilar(l);
+    if (d <= 0 || c === d || rd(c, 1) !== c || rd(d, 1) !== d) return rectSimilar(l);
     const right = sim ? 'Yes, they are similar' : 'No, they are not similar';
     return ch(p('Rectangle 1 is ' + a + ' by ' + b + ' cm. Rectangle 2 is ' + dec(c) + ' by ' + dec(d) + ' cm. Are the rectangles similar?'), right, [sim ? 'No, they are not similar' : 'Yes, they are similar', 'You cannot tell without the angles'], 'Rectangles always have 90° angles. Check if both sides are multiplied by the same factor.', 'short sides: ' + dec(c) + ' : ' + a + ' = ' + dec(c / a) + '<br>long sides: ' + dec(d) + ' : ' + b + ' = ' + dec(rd(d / b, 4)) + '<br>' + (sim ? 'The same factor, so the rectangles are similar.' : 'Not the same factor, so not similar.'));
   }
@@ -274,7 +274,7 @@ XG['7.4'] = [
     return nu(p('Hexagons ABCDEF and PQRSTU are similar. The perimeter of ABCDEF is ' + P1 + ' cm and the perimeter of PQRSTU is ' + P2 + ' cm. AB = ' + s1 + ' cm. Calculate PQ (in cm).'), s2, 'All sides are multiplied by the same scale factor, so the perimeter is too.', 'scale factor = ' + P2 + ' : ' + P1 + ' = ' + kTxt(k) + '<br>PQ = ' + kTxt(k) + ' · ' + s1 + ' = ' + dec(s2) + ' cm', { needStep: true, tol: .001 });
   },
   function sideFromArea(l) {
-    const k = pick([2, 3, 4, 1.5, 2.5]), A1 = pick([4, 6, 8, 10, 12, 20]), A2 = rd(A1 * k * k, 4), s1 = pick([2, 3, 4, 5, 6]), s2 = rd(s1 * k, 4);
+    const k = pick([2, 3, 4, 1.5, 2.5]), A1 = pick([4, 6, 8, 10, 12, 20]), A2 = rd(A1 * k * k, 4), s1 = pick([2, 3, 4, 5, 6].filter(x => x !== k)), s2 = rd(s1 * k, 4);   // side = k would make k² the answer
     return nu(p('Two similar pentagons have areas of ' + A1 + ' cm² and ' + dec(A2) + ' cm². A side of the small pentagon is ' + s1 + ' cm. How long is the corresponding side of the big pentagon (in cm)?'), s2, 'The areas are multiplied by k². Find k² first, then k.', 'k² = ' + dec(A2) + ' : ' + A1 + ' = ' + dec(k * k) + '<br>k = √' + dec(k * k) + ' = ' + dec(k) + '<br>side = ' + dec(k) + ' · ' + s1 + ' = ' + dec(s2) + ' cm', { needStep: true, tol: .001 });
   }
 ];

@@ -155,3 +155,9 @@ It types the answer in several correct ways, follows the steps that the page ask
 and opens the theory and practice screen of every skill. It prints one example per problem, with a seed: the same seed gives the same questions.
 Run: node _src/tests/weekly-check.js [seed] [samples] [one page, for example 2ht-chapter-4 or web/own]. About 2 minutes.
 It cannot tell if a question is unclear or a drawing is wrong, and an answer that is wrong in the same way in the solution is only found when a calculation in it is not true.
+
+NATURAL WORKING (25 Dec 2026)
+A right calculation that is one operation away from the answer counts as a step, also when the solution goes another way: 72 + 72 = 144 before
+180 - 144 (onWay() in script 3). The square of the answer counts too after a Pythagoras line: 176, and then its root. "49/12 = 5" gets its own message:
+that = sign is not true, 49/12 is the step and 5 the answer. The whole quadratic formula in one line also shows the discriminant.
+Test: node _src/tests/natural-working.js
