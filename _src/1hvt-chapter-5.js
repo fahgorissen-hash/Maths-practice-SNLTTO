@@ -63,16 +63,16 @@ XG['5.1'] = [
 ];
 
 /* ======================= 5.2 Perimeter and area ======================= */
-const rectFig = (a, b, la, lb) => svg(240, 130, '<rect x="60" y="20" width="160" height="80" fill="rgba(27,95,168,.08)" stroke="#1b5fa8" stroke-width="2"/>' + txt(la, 140, 14) + txt(lb, 52, 64, 'end'));
+const rectFig = (a, b, la, lb) => { const s = Math.min(200 / a, 120 / b), W = rd(a * s, 1), H = rd(b * s, 1); return svg(W + 75, H + 30, '<rect x="60" y="20" width="' + W + '" height="' + H + '" fill="rgba(27,95,168,.08)" stroke="#1b5fa8" stroke-width="2"/>' + txt(la, 60 + W / 2, 14) + txt(lb, 52, 24 + H / 2, 'end')); };   // to scale
 G['5.2'] = [
   function perimeterRect(l) {
-    const a = ri(3, 15) + (l === 2 ? .5 : 0), b = ri(2, 12), k = l === 0 ? 0 : ri(0, 2);
+    const b = ri(2, 12), a = ri(b + 1, 15) + (l === 2 ? .5 : 0), k = l === 0 ? 0 : ri(0, 2);   // length > width
     if (k === 0) return nu(p('A rectangle is ' + a + ' cm long and ' + b + ' cm wide. Calculate the perimeter.') + rectFig(a, b, a + ' cm', b + ' cm'), 2 * a + 2 * b, 'perimeter = 2 · length + 2 · width.', '2 · ' + a + ' + 2 · ' + b + ' = ' + 2 * a + ' + ' + 2 * b + ' = ' + (2 * a + 2 * b) + ' cm', { needStep: true });
     if (k === 1) { const P_ = 2 * a + 2 * b; return nu(p('A rectangle has perimeter ' + P_ + ' cm. One side is ' + a + ' cm. How long is the other side?'), b, 'The opposite side is also ' + a + ' cm. The other two sides together are ' + P_ + ' − 2 · ' + a + '.', P_ + ' − 2 · ' + a + ' = ' + (P_ - 2 * a) + '<br>' + (P_ - 2 * a) + ' : 2 = ' + b + ' cm', { needStep: true }); }
     const s = ri(3, 15) + pick([0, .5]), P_ = 4 * s; return nu(p('A square has perimeter ' + P_ + ' cm. How long is one side?'), s, 'A square has four equal sides.', P_ + ' : 4 = ' + s + ' cm');
   },
   function areaRect(l) {
-    const a = ri(3, 20) + (l === 2 ? pick([.5, .2]) : 0), b = ri(2, 15), A = rd(a * b), sq = l === 0 && Math.random() < .3;
+    const b = ri(2, 15), a = ri(b + 1, 20) + (l === 2 ? pick([.5, .2]) : 0), A = rd(a * b), sq = l === 0 && Math.random() < .3;
     if (sq) return nu(p('A square has sides of ' + b + ' m. Calculate the area.'), b * b, 'area of a square = side × side.', b + ' × ' + b + ' = ' + b * b + ' m²');
     return nu(p('A rectangle is ' + a + ' m long and ' + b + ' m wide. Calculate the area.') + rectFig(a, b, a + ' m', b + ' m'), A, 'area = length × width.', a + ' × ' + b + ' = ' + A + ' m²');
   },
@@ -99,7 +99,7 @@ XG['5.2'] = [];
 /* ======================= 5.3 Area of a triangle ======================= */
 function triFig(b, h, off, lb, lh) {
   const s = Math.min(200 / b, 110 / h), W = b * s, H = h * s, x0 = 60, y0 = H + 20, ox = x0 + off * s;
-  return svg(W + 70, H + 45, '<polygon points="' + x0 + ',' + y0 + ' ' + (x0 + W) + ',' + y0 + ' ' + ox + ',' + (y0 - H) + '" fill="rgba(27,95,168,.08)" stroke="#1b5fa8" stroke-width="2"/><line x1="' + ox + '" y1="' + (y0 - H) + '" x2="' + ox + '" y2="' + y0 + '" stroke="#d1471f" stroke-width="1.6" stroke-dasharray="5 4"/>' + txt(lb, x0 + W / 2, y0 + 17) + txt(lh, ox - 6, y0 - H / 2, 'end'));
+  return svg(W + 70, H + 45, '<polygon points="' + x0 + ',' + y0 + ' ' + (x0 + W) + ',' + y0 + ' ' + ox + ',' + (y0 - H) + '" fill="rgba(27,95,168,.08)" stroke="#1b5fa8" stroke-width="2"/><line x1="' + ox + '" y1="' + (y0 - H) + '" x2="' + ox + '" y2="' + y0 + '" stroke="#d1471f" stroke-width="1.6" stroke-dasharray="5 4"/>' + txt(lb, x0 + W / 2, y0 + 17) + (W * .3 > 55 ? txt(lh, ox + 7, y0 - H * .3, 'start') : '<path d="M' + (x0 - 14) + ' ' + (y0 - H) + ' v' + H + ' m-5 0 h10 m-10 ' + -H + ' h10" fill="none" stroke="#d1471f" stroke-width="1.4"/>' + txt(lh, x0 - 22, y0 - H / 2 + 4, 'end')));   // the label never crosses a side
 }
 G['5.3'] = [
   function triArea(l) {

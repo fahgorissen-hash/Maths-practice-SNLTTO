@@ -332,6 +332,7 @@ if (VT) {
   G['3.4'].push(
     function transformFunc(l) {
       const a = nz(-9, 9), q = nz(-5, 5), k = pick([2, 3, 4, -1, -2, 0.5]), add = nz(-6, 6), mult = Math.random() < .5, type = pick(['rat', 'root']);
+      if (a + (mult && l < 2 ? k : add) === 0 || (l >= 2 && k * a + add === 0)) return transformFunc(l);   // no option such as 0√x
       const fmt = (A, Q) => type === 'rat' ? neg(A) + ' / ' + X() + (Q ? (Q < 0 ? ' − ' : ' + ') + neg(Math.abs(Q)) : '') : (A === 1 ? '' : A === -1 ? '−' : neg(A)) + '√' + X() + (Q ? (Q < 0 ? ' − ' : ' + ') + neg(Math.abs(Q)) : '');
       if (l >= 2) {   // spicy: first multiply, then add
         const R2 = fmt(rd(k * a), rd(k * q + add)), W2 = [fmt(rd(k * a), rd(k * (q + add))), fmt(rd(k * a), rd(q + add)), fmt(rd(k * a + add), rd(k * q))].filter(w => w !== R2);

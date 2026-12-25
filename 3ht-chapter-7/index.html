@@ -1006,7 +1006,7 @@ function missDone(){
 
 /* ---------- badges ---------- */
 const BADGES=[['first','First try!','Answer a question correctly on your first try.'],['row5','5 in a row','Answer 5 questions in a row correctly on the first try.'],['row10','10 in a row','Answer 10 questions in a row correctly on the first try.'],['up','Level up','Reach the next level.'],['spicy','Spicy!','Reach the Spicy level in any section.'],['mm','Master Mix','Unlock a Master Mix.'],['goal','Objective mastered','Get the status Mastered on a learning objective.'],['test','Test ready','Score at least 20 out of 24 in a test preparation.']];
-function award(id){if(st.badges[id])return '';st.badges[id]=todayISO();const b=BADGES.find(x=>x[0]===id);return ' <b>🏅 New badge: '+b[1]+'!</b>'}
+function award(id){if(st.badges[id])return '';st.badges[id]=todayISO();const b=BADGES.find(x=>x[0]===id);return ' <b>🏅 New badge: '+b[1].replace(/!$/,'')+'!</b>'}
 
 /* ---------- navigation ---------- */
 function renderNav(){
@@ -1078,8 +1078,9 @@ function stepEx(q){
   if(/^(?:hcfTwo|lcmTwo|threeNumbers|hcfLcmPrimes)$/.test(g))return 'Write each number as a product of primes first (for example <i>20 = 2 · 2 · 5</i>), then type the final answer.';
   if(TRY.has(g))return 'Type the calculations that you try (for example <i>5 · 1.2^3 = 8.64</i>), then type the answer.';
   if(EQT.has(g))return 'Type your first step as an equation (for example <i>2x + 6 = 20</i>), then work towards the final answer.';
+  if(/a² \+ b²|[A-Z]{2}² [+−] [A-Z]{2}²|\d² [+−] [\d.]+² =/.test(t)&&!/√/.test(t))return 'Type the first calculation you do (for example <i>6² + 8² = 100</i>), then work towards the final answer.';
   if(/a² \+ b²|[A-Z]{2}² [+−] [A-Z]{2}²|\d² [+−] [\d.]+² =/.test(t))return 'Type the steps with Pythagoras (for example <i>6² + 8² = 100</i> and then <i>√100 = 10</i>) and every other calculation you do, then type the final answer.';
-  return 'Type the first calculation you do (for example <i>(4+5)*9</i> or <i>9*9</i>), then work towards the final answer.';
+  return 'Type the first calculation you do (for example <i>'+(ANGQ(q)?'180 − 35 − 75':'(4 + 5) × 9')+'</i>), then work towards the final answer.';
 }
 /* filling in a table: no calculations asked, a typed line is still read; "calculate" in the question means that a calculation must be shown */
 const fillTable=q=>!!q&&/<table/.test(q.html)&&/\b(?:complete the (?:\w+ )?table|missing (?:values?|numbers?))\b/i.test(String(q.html).replace(/<[^>]+>/g,''))&&!/\bcalculate\b/i.test(String(q.html).replace(/<[^>]+>/g,' '));
@@ -1180,7 +1181,9 @@ function helpCard(g){
   return '<div class="hc"><h4>'+esc(g.title)+'</h4><div class="hr"><b>What to do</b><p>'+how+'</p></div><div class="hr"><b>Example</b><div class="ex">'+q.html+'<p class="exa"><b>Answer: '+E.answerText(q)+'</b></p></div></div><div class="hr"><b>Steps</b><div>'+(q.steps||'')+'</div></div><div class="hr"><b>What to enter</b><p>'+(ENTER[q.type]||'Enter your answer.')+'</p></div>'+(warn?'<div class="hr warn"><b>Watch out</b><p>'+warn+'</p></div>':'')+'</div>';
 }
 /* ---------- question wiring ---------- */
+function keepTogether(){document.querySelectorAll('#main .q').forEach(e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(!n.parentNode.closest('svg')&&(n.data.match(/ [+−·↔] /g)||[]).length<5)n.data=n.data.replace(/ ([+−·↔]) /g,'\u00a0$1\u00a0')})}
 function wire(){
+  keepTogether();
   wireProto();$('#chk').onclick=check;$('#hnt').onclick=hint;$('#sol').onclick=showSolution;$('#nxt').onclick=()=>{if(Date.now()-finT<400)return;test?testNext():next(false)};{const ac=$('#autoc');if(ac)ac.onchange=()=>{st.auto=ac.checked;if(!ac.checked)clearTimeout(autoT);save()}}
   document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(done)return;choiceSel=+b.dataset.i;document.querySelectorAll('.choice').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
   document.querySelectorAll('#ans input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}}));
@@ -1302,6 +1305,14 @@ function trigHit(q,v){
   const t=String(q.steps||'').replace(/<[^>]+>/g,' ').replace(/−/g,'-').replace(/(\d)[ \u2009\u202f](?=\d{3}(?!\d))/g,'$1');
   return (t.match(/\d+(?:\.\d+)?/g)||[]).some(n=>{const d=(n.split('.')[1]||'').length;return Math.abs(Math.abs(v)-parseFloat(n))<=(d?0.5*Math.pow(10,-d):0.05)+0.006});
 }
+/* a right calculation that is one operation away from the answer, such as 72 + 72 = 144 before 180 − 144: a step, also when the solution goes another way */
+const ANGQ=q=>/°$/.test(E.answerText(q));
+function onWay(q,real,nums){
+  const op=/[+\-*\/^√(]/,v=nums[0],A=q.ans,t=1e-6*Math.max(1,Math.abs(A));if(typeof A!=='number'||!op.test(real[0].replace(/^-/,''))||nums.some(n=>Math.abs(n-v)>1e-9*Math.max(1,Math.abs(v))))return false;
+  const own=plainNums(plain(String(q.html).replace(/<svg[\s\S]*?<\/svg>/g,m=>' '+(m.match(/<text[\s\S]*?<\/text>/g)||[]).join(' ')+' '))).map(Number),K=ANGQ(q)?[90,180,360]:[],S=own.concat(K,stepLines.flatMap(l=>stepVals(l)));
+  if(!(real[0].match(/\d+(?:\.\d+)?/g)||[]).every(n=>(ANGQ(q)?S.concat(2):S).some(s=>Math.abs(Math.abs(s)-n)<1e-9)))return false;
+  return S.some(m=>[v+m,v-m,m-v].concat(ANGQ(q)?[v/2]:[v*m,m?v/m:NaN,v?m/v:NaN]).some(z=>Math.abs(z-A)<=t));
+}
 function trigWork(q,u){
   if(q.pct&&/%/.test(u)){const w=trigWork(q,String(u).replace(/%/g,''));if(w.fin!==undefined&&/%\s*$/.test(u))w.fin+='%';return w}
   const s=dv(supN(u)).replace(/\?/g,'x').replace(/[α-ω]/g,m=>m==='π'?m:'x').replace(/½/g,'(1/2)').replace(/⅓/g,'(1/3)').replace(/¼/g,'(1/4)').replace(/(?<![A-Za-z])[A-Z]{2,3}(?![a-z(])/g,'X').replace(/[−–—]/g,'-').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d|\))\s*[×]\s*/g,'$1*').replace(/(\d|\))\s*[xX]\s*(?=\d|\(|sin|cos|tan)/g,'$1*').replace(/°/g,'');
@@ -1319,10 +1330,11 @@ function trigWork(q,u){
   const nums=real.map(t=>{try{return E.evalNum(t)}catch(e){return NaN}});if(nums.some(n=>!isFinite(n)))return {bad:''};
   if(real.length===1&&/^[\d.]+\s*\/\s*[\d.]+$/.test(real[0])&&Math.abs(nums[0]-q.ans)>tol&&trigHit(q,nums[0]))return {ok:true};   /* 10.5 : 14 is a step */
   if(real.length===1&&!isNaN(E.parseNum(real[0])))return {fin:real[0],steps:[]};
+  if(nums.some(n=>!trigHit(q,n))&&onWay(q,real,nums))return {ok:true};
   if(nums.some(n=>!trigHit(q,n)))return {bad:'calc',v:nums.find(n=>!trigHit(q,n))};
   const last=real[real.length-1],plain=!isNaN(E.parseNum(last));
   if(Math.abs(nums[nums.length-1]-q.ans)>tol)return real.length===1&&plain?{fin:last,steps:[]}:{ok:true};
-  const calcs=real.filter(t=>isNaN(E.parseNum(t)));
+  const calcs=real.filter((t,i)=>isNaN(E.parseNum(t))||i<real.length-1&&/\//.test(t));
   return plain?{fin:last,steps:calcs}:{ok:true};
 }
 function freeWork0(u,alg){
@@ -1676,7 +1688,7 @@ const subShow=t=>esc(String(t).replace(/NN/g,'…').replace(/√\((\d+)\)/g,'√
 const subBox=q=>!q.two&&q.type!=='num'&&q.type!=='expr'&&q.type!=='proto';
 const subWhat=(s,q)=>subW(q)==='calculation'&&!/=/.test(s.t)?'the calculation with the numbers of this question':/=/.test(s.t)&&subLt(s.t).length&&!/^\s*(?:NN|[A-Za-z])\s*=/.test(s.t)?'the equation that you get when you fill in what you know':'the formula again, with the numbers filled in';
 function subLabel(q){const W=subW(q),n=q.subs.length,d=q.subs.filter(s=>s.ok).length;return d===n?'✓ You showed the '+W+'. Now give your answer.':W[0].toUpperCase()+W.slice(1)+(n>1?', one line at a time ('+d+' of '+n+' done)'+(q.type==='multi'?'. You can also type a line in the answer box itself, with its result behind it':''):'')+(n>1?'.':':')}
-const subNote=q=>!subNeed(q).length?'':'<p class="stepnote"><b>Show the '+subW(q)+'.</b> '+(subBox(q)?(subW(q)==='calculation'?'Type '+(q.subs.length>1?q.subs.length+' calculations, one at a time':'the calculation or the equation that you use')+'. Then give your answer.':'Type '+(q.subs.length>1?'the lines':'the line')+' with the numbers filled in.')+(stepMode(q)==='note'?' Write the rest of your working on paper (in a test you always must).':''):'First type the line with the numbers filled in and press Check.'+(q.two||stepMode(q)==='eq'?'':' Then give your answer.'))+'</p>';
+const subNote=q=>!subNeed(q).length?'':'<p class="stepnote"><b>Show the '+subW(q)+'.</b> '+(subBox(q)?(subW(q)==='calculation'?'Type '+(q.subs.length>1?q.subs.length+' calculations, one at a time':'the calculation or the equation that you use')+'. Then give your answer.':'Type '+(q.subs.length>1?'the lines':'the line')+' with the numbers filled in.')+(stepMode(q)==='note'?' Write the rest of your working on paper (in a test you always must).':''):(/^X?(?:abc|parabolaLine)/.test(genName(q)||'')?(/^X?(?:abcRearrange|parabolaLine)$/.test(genName(q))?'Rearrange to … = 0 first. Then type':'Type')+' the quadratic formula with <i>a</i>, <i>b</i> and <i>c</i> filled in, and press Check.':'First type the line with the numbers filled in and press Check.')+(q.two||stepMode(q)==='eq'?'':' Then give your answer.'))+'</p>';
 function subHTML(q){if(!subNeed(q).length||!subBox(q))return '';
   return '<div class="subb"><div id="subl" class="stp"></div><label for="sub0" id="subt">'+subLabel(q)+'</label><input type="text" id="sub0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+subW(q)+'"><div class="subk" id="subk">'+['²','√','·','/','−','(',')'].map(k=>'<button type="button" data-k="'+k+'">'+k+'</button>').join('')+'</div></div>'}
 function subWire(){const i=$('#sub0');if(!i)return;document.querySelectorAll('#subk button').forEach(b=>b.onclick=()=>{if(done)return;const s=i.selectionStart,e=i.selectionEnd,k=b.dataset.k;i.value=i.value.slice(0,s)+k+i.value.slice(e);i.focus();i.setSelectionRange(s+k.length,s+k.length)});i.focus()}
@@ -1688,7 +1700,10 @@ function subAsk(q,s,typed){
 /* true: the message is on the screen; a text: go on with this answer; nothing: go on */
 function subGate(q,u){
   const need=subNeed(q);if(!need.length)return;const left=()=>need.filter(s=>!s.ok);if(!left().length&&!($('#sub0')&&$('#sub0').value.trim()))return;
-  const hit=t=>{if(q.two&&/x/i.test(t)&&!twoRight(q,t))return false;if(q.two)t=twoX(t);const h=left().filter(s=>subOK(q,t,s));if(!h.length)String(t).split(/;|\band\b/).forEach(x=>left().forEach(s=>{if(subOK(q,x,s))h.push(s)}));h.forEach(s=>{s.ok=true});return h.length>0};
+  const hit=t=>{if(q.two&&/x/i.test(t)&&!twoRight(q,t))return false;if(q.two)t=twoX(t);const h=left().filter(s=>subOK(q,t,s));if(!h.length)String(t).split(/;|\band\b/).forEach(x=>left().forEach(s=>{if(subOK(q,x,s))h.push(s)}));
+    /* the whole quadratic formula in one line, with 7² − 4 · (−2) · 8 under the root, shows the discriminant too */
+    if(q.two&&need.length>1&&/√|sqrt/i.test(t)&&/4\s*\*/.test(need[0].p)&&!/√/.test(need[0].p)&&subHas(t,subNd(need[0].p)))left().forEach(s=>{if(!h.includes(s))h.push(s)});
+    h.forEach(s=>{s.ok=true});return h.length>0};
   if(subBox(q)){
     const b=$('#sub0');if(!b)return;let t=b.value.trim(),got=false;
     const draw=l=>{const d=$('#subl');if(d)d.insertAdjacentHTML('beforeend','<div class="stl"><span class="ci open" aria-label="correct step">○</span><span class="sv">'+(asTyped(l)||subShow(l))+'</span></div>');$('#subt').textContent=subLabel(q)};
@@ -1907,10 +1922,12 @@ function check(){
     if(!stepLines.length&&chk(q,u).ok){needAsk(q,'none','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. Type a step first, for example <i>sin(60) = x/8</i> or <i>x = 8 · sin(60)</i>, then type the rounded answer.');return}
   }
   else if(workMode(q,u)==='enforce'&&q.type==='num'&&!test&&typeof u==='string'&&E.evalAt&&isNaN(E.parseNum(u))&&!(()=>{try{return E.check({type:'expr',ans:String(q.ans),form:'any',noVars:true},u).ok}catch(e){return false}})()){
+    const rl=String(u).replace(/÷|:/g,'/').replace(/(\d),(\d)/g,'$1.$2').match(/^\s*(\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?)\s*=\s*(\d+)\s*$/),rv=rl?E.evalNum(rl[1]):NaN;
+    if(rl&&Math.abs(rv-rl[2])>Math.max(.051,q.tol||0)&&Math.abs(rl[2]-q.ans)<1e-9&&!/round|nearest/i.test(plain(q.html))){const [l,r]=String(u).split('=').map(t=>esc(t.trim()));fb('hint','<b class="h">You are close, but the = sign is not true.</b>'+l+' is about '+Math.round(rv*100)/100+', not '+r+'. Type <i>'+l+'</i> as your step, and then your answer.');return}
     const w=trigWork(q,u),add=t=>{if(stepLines.indexOf(t)<0)stepLines.push(t)},ip=()=>{drawSteps();const i0=$('#in0');i0.value='';i0.focus();const pv=$('#pv');if(pv)pv.innerHTML=''};
     if(w.ok){add(String(u).trim());ip();fb('hint','<b class="h">✓ Good step.</b>'+(/=/.test(u)&&/[a-z]/i.test(String(u).replace(/sin|cos|tan|sqrt/gi,''))&&!/^\s*[A-Za-z∠]{1,3}\s*=/.test(u)?'That equation is right. Now get the unknown on its own.':'That is right. Type your next step, and finish with the answer.'));return}
     if(w.bad==='eq'){fb('hint','<b class="h">That equation is not right.</b>Check that you used the right numbers and the right rule. Then type the step again.');return}
-    if(w.bad==='calc'){fb('hint','<b class="h">That calculation does not lead to the answer.</b>It gives about '+(Math.round(w.v*100)/100)+'. Check it, or put your steps together in one calculation (for example <i>12 : 8 × 16</i>).');return}
+    if(w.bad==='calc'){fb('hint','<b class="h">That calculation does not lead to the answer.</b>It gives '+(Math.abs(w.v*100-Math.round(w.v*100))<1e-7?'':'about ')+(Math.round(w.v*100)/100)+'. Check it, or put your steps together in one calculation (for example <i>'+(ANGQ(q)?'180 − 35 − 75':'12 : 8 × 16')+'</i>).');return}
     if(w.fin!==undefined){w.steps.forEach(add);u=w.fin}
   }
   else if(q.type==='num'&&!test&&typeof u==='string'&&E.evalNum&&/=/.test(u)&&/°$/.test(E.answerText(q))){const ts=trigStep(q,u);
@@ -1952,6 +1969,8 @@ function check(){
     if(r0.ok){if(sm==='enforce'&&!stepLines.length){needAsk(q,'none','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. Type an in-between step first (for example before you simplify or add things up), then type your final answer.');return}}
     else if(r0.why==='form'&&stepLines.length<4){stepLines.push(String(u).trim());drawSteps();fb('hint','<b class="h">✓ Good step.</b>That has the right value, but it is not finished yet. '+(q.needPi?'Work it out to one number times π (for example 180π).':'Now work it out and type the final answer'+(r0.msg?' ('+esc(r0.msg)+')':'')+'.'));const i0=$('#in0');i0.value='';i0.focus();const pv=$('#pv');if(pv)pv.innerHTML='';return}}
   if(probe){probe.final=u;return}
+  if(!test&&sm==='enforce'&&q.type==='num'&&stepLines.length&&!isNaN(E.parseNum(u))&&!chk(q,u).ok&&/√/.test(plain(String(q.steps||'')))){const v=E.parseNum(u);   /* 176 after 15² − 7²: right, but still the square */
+    if(v>0&&Math.abs(Math.sqrt(v)-q.ans)<=trigTol(q)&&plainNums(plain(String(q.steps))).some(n=>+n===v)&&!stepLines.includes(String(u).trim())){stepLines.push(String(u).trim());drawSteps();const i0=$('#in0');i0.value='';i0.focus();fb('hint','<b class="h">✓ Good step.</b>That is the square of the answer. Now take the square root.');return}}
   const R_=chk(q,u),ok=R_.ok;tries++;
   logAnswer(q,u,ok);
   const S=focus&&focus.miss?{}:st.stat[st.sec]=st.stat[st.sec]||{n:0,ok:0};
@@ -1966,7 +1985,7 @@ function check(){
       else if(!st.done[st.sec]){st.done[st.sec]=true;up+=' <b>Extra spicy completed! ★ Master Mix is now unlocked for this section (see the menu).</b>'+award('mm')}}
     const g=goalOfQ(q);if(g&&goalScore(g).key==='mastered')up+=award('goal');up+=missNote;
     const dg=q.type==='num'&&/°$/.test(E.answerText(q));
-    if(stepLines.length&&(q.type==='num'||q.type==='expr'))drawSteps((q.eqStep?q.eqStep+' = ':'')+String(u).trim().replace(/\s*°$/,'')+(dg?'°':''));save();fb('ok','<b class="h">Correct!'+(tries>1?' (second try)':'')+(dg?' The answer is: '+E.answerText(q):'')+'</b>'+q.steps+up);finish();
+    if(stepLines.length&&(q.type==='num'||q.type==='expr'))drawSteps((q.eqStep?q.eqStep+' = ':'')+String(u).trim().replace(/\s*°$/,'')+(dg?'°':''));save();fb('ok','<b class="h">Correct!'+(tries>1?' (second try)':'')+(dg?' The answer is: '+E.answerText(q):'')+'</b>'+q.steps+(up?'<div>'+up+'</div>':''));finish();
     if(st.auto!==false&&!q.construct){clearTimeout(autoT);autoT=setTimeout(()=>{if(done&&cur===q&&!test&&!view)next(false)},1000)}
   }else if(tries===1){
     row=0;if(counts||lift)streak=0;

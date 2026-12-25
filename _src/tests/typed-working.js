@@ -24,7 +24,7 @@ const cases = [
     await pg.goto(ROOT + '/1hvt-chapter-3/index.html'); await pg.evaluate(()=>localStorage.clear()); await pg.reload(); await pg.waitForTimeout(300);
     await (await pg.$('text=/3\\.2/')).click(); await pg.waitForTimeout(300);
     const q = await pg.evaluate(() => ({ html: document.querySelector('#main').innerText, fields: [...document.querySelectorAll('#ans label:not(#subt)')].map(l => l.textContent) }));
-    const m = q.html.match(/y = (\d*)x(?: \+ (\d+))?/); const a = +(m[1] || 1), b = +(m[2] || 0);
+    const m = q.html.replace(/\u00a0/g, ' ').match(/y = (\d*)x(?: \+ (\d+))?/); const a = +(m[1] || 1), b = +(m[2] || 0);
     const xs = q.fields.map(f => +f.match(/x = (-?\d+)/)[1]);
     for (let i = 0; i < xs.length; i++) {
       const y = a * xs[i] + b;
