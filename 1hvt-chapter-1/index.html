@@ -1217,7 +1217,7 @@ XG['1.5'] = [
   },
   function longOrder(l) {
     const a = ri(2, 4), b = ri(2, 5), c = ri(2, 3), d = ri(3, 9); const v = -Math.pow(a, 2) * Math.pow(b, c) + (d - b) * Math.pow(a, 3);
-    return nu(p('Calculate <b>−' + a + '<sup>2</sup> × ' + b + '<sup>' + c + '</sup> + (' + d + ' − ' + b + ') × ' + a + '<sup>3</sup></b>'), v, 'Brackets, then powers, then × and :, then + and −. Watch the minus in front of the first term: −3<sup>2</sup> means −(3 × 3) = −9.', 'Brackets: ' + (d - b) + '. Powers: ' + a + '<sup>2</sup> = ' + a * a + ', ' + b + '<sup>' + c + '</sup> = ' + Math.pow(b, c) + ', ' + a + '<sup>3</sup> = ' + Math.pow(a, 3) + '. So −' + a * a + ' × ' + Math.pow(b, c) + ' + ' + (d - b) + ' × ' + Math.pow(a, 3) + ' = ' + f(-a * a * Math.pow(b, c)) + ' + ' + (d - b) * Math.pow(a, 3) + ' = ' + f(v) + '.', { needStep: true });
+    return nu(p('Calculate <b>−' + a + '<sup>2</sup> × ' + b + '<sup>' + c + '</sup> + (' + d + ' − ' + b + ') × ' + a + '<sup>3</sup></b>'), v, 'Brackets, then powers, then × and :, then + and −. Watch the minus in front of the first term: −3<sup>2</sup> means −(3 × 3) = −9.', 'Brackets: ' + (d - b) + '. Powers: ' + a + '<sup>2</sup> = ' + a * a + ', ' + b + '<sup>' + c + '</sup> = ' + Math.pow(b, c) + ', ' + a + '<sup>3</sup> = ' + Math.pow(a, 3) + '.<br>−' + a * a + ' × ' + Math.pow(b, c) + ' + ' + (d - b) + ' × ' + Math.pow(a, 3) + ' = ' + f(-a * a * Math.pow(b, c)) + ' + ' + (d - b) * Math.pow(a, 3) + ' = ' + f(v) + '.', { needStep: true });
   }
 ];
 
