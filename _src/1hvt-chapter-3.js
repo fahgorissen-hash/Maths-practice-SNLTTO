@@ -446,7 +446,7 @@
         hint: 's² means s · s.', steps: 'A = ' + side + ' · ' + side + ' = ' + side * side };
       const h0 = pick([20, 45, 80]), t = ri(1, 2), hh = h0 - 5 * t * t;
       return { type: 'num', ans: hh, correct: String(hh),
-        html: '<p>A stone falls from a tower of ' + h0 + ' m. The height is <b>h = ' + h0 + ' − 5t²</b> (h in metres, t in seconds). How high is the stone after <b>t = ' + t + '</b> seconds?</p>',
+        html: '<p>A stone falls from a tower of ' + h0 + ' m. The height is <b>h = ' + h0 + ' − 5t²</b> (h in metres, t in seconds). How high is the stone after <b>t = ' + t + '</b> second' + (t === 1 ? '' : 's') + '?</p>',
         hint: 'Do t² first, then multiply by 5, then subtract from ' + h0 + '.', steps: 'h = ' + h0 + ' − 5 · ' + t + '² = ' + h0 + ' − ' + 5 * t * t + ' = ' + hh };
     }
   ];

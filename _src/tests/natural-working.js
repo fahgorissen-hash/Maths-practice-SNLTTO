@@ -13,6 +13,22 @@ const CASES = [
   ['3ht-chapter-6', 'leg', 1, '', (t, a) => { const [, x, y] = num(t), h = Math.max(x, y), s = Math.min(x, y); return [`${h}^2-${s}^2`, String(h * h - s * s), String(a)]; }, [/Good step/, /square of the answer/, /^Correct/]],
   ['3ht-chapter-6', 'leg', 1, '', (t, a) => { const [, x, y] = num(t), h = Math.max(x, y), s = Math.min(x, y); return [`${h}^2-${s}^2`, String(h * h + s * s)]; }, [/Good step/, /^Not yet/]],
   ['3ht-chapter-5', 'abcRearrange', 0, '', (t, a, s) => { const [p, q, r] = s.match(/a = (−?\d+).*?b = (−?\d+).*?c = (−?\d+)/).slice(1).map(x => x.replace('−', '-')), f = g => `x=(-(${q})${g}√((${q})^2-4*(${p})*(${r})))/(2*(${p}))`; return [`${f('+')} or ${f('-')}`, `x=${a[0]} or x=${a[1]}`]; }, [/Good step/, /^Correct/]],
+  /* 27 Dec 2026: a line of working in a question that asks for a point is never a wrong answer */
+  ['3ht-chapter-3', 'sqrtStart', 0, '', (t, a) => ['x=' + a[0], `(${a[0]}, ${a[1]})`], [/Good step/, /^Correct/]],
+  ['3ht-chapter-3', 'sqrtStart', 0, '', (t, a) => ['x=' + (a[0] + 41.5), 'no idea', `(${a[0] + 1}, ${a[1]})`], [/not a point/, /not a point/, /^Not yet/]],
+  ['1hvt-chapter-6', 'intersect', 1, '', t0 => { const [p, q] = t0.replace(/−/g, '-').match(/y = ([^y]*?)(?= and |\.)/g).map(z => z.slice(4)); return [`${p}=${q}`, '99x=1']; }, [/Good step/, /^(?:Show the|That is not)/]],
+  /* the formula can be read from the text: no working asked */
+  ['1hvt-chapter-6', 'formulaFromText', 0, '', (t, a) => ['y=' + a], [/^Correct/]],
+  ['1hvt-chapter-6', 'formulaFromText', 1, '', (t, a) => [a], [/^Correct/]],
+  /* x before a minus sign is a times sign when that shows the substitution */
+  ['1hvt-chapter-6', 'tableValue', 1, '= −', (t, a, s) => { const m = s.match(/y = (−?\d+) · \(−(\d+)\)(.*?) = /) || []; return [m[0] ? `${m[1]}x-${m[2]}${m[3]}=${a}` : String(a)]; }, [/^(?:Correct|Show the)/]],
+  ['1hvt-chapter-6', 'oneStep', 0, '', (t, a) => [`x=${2 * a}:2=${a}`], [/^Correct/]],
+  ['1hvt-chapter-6', 'patternEq', 0, '', (t, a) => ['100-4=96', 'f=' + a], [/That calculation is right/, /working first/]],
+  ['2ht-chapter-4', 'coinWays', 0, '', (t, a) => ['HTT, THT, TTH', '5, 7, 9, 11', String(a)], [/a list/, /a list/, /^(?:Correct|Show)/]],
+  ['2ht-chapter-4', 'arrangeCount', 1, 'Five runners', () => ['5x4=20', '20x3=60'], [/Good step/, /^Correct/]],
+  ['2ht-chapter-4', 'areaProb', 1, '', (t, a, s) => { const [x, y] = s.match(/\d+(?=π\. )/g); return [`${x}pi/${y}pi = ${a}`]; }, [/^Correct/]],
+  ['3ht-chapter-3', 'inverseFormula', 1, '', (t, a, s) => { const [x, y] = t.match(/= (\d+(?:\.\d+)?)/g).map(z => +z.slice(2)); return [`y=${+(x * y).toFixed(6)}/x`, `y=${+(x * y).toFixed(6) + 7}/x`]; }, [/Good step/, /not right/]],
+  ['3ht-chapter-3', 'farValue', 1, '', (t, a, s) => { const [n, k, p, r] = num(s); return [`${n}:${p}=${k} remainder ${r}`, `${n}:${p}=${k} remainder ${r + 1}`]; }, [/Good step/, /not right/]]
 ];
 (async () => {
   const b = await chromium.launch(); let bad = 0, n = 0;

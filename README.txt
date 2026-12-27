@@ -160,4 +160,10 @@ NATURAL WORKING (25 Dec 2026)
 A right calculation that is one operation away from the answer counts as a step, also when the solution goes another way: 72 + 72 = 144 before
 180 - 144 (onWay() in script 3). The square of the answer counts too after a Pythagoras line: 176, and then its root. "49/12 = 5" gets its own message:
 that = sign is not true, 49/12 is the step and 5 the answer. The whole quadratic formula in one line also shows the discriminant.
+27 Dec 2026: in a question that asks for a point, a line such as "x − 9 = 0", "x = 9" or "6x = -12" is a step and never a wrong answer, also in test
+preparation (ptStep() in script 3). A list such as "HTT, THT" or "5, 7, 9, 11", and an answer that cannot be read, is not marked wrong either.
+In the balance method "x = 20 : 5 = 4" and "5x = -9 + 14 = 5" are read (eqChain()). "8 = -3 x -4 + b": x is a times sign when the line then shows the
+substitution (xMin()). A true calculation that is not on the way to the answer gets "That calculation is right. Check that it helps you", not "Good step".
+formulaFromText asks for no working when the start value and the amount are both in the text. tidySteps() in script 1 cleans every solution: "= 4 = 4",
+"+ 0" and a ≈ in front of an exact result.
 Test: node _src/tests/natural-working.js

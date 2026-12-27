@@ -258,7 +258,7 @@ if (P.cls === '3VT') {
       return nu(p('Calculate the distance between A' + PT(x1, y1) + ' and B' + PT(x2, y2) + '. <small>(Round your answer to 2 decimal places.)</small>'), d, '|AB| = √((x<sub>B</sub> − x<sub>A</sub>)² + (y<sub>B</sub> − y<sub>A</sub>)²)', '|AB| = √((' + neg(x2) + ' − ' + par(x1) + ')² + (' + neg(y2) + ' − ' + par(y1) + ')²) = √(' + par(x2 - x1) + '² + ' + par(y2 - y1) + '²) = √' + s + (Number.isInteger(Math.sqrt(s)) ? ' = ' : ' ≈ ') + d, { tol: .0051, needStep: true });
     },
     function midpoint(l) {
-      const x1 = ri(-8, 8), y1 = ri(-8, 8), x2 = x1 + 2 * ri(-5, 5), y2 = y1 + 2 * ri(-5, 5) + (l === 2 ? 1 : 0), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      const x1 = ri(-8, 8), y1 = ri(-8, 8), x2 = x1 + 2 * nz(-5, 5), y2 = y1 + 2 * ri(-5, 5) + (l === 2 ? 1 : 0), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
       return ptQ(p('Calculate the midpoint M of A' + PT(x1, y1) + ' and B' + PT(x2, y2) + '.'), mx, my, 'M = ((x<sub>A</sub> + x<sub>B</sub>) / 2, (y<sub>A</sub> + y<sub>B</sub>) / 2)', 'x<sub>M</sub> = (' + neg(x1) + ' + ' + par(x2) + ') / 2 = ' + neg(mx) + '<br>y<sub>M</sub> = (' + neg(y1) + ' + ' + par(y2) + ') / 2 = ' + neg(my) + '<br>M = ' + PT(mx, my));
     },
     function lineThrough(l) {

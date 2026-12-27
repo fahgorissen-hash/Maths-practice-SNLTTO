@@ -60,13 +60,14 @@ function parse(src, o) {
     let a = unary();
     for (;;) {
       if (isOp('*')) { p++; a = { t: 'mul', a, b: unary() }; }
-      else if (isOp('/')) { p++; a = { t: 'div', a, b: unary() }; }
+      else if (isOp('/')) { p++; let b = unary(); if (b.t === 'n' && T[p] && T[p].k === 'pi' && hasPi(a)) { p++; b = { t: 'mul', a: b, b: { t: 'pi' }, imp: true }; } a = { t: 'div', a, b }; }   // 36π/144π is (36π)/(144π)
       else if (isOp('÷')) { p++; a = { t: 'div', a, b: unary(), inl: true }; }
       else if (startsFactor()) { a = { t: 'mul', a, b: unary(), imp: true }; }
       else break;
     }
     return a;
   }
+  function hasPi(n) { return !!n && typeof n === 'object' && (n.t === 'pi' || hasPi(n.a) || hasPi(n.b)); }
   function unary() {
     if (isOp('-')) { p++; return { t: 'neg', a: unary() }; }
     if (isOp('+')) { p++; return unary(); }
@@ -349,7 +350,7 @@ function answerText(q) {
 /* ================= tidy up shown maths ================= */
 // one place for the notation rules: real minus signs, brackets round a negative number after an operator, no "1x", "1 hour" not "1 hours", no step shown twice.
 // Works on the shown text only, never inside drawings or tags. Answers are not touched.
-const ONE = { people: 'person' };
+const ONE = { people: 'person', branches: 'branch' };
 function tidyHtml(s) {
   if (typeof s !== 'string' || !s) return s;
   return s.split(/(<svg[\s\S]*?<\/svg>)/).map((part, i) => {
@@ -360,14 +361,36 @@ function tidyHtml(s) {
     part = part.replace(/([+·×−÷]) −(\d+(?:[.,]\d+)?)((?:<i>[a-z]<\/i>(?:<sup>[^<]*<\/sup>|[²³⁴])?)*)(<sup>|[²³⁴])?(%|°)?(?![\d/(√²³]|\.\d|<s|<i)/g, (m, op, n, v, pow, u) => pow ? m : op + ' (−' + n + v + (u || '') + ')');
     part = part.split(/(<[^>]+>)/).map((t, j) => j % 2 ? t : t
       .replace(/(^|[\s(=+−])1(?=x(?![a-z]))/g, '$1')
-      .replace(/(^|[^\d\s]\s|\()1 (hours|days|weeks|months|years|minutes|seconds|students|people|birds|units|dimensions|points|cells|ways|metres)\b/g, (m, pre, w) => pre + '1 ' + (ONE[w] || w.slice(0, -1)))
+      .replace(/(^|[^\d\s]\s|\()1 (hours|days|weeks|months|years|minutes|seconds|students|people|birds|units|dimensions|points|cells|ways|metres|cards|outcomes|parts|litres|squares|branches|cubes)\b/g, (m, pre, w) => pre + '1 ' + (ONE[w] || w.slice(0, -1)))
       .replace(/\ba (?=(?:edge|octagon|isosceles|equilateral|acute|obtuse|altitude|angle bisector|odd|even|irrational|integer|exponential|enlargement)\b)/g, 'an ')).join('');
     return part.replace(/(<p>(?:(?!<\/p>)[\s\S])*<\/p>)(?:\s*\1)+/g, '$1').replace(/(^|<br>|<p>)((?:(?!<br>|<\/?p>)[\s\S])+)(?:<br>\2)+(?=<br>|<\/p>|$)/g, '$1$2');
   }).join('');
 }
+// solutions only: "= 4 = 4" becomes "= 4", "3 · 5 + 0 = 15 + 0 = 15" becomes "3 · 5 = 15", and ≈ becomes = where the result is exact
+function tidySteps(s) {
+  if (typeof s !== 'string' || !/[=≈]/.test(s)) return s;
+  const tags = [], mark = '\uE000', isTag = c => c >= mark && c <= '\uF8FF';
+  let t = s.replace(/<svg[\s\S]*?<\/svg>|<[^>]+>/g, m => { let i = tags.indexOf(m); if (i < 0) i = tags.push(m) - 1; return i < 6000 ? String.fromCharCode(0xE000 + i) : m; });
+  const tag = c => tags[c.charCodeAt(0) - 0xE000] || '', line = c => /^<\/?(?:p|br|t[rdh]|table|div|li|ul|svg)\b/.test(tag(c));
+  t = t.replace(/((?:· (?:\d+(?:\.\d+)?|\(−?\d+(?:\.\d+)?\))|\)²|\)[\uE000-\uF8FF]2[\uE000-\uF8FF])) [+−] 0(?= = )/g, '$1');
+  t = t.replace(/= (−?\d+(?:\.\d+)?) [+−] 0 = \1(?![\d.]*\d)/g, '= $1');
+  const flat = x => [...x].filter(c => !/^<\/span>$|class="mx"/.test(isTag(c) ? tag(c) : '')).join('').replace(/[\s\u00a0\u2009\u202f]+/g, ' ').trim(), brk = tags.map((x, i) => String.fromCharCode(0xE000 + i)).filter(line).join('') || '\n';
+  t = t.replace(new RegExp('([=≈]) ([^=≈;:' + brk + ']+?) = ([^=≈;:' + brk + ']+?)(?=\\s*(?:$|[;,' + brk + ']|\\.(?!\\d)))', 'g'), (m, e, a, b2) => flat(a) === flat(b2) ? e + ' ' + a : m);
+  const val = x => { x = [...x].map(c => isTag(c) ? (g => g === '<sup>' ? '^(' : g === '</sup>' ? ')' : /class="nu"/.test(g) ? '((' : /class="de"/.test(g) ? ')/(' : /class="sq"/.test(g) ? '√' : /class="(?:fr|frac)/.test(g) ? '' : '')(tag(c)) : c).join('');
+    if (/\(\(|\)\/\(/.test(x) || /\^\(/.test(x) && !/\)/.test(x)) return NaN;   // stacked fractions are left alone
+    x = x.replace(/−/g, '-').replace(/[·×]/g, '*').replace(/[:÷]/g, '/').replace(/(\d)[ \u2009\u202f\u00a0](?=\d{3}(?!\d))/g, '$1').replace(/½/g, '(1/2)').replace(/⅓/g, '(1/3)').trim();
+    if (!/\d/.test(x) || /[A-Za-z%°]/.test(x) || !/[+*\/√^²³]|\d\s*-/.test(x)) return NaN; try { return evalAst(parse(x, { noVars: true }), {}); } catch (e) { return NaN; } };
+  t = t.replace(/≈/g, (m, i) => {
+    let j = i - 1; while (j >= 0 && !/[=≈;→,]/.test(t[j]) && !(isTag(t[j]) && line(t[j]))) j--;
+    if (t[j] === '≈') return m;
+    const v = val(t.slice(j + 1, i)), r = t.slice(i + 1).match(/^\s*(−?\d[\d \u00a0]*(?:\.\d+)?)/); if (!r || !isFinite(v)) return m;
+    const w = parseFloat(r[1].replace(/−/g, '-').replace(/[ \u00a0]/g, '')); return Math.abs(v - w) < 1e-9 * Math.max(1, Math.abs(v)) ? '=' : m; });
+  return t.replace(/[\uE000-\uF8FF]/g, c => tag(c));
+}
 function tidy(q) {
   if (!q) return q;
   ['html', 'hint', 'steps', 'ansText'].forEach(k => { if (typeof q[k] === 'string') q[k] = tidyHtml(q[k]); else if (Array.isArray(q[k])) q[k] = q[k].map(tidyHtml); });
+  if (typeof q.steps === 'string') q.steps = tidySteps(q.steps);
   if (Array.isArray(q.opts)) { const o = q.opts.map(tidyHtml); if (new Set(o).size === new Set(q.opts).size) q.opts = o; }
   return q;
 }
