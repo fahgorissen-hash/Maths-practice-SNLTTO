@@ -321,7 +321,7 @@ if (P.cls === '3VT') {
   /* ---------- 4.1 Tables ---------- */
   G['4.1'].push(function freqTotal(l) {
     const C = shuffle(pick([['football', 'hockey', 'tennis', 'swimming'], ['bike', 'bus', 'car', 'on foot'], ['cat', 'dog', 'fish', 'no pet'], ['pop', 'rock', 'hip-hop', 'classical']]));
-    let T, pc; do { T = pick([20, 40, 50, 60, 80, 100, 120, 160, 200, 240, 300, 400]); pc = pctParts(l === 0 ? 3 : 4, T); } while (!pc);
+    let T, pc; do { T = pick([20, 40, 50, 60, 80, 100, 120, 160, 200, 240, 300, 400]); pc = pctParts(l === 0 ? 3 : 4, T); } while (!pc || l >= 2 && T === 100);
     const n = pc.map(x => T * x / 100);
     if (l === 0) return nu(p('In a survey, ' + pc[0] + '% chose <b>' + C[0] + '</b>. That is ' + n[0] + ' people. How many people took part in the survey?'), T, n[0] + ' people are ' + pc[0] + '%. Find 1% first, then 100%.', p(pc[0] + '% → ' + n[0] + ' people') + p('total = ' + n[0] + ' / ' + pc[0] + ' · 100 = ' + T + ' people'));
     if (l === 1) return nu(p('The table shows the relative frequencies of a survey. ' + n[1] + ' people chose <b>' + C[1] + '</b>. How many people chose <b>' + C[2] + '</b>?') + vtbl(['answer', 'relative frequency'], C.map((c, k) => [c, pc[k] + '%'])), n[2], 'First find the total from the ' + n[1] + ' people who chose ' + C[1] + '.', p('total = ' + n[1] + ' / ' + pc[1] + ' · 100 = ' + T) + p(C[2] + ': ' + pc[2] + ' / 100 · ' + T + ' = ' + n[2] + ' people'));

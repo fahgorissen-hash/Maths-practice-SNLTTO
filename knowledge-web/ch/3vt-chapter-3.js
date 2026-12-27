@@ -11,6 +11,7 @@ const nu = (html, ans, hint, steps, extra) => Object.assign({ type: 'num', html,
 const pt = (html, x, y, hint, steps, extra) => Object.assign({ type: 'point', ans: [x, y], html: html + p('<small>Type a point like (3, −2).</small>'), hint, steps, noStep: true }, extra || {});
 const mu = (html, fields, ans, hint, steps, extra) => Object.assign({ type: 'multi', fields, ans, html, hint, steps, noStep: true }, extra || {});
 const p = x => '<p>' + x + '</p>';
+const SB = (...a) => a.map(t => { t = t.replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/<[^>]*>/g, '').replace(/²/g, '^2').replace(/−/g, '-').replace(/·/g, '*'); return { t, p: t, alt: [t] }; });   // substitution lines that the student must show
 const G = {}, XG = {};
 
 /* ---------- helpers ---------- */
@@ -46,26 +47,46 @@ const lineSeg = (m, b, r, color) => { const c = NX.clipLine([0, b], [1, m], -r, 
 /* ======================= 3.1 Linear relationships ======================= */
 G['3.1'] = [
   function axisPoints(l) {
+    if (l >= 2) {   // spicy: the triangle between the line and the axes
+      let m, x0, b; do { m = pick([-4, -3, -2, -1.5, -0.5, 0.5, 1.5, 2, 3, 4]); x0 = nz(-8, 8); b = -m * x0; } while (!Number.isInteger(b) || Math.abs(b) > 20); const S = Math.abs(x0 * b) / 2;
+      return nu(p('The line ' + Y + ' = ' + lin(m, b) + ' intersects the ' + X() + '-axis at A and the ' + X('y') + '-axis at B. O is the origin (0, 0). Calculate the <b>area</b> of triangle OAB.'), S, 'Calculate the two points of intersection first. Triangle OAB has a right angle at O.', p('B: ' + X() + ' = 0 gives ' + Y + ' = ' + neg(b) + ', so OB = ' + Math.abs(b) + '.') + p('A: ' + lin(m, b) + ' = 0') + p(lin(m, 0) + ' = ' + neg(-b)) + p(X() + ' = ' + neg(x0) + ', so OA = ' + Math.abs(x0) + '.') + p('Area = ½ · ' + Math.abs(x0) + ' · ' + Math.abs(b) + ' = ' + rd(S)), { needStep: true, subs: SB(lin(m, b) + ' = 0') });
+    }
     let m, b; do { m = l === 0 ? nz(-5, 5) : pick([-4, -3, -2, -0.5, 0.5, 2, 3, 4, 5, 1.5]); b = l === 0 ? m * nz(-5, 5) : nz(-12, 12); } while (!Number.isInteger(rd(-b / m * 100, 6)) || b === 0);
     const x0 = rd(-b / m), which = pick(['x', 'y']), f = Math.random() < .5 ? lin(m, b) : poly([[b, ''], [m, X()]]);
     if (which === 'y') return pt(p('Where does the graph of ' + Y + ' = ' + f + ' intersect the <b>' + X('y') + '-axis</b>?'), 0, b, 'On the ' + X('y') + '-axis ' + X() + ' = 0.', p(X() + ' = 0 gives ' + Y + ' = ' + b + '.') + p('The point of intersection is ' + P2(0, b) + '.'));
     return pt(p('Where does the graph of ' + Y + ' = ' + f + ' intersect the <b>' + X() + '-axis</b>?'), x0, 0, 'On the ' + X() + '-axis ' + Y + ' = 0. Solve ' + f + ' = 0.', p(f + ' = 0 gives ' + neg(m) + X() + ' = ' + neg(-b) + ', so ' + X() + ' = ' + neg(-b) + ' : ' + par(m) + ' = ' + neg(x0) + '.') + p('The point of intersection is ' + P2(x0, 0) + '.'));
   },
   function gradientTwoPoints(l) {
+    if (l >= 2) {   // spicy: reversed: the gradient is given
+      let m, x1, y1, dx, y2; do { m = pick([-3, -2.5, -1.5, -0.75, -0.5, 0.25, 0.5, 0.75, 1.5, 2.5, 4]); x1 = ri(-8, 6); y1 = ri(-10, 10); dx = pick([4, 8, 12, -4, -8]); y2 = y1 + m * dx; } while (Math.abs(y2) > 40 || y2 === y1);
+      return nu(p('A line has gradient ' + X('m') + ' = ' + neg(m) + ' and passes through A' + P2(x1, y1) + ' and B(' + X('p') + ', ' + neg(y2) + '). Calculate ' + X('p') + '.'), x1 + dx, 'First calculate Δ' + X('y') + '. Then use ' + X('m') + ' = Δ' + X('y') + ' / Δ' + X() + ' to find Δ' + X() + '.', p('change in ' + X('y') + ': ' + neg(y2) + ' − ' + par(y1) + ' = ' + neg(y2 - y1)) + p('change in ' + X() + ': ' + neg(y2 - y1) + ' / ' + par(m) + ' = ' + neg(dx)) + p(X('p') + ' = ' + neg(x1) + ' + ' + par(dx) + ' = ' + neg(x1 + dx)), { needStep: true, subs: [] });
+    }
     let x1, y1, x2, y2; do { x1 = ri(-8, 8); x2 = ri(-8, 8); y1 = ri(-10, 10); y2 = ri(-10, 10); } while (x1 === x2 || (l < 2 && (y2 - y1) % (x2 - x1) !== 0) || (l === 2 && !Number.isInteger(rd((y2 - y1) / (x2 - x1) * 100, 6))));
     const m = (y2 - y1) / (x2 - x1);
     return nu(p('A line passes through A' + P2(x1, y1) + ' and B' + P2(x2, y2) + '. Calculate the gradient ' + X('m') + '.'), rd(m), X('m') + ' = Δ' + X('y') + ' / Δ' + X() + ' = (' + X('y') + '<sub>B</sub> − ' + X('y') + '<sub>A</sub>) / (' + X() + '<sub>B</sub> − ' + X() + '<sub>A</sub>).', X('m') + ' = (' + neg(y2) + ' − ' + par(y1) + ') / (' + neg(x2) + ' − ' + par(x1) + ') = ' + neg(y2 - y1) + ' / ' + neg(x2 - x1) + ' = ' + neg(m));
   },
   function lineTwoPoints(l) {
+    if (l >= 2) {   // spicy: also where the line intersects the x-axis
+      let x1, y1, x2, y2, m, x0; do { m = pick([-3, -2, -1.5, -0.5, 0.5, 1.5, 2, 3, 4]); x0 = nz(-9, 9); x1 = ri(-6, 6); x2 = x1 + pick([2, 4, 6]); y1 = m * (x1 - x0); y2 = m * (x2 - x0); } while (![y1, y2, m * x0].every(Number.isInteger) || y1 === 0 || y2 === 0 || x1 === 0 || x2 === 0 || Math.abs(y1) > 30 || Math.abs(y2) > 30 || y1 * y2 < 0 && x1 * x2 < 0); const b = -m * x0;
+      return nu(p('A line passes through ' + P2(x1, y1) + ' and ' + P2(x2, y2) + '. Calculate the ' + X() + '-coordinate of the point where this line intersects the <b>' + X() + '-axis</b>.'), x0, 'First find the formula ' + Y + ' = ' + X('m') + X() + ' + ' + X('b') + ' of the line. Then solve ' + Y + ' = 0.', p(X('m') + ' = (' + neg(y2) + ' − ' + par(y1) + ') / (' + neg(x2) + ' − ' + par(x1) + ') = ' + neg(y2 - y1) + ' / ' + (x2 - x1) + ' = ' + neg(m)) + p(neg(y1) + ' = ' + neg(m) + ' · ' + par(x1) + ' + ' + X('b') + ', so ' + X('b') + ' = ' + neg(b)) + p(lin(m, b) + ' = 0') + p(lin(m, 0) + ' = ' + neg(-b)) + p(X() + ' = ' + neg(x0)), { needStep: true, subs: SB(neg(y1) + ' = ' + neg(m) + ' · ' + par(x1) + ' + b') });
+    }
     let x1, y1, x2, y2, m; do { x1 = ri(-6, 8); x2 = ri(-6, 10); m = l === 0 ? nz(-4, 4) : pick([-3, -2, -1, -0.5, 0.5, 1, 2, 3, 1.5, -1.5, 0.25]); y1 = ri(-10, 10); y2 = y1 + m * (x2 - x1); } while (x1 === x2 || !Number.isInteger(y2) || Math.abs(y2) > 30);
     const b = rd(y1 - m * x1);
     return mu(p('Find the formula ' + Y + ' = ' + X('m') + X() + ' + ' + X('b') + ' of the line through ' + P2(x1, y1) + ' and ' + P2(x2, y2) + '.'), ['m =', 'b ='], [m, b], 'First the gradient ' + X('m') + ' = Δ' + X('y') + ' / Δ' + X() + '. Then substitute one point to find ' + X('b') + '.', p(X('m') + ' = (' + neg(y2) + ' − ' + par(y1) + ') / (' + neg(x2) + ' − ' + par(x1) + ') = ' + neg(y2 - y1) + ' / ' + neg(x2 - x1) + ' = ' + neg(m)) + p('Substitute ' + P2(x1, y1) + ': ' + neg(y1) + ' = ' + neg(m) + ' · ' + par(x1) + ' + ' + X('b') + ', so ' + X('b') + ' = ' + neg(y1) + ' − ' + par(rd(m * x1)) + ' = ' + neg(b) + '.') + p('The formula is ' + Y + ' = ' + lin(m, b) + '.'), { ansText: Y + ' = ' + lin(m, b) });
   },
   function parallelThrough(l) {
+    if (l >= 2) {   // spicy: first the gradient of the other line
+      let m, x1, y1, dx, x0, y0, b; do { m = pick([-3, -2, -1.5, -0.5, 0.5, 1.5, 2, 3]); x1 = ri(-7, 4); y1 = ri(-10, 10); dx = pick([2, 4, 6]); x0 = nz(-8, 8); y0 = ri(-10, 10); b = rd(y0 - m * x0); } while (b === rd(y1 - m * x1) || Math.abs(y1 + m * dx) > 20); const y2 = y1 + m * dx;
+      return nu(p('Line ' + X('k') + ' passes through ' + P2(x1, y1) + ' and ' + P2(x1 + dx, y2) + '. Line ' + X('l') + ' is parallel to ' + X('k') + ' and passes through ' + P2(x0, y0) + '. The formula of ' + X('l') + ' is ' + Y + ' = ' + X('m') + X() + ' + ' + X('b') + '. Calculate ' + X('b') + '.'), b, 'Parallel lines have the same gradient. First calculate the gradient of ' + X('k') + '. Then substitute the point of ' + X('l') + '.', p(X('m') + ' = (' + neg(y2) + ' − ' + par(y1) + ') / (' + neg(x1 + dx) + ' − ' + par(x1) + ') = ' + neg(m * dx) + ' / ' + dx + ' = ' + neg(m)) + p(neg(y0) + ' = ' + neg(m) + ' · ' + par(x0) + ' + ' + X('b') + ', so ' + X('b') + ' = ' + neg(y0) + ' − ' + par(rd(m * x0)) + ' = ' + neg(b)), { needStep: true, subs: SB(neg(y0) + ' = ' + neg(m) + ' · ' + par(x0) + ' + b') });
+    }
     const m = l === 0 ? nz(-5, 5) : pick([-3, -2, -0.5, 0.5, 2, 3, -0.25, 1.5]), c = nz(-9, 9); let x0, y0, b; do { x0 = ri(-8, 8); y0 = ri(-10, 10); b = rd(y0 - m * x0); } while (b === c || !Number.isInteger(b * 4));
     return nu(p('Line ' + X('l') + ' is parallel to ' + Y + ' = ' + lin(m, c) + ' and passes through ' + P2(x0, y0) + '. The formula of ' + X('l') + ' is ' + Y + ' = ' + neg(m) + X() + ' + ' + X('b') + '. Calculate ' + X('b') + '.'), b, 'Parallel lines have the same gradient. Substitute the point to find ' + X('b') + '.', p('Parallel, so ' + X('m') + ' = ' + neg(m) + '.') + p(neg(y0) + ' = ' + neg(m) + ' · ' + par(x0) + ' + ' + X('b') + ', so ' + X('b') + ' = ' + neg(y0) + ' − ' + par(rd(m * x0)) + ' = ' + neg(b)), { noStep: true });
   },
   function lineFromGraph(l) {
+    if (l >= 2) {   // spicy: the y-axis is not in the picture
+      const m = pick([-2.5, -2, -1.5, -0.5, 0.5, 1.5, 2, 2.5]), x0 = pick([4, 6]), y0 = nz(-3, 3), b = rd(y0 - m * x0), x2 = x0 + 2, y2 = y0 + 2 * m, c = NX.clipLine([0, b], [1, m + b], 1, 10, -8, 8);
+      return mu(p('The graph shows a line through two grid points. The ' + X('y') + '-axis is <b>not</b> in the picture. Give the formula ' + Y + ' = ' + X('m') + X() + ' + ' + X('b') + ' of the line.') + grid({ xmin: 1, xmax: 10, ymin: -8, ymax: 8, segs: c ? [{ a: c.a, b: c.b, color: '#1b5fa8' }] : [], pts: [{ x: x0, y: y0 }, { x: x2, y: y2 }] }), ['m =', 'b ='], [m, b], 'Read two grid points and calculate ' + X('m') + '. Then substitute one of the points to find ' + X('b') + '.', p('Points ' + P2(x0, y0) + ' and ' + P2(x2, y2) + '.') + p(X('m') + ' = ' + neg(2 * m) + ' / 2 = ' + neg(m)) + p(neg(y0) + ' = ' + neg(m) + ' · ' + x0 + ' + ' + X('b') + ', so ' + X('b') + ' = ' + neg(y0) + ' − ' + par(m * x0) + ' = ' + neg(b)), { ansText: X('m') + ' = ' + neg(m) + ', ' + X('b') + ' = ' + neg(b), subs: SB(neg(y0) + ' = ' + neg(m) + ' · ' + x0 + ' + b') });
+    }
     let m, b, x1, x2; do { m = pick(l === 0 ? [-2, -1, 1, 2, 3] : [-2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 1 / 3, -1 / 3]); b = ri(-5, 5); x1 = pick([-6, -4, -3, -2, 0]); x2 = x1 + (Math.abs(m) < 1 ? 6 : Math.abs(m) === 1.5 ? 4 : 2); } while (!Number.isInteger(rd(m * x1 + b)) || !Number.isInteger(rd(m * x2 + b)) || Math.abs(m * x1 + b) > 7 || Math.abs(m * x2 + b) > 7);
     const y1 = rd(m * x1 + b), y2 = rd(m * x2 + b), mm = rd(m, 4);
     return mu(p('The graph shows a line through two grid points. Give its formula ' + Y + ' = ' + X('m') + X() + ' + ' + X('b') + '. <small>(Round ' + X('m') + ' to 2 decimals if needed.)</small>') + grid({ xmin: -8, xmax: 8, ymin: -8, ymax: 8, segs: lineSeg(m, b, 8), pts: [{ x: x1, y: y1 }, { x: x2, y: y2 }] }), ['m =', 'b ='], [rd(m, 2), b], 'Read two grid points. ' + X('m') + ' = Δ' + X('y') + ' / Δ' + X() + '. ' + X('b') + ' is where the line crosses the ' + X('y') + '-axis.', p('Points ' + P2(x1, y1) + ' and ' + P2(x2, y2) + '.') + p(X('m') + ' = ' + neg(y2 - y1) + ' / ' + neg(x2 - x1) + (rd(mm, 2) === mm ? ' = ' : ' ≈ ') + neg(rd(mm, 2))) + p('The line crosses the ' + X('y') + '-axis at ' + P2(0, b) + ', so ' + X('b') + ' = ' + neg(b) + '.'), { tol: .006, ansText: X('m') + ' = ' + neg(rd(m, 2)) + ', ' + X('b') + ' = ' + neg(b) });
@@ -101,6 +122,10 @@ G['3.2'] = [
     return ch(p('What do you know about the graph of ' + Y + ' = ' + quad(a, b, c) + '?'), right, ['opens upwards, so it has a highest point (maximum)', 'opens downwards, so it has a lowest point (minimum)', up ? 'opens downwards, so it has a highest point (maximum)' : 'opens upwards, so it has a lowest point (minimum)'], 'Look at the sign of ' + X('a') + ', the number in front of ' + X() + '².', X('a') + ' = ' + neg(a) + (up ? ' > 0' : ' < 0') + ', so the parabola ' + right + '.');
   },
   function valueAt(l) {
+    if (l >= 2) {   // spicy: c is missing, find it with a point
+      const a = pick([-3, -2, -1, 0.5, 1, 2, 3]), b = nz(-6, 6), c = nz(-12, 12), x1 = pick([-4, -2, 2, 4]), x2 = pick([-6, -3, -1, 3, 5, 6]), y1 = rd(fx(a, b, c)(x1)), y2 = rd(fx(a, b, c)(x2)), T = x => sub(a, b, 0, x), v = x => rd(a * x * x + b * x);
+      return nu(p('The parabola ' + Y + ' = ' + quad(a, b, 0) + ' + ' + X('c') + ' passes through ' + P2(x1, y1) + '. Calculate ' + Y + ' for ' + X() + ' = ' + neg(x2) + '.'), y2, 'First substitute the point ' + P2(x1, y1) + ' to find ' + X('c') + '. Then substitute ' + X() + ' = ' + neg(x2) + '.', p(T(x1) + ' + ' + X('c') + ' = ' + neg(y1)) + p(neg(v(x1)) + ' + ' + X('c') + ' = ' + neg(y1) + ', so ' + X('c') + ' = ' + neg(c)) + p(Y + ' = ' + sub(a, b, c, x2) + ' = ' + neg(y2)), { needStep: true, subs: SB(T(x1) + ' + c = ' + neg(y1), sub(a, b, c, x2)) });
+    }
     const [a, b, c] = l === 0 ? [pick([1, 2, -1]), ri(-5, 5), ri(-9, 9)] : [pick([-4, -2, 3, 0.5, -1]), ri(-6, 6), ri(-12, 12)], x = l === 0 ? ri(-3, 4) : nz(-5, 6), y = rd(fx(a, b, c)(x));
     const parts = [[a, a * x * x], [b, b * x], [c, c]].filter(t => t[0] !== 0).map(t => t[1]);
     return nu(p('Calculate ' + Y + ' for ' + X() + ' = ' + neg(x) + ' if ' + Y + ' = ' + quad(a, b, c) + '.'), y, 'Put ' + X() + ' = ' + par(x) + ' in brackets. Square first.', Y + ' = ' + sub(a, b, c, x) + ' = ' + parts.map((v, i) => i === 0 ? neg(v) : (v < 0 ? ' − ' : ' + ') + neg(Math.abs(v))).join('') + ' = ' + neg(y));
@@ -149,11 +174,20 @@ G['3.3'] = [
     return ch(p('Is ' + Y + ' = ' + f + ' a directly proportional relationship? If so, what is the constant of proportionality?'), right, wr.slice(0, 3), 'Simplify the formula. Directly proportional means ' + Y + ' = ' + X('k') + X() + ' (no extra number).', st);
   },
   function inverseTable(l) {
+    if (l >= 2) {   // spicy: a story, with one more step
+      let k, a, b, d, c; do { k = pick([48, 60, 72, 80, 90, 96, 120, 144, 180]); a = ri(3, 12); d = ri(2, 20); c = k / d; b = k / a; } while (!Number.isInteger(c) || !Number.isInteger(b) || c <= a || c > 30);
+      const S = pick([['machines', 'hours', 'print all the books'], ['workers', 'days', 'build a wall'], ['pumps', 'hours', 'empty a pool']]);
+      return nu(p(a + ' ' + S[0] + ' need ' + b + ' ' + S[1] + ' to ' + S[2] + '. All ' + S[0] + ' work equally fast. How many <b>extra</b> ' + S[0] + ' do you need to be ready in ' + d + ' ' + S[1] + '?'), c - a, 'The number of ' + S[0] + ' and the number of ' + S[1] + ' are inversely proportional: their product is always the same.', p(X('k') + ' = ' + a + ' · ' + b + ' = ' + k) + p(k + ' : ' + d + ' = ' + c + ' ' + S[0]) + p('extra: ' + c + ' − ' + a + ' = ' + (c - a)), { needStep: true });
+    }
     const k = pick([12, 18, 24, 36, 60, 100, 225, 10]), xs = []; for (let d = 1; d <= k && xs.length < 6; d++) if (k % d === 0) xs.push(d);
     const pick4 = shuffle(xs).slice(0, 4).sort((a, b) => a - b), miss = ri(0, 3), ys = pick4.map(x => k / x);
     return nu(p(X('x') + ' and ' + Y + ' are inversely proportional. Calculate the missing value.') + '<table class="tbl"><tr><th>' + X() + '</th>' + pick4.map(x => '<td>' + x + '</td>').join('') + '</tr><tr><th>' + Y + '</th>' + ys.map((y, i) => '<td>' + (i === miss ? '?' : y) + '</td>').join('') + '</tr></table>', ys[miss], 'Inversely proportional: ' + X() + ' · ' + Y + ' is always the same number ' + X('k') + '.', p(X('k') + ' = ' + pick4[(miss + 1) % 4] + ' · ' + ys[(miss + 1) % 4] + ' = ' + k) + p('? = ' + k + ' : ' + pick4[miss] + ' = ' + ys[miss]));
   },
   function inverseFormula(l) {
+    if (l >= 2) {   // spicy: reversed: y changes, and x is asked
+      let k, x0, y0, y1, d; do { k = pick([12, 20, 24, 30, 36, 40, 48, 60, 72, 90]); x0 = pick([2, 2.5, 3, 4, 5, 6, 8]); y0 = k / x0; y1 = pick([1.5, 2, 2.4, 3, 4, 5, 6, 7.5, 8, 10, 12]); d = rd(y1 - y0); } while (!Number.isInteger(y0 * 10) || d === 0 || rd(k / y1, 2) !== rd(k / y1) || k / y1 === x0);
+      return nu(p(X('y') + ' is inversely proportional to ' + X() + '. For ' + X() + ' = ' + x0 + ' you get ' + Y + ' = ' + rd(y0) + '. For which ' + X() + ' is ' + Y + ' <b>' + Math.abs(d) + (d > 0 ? ' more' : ' less') + '</b> than that?'), rd(k / y1), 'First calculate ' + X('k') + ' = ' + X() + ' · ' + Y + ' and the new value of ' + Y + '. Then use ' + X() + ' · ' + Y + ' = ' + X('k') + ' again.', p(X('k') + ' = ' + x0 + ' · ' + rd(y0) + ' = ' + k) + p('new ' + Y + ' = ' + rd(y0) + (d > 0 ? ' + ' : ' − ') + Math.abs(d) + ' = ' + y1) + p(X() + ' = ' + k + ' / ' + y1 + ' = ' + rd(k / y1)), { needStep: true });
+    }
     const k = pick([10, 12, 20, 24, 36, 48, 225, 0.6]), x0 = pick([2, 4, 5, 0.5, 10]), y0 = rd(k / x0), x1 = pick([3, 8, 6, 1.5, 0.1]), y1 = rd(k / x1, 4);
     return nu(p(X('y') + ' is inversely proportional to ' + X() + '. For ' + X() + ' = ' + x0 + ' you get ' + Y + ' = ' + y0 + '. Calculate ' + Y + ' for ' + X() + ' = ' + x1 + '. <small>(Round your answer to 2 decimal places if needed.)</small>'), rd(y1, 2), 'First ' + X('k') + ' = ' + X() + ' · ' + Y + '. The formula is ' + Y + ' = ' + X('k') + ' / ' + X() + '.', p(X('k') + ' = ' + x0 + ' · ' + y0 + ' = ' + k) + p(Y + ' = ' + k + ' / ' + x1 + (Number.isInteger(y1 * 100) ? ' = ' : ' ≈ ') + rd(y1, 2)), { tol: .006, needStep: true });
   },
@@ -171,6 +205,10 @@ G['3.3'] = [
     return pt(p('Determine the coordinates of the endpoint of the graph of ' + Y + ' = ' + f + '.'), a, b, 'The endpoint is where the number under the root is 0.', p(lin(1, -a) + ' = 0 gives ' + X() + ' = ' + neg(a) + '.') + p(Y + ' = √0' + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '') + ' = ' + neg(b) + '. The endpoint is ' + P2(a, b) + '.'));
   },
   function sqrtValue(l) {
+    if (l >= 2) {   // spicy: how much does y grow
+      const a = ri(-6, 9), k = pick([1, 2, 3, 0.5]), b = nz(-6, 6), s1 = ri(0, 4), s2 = s1 + ri(2, 4), x1 = a + s1 * s1, x2 = a + s2 * s2, B = (b < 0 ? ' − ' : ' + ') + Math.abs(b), K = k === 1 ? '' : k, KK = k === 1 ? '' : k + ' · ', y = s => rd(k * s + b), T = x => KK + '√(' + neg(x) + ' − ' + par(a) + ')' + B; if (a === 0) return sqrtValue(l);
+      return nu(p('Given ' + Y + ' = ' + K + '√(' + lin(1, -a) + ')' + B + '. How much does ' + Y + ' increase when ' + X() + ' goes from ' + neg(x1) + ' to ' + neg(x2) + '?'), rd(y(s2) - y(s1)), 'Calculate ' + Y + ' for both values of ' + X() + '. Then subtract.', p(X() + ' = ' + neg(x1) + ': ' + Y + ' = ' + T(x1) + ' = ' + KK + s1 + B + ' = ' + neg(y(s1))) + p(X() + ' = ' + neg(x2) + ': ' + Y + ' = ' + T(x2) + ' = ' + KK + s2 + B + ' = ' + neg(y(s2))) + p(neg(y(s2)) + ' − ' + par(y(s1)) + ' = ' + neg(rd(y(s2) - y(s1)))), { needStep: true, subs: SB(T(x1), T(x2)) });
+    }
     const a = ri(-5, 9), b = ri(-6, 6), s = ri(0, 7), x = a + s * s, f = '√(' + lin(1, -a) + ')' + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '');
     return nu(p('Calculate ' + Y + ' for ' + X() + ' = ' + neg(x) + ' if ' + Y + ' = ' + f + '.'), s + b, 'First the number under the root, then the root.', Y + ' = √(' + neg(x) + ' − ' + par(a) + ')' + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '') + ' = √' + s * s + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '') + ' = ' + s + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '') + ' = ' + neg(s + b));
   }
@@ -239,11 +277,20 @@ function periodicFig(pattern, period, eq) {   // pattern: points [x, y] over one
 }
 G['3.5'] = [
   function readPeriodic(l) {
+    if (l >= 2) {   // spicy: a value far outside the picture
+      const period = pick([4, 6]), eq = ri(2, 4), amp = ri(1, 3), hi = eq + amp, lo = eq - amp, h = period / 2, pat = [[0, eq], [h / 2, hi], [h, eq], [h * 1.5, lo], [period, eq]], q = ri(0, 3), n = ri(11, 40), x = n * period + q * h / 2, r = q * h / 2, y = [eq, hi, eq, lo][q];
+      return mu(p('The graph is periodic. Give the period, the amplitude, and ' + Y + ' for ' + X() + ' = ' + x + '.') + periodicFig(pat, period, eq), ['period =', 'amplitude =', 'y at x = ' + x + ':'], [period, amp, y], 'Subtract whole periods from ' + x + ', until you have an ' + X() + ' that you can see in the graph.', p('One pattern runs from ' + X() + ' = 0 to ' + X() + ' = ' + period + ', so the period is ' + period + '.') + p('Amplitude = (' + hi + ' − ' + neg(lo) + ') / 2 = ' + amp + '.') + p(x + ' = ' + n + ' · ' + period + ' + ' + r + ', so ' + Y + ' is the same as at ' + X() + ' = ' + r + ': ' + Y + ' = ' + neg(y) + '.'), { ansText: 'period ' + period + ', amplitude ' + amp + ', y = ' + neg(y) });
+    }
     const period = pick([4, 5, 6]), eq = ri(2, 4), amp = ri(1, 3), hi = eq + amp, lo = eq - amp;
     const half = period / 2, pattern = period === 5 ? [[0, eq], [1.25, hi], [2.5, eq], [3.75, lo], [5, eq]] : [[0, eq], [half / 2, hi], [half, eq], [half * 1.5, lo], [period, eq]];
     return mu(p('The graph is periodic. Give the period, the equilibrium and the amplitude.') + periodicFig(pattern, period, eq), ['period =', 'equilibrium =', 'amplitude ='], [period, eq, amp], 'Period: the length of one full pattern. Equilibrium: halfway between highest and lowest value. Amplitude: highest value − equilibrium.', p('One pattern runs from ' + X() + ' = 0 to ' + X() + ' = ' + period + ', so the period is ' + period + '.') + p('Highest ' + hi + ', lowest ' + lo + ': equilibrium = (' + hi + ' + ' + lo + ') / 2 = ' + eq + '.') + p('Amplitude = ' + hi + ' − ' + eq + ' = ' + amp + '.'), { ansText: 'period ' + period + ', equilibrium ' + eq + ', amplitude ' + amp });
   },
   function farValue(l) {
+    if (l >= 2) {   // spicy: the period is not given
+      const period = pick([3, 4, 5]), vals = []; while (vals.length < period) { const v = ri(-6, 9); if (!vals.includes(v)) vals.push(v); }
+      const N = period * 2 + ri(1, period - 1), n = ri(8, 40), r = ri(0, period - 1), x = (n * period + r) * (Math.random() < .4 ? -1 : 1), rr = ((x % period) + period) % period, c = Math.floor(x / period), xs = Array.from({ length: N }, (_, i) => i);
+      return nu(p('This table belongs to a periodic graph.') + '<table class="tbl"><tr><th>' + X() + '</th>' + xs.map(i => '<td>' + i + '</td>').join('') + '</tr><tr><th>' + Y + '</th>' + xs.map(i => '<td>' + neg(vals[i % period]) + '</td>').join('') + '</tr></table>' + p('What is ' + Y + ' at ' + X() + ' = ' + neg(x) + '?'), vals[rr], 'After how many steps do the values start again? That is the period. Then subtract (or add) whole periods.', p('The values start again after ' + period + ' steps, so the period is ' + period + '.') + p(neg(x) + ' = ' + neg(c) + ' · ' + period + ' + ' + rr) + p('So ' + Y + ' is the same as at ' + X() + ' = ' + rr + ': ' + Y + ' = ' + neg(vals[rr]) + '.'), { noStep: true });
+    }
     const period = pick([4, 5, 6, 7, 8]), vals = Array.from({ length: period }, () => ri(-5, 9)), n = l === 0 ? ri(2, 9) : ri(11, 60), r = ri(0, period - 1), x = n * period + r * (l === 2 && Math.random() < .5 ? -1 : 1);
     const rr = ((x % period) + period) % period;
     return nu(p('A periodic graph has period ' + period + '. Over one period you have:') + '<table class="tbl"><tr><th>' + X() + '</th>' + vals.map((v, i) => '<td>' + i + '</td>').join('') + '</tr><tr><th>' + Y + '</th>' + vals.map(v => '<td>' + neg(v) + '</td>').join('') + '</tr></table>' + p('What is ' + Y + ' at ' + X() + ' = ' + x + '?'), vals[rr], 'Subtract whole periods: ' + x + ' = … · ' + period + ' + remainder.', p(neg(x) + ' = ' + Math.floor(x / period) + ' · ' + period + ' + ' + rr) + p('So ' + Y + ' is the same as at ' + X() + ' = ' + rr + ': ' + Y + ' = ' + neg(vals[rr]) + '.'), { noStep: true });
@@ -291,20 +338,37 @@ const sq = (h, q) => '(' + lin(1, -h) + ')²' + (q ? (q < 0 ? ' − ' : ' + ') +
 if (VT) {
   G['3.1'].unshift(
     function fValue(l) {
+      if (l >= 2) {   // spicy: b is missing, find it first
+        const m = pick([-4, -3, -2, -0.5, 0.5, 2, 3, 5]), b = nz(-12, 12), x1 = 2 * nz(-4, 4), x2 = 2 * nz(-5, 5), y1 = m * x1 + b, y2 = m * x2 + b; if (x1 === x2) return fValue(l);
+        return nu(p('Given ' + F('f', X()) + ' = ' + lin(m, 0) + ' + ' + X('b') + ' and ' + F('f', neg(x1)) + ' = ' + neg(y1) + '. Calculate ' + F('f', neg(x2)) + '.'), y2, 'Use ' + F('f', neg(x1)) + ' = ' + neg(y1) + ' to find ' + X('b') + '. Then calculate ' + F('f', neg(x2)) + '.', p(neg(m) + ' · ' + par(x1) + ' + ' + X('b') + ' = ' + neg(y1)) + p(neg(m * x1) + ' + ' + X('b') + ' = ' + neg(y1) + ', so ' + X('b') + ' = ' + neg(b)) + p(F('f', neg(x2)) + ' = ' + neg(m) + ' · ' + par(x2) + (b < 0 ? ' − ' : ' + ') + Math.abs(b) + ' = ' + neg(y2)), { needStep: true, subs: SB(neg(m) + ' · ' + par(x1) + ' + b = ' + neg(y1), neg(m) + ' · ' + par(x2) + (b < 0 ? ' − ' : ' + ') + Math.abs(b)) });
+      }
       const m = l === 0 ? nz(-6, 6) : pick([-4, -3, -0.5, 0.5, 2, 5, 1.5, -2.5]), b = nz(-12, 12), x = l === 0 ? ri(-5, 8) : nz(-10, 10), y = rd(m * x + b);
       return nu(p('Given ' + F('f', X()) + ' = ' + lin(m, b) + '. Calculate ' + F('f', neg(x)) + '.'), y, 'Replace ' + X() + ' by ' + par(x) + '.', F('f', neg(x)) + ' = ' + neg(m) + ' · ' + par(x) + (b < 0 ? ' − ' : ' + ') + Math.abs(b) + ' = ' + neg(rd(m * x)) + (b < 0 ? ' − ' : ' + ') + Math.abs(b) + ' = ' + neg(y), { needStep: true });
     },
     function fSolve(l) {
+      if (l >= 2) {   // spicy: two functions
+        let m, b, n, c, x; do { m = nz(-6, 6); n = nz(-6, 6); b = nz(-12, 12); x = nz(-9, 9); c = (m - n) * x + b; } while (Math.abs(m - n) < 2 || c === 0 || Math.abs(c) > 40);
+        return nu(p('Given ' + F('f', X()) + ' = ' + lin(m, b) + ' and ' + F('g', X()) + ' = ' + lin(n, c) + '. For which ' + X() + ' is ' + F('f', X()) + ' = ' + F('g', X()) + '?'), x, 'Write the equation ' + lin(m, b) + ' = ' + lin(n, c) + ' and solve it with the balance method.', p(lin(m, b) + ' = ' + lin(n, c)) + p(lin(m - n, b) + ' = ' + neg(c)) + p(lin(m - n, 0) + ' = ' + neg(c - b)) + p(X() + ' = ' + neg(c - b) + ' : ' + par(m - n)) + p(X() + ' = ' + neg(x)), { noStep: true, eqStep: 'x', subs: [] });
+      }
       let m, b, c, x; do { m = nz(-6, 6); b = nz(-12, 12); x = l === 2 ? nz(-16, 16) / 4 : nz(-9, 9); c = rd(m * x + b); } while (m === 1 || !Number.isInteger(c));
       return nu(p('Given ' + F('f', X()) + ' = ' + lin(m, b) + '. Solve ' + F('f', X()) + ' = ' + neg(c) + '.'), x, 'Write the equation ' + lin(m, b) + ' = ' + neg(c) + ' and solve it.', p(lin(m, b) + ' = ' + neg(c)) + p(lin(m, 0) + ' = ' + neg(rd(c - b))) + p(X() + ' = ' + neg(rd(c - b)) + ' : ' + par(m) + ' = ' + neg(x)), { noStep: true, eqStep: 'x' });
     }
   );
   G['3.2'].push(
     function vertexFormFind(l) {
+      if (l >= 2) {   // spicy: then calculate another value
+        const a = pick([-3, -2, -1, -0.5, 0.5, 2, 3]), h = nz(-6, 6), q = nz(-9, 9), d = pick([2, -2, 4, -4]), x0 = h + d, y0 = rd(a * d * d + q), e = pick([-6, -5, -3, 3, 5, 6]), x1 = h + e, y1 = rd(a * e * e + q), Q = (q < 0 ? ' − ' : ' + ') + Math.abs(q);
+        return nu(p('A parabola has vertex ' + P2(h, q) + ' and passes through ' + P2(x0, y0) + '. The formula is ' + F('f', X()) + ' = ' + X('a') + sq(h, q) + '. Calculate ' + F('f', neg(x1)) + '.'), y1, 'First substitute the point ' + P2(x0, y0) + ' to find ' + X('a') + '. Then calculate ' + F('f', neg(x1)) + '.', p(X('a') + '(' + neg(x0) + ' − ' + par(h) + ')²' + Q + ' = ' + neg(y0)) + p(d * d + X('a') + ' = ' + neg(rd(y0 - q)) + ', so ' + X('a') + ' = ' + neg(a)) + p(F('f', neg(x1)) + ' = ' + neg(a) + ' · (' + neg(x1) + ' − ' + par(h) + ')²' + Q + ' = ' + neg(y1)), { needStep: true, subs: SB('a*(' + neg(x0) + ' − ' + par(h) + ')²' + Q + ' = ' + neg(y0), neg(a) + ' · (' + neg(x1) + ' − ' + par(h) + ')²' + Q) });
+      }
       const a = l === 0 ? pick([1, -1, 2, -2]) : pick([-3, -2, -0.5, 0.5, 2, 3, 0.25]), h = nz(-6, 6), q = ri(-9, 9), d = pick([2, -2, 3, -3, 4]), x0 = h + d, y0 = rd(a * d * d + q);
       return nu(p('A parabola has vertex ' + P2(h, q) + ' and passes through ' + P2(x0, y0) + '. The formula is ' + F('f', X()) + ' = ' + X('a') + sq(h, q) + '. Calculate ' + X('a') + '.'), a, 'Use the vertex form ' + F('f', X()) + ' = ' + X('a') + '(' + X() + ' − ' + X('p') + ')² + ' + X('q') + '. Then substitute the point.', p(F('f', neg(x0)) + ' = ' + neg(y0)) + p(X('a') + '(' + neg(x0) + ' − ' + par(h) + ')²' + (q ? (q < 0 ? ' − ' : ' + ') + Math.abs(q) : '') + ' = ' + neg(y0)) + p(neg(d * d) + X('a') + (q ? (q < 0 ? ' − ' : ' + ') + Math.abs(q) : '') + ' = ' + neg(y0)) + p(neg(d * d) + X('a') + ' = ' + neg(rd(y0 - q))) + p(X('a') + ' = ' + neg(rd(y0 - q)) + ' : ' + d * d + ' = ' + neg(a)), { noStep: true });
     },
     function factoredFind(l) {
+      if (l >= 2) {   // spicy: then calculate the maximum or minimum
+        let r1, r2, x0, a; do { r1 = ri(-8, 6); r2 = r1 + 2 * ri(1, 4); x0 = ri(-9, 9); a = pick([-3, -2, -1, -0.5, 0.5, 1, 2, 3]); } while (x0 === r1 || x0 === r2 || 2 * x0 === r1 + r2 || r1 === 0 || r2 === 0);
+        const k = (x0 - r1) * (x0 - r2), y0 = rd(a * k), fac = r => '(' + lin(1, -r) + ')', xv = (r1 + r2) / 2, yv = rd(a * (xv - r1) * (xv - r2)), kd = a > 0 ? 'minimum' : 'maximum';
+        return nu(p('A parabola intersects the ' + X() + '-axis at ' + P2(r1, 0) + ' and ' + P2(r2, 0) + ' and passes through ' + P2(x0, y0) + '. The formula is ' + F('f', X()) + ' = ' + X('a') + fac(r1) + fac(r2) + '. Calculate the <b>' + kd + '</b> value of ' + X('f') + '.'), yv, 'First substitute ' + P2(x0, y0) + ' to find ' + X('a') + '. The vertex is in the middle between the two zeros.', p(X('a') + '(' + neg(x0) + ' − ' + par(r1) + ')(' + neg(x0) + ' − ' + par(r2) + ') = ' + neg(y0)) + p(neg(k) + X('a') + ' = ' + neg(y0) + ', so ' + X('a') + ' = ' + neg(a)) + p(X() + '<sub>vertex</sub> = (' + neg(r1) + ' + ' + par(r2) + ') / 2 = ' + neg(xv)) + p(F('f', neg(xv)) + ' = ' + neg(a) + ' · (' + neg(xv) + ' − ' + par(r1) + ') · (' + neg(xv) + ' − ' + par(r2) + ') = ' + neg(yv)), { needStep: true, subs: SB('a*(' + neg(x0) + ' − ' + par(r1) + ')*(' + neg(x0) + ' − ' + par(r2) + ') = ' + neg(y0), neg(a) + ' · (' + neg(xv) + ' − ' + par(r1) + ') · (' + neg(xv) + ' − ' + par(r2) + ')') });
+      }
       let r1, r2, x0, a; do { r1 = ri(-8, 6); r2 = r1 + ri(2, 9); x0 = ri(-9, 9); a = l === 0 ? pick([1, -1, 2, -2]) : pick([-3, -2, -0.5, 0.5, 2, 3, 0.1]); } while (x0 === r1 || x0 === r2);
       const k = (x0 - r1) * (x0 - r2), y0 = rd(a * k), fac = r => '(' + lin(1, -r) + ')';
       return nu(p('A parabola intersects the ' + X() + '-axis at ' + P2(r1, 0) + ' and ' + P2(r2, 0) + ' and passes through ' + P2(x0, y0) + '. The formula is ' + F('f', X()) + ' = ' + X('a') + fac(r1) + fac(r2) + '. Calculate ' + X('a') + '.'), a, 'Substitute the point ' + P2(x0, y0) + ' in the factored form.', p(X('a') + '(' + neg(x0) + ' − ' + par(r1) + ')(' + neg(x0) + ' − ' + par(r2) + ') = ' + neg(y0)) + p(X('a') + ' · ' + par(x0 - r1) + ' · ' + par(x0 - r2) + ' = ' + neg(y0)) + p(neg(k) + X('a') + ' = ' + neg(y0)) + p(X('a') + ' = ' + neg(y0) + ' : ' + par(k) + ' = ' + neg(a)), { noStep: true });
@@ -316,6 +380,10 @@ if (VT) {
   );
   G['3.3'].push(
     function powerValue(l) {
+      if (l >= 2) {   // spicy: find a first
+        const a = pick([-4, -3, -2, -0.5, 0.5, 3, 4, 5]), n = pick([3, 4, 5]), x1 = pick([-2, 2, -1]), x2 = pick([-3, 3, -4, 4].filter(x => n < 5 || Math.abs(x) < 4)), y1 = rd(a * x1 ** n), y2 = rd(a * x2 ** n), E = '<sup>' + n + '</sup>';
+        return nu(p('Given the power function ' + F('f', X()) + ' = ' + X('a') + X() + E + ' and ' + F('f', neg(x1)) + ' = ' + neg(y1) + '. Calculate ' + F('f', neg(x2)) + '.'), y2, 'Use ' + F('f', neg(x1)) + ' = ' + neg(y1) + ' to find ' + X('a') + '. Then calculate ' + F('f', neg(x2)) + '.', p(X('a') + ' · ' + par(x1) + E + ' = ' + neg(y1)) + p(neg(x1 ** n) + X('a') + ' = ' + neg(y1) + ', so ' + X('a') + ' = ' + neg(a)) + p(F('f', neg(x2)) + ' = ' + neg(a) + ' · ' + par(x2) + E + ' = ' + neg(a) + ' · ' + par(x2 ** n) + ' = ' + neg(y2)), { needStep: true, subs: SB('a · ' + par(x1) + E + ' = ' + neg(y1), neg(a) + ' · ' + par(x2) + E) });
+      }
       const a = l === 0 ? pick([1, 2, -1]) : pick([2, 3, -2, 0.5, -0.25, 4]), n = l === 0 ? pick([3, 4]) : pick([3, 4, 5, 6]), x = n > 4 ? pick([-2, -1, 2]) : nz(-3, 3), y = rd(a * Math.pow(x, n));
       return nu(p('Given the power function ' + F('f', X()) + ' = ' + aTxt(a) + X() + '<sup>' + n + '</sup>. Calculate ' + F('f', neg(x)) + '.'), y, 'Calculate the power first, then multiply by ' + neg(a) + '.', F('f', neg(x)) + ' = ' + (a === 1 ? '' : a === -1 ? '−' : neg(a) + ' · ') + par(x) + '<sup>' + n + '</sup> = ' + (a === 1 ? '' : a === -1 ? '−' : neg(a) + ' · ') + par(Math.pow(x, n)) + ' = ' + neg(y), { needStep: a !== 1 });
     },

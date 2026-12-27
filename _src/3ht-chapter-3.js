@@ -54,7 +54,7 @@ G['3.1'] = [
   function gradientTwoPoints(l) {
     if (l >= 2) {   // spicy: reversed: the gradient is given
       let m, x1, y1, dx, y2; do { m = pick([-3, -2.5, -1.5, -0.75, -0.5, 0.25, 0.5, 0.75, 1.5, 2.5, 4]); x1 = ri(-8, 6); y1 = ri(-10, 10); dx = pick([4, 8, 12, -4, -8]); y2 = y1 + m * dx; } while (Math.abs(y2) > 40 || y2 === y1);
-      return nu(p('A line has gradient ' + X('m') + ' = ' + neg(m) + ' and passes through A' + P2(x1, y1) + ' and B(' + X('p') + ', ' + neg(y2) + '). Calculate ' + X('p') + '.'), x1 + dx, 'First calculate Δ' + X('y') + '. Then use ' + X('m') + ' = Δ' + X('y') + ' / Δ' + X() + ' to find Δ' + X() + '.', p('Δ' + X('y') + ' = ' + neg(y2) + ' − ' + par(y1) + ' = ' + neg(y2 - y1)) + p('Δ' + X() + ' = ' + neg(y2 - y1) + ' / ' + par(m) + ' = ' + neg(dx)) + p(X('p') + ' = ' + neg(x1) + ' + ' + par(dx) + ' = ' + neg(x1 + dx)), { needStep: true, subs: [] });
+      return nu(p('A line has gradient ' + X('m') + ' = ' + neg(m) + ' and passes through A' + P2(x1, y1) + ' and B(' + X('p') + ', ' + neg(y2) + '). Calculate ' + X('p') + '.'), x1 + dx, 'First calculate Δ' + X('y') + '. Then use ' + X('m') + ' = Δ' + X('y') + ' / Δ' + X() + ' to find Δ' + X() + '.', p('change in ' + X('y') + ': ' + neg(y2) + ' − ' + par(y1) + ' = ' + neg(y2 - y1)) + p('change in ' + X() + ': ' + neg(y2 - y1) + ' / ' + par(m) + ' = ' + neg(dx)) + p(X('p') + ' = ' + neg(x1) + ' + ' + par(dx) + ' = ' + neg(x1 + dx)), { needStep: true, subs: [] });
     }
     let x1, y1, x2, y2; do { x1 = ri(-8, 8); x2 = ri(-8, 8); y1 = ri(-10, 10); y2 = ri(-10, 10); } while (x1 === x2 || (l < 2 && (y2 - y1) % (x2 - x1) !== 0) || (l === 2 && !Number.isInteger(rd((y2 - y1) / (x2 - x1) * 100, 6))));
     const m = (y2 - y1) / (x2 - x1);
@@ -343,7 +343,7 @@ if (VT) {
     function fSolve(l) {
       if (l >= 2) {   // spicy: two functions
         let m, b, n, c, x; do { m = nz(-6, 6); n = nz(-6, 6); b = nz(-12, 12); x = nz(-9, 9); c = (m - n) * x + b; } while (Math.abs(m - n) < 2 || c === 0 || Math.abs(c) > 40);
-        return nu(p('Given ' + F('f', X()) + ' = ' + lin(m, b) + ' and ' + F('g', X()) + ' = ' + lin(n, c) + '. For which ' + X() + ' is ' + F('f', X()) + ' = ' + F('g', X()) + '?'), x, 'Write the equation ' + lin(m, b) + ' = ' + lin(n, c) + ' and solve it with the balance method.', p(lin(m, b) + ' = ' + lin(n, c)) + p(lin(m - n, b) + ' = ' + neg(c)) + p(lin(m - n, 0) + ' = ' + neg(c - b)) + p(X() + ' = ' + neg(c - b) + ' : ' + par(m - n) + ' = ' + neg(x)), { noStep: true, eqStep: 'x', subs: [] });
+        return nu(p('Given ' + F('f', X()) + ' = ' + lin(m, b) + ' and ' + F('g', X()) + ' = ' + lin(n, c) + '. For which ' + X() + ' is ' + F('f', X()) + ' = ' + F('g', X()) + '?'), x, 'Write the equation ' + lin(m, b) + ' = ' + lin(n, c) + ' and solve it with the balance method.', p(lin(m, b) + ' = ' + lin(n, c)) + p(lin(m - n, b) + ' = ' + neg(c)) + p(lin(m - n, 0) + ' = ' + neg(c - b)) + p(X() + ' = ' + neg(c - b) + ' : ' + par(m - n)) + p(X() + ' = ' + neg(x)), { noStep: true, eqStep: 'x', subs: [] });
       }
       let m, b, c, x; do { m = nz(-6, 6); b = nz(-12, 12); x = l === 2 ? nz(-16, 16) / 4 : nz(-9, 9); c = rd(m * x + b); } while (m === 1 || !Number.isInteger(c));
       return nu(p('Given ' + F('f', X()) + ' = ' + lin(m, b) + '. Solve ' + F('f', X()) + ' = ' + neg(c) + '.'), x, 'Write the equation ' + lin(m, b) + ' = ' + neg(c) + ' and solve it.', p(lin(m, b) + ' = ' + neg(c)) + p(lin(m, 0) + ' = ' + neg(rd(c - b))) + p(X() + ' = ' + neg(rd(c - b)) + ' : ' + par(m) + ' = ' + neg(x)), { noStep: true, eqStep: 'x' });

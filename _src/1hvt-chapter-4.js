@@ -224,7 +224,7 @@ G['4.5'] = [
   function percentAngle(l) {
     if (l >= 2) {   // spicy: the angle of the part that is left
       const a = 5 * ri(3, 8), b = 5 * ri(2, 6) + pick([0, 1, 2]), c = 100 - a - b, ang = rd(c * 3.6, 1);
-      return nu(p('A pie chart has three sectors: football, hockey and tennis. Football is ' + a + '% and hockey is ' + b + '%. Calculate the angle of the tennis sector.'), ang, 'First calculate the percentage of tennis. 100% is 360°, so 1% is 3.6°.', '100 − ' + a + ' − ' + b + ' = ' + c + '%<br>' + c + ' × 3.6° = ' + ang + '°', { ansText: ang + '°', needStep: true });
+      return nu(p('A pie chart has three sectors: football, hockey and tennis. Football is ' + a + '% and hockey is ' + b + '%. Calculate the angle of the tennis sector.'), ang, 'First calculate the percentage of tennis. 100% is 360°, so 1% is 3.6°.', '100% − ' + a + '% − ' + b + '% = ' + c + '%<br>' + c + ' × 3.6° = ' + ang + '°', { ansText: ang + '°', needStep: true });
     }
     const pc = l === 0 ? pick([10, 25, 50, 20, 5]) : ri(3, 60), ang = rd(pc * 3.6, 1);
     return nu(p('A sector of a pie chart is ' + pc + '%. Calculate its angle.'), ang, '100% is 360°, so 1% is 3.6°.', pc + ' × 3.6° = ' + ang + '°', { ansText: ang + '°' });

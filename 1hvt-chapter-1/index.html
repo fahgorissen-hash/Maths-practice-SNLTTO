@@ -660,7 +660,7 @@ G['1.1'] = [
   function decimalPlaces(l) {
     if (l >= 2) {   // spicy: calculate first, zeros at the end do not count
       const dp = ri(0, 2), c = dp === 0 ? 100 * ri(6, 14) : dp === 1 ? 100 * ri(6, 14) + 10 * ri(1, 9) : 100 * ri(6, 14) + ri(1, 9), a = 100 * ri(1, 5) + 10 * ri(1, 8) + ri(1, 9), b = c - a, z = v => (v / 100).toFixed(2);
-      return nu(p('Calculate <b>' + z(a) + ' + ' + z(b) + '</b>. How many <b>decimals</b> does the answer have? (Leave out the zeros at the end.)'), dp, 'Do the addition first. Zeros at the end, behind the decimal point, do not count: 2.50 = 2.5.', z(a) + ' + ' + z(b) + ' = ' + z(c) + (dp < 2 ? ' = ' + f(c / 100) : '') + ', so ' + dp + ' decimal' + (dp === 1 ? '' : 's') + '.', { noStep: true });
+      return nu(p('How many <b>decimals</b> does the answer of <b>' + z(a) + ' + ' + z(b) + '</b> have? (Leave out the zeros at the end.)'), dp, 'Do the addition first. Zeros at the end, behind the decimal point, do not count: 2.50 = 2.5.', z(a) + ' + ' + z(b) + ' = ' + z(c) + (dp < 2 ? ' = ' + f(c / 100) : '') + ', so ' + dp + ' decimal' + (dp === 1 ? '' : 's') + '.', { noStep: true });
     }
     const k = l === 0 ? ri(1, 2) : ri(2, 4); let v = ri(1, 9) + ri(1, 9) / 10; let s = String(ri(1, 99)) + '.' + String(ri(1, 9)) + (k > 1 ? Array.from({ length: k - 1 }, () => ri(0, 9)).join('') : ''); s = s.replace(/0+$/, ''); const dp = (s.split('.')[1] || '').length; const neg = Math.random() < 0.4;
     return nu(p('How many <b>decimals</b> (digits after the decimal point) does <b>' + (neg ? '−' : '') + s + '</b> have?'), dp, 'Count the digits to the right of the decimal point.', 'The digits after the point are ' + s.split('.')[1] + ', so ' + dp + ' decimals.');
@@ -1564,7 +1564,7 @@ function drawMarks(sv){
 function userAns(q){
   if(q.two)return $('#in0').value;
   if(q.type==='proto')return protoAngle;
-  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value;
+  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value.replace(/(?<![A-Za-z])([a-wyz])\s+[xX]\s+(?=[\d(√])/g,'$1 · ');   /* a x 4: here x means times */
   if(q.type==='multi')return q.fields.map((_,i)=>$('#in'+i).value);
   if(q.type==='choice')return choiceSel;
   return clicked;

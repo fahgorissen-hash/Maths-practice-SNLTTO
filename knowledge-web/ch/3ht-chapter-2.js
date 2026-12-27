@@ -41,6 +41,10 @@ G['2.1'] = [
     return ch(p('Rectangle 1 is ' + w + ' by ' + h + '. Rectangle 2 is ' + (sw ? f(h2) + ' by ' + f(w2) : f(w2) + ' by ' + f(h2)) + '. Are the rectangles similar?'), yes ? 'Yes' : 'No', [yes ? 'No' : 'Yes'], 'All angles are 90°. Check whether both pairs of sides are enlarged by the same factor.', 'Width: ' + f(w2) + ' ÷ ' + w + ' = ' + k + '. Height: ' + f(h2) + ' ÷ ' + h + ' = ' + f(h2 / h) + '. ' + (yes ? 'Same factor: similar.' : 'Different factors: not similar.'), { keys: [] });
   },
   function aspectRatio(l) {
+    if (l >= 2) {   // spicy: the perimeter of the print is given
+      const r = pick([[4, 3], [3, 2], [5, 4], [16, 9], [16, 10], [7, 5]]), k = ri(3, 12), w = r[0] * k, h = r[1] * k, P = 2 * (w + h), askW = Math.random() < .5;
+      return nu(p('A photo has the ratio width : height = ' + r[0] + ' : ' + r[1] + '. The print has the same shape, and its <b>perimeter</b> is <b>' + P + ' cm</b>. Calculate the <b>' + (askW ? 'width' : 'height') + '</b> of the print (in cm).'), askW ? w : h, 'Width and height together are half of the perimeter. In how many equal parts do you divide that?', 'width + height = ' + P + ' ÷ 2 = ' + P / 2 + ' cm. That is ' + r[0] + ' + ' + r[1] + ' = ' + (r[0] + r[1]) + ' parts. One part: ' + P / 2 + ' ÷ ' + (r[0] + r[1]) + ' = ' + k + ' cm. ' + (askW ? 'Width: ' + r[0] : 'Height: ' + r[1]) + ' × ' + k + ' = ' + (askW ? w : h) + ' cm.', { needStep: true });
+    }
     const r = PL(l, [[4, 3], [3, 2], [5, 4], [16, 9], [16, 10]]); const m = ri(2, 6) * 100; const wNew = r[0] * ri(2, 9) * 10; return nu(p('A photo has ratio width : height = ' + r[0] + ' : ' + r[1] + '. It is printed with a width of ' + wNew + ' mm and keeps the same shape. How high is the print (in mm)? Round your answer to 1 decimal place.'), Math.round(wNew * r[1] / r[0] * 10) / 10, 'The printed photo is similar to the original: height = width × ' + r[1] + '/' + r[0] + '.', wNew + ' × ' + r[1] + ' ÷ ' + r[0] + ' = ' + f(Math.round(wNew * r[1] / r[0] * 10) / 10) + ' mm.', { tol: .06 });
   }
 ];
@@ -56,13 +60,25 @@ XG['2.1'] = [
 /* ---------- 2.2 Similarity ---------- */
 G['2.2'] = [
   function scaleFactor(l) {
+    if (l >= 2) {   // spicy: the scale factor is not given
+      const k = pick([1.5, 2.5, 0.5, 3, 1.25, 0.75]), b = ri(2, 6) * 4, a = b + ri(1, 5) * 4;
+      return nu(p('Rectangle B is a scaled version of rectangle A. A has sides <b>' + a + ' cm</b> and <b>' + b + ' cm</b>. The <b>longest</b> side of B is <b>' + f(a * k) + ' cm</b>. Calculate the <b>area</b> of rectangle B (in cm²).'), a * k * b * k, 'First calculate the scale factor. Then the other side of B, and then the area.', 'Scale factor = ' + f(a * k) + ' ÷ ' + a + ' = ' + f(k) + '. Other side: ' + b + ' × ' + f(k) + ' = ' + f(b * k) + ' cm. Area of B = ' + f(a * k) + ' × ' + f(b * k) + ' = ' + f(a * k * b * k) + ' cm².', { needStep: true, subs: [] });
+    }
     const k = pick(l === 0 ? [2, 3, 4] : [1.5, 2.5, 0.5, 3, 1 / 3 * 3 + 1.5]); const a = LR(l, 2, 8) * 2, b = LR(l, 2, 8) * 2;
     return nu(p('Rectangle B is a scaled version of rectangle A. A has sides <b>' + a + ' cm</b> and <b>' + b + ' cm</b>. The scale factor from A to B is <b>' + k + '</b>. How long is the <b>' + a + ' cm</b> side in B (in cm)?'), a * k, 'New length = scale factor × old length.', a + ' × ' + k + ' = ' + f(a * k) + ' cm.');
   },
   function missingAngle(l) {
+    if (l >= 2) {   // spicy: the angles are described, not given
+      const a = ri(25, 60), d = ri(8, 40), q = a + d, r = 180 - a - q; if (r < 20 || r === a || r === q) return missingAngle(l);
+      return nu(p('Triangle ABC is similar to triangle PQR (the letters are in matching order). ∠A = <b>' + a + '°</b>. In triangle PQR, ∠Q is <b>' + d + '° bigger</b> than ∠P. How big is <b>∠C</b>?'), r, 'Corresponding angles are equal: ∠P = ∠A, ∠Q = ∠B and ∠R = ∠C. The angles of a triangle add up to 180°.', '∠P = ∠A = ' + a + '° and ∠Q = ' + a + ' + ' + d + ' = ' + q + '°. ∠C = ∠R = 180 − ' + a + ' − ' + q + ' = ' + r + '°.', { needStep: true, ansText: r + '°' });
+    }
     const a = ri(30, 80), b = ri(30, 80); return nu(p('Triangle ABC has ∠A = <b>' + a + '°</b> and ∠B = <b>' + b + '°</b>. Triangle PQR has ∠P = ' + a + '° and ∠Q = ' + b + '°. How big is ∠R?'), 180 - a - b, 'The angles of a triangle add up to 180°. Both triangles have two equal angles, so they are similar (aa).', '180 − ' + a + ' − ' + b + ' = ' + (180 - a - b) + '°.');
   },
   function similarSide(l) {
+    if (l >= 2) {   // spicy: the perimeter of the other triangle
+      const [kn, kd] = pick([[3, 2], [5, 2], [2, 1], [3, 1], [5, 4], [3, 4]]), k = kn / kd; let A; do { A = [ri(3, 9), ri(3, 9), ri(3, 9)].map(x => x * (kd > 2 ? 4 : 2)); } while (A[0] === A[1] || A[1] === A[2] || A[0] === A[2] || 2 * Math.max(...A) >= A[0] + A[1] + A[2]); const t = ri(0, 2), S = A[0] + A[1] + A[2];
+      return nu(p('The triangles are <b>similar</b> (corresponding sides are in the same position). Calculate the <b>perimeter</b> of triangle PQR. (Not drawn to scale.)') + twoTri(['A', 'B', 'C'], A.map(String), ['P', 'Q', 'R'], A.map((x, i) => i === t ? f(x * k) : null)), S * k, 'Find the scale factor from the two corresponding sides that you know. The perimeter gets the same scale factor.', 'Scale factor = ' + f(A[t] * k) + ' ÷ ' + A[t] + ' = ' + f(k) + '. Perimeter of ABC = ' + A.join(' + ') + ' = ' + S + '. Perimeter of PQR = ' + S + ' × ' + f(k) + ' = ' + f(S * k) + '.', { needStep: true, subs: [] });
+    }
     const [kn, kd] = k2(); const k = kn / kd; const a = ri(2, 6) * (kd === 2 ? 2 : 1) * 2, b = ri(2, 6) * 2, c = ri(3, 6) * 2; const A = [a, b, c].map(x => x), B = A.map(x => x * k);
     const t = ri(0, 2); const u = ['AB', 'BC', 'CA'];
     const sa = [a, b, c].map((x, i) => i === t ? '?' : null), sb = B.map((x, i) => i === t ? null : f(x));
@@ -121,6 +137,10 @@ XG['2.2'] = [
 /* ---------- 2.3 Bisectors ---------- */
 G['2.3'] = [
   function bisectAngle(l) {
+    if (l >= 2) {   // spicy: two bisectors, and reversed
+      const q = ri(9, 38), a = 4 * q, big = Math.random() < .5;
+      return nu(p('BD is the bisector of ∠ABC. BE is the bisector of ∠ABD. ' + (big ? '∠EBC = <b>' + 3 * q + '°</b>' : '∠EBD = <b>' + q + '°</b>') + '. How big is <b>∠ABC</b>?'), a, 'Make a sketch. BD cuts ∠ABC into two equal parts, and BE cuts one of those parts into two equal parts again.', big ? '∠ABC has 4 equal small parts, and ∠EBC is 3 of them. One part: ' + 3 * q + ' ÷ 3 = ' + q + '°. ∠ABC = 4 · ' + q + ' = ' + a + '°.' : '∠ABD = 2 · ' + q + ' = ' + 2 * q + '°. ∠ABC = 2 · ' + 2 * q + ' = ' + a + '°.', { needStep: true, ansText: a + '°' });
+    }
     const a = ri(20, 80) * 2; return nu(p('The angle bisector of ∠ABC = <b>' + a + '°</b> is the line BD. How big is ∠ABD (in °)?'), a / 2, 'An angle bisector cuts the angle into two equal parts.', a + ' ÷ 2 = ' + a / 2 + '°.');
   },
   function whichWord(l) {
@@ -128,6 +148,11 @@ G['2.3'] = [
     return ch(p('Which word fits? <i>' + q[0] + '</i>'), q[1], ['angle bisector', 'perpendicular bisector', 'altitude'].filter(x => x !== q[1]), 'Equidistant from two points: perpendicular bisector. Equidistant from two lines (arms): angle bisector.', q[1] + '.');
   },
   function equidistantPoint(l) {
+    if (l >= 2) {   // spicy: then use Pythagoras
+      const [x, y, z] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [8, 6, 10], [12, 5, 13], [9, 12, 15], [12, 9, 15]]);
+      if (Math.random() < .5) return nu(p('Point P lies on the perpendicular bisector of AB. AB = <b>' + 2 * x + ' cm</b> and PA = <b>' + z + ' cm</b>. How far is P from line AB (in cm)?'), y, 'Make a sketch. The perpendicular bisector goes through M, the middle of AB, and makes a right angle with AB.', 'AM = ' + 2 * x + ' ÷ 2 = ' + x + ' cm. PM² = ' + z + '² − ' + x + '² = ' + z * z + ' − ' + x * x + ' = ' + y * y + ', so PM = ' + y + ' cm.', { needStep: true, subs: [] });
+      return nu(p('Point P lies on the bisector of ∠ABC. The distance from P to arm BA is <b>' + x + ' cm</b>. PB = <b>' + z + ' cm</b>. Point Q lies on arm BC, and PQ is perpendicular to BC. How long is <b>BQ</b> (in cm)?'), y, 'Every point on the angle bisector has the same distance to both arms, so you know PQ. Make a sketch of triangle PQB.', 'PQ = ' + x + ' cm. BQ² = ' + z + '² − ' + x + '² = ' + z * z + ' − ' + x * x + ' = ' + y * y + ', so BQ = ' + y + ' cm.', { needStep: true, subs: [] });
+    }
     const d = ri(3, 12); const pb = Math.random() < .5; return nu(p(pb ? 'Point P lies on the perpendicular bisector of AB. PA = <b>' + d + ' cm</b>. How long is PB (in cm)?' : 'Point P lies on the bisector of angle ∠ABC. The distance from P to arm BA is <b>' + d + ' cm</b>. What is the distance from P to arm BC (in cm)?'), d, pb ? 'Every point on the perpendicular bisector has the same distance to A and B.' : 'Every point on the angle bisector has the same distance to both arms.', 'The answer is ' + d + ' cm.');
   },
   function closerTo(l) {
@@ -159,9 +184,17 @@ G['2.4'] = [
     return ch(p('Where is the <b>orthocentre</b> of a(n) ' + t[0] + '?'), t[1], ['inside the triangle', 'at the vertex of the right angle', 'outside the triangle'].filter(x => x !== t[1]), 'The orthocentre is where the three altitudes meet. For an obtuse triangle you must extend the sides.', t[1] + '.');
   },
   function altitudeArea(l) {
+    if (l >= 2) {   // spicy: the altitude is not given
+      const [x, h, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [8, 6, 10], [12, 5, 13], [9, 12, 15], [12, 9, 15], [7, 24, 25]]);
+      return nu(p('Isosceles triangle ABC has base AB = <b>' + 2 * x + ' cm</b>, and AC = BC = <b>' + c + ' cm</b>. Calculate the area of the triangle (in cm²).'), x * h, 'Make a sketch and draw the altitude from C. It cuts the base into two equal parts.', 'Half the base: ' + 2 * x + ' ÷ 2 = ' + x + ' cm. Altitude: √(' + c + '² − ' + x + '²) = √' + h * h + ' = ' + h + ' cm. Area = ½ × ' + 2 * x + ' × ' + h + ' = ' + x * h + ' cm².', { needStep: true, subs: [] });
+    }
     const b = LR(l, 3, 10) * 2, h = LR(l, 2, 8); return nu(p('A triangle has a base of <b>' + b + ' cm</b> and the altitude to that base is <b>' + h + ' cm</b>. What is its area (in cm²)?'), b * h / 2, 'Area = ½ × base × altitude.', '½ × ' + b + ' × ' + h + ' = ' + b * h / 2 + ' cm².');
   },
   function twoAltitudes(l) {
+    if (l >= 2) {   // spicy: the altitude to the hypotenuse
+      const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [7, 24, 25], [15, 20, 25], [12, 16, 20]]), v = Math.round(a * b / c * 10) / 10, exact = Math.abs(v - a * b / c) < 1e-9;
+      return nu(p('Triangle ABC has a right angle at C. AC = <b>' + b + ' cm</b> and BC = <b>' + a + ' cm</b>. Calculate the length of the altitude from C to AB (in cm).' + (exact ? '' : ' Round your answer to 1 decimal place.')), v, 'Calculate the area with the two sides at the right angle. Then use AB as the base. You find AB with Pythagoras.', 'Area = ½ × ' + a + ' × ' + b + ' = ' + a * b / 2 + ' cm². AB = √(' + a + '² + ' + b + '²) = ' + c + ' cm. ½ × ' + c + ' × h = ' + a * b / 2 + ', so h = ' + a * b + ' ÷ ' + c + (exact ? ' = ' : ' ≈ ') + v + ' cm.', { needStep: true, subs: [], tol: exact ? 1e-9 : .051 });
+    }
     const b = LR(l, 3, 8) * 2, h = LR(l, 3, 8); const b2 = pick([4, 5, 6, 8, 10].filter(x => (b * h) % x === 0 && x !== b)); if (!b2) return G['2.4'][1](l);
     return nu(p('A triangle has area ' + b * h / 2 + ' cm². The altitude to side a = ' + b + ' cm is ' + h + ' cm. How long is the altitude to the side of ' + b2 + ' cm (in cm)?'), b * h / b2, 'The area is the same, whichever side you use as the base: ½ × a × h_a = ½ × b × h_b.', 'h = ' + b + ' × ' + h + ' ÷ ' + b2 + ' = ' + f(b * h / b2) + ' cm.');
   },
@@ -230,6 +263,13 @@ XG['2.5'] = [
 
 /* ---------- additions after the assignment-by-assignment check ---------- */
 G['2.2'].push(function pythSimilar(l) {
+  if (l >= 2) {   // spicy: the hypotenuse is given, and the area is asked
+    const [a, b, h] = pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [12, 5, 13]]), k = pick([2, 3, 1.5, 2.5]);
+    const sq = (v, u, w) => { const n = z => { const d = Math.hypot(z[0] - v[0], z[1] - v[1]); return [(z[0] - v[0]) / d * 11, (z[1] - v[1]) / d * 11]; }, e = n(u), g = n(w); return '<polyline points="' + [v[0] + e[0], v[1] + e[1]] + ' ' + [v[0] + e[0] + g[0], v[1] + e[1] + g[1]] + ' ' + [v[0] + g[0], v[1] + g[1]] + '" fill="none" stroke="#345" stroke-width="1.5"/>'; };
+    const s1 = 90 / Math.max(a, b), s2 = 115 / Math.max(a, b), K = [35, 140 - a * s1], L = [35, 140], M_ = [35 + b * s1, 140], Q = [335, 25], R = [335 - b * s2, 25], P = [335, 25 + a * s2];
+    const fig = '<svg class="fig" viewBox="0 0 370 170" role="img" xmlns="http://www.w3.org/2000/svg" style="max-width:370px">' + tri([K, L, M_], ['K', 'L', 'M'], [a, null, h]) + sq(L, K, M_) + tri([P, Q, R], ['P', 'Q', 'R'], [null, null, f(h * k)]) + sq(Q, P, R) + '</svg>';
+    return nu(p('Triangle PQR is <b>similar</b> to triangle KLM (see the figure, not drawn to scale). KL = ' + a + ', KM = ' + h + ' and PR = ' + f(h * k) + '. Calculate the <b>area</b> of triangle PQR.') + fig, a * k * b * k / 2, 'First find LM with Pythagoras. Then use the scale factor PR ÷ KM to find PQ and QR.', 'LM = √(' + h + '² − ' + a + '²) = ' + b + '. Scale factor = ' + f(h * k) + ' ÷ ' + h + ' = ' + f(k) + '. PQ = ' + a + ' × ' + f(k) + ' = ' + f(a * k) + ' and QR = ' + b + ' × ' + f(k) + ' = ' + f(b * k) + '. Area = ½ × ' + f(a * k) + ' × ' + f(b * k) + ' = ' + f(a * k * b * k / 2) + '.', { needStep: true, subs: [] });
+  }
   const T = PL(l, [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]]); const k = PL(l, [2, 3, 1.5, 2.5]); const [a, b] = T; const h = Math.hypot(a, b);
     const sq = (v, u, w) => { const n = (z) => { const d = Math.hypot(z[0] - v[0], z[1] - v[1]); return [(z[0] - v[0]) / d * 11, (z[1] - v[1]) / d * 11]; }, e = n(u), g = n(w); return '<polyline points="' + [v[0] + e[0], v[1] + e[1]] + ' ' + [v[0] + e[0] + g[0], v[1] + e[1] + g[1]] + ' ' + [v[0] + g[0], v[1] + g[1]] + '" fill="none" stroke="#345" stroke-width="1.5"/>'; };
     const s1 = 90 / Math.max(a, b), s2 = 115 / Math.max(a, b), K = [35, 140 - a * s1], L = [35, 140], M = [35 + b * s1, 140], Q = [335, 25], R = [335 - b * s2, 25], P = [335, 25 + a * s2];

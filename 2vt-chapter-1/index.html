@@ -653,7 +653,7 @@ G['1.1'] = [
   function primeFact(l) {
     if (l >= 2) {   // spicy: of a product, without calculating it
       let a, b; do { a = pick([12, 15, 18, 20, 24, 28, 36, 45]); b = pick([14, 16, 21, 25, 30, 35, 40, 42, 50, 54]); } while (gcd(a, b) === 1); const n = a * b;
-      return ex(p('Give the <b>prime factorisation</b> of <b>' + a + ' · ' + b + '</b>. You do not have to calculate ' + a + ' · ' + b + ' first. (Type for example <b>2^3*5</b> for 2³ · 5.)'), pf(n), 'primes', 'Write ' + a + ' and ' + b + ' as products of primes. Then put all the prime factors together.', a + ' = ' + primeFactors(a).join(' · ') + ' and ' + b + ' = ' + primeFactors(b).join(' · ') + '. Together: ' + primeFactors(n).join(' · ') + ' = ' + M(pf(n)) + '.', { keys: ['^', '*', '(', ')'] });
+      return ex(p('Give the <b>prime factorisation</b> of <b>' + a + ' · ' + b + '</b>. You do not need to work out ' + a + ' · ' + b + ' first. (Type for example <b>2^3*5</b> for 2³ · 5.)'), pf(n), 'primes', 'Write ' + a + ' and ' + b + ' as products of primes. Then put all the prime factors together.', a + ' = ' + primeFactors(a).join(' · ') + ' and ' + b + ' = ' + primeFactors(b).join(' · ') + '. Together: ' + primeFactors(n).join(' · ') + ' = ' + M(pf(n)) + '.', { keys: ['^', '*', '(', ')'] });
     }
     const pool = l === 0 ? [12, 18, 20, 24, 28, 30, 40, 45, 50] : l === 1 ? [48, 54, 60, 72, 84, 90, 96, 100, 108] : [120, 126, 150, 180, 196, 210, 225, 252, 300];
     const n = pick(pool); return ex(p('Give the <b>prime factorisation</b> of <b>' + n + '</b>: write it as a product of prime factors. (Type for example <b>2^3*5</b> for 2³ · 5.)'), pf(n), 'primes', 'Divide by 2 as often as you can, then 3, then 5, and so on, until only primes are left.', n + ' = ' + primeFactors(n).join(' · ') + ' = ' + M(pf(n)) + '.', { keys: ['^', '*', '(', ')'] });
@@ -1310,7 +1310,7 @@ function drawMarks(sv){
 function userAns(q){
   if(q.two)return $('#in0').value;
   if(q.type==='proto')return protoAngle;
-  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value;
+  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value.replace(/(?<![A-Za-z])([a-wyz])\s+[xX]\s+(?=[\d(√])/g,'$1 · ');   /* a x 4: here x means times */
   if(q.type==='multi')return q.fields.map((_,i)=>$('#in'+i).value);
   if(q.type==='choice')return choiceSel;
   return clicked;

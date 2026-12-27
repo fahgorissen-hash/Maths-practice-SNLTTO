@@ -627,8 +627,8 @@ G['8.1'] = [
   },
   function avgFromTable(l) {
     if (l >= 2) {   // spicy: reversed: the average change is given
-      const t1 = pick([0, 5, 10]), dt = pick([5, 10, 15]), m = -ri(4, 24) / 10, T1 = ri(65, 90), T2 = rd(T1 + m * dt); if (T2 < 22) return avgFromTable(l); const ask = Math.random() < .5;
-      return nu(p('A cup of tea cools down. On [' + t1 + ', ' + (t1 + dt) + '] the average change of the temperature ' + X('T') + ' is <b>' + neg(m) + ' °C per minute</b>. At ' + X('t') + ' = ' + (ask ? t1 : t1 + dt) + ' minutes the temperature is ' + (ask ? T1 : T2) + ' °C. Calculate the temperature at <b>' + X('t') + ' = ' + (ask ? t1 + dt : t1) + '</b> (in °C).'), ask ? T2 : T1, 'How many minutes is it from ' + t1 + ' to ' + (t1 + dt) + '? How much does the temperature change in that time?', p('Δ' + X('t') + ' = ' + (t1 + dt) + ' − ' + t1 + ' = ' + dt) + p('Δ' + X('T') + ' = ' + dt + ' · (' + neg(m) + ') = ' + neg(m * dt)) + p(ask ? T1 + ' − ' + rd(-m * dt) + ' = ' + T2 : T2 + ' + ' + rd(-m * dt) + ' = ' + T1), { needStep: true });
+      const t1 = pick([5, 10, 15]), dt = pick([5, 10, 15]), m = -ri(4, 24) / 10, T1 = ri(65, 90), T2 = rd(T1 + m * dt); if (T2 < 22) return avgFromTable(l); const ask = Math.random() < .5;
+      return nu(p('A cup of tea cools down. On [' + t1 + ', ' + (t1 + dt) + '] the average change of the temperature ' + X('T') + ' is <b>' + neg(m) + ' °C per minute</b>. At ' + X('t') + ' = ' + (ask ? t1 : t1 + dt) + ' minutes the temperature is ' + (ask ? T1 : T2) + ' °C. Calculate the temperature at <b>' + X('t') + ' = ' + (ask ? t1 + dt : t1) + '</b> (in °C).'), ask ? T2 : T1, 'How many minutes is it from ' + t1 + ' to ' + (t1 + dt) + '? How much does the temperature change in that time?', p('change in ' + X('t') + ': ' + (t1 + dt) + ' − ' + t1 + ' = ' + dt) + p('change in ' + X('T') + ': ' + dt + ' · (' + neg(m) + ') = ' + neg(m * dt)) + p(ask ? T1 + ' − ' + rd(-m * dt) + ' = ' + T2 : T2 + ' + ' + rd(-m * dt) + ' = ' + T1), { needStep: true });
     }
     const xs = [0, 5, 10, 15, 20], T0 = ri(70, 90), ys = xs.map((t, i) => i === 0 ? T0 : 0); for (let i = 1; i < 5; i++) ys[i] = ys[i - 1] - ri(3, 12); const i = ri(0, 2), j = ri(i + 1, 4), m = rd((ys[j] - ys[i]) / (xs[j] - xs[i]), 2);
     return nu(p('The table shows the temperature ' + X('T') + ' (°C) of a cup of tea after ' + X('t') + ' minutes. Calculate the average change in temperature per minute on [' + xs[i] + ', ' + xs[j] + ']. <small>(Round your answer to 2 decimal places.)</small>') + '<table class="tbl"><tr><th>' + X('t') + '</th>' + xs.map(x => '<td>' + x + '</td>').join('') + '</tr><tr><th>' + X('T') + '</th>' + ys.map(y => '<td>' + y + '</td>').join('') + '</tr></table>', m, 'Δ' + X('T') + ' / Δ' + X('t') + '.', 'Δ' + X('T') + ' / Δ' + X('t') + ' = (' + ys[j] + ' − ' + ys[i] + ') / (' + xs[j] + ' − ' + xs[i] + ') = ' + neg(ys[j] - ys[i]) + ' / ' + (xs[j] - xs[i]) + (rd((ys[j] - ys[i]) / (xs[j] - xs[i])) === m ? ' = ' : ' ≈ ') + neg(m) + ' °C per minute', { needStep: true, tol: .0051 });
@@ -737,7 +737,7 @@ G['8.3'] = [
   function solveFx(l) {
     if (l >= 2) {   // spicy: two functions
       let m, b, n, c, x; do { m = nz(-6, 6); n = nz(-6, 6); b = nz(-12, 12); x = nz(-9, 9); c = (m - n) * x + b; } while (Math.abs(m - n) < 2 || c === 0 || Math.abs(c) > 40);
-      return nu(p('Given ' + F('f', X()) + ' = ' + lin(m, b) + ' and ' + F('g', X()) + ' = ' + lin(n, c) + '. For which ' + X() + ' is ' + F('f', X()) + ' = ' + F('g', X()) + '?'), x, 'Write the equation ' + lin(m, b) + ' = ' + lin(n, c) + ' and solve it.', p(lin(m, b) + ' = ' + lin(n, c)) + p(lin(m - n, b) + ' = ' + neg(c)) + p(lin(m - n, 0) + ' = ' + neg(c - b)) + p(X() + ' = ' + neg(c - b) + ' : ' + par(m - n) + ' = ' + neg(x)), { noStep: true, eqStep: 'x', subs: [] });
+      return nu(p('Given ' + F('f', X()) + ' = ' + lin(m, b) + ' and ' + F('g', X()) + ' = ' + lin(n, c) + '. For which ' + X() + ' is ' + F('f', X()) + ' = ' + F('g', X()) + '?'), x, 'Write the equation ' + lin(m, b) + ' = ' + lin(n, c) + ' and solve it.', p(lin(m, b) + ' = ' + lin(n, c)) + p(lin(m - n, b) + ' = ' + neg(c)) + p(lin(m - n, 0) + ' = ' + neg(c - b)) + p(X() + ' = ' + neg(c - b) + ' : ' + par(m - n)) + p(X() + ' = ' + neg(x)), { noStep: true, eqStep: 'x', subs: [] });
     }
     const m = nz(-6, 6), b = ri(-12, 12); let x; do { x = l === 0 ? ri(-6, 8) : ri(-12, 12) / pick([1, 2]); } while (m === 1 && x === 0);
     const c = rd(m * x + b);
@@ -1312,7 +1312,7 @@ function drawMarks(sv){
 function userAns(q){
   if(q.two)return $('#in0').value;
   if(q.type==='proto')return protoAngle;
-  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value;
+  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value.replace(/(?<![A-Za-z])([a-wyz])\s+[xX]\s+(?=[\d(√])/g,'$1 · ');   /* a x 4: here x means times */
   if(q.type==='multi')return q.fields.map((_,i)=>$('#in'+i).value);
   if(q.type==='choice')return choiceSel;
   return clicked;

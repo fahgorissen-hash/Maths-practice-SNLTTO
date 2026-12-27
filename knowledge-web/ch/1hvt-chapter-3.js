@@ -94,6 +94,13 @@ const __def = (function (NX, P) {
   /* 3.1 Coordinates */
   G['3.1'] = [
     function readPoint(l) {
+      if (l >= 2) {   // spicy: read the point, then move it
+        const r = 8, x = nz(-6, 6), y = nz(-6, 6), dx = nz(-7, 7), dy = nz(-7, 7), X = x + dx, Y = y + dy;
+        return { type: 'point', ans: [X, Y], correct: pt(X, Y),
+          html: '<p>Point P moves <b>' + Math.abs(dx) + ' to the ' + (dx > 0 ? 'right' : 'left') + '</b> and <b>' + Math.abs(dy) + ' ' + (dy > 0 ? 'up' : 'down') + '</b>. The new point is Q. Which are the coordinates of <b>Q</b>?</p>' + grid({ xmin: -r, xmax: r, ymin: -r, ymax: r, pts: [{ x, y, label: 'P' }] }),
+          hint: 'First read the coordinates of P. Left and right change x, up and down change y.',
+          steps: 'P = ' + pt(x, y) + '. x: ' + f(x) + (dx < 0 ? ' − ' : ' + ') + Math.abs(dx) + ' = ' + f(X) + ' and y: ' + f(y) + (dy < 0 ? ' − ' : ' + ') + Math.abs(dy) + ' = ' + f(Y) + ', so Q = ' + pt(X, Y) + '.' };
+      }
       const r = [4, 6, 8][l], x = l === 0 ? ri(1, r) : nz(-r, r), y = l === 0 ? ri(1, r) : nz(-r, r);
       return { type: 'point', ans: [x, y], correct: pt(x, y),
         html: '<p>Which are the coordinates of point <b>P</b>?</p>' + grid({ xmin: -r, xmax: r, ymin: -r, ymax: r, pts: [{ x, y, label: 'P' }] }),
@@ -198,6 +205,13 @@ const __def = (function (NX, P) {
   /* 3.3 Graphs of formulas */
   G['3.3'] = [
     function readLineY(l) {
+      if (l >= 2) {   // spicy: outside the picture, so find the gradient first
+        const a = nz(-3, 3), b = nz(-4, 4), k = pick([10, 12, 15, 20, -10, -12]), y = ev(a, b, k);
+        return { type: 'num', ans: y, correct: String(y), needStep: true,
+          html: '<p>This is the graph of a line. The line goes on outside the picture. Which <b>y</b> belongs to <b>x = ' + f(k) + '</b>?</p>' + grid({ xmin: -5, xmax: 5, ymin: -8, ymax: 8, curves: [{ f: x => ev(a, b, x) }] }),
+          hint: 'Read where the line crosses the y-axis (b). Then find how much y changes for every step of 1 to the right (m).',
+          steps: 'The line crosses the y-axis at y = ' + f(b) + ', and y changes by ' + f(a) + ' for each step of 1 to the right, so y = ' + linTxt(a, b) + '. At x = ' + f(k) + ': y = ' + subStep(a, b, k) + '.' };
+      }
       const a = l === 0 ? pick([1, 2]) : nz(-3, 3), b = l === 0 ? 0 : ri(-3, 3);
       const k = (() => { let t; do { t = ri(-4, 4); } while (Math.abs(ev(a, b, t)) > 8 || t === 0); return t; })();
       return { type: 'num', ans: ev(a, b, k), correct: String(ev(a, b, k)),
@@ -206,6 +220,13 @@ const __def = (function (NX, P) {
         steps: 'At x = ' + f(k) + ' the line is at y = ' + f(ev(a, b, k)) + '.' };
     },
     function lineFormula(l) {
+      if (l >= 2) {   // spicy: the y-intercept is not in the picture
+        const s = pick([-1, 1]), a = s * pick([1, 2, 3]), x0 = ri(3, 5), y0 = nz(-4, 4), b = y0 - a * x0;
+        return { type: 'multi', fields: ['gradient m', 'y-intercept b'], ans: [a, b], correct: [String(a), String(b)],
+          html: '<p>The line has the formula <b>y = mx + b</b>. The y-axis is not in the picture. Find the <b>gradient m</b> and the <b>y-intercept b</b>.</p>' + grid({ xmin: 1, xmax: 9, ymin: -8, ymax: 8, curves: [{ f: x => ev(a, b, x) }], pts: [{ x: x0, y: y0, color: '#16803c' }] }),
+          hint: 'Gradient m: how much y goes up (or down) when you go 1 to the right. Then count back from the green point to x = 0.',
+          steps: 'Gradient: from x = ' + x0 + ' to x = ' + (x0 + 1) + ', y goes from ' + f(y0) + ' to ' + f(y0 + a) + ', so m = ' + f(a) + '.<br>Count back ' + x0 + ' steps from ' + pt(x0, y0) + ' to x = 0: b = ' + f(y0) + ' − ' + x0 + ' · ' + par(a) + ' = ' + f(b) + '.<br>y = ' + linTxt(a, b) };
+      }
       const a = l === 0 ? pick([1, 2, 3]) : nz(-3, 3), b = l === 0 ? 0 : l === 1 ? ri(-4, 4) : nz(-5, 5), help = l < 2;   // spicy: no helper points, read them yourself
       return { type: 'multi', fields: ['gradient m', 'y-intercept b'], ans: [a, b], correct: [String(a), String(b)],
         html: '<p>The line has the formula <b>y = mx + b</b>. Find the <b>gradient m</b> and the <b>y-intercept b</b>.</p>' + grid({ xmin: -5, xmax: 5, ymin: -8, ymax: 8, curves: [{ f: x => ev(a, b, x) }], pts: help ? [{ x: 0, y: b, color: '#16803c' }, { x: 1, y: a + b, color: '#16803c' }] : [] }),
@@ -245,6 +266,13 @@ const __def = (function (NX, P) {
         steps: (lin ? 'There is no x², so the graph is a straight line.' : 'There is an x², so the graph is a parabola.') + '<br>The number in front of ' + xw + ' is ' + f(a) + (a > 0 ? ' (positive)' : ' (negative)') + ', so it is ' + opts[ans] + '.' };
     },
     function yAxisCross(l) {
+      if (l >= 2) {   // spicy: the y-intercept is missing in the formula
+        const a = nz(-4, 4), b = nz(-8, 8), x = pick([-3, -2, 2, 3, 4, 5]), y = ev(a, b, x), t = a * x;
+        return { type: 'point', ans: [0, b], correct: pt(0, b), subs: [],
+          html: '<p>A line has <b>gradient ' + f(a) + '</b> and goes through the point <b>' + pt(x, y) + '</b>. Where does this line cross the <b>y-axis</b>? Give the coordinates.</p>',
+          hint: 'The line has the formula y = ' + linTxt(a, 0) + ' + b. Fill in the point to find b. Or walk from ' + pt(x, y) + ' to x = 0 in steps of 1.',
+          steps: 'At x = ' + f(x) + ': ' + f(a) + ' · ' + par(x) + ' = ' + f(t) + ', and y must be ' + f(y) + '. So b = ' + f(y) + ' − ' + par(t) + ' = ' + f(b) + '. The point is ' + pt(0, b) + '.' };
+      }
       const a = nz(-4, 4), b = nz(-8, 8);
       return { type: 'point', ans: [0, b], correct: pt(0, b),
         html: '<p>Where does the graph of <b>y = ' + linTxt(a, b) + '</b> cross the <b>y-axis</b>? Give the coordinates.</p>',
@@ -402,6 +430,12 @@ const __def = (function (NX, P) {
         steps: 'Gradient (per ' + c.xn.replace(/s$/, '') + '): ' + r + '. y-intercept (start): ' + s + '. So ' + right + '.' };
     },
     function valueAt(l) {
+      if (l >= 2) {   // spicy: the difference between two values
+        const c = pick(CTX), s = ri(2, 12), r = ri(3, 9), x1 = ri(3, 9), x2 = x1 + ri(4, 12), A = s + r * x1, B = s + r * x2;
+        return { type: 'num', ans: B - A, correct: String(B - A), needStep: true, subs: [],
+          html: '<p>' + c.t(s, r) + ' The formula is <b>' + cf(c, s, r) + '</b>. How much bigger is ' + c.y + ' when ' + c.v + ' = ' + x2 + ' than when ' + c.v + ' = ' + x1 + '?</p>',
+          hint: 'Calculate ' + c.y + ' two times. Then subtract.', steps: c.v + ' = ' + x2 + ': ' + r + ' · ' + x2 + ' + ' + s + ' = ' + B + '<br>' + c.v + ' = ' + x1 + ': ' + r + ' · ' + x1 + ' + ' + s + ' = ' + A + '<br>Difference: ' + B + ' − ' + A + ' = ' + (B - A) + '<br>(Shorter: ' + (x2 - x1) + ' · ' + r + ' = ' + (B - A) + '.)' };
+      }
       const c = pick(CTX), s = ri(2, 12), r = ri(2, 7), x = l === 0 ? ri(2, 5) : ri(3, 15);
       return { type: 'num', ans: s + r * x, correct: String(s + r * x),
         html: '<p>' + c.t(s, r) + ' The formula is <b>' + cf(c, s, r) + '</b>. Calculate ' + c.y + ' when <b>' + c.v + ' = ' + x + '</b>.</p>',
