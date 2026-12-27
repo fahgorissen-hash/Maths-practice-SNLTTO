@@ -63,12 +63,12 @@ const __def = (function (NX, P) {
     for (let i = xmin * k; i <= xmax * k; i++) s += '<line x1="' + X(i / k) + '" y1="' + Y(ymin) + '" x2="' + X(i / k) + '" y2="' + Y(ymax) + '" stroke="' + (i % k ? '#eef2f6' : '#dbe3ea') + '" stroke-width="1"/>';
     for (let i = ymin * k; i <= ymax * k; i++) s += '<line x1="' + X(xmin) + '" y1="' + Y(i / k) + '" x2="' + X(xmax) + '" y2="' + Y(i / k) + '" stroke="' + (i % k ? '#eef2f6' : '#dbe3ea') + '" stroke-width="1"/>';
     s += '<line x1="' + X(xmin) + '" y1="' + Y(0) + '" x2="' + X(xmax) + '" y2="' + Y(0) + '" stroke="#334" stroke-width="1.6"/>';
-    s += '<line x1="' + X(0) + '" y1="' + Y(ymin) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="#334" stroke-width="1.6"/>';
+    if (xmin <= 0) s += '<line x1="' + X(0) + '" y1="' + Y(ymin) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="#334" stroke-width="1.6"/>';
     s += '<text x="' + (X(xmax) + 4) + '" y="' + (Y(0) + 4) + '" font-size="12" font-style="italic" fill="#334">x</text>';
-    s += '<text x="' + (X(0) + 6) + '" y="' + (Y(ymax) - 8) + '" font-size="12" font-style="italic" fill="#334">y</text>';
+    s += '<text x="' + (X(Math.max(0, xmin)) + (xmin > 0 ? -14 : 6)) + '" y="' + (Y(ymax) - 8) + '" font-size="12" font-style="italic" fill="#334">y</text>';
     const stx = xmax - xmin > 12 ? 2 : 1, sty = ymax - ymin > 12 ? 2 : 1;
     for (let x = xmin; x <= xmax; x++) if (x !== 0 && x % stx === 0) s += '<text x="' + X(x) + '" y="' + (Y(0) + 14) + '" font-size="10" text-anchor="middle" fill="#556">' + f(x) + '</text>';
-    for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % sty === 0) s += '<text x="' + (X(0) - 5) + '" y="' + (Y(y) + 3.5) + '" font-size="10" text-anchor="end" fill="#556">' + f(y) + '</text>';
+    for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % sty === 0) s += '<text x="' + (X(Math.max(0, xmin)) - 5) + '" y="' + (Y(y) + 3.5) + '" font-size="10" text-anchor="end" fill="#556">' + f(y) + '</text>';
     (o.curves || []).forEach(c => {
       let d = '', pen = false;
       for (let x = xmin; x <= xmax + 1e-9; x += 0.05) {

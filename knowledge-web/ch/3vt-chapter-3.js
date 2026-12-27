@@ -84,7 +84,7 @@ G['3.1'] = [
   },
   function lineFromGraph(l) {
     if (l >= 2) {   // spicy: the y-axis is not in the picture
-      const m = pick([-2.5, -2, -1.5, -0.5, 0.5, 1.5, 2, 2.5]), x0 = pick([4, 6]), y0 = nz(-3, 3), b = rd(y0 - m * x0), x2 = x0 + 2, y2 = y0 + 2 * m, c = NX.clipLine([0, b], [1, m + b], 1, 10, -8, 8);
+      const m = pick([-2.5, -2, -1.5, -0.5, 0.5, 1.5, 2, 2.5]), x0 = pick([4, 6]), y0 = nz(-3, 3), b = rd(y0 - m * x0), x2 = x0 + 2, y2 = y0 + 2 * m, c = NX.clipLine([0, b], [1, m], 1, 10, -8, 8);
       return mu(p('The graph shows a line through two grid points. The ' + X('y') + '-axis is <b>not</b> in the picture. Give the formula ' + Y + ' = ' + X('m') + X() + ' + ' + X('b') + ' of the line.') + grid({ xmin: 1, xmax: 10, ymin: -8, ymax: 8, segs: c ? [{ a: c.a, b: c.b, color: '#1b5fa8' }] : [], pts: [{ x: x0, y: y0 }, { x: x2, y: y2 }] }), ['m =', 'b ='], [m, b], 'Read two grid points and calculate ' + X('m') + '. Then substitute one of the points to find ' + X('b') + '.', p('Points ' + P2(x0, y0) + ' and ' + P2(x2, y2) + '.') + p(X('m') + ' = ' + neg(2 * m) + ' / 2 = ' + neg(m)) + p(neg(y0) + ' = ' + neg(m) + ' · ' + x0 + ' + ' + X('b') + ', so ' + X('b') + ' = ' + neg(y0) + ' − ' + par(m * x0) + ' = ' + neg(b)), { ansText: X('m') + ' = ' + neg(m) + ', ' + X('b') + ' = ' + neg(b), subs: SB(neg(y0) + ' = ' + neg(m) + ' · ' + x0 + ' + b') });
     }
     let m, b, x1, x2; do { m = pick(l === 0 ? [-2, -1, 1, 2, 3] : [-2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 1 / 3, -1 / 3]); b = ri(-5, 5); x1 = pick([-6, -4, -3, -2, 0]); x2 = x1 + (Math.abs(m) < 1 ? 6 : Math.abs(m) === 1.5 ? 4 : 2); } while (!Number.isInteger(rd(m * x1 + b)) || !Number.isInteger(rd(m * x2 + b)) || Math.abs(m * x1 + b) > 7 || Math.abs(m * x2 + b) > 7);

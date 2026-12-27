@@ -83,9 +83,9 @@ const angAt = (th, i) => (i % 2 === 1) ? th : 180 - th;
 G['7.1'] = [
   function triSum(l) {
     if (l >= 2) {   // spicy: one angle depends on another angle
-      const n = pick(LET), k = pick([2, 3, 4]); let c, a; do { c = ri(18, 60); a = 180 - (k + 1) * c; } while (a < 25 || a > 120 || a === c || a === k * c);
+      const n = pick(LET), k = pick([2, 3, 4]); let c, a; do { c = ri(24, 60); a = 180 - (k + 1) * c; } while (a < 25 || a > 120 || a === c || a === k * c);
       if (Math.random() < .5) return angQ(p('In triangle ' + n + ', ' + A_(n[0]) + ' = ' + deg(a) + '. ' + A_(n[1]) + ' is <b>' + k + ' times as big</b> as ' + A_(n[2]) + '. Calculate ' + A_(n[2]) + '.') + triFig(n, a, k * c, [deg(a), '', '?']), c, 'First calculate how big ' + A_(n[1]) + ' and ' + A_(n[2]) + ' are together. That is ' + (k + 1) + ' equal parts.' + HINT_STEP.replace('180 − 36 − 119', '180 − ' + a), A_(n[1]) + ' + ' + A_(n[2]) + ' = 180° − ' + deg(a) + ' = ' + deg(180 - a) + ' (sum of the angles in a triangle)<br>' + A_(n[2]) + ' = ' + deg(180 - a) + ' : ' + (k + 1) + ' = ' + deg(c), true);
-      let b, x, y; do { x = ri(25, 95); b = ri(8, 40); y = 180 - 2 * x - b; } while (y < 20 || y === x); return angQ(p('In triangle ' + n + ', ' + A_(n[0]) + ' = ' + deg(x) + '. ' + A_(n[1]) + ' is <b>' + deg(b) + ' bigger</b> than ' + A_(n[0]) + '. Calculate ' + A_(n[2]) + '.') + triFig(n, x, x + b, [deg(x), '', '?']), y, 'First calculate ' + A_(n[1]) + '. Then use that the angles of a triangle add up to 180°.' + HINT_STEP.replace('180 − 36 − 119', x + ' + ' + b), A_(n[1]) + ' = ' + deg(x) + ' + ' + deg(b) + ' = ' + deg(x + b) + '<br>' + A_(n[2]) + ' = 180° − ' + deg(x) + ' − ' + deg(x + b) + ' = ' + deg(y) + ' (sum of the angles in a triangle)', true);
+      let b, x, y; do { x = ri(25, 95); b = ri(8, 40); y = 180 - 2 * x - b; } while (y < 25 || y === x); return angQ(p('In triangle ' + n + ', ' + A_(n[0]) + ' = ' + deg(x) + '. ' + A_(n[1]) + ' is <b>' + deg(b) + ' bigger</b> than ' + A_(n[0]) + '. Calculate ' + A_(n[2]) + '.') + triFig(n, x, x + b, [deg(x), '', '?']), y, 'First calculate ' + A_(n[1]) + '. Then use that the angles of a triangle add up to 180°.' + HINT_STEP.replace('180 − 36 − 119', x + ' + ' + b), A_(n[1]) + ' = ' + deg(x) + ' + ' + deg(b) + ' = ' + deg(x + b) + '<br>' + A_(n[2]) + ' = 180° − ' + deg(x) + ' − ' + deg(x + b) + ' = ' + deg(y) + ' (sum of the angles in a triangle)', true);
     }
     const n = pick(LET); let a, b; do { a = LR(l, 25, 100); b = LR(l, 25, 100); } while (a + b > 160);
     const c = 180 - a - b, right = l === 1 && Math.random() < .5;
@@ -126,7 +126,7 @@ G['7.1'] = [
   },
   function parallel(l) {
     if (l >= 2) {   // spicy: both angles are unknown, only how they compare is given
-      const big = pick([2, 4]), sm = pick([1, 3]), bigA = Math.random() < .5, times = Math.random() < .5, k = times ? pick([2, 3, 4, 5]) : 2 * ri(12, 50), s = times ? 180 / (k + 1) : (180 - k) / 2, b = 180 - s, P1 = bigA ? 'A' : 'B', P2 = bigA ? 'B' : 'A', n1 = A_(P1) + '<sub>' + big + '</sub>', n2 = A_(P2) + '<sub>' + sm + '</sub>', askS = Math.random() < .6;
+      const big = pick([2, 4]), sm = pick([1, 3]), bigA = Math.random() < .5, times = Math.random() < .5, k = times ? pick([2, 3, 4]) : 2 * ri(12, 50), s = times ? 180 / (k + 1) : (180 - k) / 2, b = 180 - s, P1 = bigA ? 'A' : 'B', P2 = bigA ? 'B' : 'A', n1 = A_(P1) + '<sub>' + big + '</sub>', n2 = A_(P2) + '<sub>' + sm + '</sub>', askS = Math.random() < .6;
       const o2 = A_(P2) + '<sub>' + big + '</sub>', show = askS ? { [P2 + sm]: '?' } : { [P1 + big]: '?' };
       return angQ(p('Lines <i>k</i> and <i>l</i> are parallel. ' + n1 + ' is <b>' + (times ? k + ' times as big' : deg(k) + ' bigger') + '</b> ' + (times ? 'as ' : 'than ') + n2 + '. How many degrees is ' + (askS ? n2 : n1) + '?') + parFig(s, show), askS ? s : b, 'First find an angle at ' + P2 + ' that is just as big as ' + n1 + ' (corresponding angles). Together with ' + n2 + ' it makes a straight angle of 180°.' + HINT_STEP.replace('180 − 36 − 119', times ? '180 : ' + (k + 1) : '180 − ' + k), o2 + ' = ' + n1 + ' (corresponding angles)<br>' + o2 + ' + ' + n2 + ' = 180° (straight angle)<br>' + (times ? '180° : ' + (k + 1) + ' = ' + deg(s) + ', so ' + n2 + ' = ' + deg(s) : '(180° − ' + deg(k) + ') : 2 = ' + deg(s) + ', so ' + n2 + ' = ' + deg(s)) + (askS ? '' : '<br>' + n1 + ' = ' + (times ? k + ' × ' + deg(s) : deg(s) + ' + ' + deg(k)) + ' = ' + deg(b)), true);
     }
@@ -311,9 +311,9 @@ function nestedFig(ad, ab, labs) {   // triangle ABC with D on AB, E on AC, DE p
   const t = ad / ab, P = { A: [0, 3], B: [-1.6, 0], C: [2.2, 0] }; P.D = [P.A[0] + (P.B[0] - P.A[0]) * t, P.A[1] + (P.B[1] - P.A[1]) * t]; P.E = [P.A[0] + (P.C[0] - P.A[0]) * t, P.A[1] + (P.C[1] - P.A[1]) * t];
   return flatFig(P, { poly: ['A', 'B', 'C'], polys: [['D', 'E']], sides: labs, W: 280, H: 200 });
 }
-function hourFig(labs) {   // AB parallel to DE, AE and BD cross at C
-  const P = { A: [0, 3], B: [2.4, 3], C: [1.5, 1.8], D: [0.3, 0], E: [3.3, 0] };
-  P.D = [P.C[0] - (P.B[0] - P.C[0]) * 1.5, P.C[1] - (P.B[1] - P.C[1]) * 1.5]; P.E = [P.C[0] - (P.A[0] - P.C[0]) * 1.5, P.C[1] - (P.A[1] - P.C[1]) * 1.5];
+function hourFig(labs, ac, k) {   // AB parallel to DE, AE and BD cross at C; ac = AC : AB and k = the scale factor, so that the lengths look right
+  const r = Math.max(.6, Math.min(1.7, ac)), z = Math.max(.5, Math.min(2.2, k)), t = 42 * Math.PI / 180, P = { A: [0, 0], B: [1, 0], C: [r * Math.cos(t), -r * Math.sin(t)] };
+  P.D = [P.C[0] - (P.B[0] - P.C[0]) * z, P.C[1] - (P.B[1] - P.C[1]) * z]; P.E = [P.C[0] - (P.A[0] - P.C[0]) * z, P.C[1] - (P.A[1] - P.C[1]) * z];
   return flatFig(P, { polys: [['A', 'B', 'C'], ['C', 'D', 'E']], sides: labs, W: 280, H: 210 });
 }
 G['7.5'] = [
@@ -325,12 +325,12 @@ G['7.5'] = [
   function hourglass(l) {
     if (l >= 2) {   // spicy: the whole line is asked
       const k = pick([[3, 2], [2, 1], [5, 2], [3, 1], [3, 4], [5, 4], [2, 3]]), ac = ri(2, 8) * k[1], ab = ri(2, 9) * k[1], ce = ac * k[0] / k[1], de = ab * k[0] / k[1]; if (ac === ab) return hourglass(l);
-      return nu(p('AB ∥ DE. Lines AE and BD cross at C. AB = ' + ab + ', AC = ' + ac + ' and DE = ' + de + '. Calculate the length of <b>AE</b>.') + hourFig([['A', 'B', String(ab)], ['A', 'C', String(ac)], ['D', 'E', String(de)]]), ac + ce, 'AE = AC + CE. The triangles ABC and EDC are similar: alternate angles (Z) and vertically opposite angles. First calculate CE.', A_('A') + ' = ' + A_('E') + ' (alternate angles) and ' + A_('ACB') + ' = ' + A_('ECD') + ' (vertically opposite), so ΔABC ∼ ΔEDC.<br>' + ratioTable('ΔABC', 'ΔEDC', [['AB', ab, 'ED', de], ['AC', ac, 'EC', '?']]) + 'scale factor = ' + de + ' : ' + ab + ' = ' + kTxt(k) + '<br>CE = ' + kTxt(k) + ' · ' + ac + ' = ' + ce + '<br>AE = ' + ac + ' + ' + ce + ' = ' + (ac + ce), { needStep: true });
+      return nu(p('AB ∥ DE. Lines AE and BD cross at C. AB = ' + ab + ', AC = ' + ac + ' and DE = ' + de + '. Calculate the length of <b>AE</b>.') + hourFig([['A', 'B', String(ab)], ['A', 'C', String(ac)], ['D', 'E', String(de)]], ac / ab, k[0] / k[1]), ac + ce, 'AE = AC + CE. The triangles ABC and EDC are similar: alternate angles (Z) and vertically opposite angles. First calculate CE.', A_('A') + ' = ' + A_('E') + ' (alternate angles) and ' + A_('ACB') + ' = ' + A_('ECD') + ' (vertically opposite), so ΔABC ∼ ΔEDC.<br>' + ratioTable('ΔABC', 'ΔEDC', [['AB', ab, 'ED', de], ['AC', ac, 'EC', '?']]) + 'scale factor = ' + de + ' : ' + ab + ' = ' + kTxt(k) + '<br>CE = ' + kTxt(k) + ' · ' + ac + ' = ' + ce + '<br>AE = ' + ac + ' + ' + ce + ' = ' + (ac + ce), { needStep: true });
     }
     const k = kOf(Math.max(l, 1)), ac = ri(2, 8) * k[1], ab = ri(2, 9) * k[1], ce = ac * k[0] / k[1], de = ab * k[0] / k[1], askDE = Math.random() < .5;
     const labs = askDE ? [['A', 'B', String(ab)], ['A', 'C', String(ac)], ['C', 'E', dec(ce)], ['D', 'E', '?']] : [['A', 'B', String(ab)], ['A', 'C', String(ac)], ['C', 'E', '?'], ['D', 'E', dec(de)]];
     const ans = askDE ? de : ce;
-    return nu(p('AB ∥ DE. Lines AE and BD cross at C. AB = ' + ab + ', AC = ' + ac + ' and ' + (askDE ? 'CE = ' + dec(ce) + '. Calculate <b>DE</b>.' : 'DE = ' + dec(de) + '. Calculate <b>CE</b>.')) + hourFig(labs), rd(ans, 4), 'The triangles ABC and EDC are similar: alternate angles (Z) and vertically opposite angles. Match the sides carefully.', A_('A') + ' = ' + A_('E') + ' (alternate angles) and ' + A_('ACB') + ' = ' + A_('ECD') + ' (vertically opposite), so ΔABC ∼ ΔEDC.<br>' + ratioTable('ΔABC', 'ΔEDC', [['AB', ab, 'ED', askDE ? '?' : dec(de)], ['AC', ac, 'EC', askDE ? dec(ce) : '?']]) + 'scale factor = ' + (askDE ? dec(ce) + ' : ' + ac : dec(de) + ' : ' + ab) + ' = ' + kTxt(k) + '<br>' + (askDE ? 'DE = ' + kTxt(k) + ' · ' + ab : 'CE = ' + kTxt(k) + ' · ' + ac) + ' = ' + dec(ans), { noStep: true });
+    return nu(p('AB ∥ DE. Lines AE and BD cross at C. AB = ' + ab + ', AC = ' + ac + ' and ' + (askDE ? 'CE = ' + dec(ce) + '. Calculate <b>DE</b>.' : 'DE = ' + dec(de) + '. Calculate <b>CE</b>.')) + hourFig(labs, ac / ab, k[0] / k[1]), rd(ans, 4), 'The triangles ABC and EDC are similar: alternate angles (Z) and vertically opposite angles. Match the sides carefully.', A_('A') + ' = ' + A_('E') + ' (alternate angles) and ' + A_('ACB') + ' = ' + A_('ECD') + ' (vertically opposite), so ΔABC ∼ ΔEDC.<br>' + ratioTable('ΔABC', 'ΔEDC', [['AB', ab, 'ED', askDE ? '?' : dec(de)], ['AC', ac, 'EC', askDE ? dec(ce) : '?']]) + 'scale factor = ' + (askDE ? dec(ce) + ' : ' + ac : dec(de) + ' : ' + ab) + ' = ' + kTxt(k) + '<br>' + (askDE ? 'DE = ' + kTxt(k) + ' · ' + ab : 'CE = ' + kTxt(k) + ' · ' + ac) + ' = ' + dec(ans), { noStep: true });
   },
   function shadow(l) {
     const stick = pick([1, 1.5, 2]), ss = pick([0.8, 1.2, 1.5, 2, 2.5, 3]), tsh = ri(5, 25), h = stick * tsh / ss, exact = Number.isInteger(rd(h * 10, 6));
@@ -669,7 +669,7 @@ if (P.cls === '1HVT') {
     },
     function areaTrapezium(l) {
       if (l >= 2) {   // spicy: reversed: find the height or a side
-        const a = ri(6, 14), c = ri(3, a - 2), h = ri(3, 10), A = rd((a + c) * h / 2, 3), off = (a - c) * .3, askH = Math.random() < .5;
+        const a = ri(6, 14), c = ri(3, a - 2), h0 = ri(3, 10), h = h0 === c ? h0 + 1 : h0, A = rd((a + c) * h / 2, 3), off = (a - c) * .3, askH = Math.random() < .5;
         const fig = flatFig({ A: [0, 0], B: [a, 0], C: [off + c, h], D: [off, h], E: [off, 0] }, { poly: ['A', 'B', 'C', 'D'], dash: [['D', 'E']], right: [['E', 'B', 'D']], sides: [['A', 'B', String(a)], ['D', 'C', askH ? String(c) : '?'], ['D', 'E', askH ? '?' : String(h), -14]], noLabel: ['E'], W: 260, H: 160 });
         if (askH) return nu(p('ABCD is a trapezium with AB ∥ DC. AB = ' + a + ', DC = ' + c + ' and the area is ' + A + '. Calculate the height.') + fig, h, 'area = ½ × (sum of the parallel sides) × height. Fill in what you know and work back.', '½ × (' + a + ' + ' + c + ') = ' + (a + c) / 2 + '<br>' + (a + c) / 2 + ' × height = ' + A + '<br>height = ' + A + ' : ' + (a + c) / 2 + ' = ' + h, { needStep: true, subs: [] });
         return nu(p('ABCD is a trapezium with AB ∥ DC. AB = ' + a + ', the height is ' + h + ' and the area is ' + A + '. Calculate the length of DC.') + fig, c, 'area = ½ × (sum of the parallel sides) × height. First calculate the sum of the parallel sides.', '½ × (' + a + ' + DC) × ' + h + ' = ' + A + '<br>sum of the parallel sides: 2 × ' + A + ' : ' + h + ' = ' + (a + c) + '<br>DC = ' + (a + c) + ' − ' + a + ' = ' + c, { needStep: true, subs: [] });

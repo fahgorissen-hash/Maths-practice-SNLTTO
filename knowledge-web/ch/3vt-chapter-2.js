@@ -25,12 +25,14 @@ const D = Math.PI / 180, r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round
 const svg = (w, h, body) => '<svg class="fig" viewBox="0 0 ' + w + ' ' + h + '" role="img" xmlns="http://www.w3.org/2000/svg" style="max-width:' + Math.min(w, 320) + 'px">' + body + '</svg>';
 const tx = (x, y, s, c) => '<text x="' + x + '" y="' + y + '" font-size="15" font-weight="700" text-anchor="middle" fill="' + (c || '#123') + '">' + s + '</text>';
 /* right triangle: right angle at C (bottom right), A top, B bottom left; angle at B shown. labels: [opp-of-B (AC), adj (BC), hyp (AB)] */
-function rt(opp, adj, hyp, ang, vtx) {
-  let s = '<polygon points="20,120 210,120 210,25" fill="#eaf2fb" stroke="#345" stroke-width="2"/><polyline points="196,120 196,106 210,106" fill="none" stroke="#345" stroke-width="1.5"/>';
-  s += tx(10, 135, 'B') + tx(220, 138, 'C') + tx(220, 20, 'A');
-  s += tx(228, 78, opp, '#a33') + tx(115, 140, adj, '#a33') + tx(100, 62, hyp, '#a33');
-  if (ang) s += '<path d="M60,120 A40,40 0 0 0 55,105" fill="none" stroke="#a33" stroke-width="2"/>' + tx(78, 114, ang, '#a33');
-  return svg(260, 150, s);
+function rt(opp, adj, hyp, ang, vtx) {   // the shape follows the angle or the sides that are given
+  const o = parseFloat(opp), a = parseFloat(adj), h = parseFloat(hyp), g = parseFloat(ang), th = Math.max(20, Math.min(70, g > 0 ? g : o && a ? Math.atan(o / a) / D : o && h ? Math.asin(o / h) / D : a && h ? Math.acos(a / h) / D : 27)) * D;
+  const w = Math.min(190, 150 / Math.tan(th)), k = w * Math.tan(th), y = k + 25, x = 20 + w, r = n => Math.round(n * 10) / 10;
+  let s = '<polygon points="20,' + r(y) + ' ' + r(x) + ',' + r(y) + ' ' + r(x) + ',25" fill="#eaf2fb" stroke="#345" stroke-width="2"/><polyline points="' + r(x - 14) + ',' + r(y) + ' ' + r(x - 14) + ',' + r(y - 14) + ' ' + r(x) + ',' + r(y - 14) + '" fill="none" stroke="#345" stroke-width="1.5"/>';
+  s += tx(10, y + 15, 'B') + tx(x + 10, y + 18, 'C') + tx(x + 10, 20, 'A');
+  s += tx(x + 18, y - k / 2 + 5, opp, '#a33') + tx(20 + w / 2, y + 20, adj, '#a33') + tx(20 + w / 2 - 17 * Math.sin(th) - 5, y - k / 2 - 12 * Math.cos(th), hyp, '#a33');
+  if (ang) s += '<path d="M56,' + r(y) + ' A36,36 0 0 0 ' + r(20 + 36 * Math.cos(th)) + ',' + r(y - 36 * Math.sin(th)) + '" fill="none" stroke="#a33" stroke-width="2"/>' + tx(20 + 56 * Math.cos(th / 2), y - 56 * Math.sin(th / 2) + 5, ang, '#a33');
+  return svg(Math.max(260, x + 50), y + 30, s);
 }
 const sinN = { sin: 'sin', cos: 'cos', tan: 'tan' };
 const triple = () => pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41].slice(0, 3)]);

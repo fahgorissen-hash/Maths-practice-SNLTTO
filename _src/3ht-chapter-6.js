@@ -78,7 +78,7 @@ const SOH = 'SOH CAH TOA: sin = opposite / hypotenuse, cos = adjacent / hypotenu
 G['6.1'] = [
   function hypotenuse(l) {
     if (l >= 2) {   // spicy: the perimeter is asked
-      const n = pick(LET), A = ri(2, 15), B = ri(2, 15), c2 = A * A + B * B, c = Math.sqrt(c2), H = side(n, 1, 2), a1 = side(n, 0, 1), a2 = side(n, 0, 2);
+      const n = pick(LET), A = ri(5, 15), B = Math.max(3, Math.min(15, Math.round(A * pick([.55, .7, .85, 1.2, 1.5, 1.8])))), c2 = A * A + B * B, c = Math.sqrt(c2), H = side(n, 1, 2), a1 = side(n, 0, 1), a2 = side(n, 0, 2);
       return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ' + a1 + ' = ' + A + ' and ' + a2 + ' = ' + B + '. Calculate the <b>perimeter</b> of the triangle.' + (isSq(c2) ? '' : ' Round your answer to the nearest tenth.')) + rt(n, A, B, [A, B, ''], null, ROT(l)), A + B + c, 1, 'First calculate the hypotenuse ' + H + ' with Pythagoras. Then add the three sides.', a1 + '² + ' + a2 + '² = ' + H + '²<br>' + A + '² + ' + B + '² = ' + H + '²<br>' + A * A + ' + ' + B * B + ' = ' + H + '²<br>' + H + '² = ' + c2 + '<br>' + H + ' = √' + c2 + (isSq(c2) ? ' = ' + c : ' ≈ ' + rd(c, 2)) + '<br>perimeter = ' + A + ' + ' + B + ' + ' + rd(c, 2) + (isSq(c2) ? ' = ' : ' ≈ ') + R1(A + B + c));
     }
     const n = pick(LET), a = l === 0 ? pick(TRIPLES.slice(0, 4))[0] : ri(2, 15), b = l === 0 ? null : ri(2, 15);
@@ -88,7 +88,7 @@ G['6.1'] = [
   },
   function leg(l) {
     if (l >= 2) {   // spicy: the area is asked
-      const n = pick(LET), A = ri(2, 15), C = A + ri(2, 10), b2 = C * C - A * A, b = Math.sqrt(b2), Bn = side(n, 0, 2), H = side(n, 1, 2), a1 = side(n, 0, 1), S = A * b / 2;
+      const n = pick(LET), A = ri(4, 15), C = Math.max(A + 1, Math.round(A * pick([1.15, 1.25, 1.4, 1.6, 1.9, 2.2]))), b2 = C * C - A * A, b = Math.sqrt(b2), Bn = side(n, 0, 2), H = side(n, 1, 2), a1 = side(n, 0, 1), S = A * b / 2;
       return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ' + a1 + ' = ' + A + ' and ' + H + ' = ' + C + '. Calculate the <b>area</b> of the triangle.' + (isSq(b2) ? '' : ' Round your answer to the nearest tenth. Do not round before the end.')) + rt(n, A, b, [A, '', C], null, ROT(l)), S, 1, 'The area is ½ · base · height. The sides at the right angle are the base and the height, so first calculate ' + Bn + '.', a1 + '² + ' + Bn + '² = ' + H + '²<br>' + A + '² + ' + Bn + '² = ' + C + '²<br>' + A * A + ' + ' + Bn + '² = ' + C * C + '<br>' + Bn + '² = ' + C * C + ' − ' + A * A + ' = ' + b2 + '<br>' + Bn + ' = √' + b2 + (isSq(b2) ? ' = ' + b : ' ≈ ' + rd(b, 2)) + '<br>area = ½ · ' + A + ' · ' + rd(b, 2) + (isSq(b2) ? ' = ' : ' ≈ ') + R1(S), { tol: .051 + A * .0026 });
     }
     const n = pick(LET); let A, C; if (l === 0) { const t = pick(TRIPLES.slice(0, 5)); A = t[0]; C = t[2]; } else { A = ri(2, 15); C = A + ri(2, 10); }
@@ -216,7 +216,7 @@ G['6.3'] = [
   },
   function findAngle(l) {
     if (l >= 2) {   // spicy: an isosceles triangle
-      const n = pick(LET), c = ri(6, 20), b = ri(3, 2 * c - 3), h = Math.sqrt(c * c - b * b / 4), top = Math.random() < .5, half = INV.sin(b / 2 / c), v = top ? 2 * half : 90 - half; if (Math.abs(v * 2 - Math.round(v * 2)) < .08 && !top) return findAngle(l);
+      const n = pick(LET), c = ri(6, 20), b0 = ri(4, Math.min(2 * c - 3, 26)), b = b0 === c ? c - 1 : b0, h = Math.sqrt(c * c - b * b / 4), top = Math.random() < .5, half = INV.sin(b / 2 / c), v = top ? 2 * half : 90 - half; if (Math.abs(v * 2 - Math.round(v * 2)) < .08 && !top) return findAngle(l);
       return nr(p('In triangle ' + n + ', ' + side(n, 0, 2) + ' = ' + side(n, 1, 2) + ' = ' + c + ' and ' + side(n, 0, 1) + ' = ' + b + '. Calculate ∠' + (top ? n[2] : n[0]) + '. Round your answer to the nearest degree. Do not round before the end.') + (() => { const P = {}; P[n[0]] = [0, 0]; P[n[1]] = [b, 0]; P[n[2]] = [b / 2, h]; return flatFig(P, { poly: [n[0], n[1], n[2]], sides: [[n[0], n[1], String(b)], [n[0], n[2], String(c)], [n[1], n[2], String(c)]] }); })(), v, 0, 'Draw the altitude from ' + n[2] + '. It cuts ' + side(n, 0, 1) + ' into two equal parts, and you get a right-angled triangle. ' + SOH, top ? p('sin(½ · ∠' + n[2] + ') = ' + b / 2 + '/' + c) + p('½ · ∠' + n[2] + ' = sin<sup>−1</sup>(' + b / 2 + '/' + c + ') ≈ ' + rd(half, 1) + '°') + p('∠' + n[2] + ' = 2 · ' + rd(half, 1) + ' ≈ ' + rd(v, 0) + '°') : p('cos(∠' + n[0] + ') = ' + b / 2 + '/' + c) + p('∠' + n[0] + ' = cos<sup>−1</sup>(' + b / 2 + '/' + c + ') ≈ ' + rd(v, 0) + '°'), { keys: KEYS, ansText: rd(v, 0) + '°', tol: top ? 1.01 : .51 });
     }
     const n = pick(LET), v = n[1], s = sidesFrom(n, v), f = pick(['sin', 'cos', 'tan']); let x, y; do { x = ri(2, 15); y = ri(2, 15); } while (f !== 'tan' && x >= y || x === y);

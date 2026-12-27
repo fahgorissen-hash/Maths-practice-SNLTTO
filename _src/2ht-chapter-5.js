@@ -378,7 +378,7 @@ XG['5.3'] = [
 G['5.4'] = [
   function faceDiag(l) {
     if (l >= 2) {   // spicy: reversed: from a face diagonal to the volume
-      const t = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [8, 6, 10], [12, 5, 13], [12, 9, 15], [4, 3, 5]]), W = ri(3, 11), [L, H, D] = t, V = L * W * H;
+      const t = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 5, 13], [15, 8, 17]]), W = ri(5, 11), [L, H, D] = t, V = L * W * H;
       return nu(p('Cuboid ABCD.EFGH has AB = ' + L + ' cm and BC = ' + W + ' cm. Face diagonal AF = ' + D + ' cm. Calculate the <b>volume</b> of the cuboid (in cm³).') + cuboidFig(L, W, H, { diag: [['A', 'F']], labL: L + ' cm', labW: W + ' cm', labH: '' }), V, 'You need the height BF. Draw the front face ABFE flat: AF is its diagonal.' + HINT_TYPE.replace('8^2+6^2', '13^2-5^2'), 'Look at the front face ABFE (a rectangle).<br>' + legWork('AB', 'BF', 'AF', L, D) + '<br>volume = ' + L + ' · ' + W + ' · ' + H + ' = ' + sp(V) + ' cm³', { needStep: true });
     }
     const L = LR(l, 3, 12), W = LR(l, 2, 9), H = LR(l, 2, 10), which = pick(['AC', 'AF', 'BG']), v = which === 'AC' ? L * L + W * W : which === 'AF' ? L * L + H * H : W * W + H * H, d = isSq(v) ? 0 : 1;
