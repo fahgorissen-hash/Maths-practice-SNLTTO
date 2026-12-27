@@ -112,6 +112,11 @@
         steps: m === 0 ? 'There is no x, so y is always ' + f(b) + ': a horizontal line.' : 'm = ' + f(m) + (m > 0 ? ' > 0: increasing.' : ' < 0: decreasing.') };
     },
     function gradientTwoPoints(l) {
+      if (l >= 2) {   // spicy: reversed: the gradient is given
+        let m, x1, y1, dx, x2, y2; do { m = pick([-2.5, -2, -1.5, -0.5, 0.5, 1.5, 2, 2.5]); x1 = ri(-4, 3); y1 = nz(-6, 6); dx = 2 * ri(1, 4); x2 = x1 + dx; y2 = y1 + m * dx; } while (Math.abs(y2) > 15 || x2 === 0);
+        if (Math.random() < .5) return { type: 'num', ans: y2, correct: String(y2), needStep: true, subs: [], html: '<p>A line has gradient <b>' + f(m) + '</b> and passes through the points <b>' + pt(x1, y1) + '</b> and <b>(' + f(x2) + ', p)</b>. Calculate <b>p</b>.</p>', hint: 'How many steps to the right is it from x = ' + f(x1) + ' to x = ' + f(x2) + '? For each step y changes by ' + f(m) + '.', steps: 'change in x: ' + f(x2) + ' − ' + par(x1) + ' = ' + dx + '<br>change in y: ' + dx + ' · ' + par(m) + ' = ' + f(m * dx) + '<br>p = ' + f(y1) + ' + ' + par(m * dx) + ' = ' + f(y2) };
+        return { type: 'num', ans: x2, correct: String(x2), needStep: true, subs: [], html: '<p>A line has gradient <b>' + f(m) + '</b> and passes through the points <b>' + pt(x1, y1) + '</b> and <b>(p, ' + f(y2) + ')</b>. Calculate <b>p</b>.</p>', hint: 'First calculate the change in y. How many steps to the right do you need for that?', steps: 'change in y: ' + f(y2) + ' − ' + par(y1) + ' = ' + f(m * dx) + '<br>change in x: ' + f(m * dx) + ' / ' + par(m) + ' = ' + dx + '<br>p = ' + f(x1) + ' + ' + dx + ' = ' + f(x2) };
+      }
       const m = l === 0 ? ri(1, 4) : l === 1 ? nz(-4, 4) : pick([-2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5]);
       const dx = l === 2 ? 2 * ri(1, 3) : ri(1, 3), x1 = ri(-4, 3), b = ri(-5, 5), y1 = rnd2(m * x1 + b), x2 = x1 + dx, y2 = rnd2(m * x2 + b);
       if (Math.abs(y1) > 15 || Math.abs(y2) > 15) return G['3.1'][2](l);
@@ -121,6 +126,13 @@
         steps: 'm = (' + f(y2) + ' − ' + par(y1) + ') / (' + f(x2) + ' − ' + par(x1) + ') = ' + f(rnd2(y2 - y1)) + ' / ' + f(dx) + ' = ' + f(m) };
     },
     function formulaFromGraph(l) {
+      if (l >= 2) {   // spicy: the y-intercept is not in the picture
+        const m = pick([-2.5, -2, -1.5, -0.5, 0.5, 1.5, 2, 2.5]), x0 = pick([4, 6]), y0 = nz(-3, 3), b = y0 - m * x0, r = f(rnd2(2 * m));
+        return { type: 'multi', fields: ['m', 'b'], ans: [m, b], correct: [String(m), String(b)],
+          html: '<p>The graph of the line <b>y = mx + b</b> is shown. The y-axis is not in the picture. Find <b>m</b> and <b>b</b>.</p>' + grid({ xmin: 1, xmax: 9, ymin: -8, ymax: 8, curves: [{ f: x => m * x + b }] }),
+          hint: 'Find two grid points on the line and calculate m. Then substitute one of the points in y = mx + b to find b.',
+          steps: 'The line passes through ' + pt(x0, y0) + ' and ' + pt(x0 + 2, y0 + 2 * m) + '. m = (' + f(y0 + 2 * m) + ' − ' + par(y0) + ') / (' + (x0 + 2) + ' − ' + x0 + ') = ' + r + ' / 2 = ' + f(m) + '.<br>' + f(y0) + ' = ' + f(m) + ' · ' + x0 + ' + b, so b = ' + f(y0) + ' − ' + par(m * x0) + ' = ' + f(b) + '.' };
+      }
       const m = l === 0 ? ri(1, 3) : nz(-3, 3), b = l === 0 ? ri(-3, 3) : ri(-4, 4), help = l < 2;   // spicy: no helper points
       return { type: 'multi', fields: ['m', 'b'], ans: [m, b], correct: [String(m), String(b)],
         html: '<p>The graph of the line <b>y = mx + b</b> is shown. Find <b>m</b> and <b>b</b>.</p>' + grid({ xmin: -5, xmax: 5, ymin: -8, ymax: 8, curves: [{ f: x => m * x + b }], pts: help ? [{ x: 0, y: b, color: '#16803c' }, { x: 1, y: m + b, color: '#16803c' }] : [] }),
@@ -140,6 +152,13 @@
         hint: 'Find the change in y for one step in the table, then use it to fill the gap.', steps: 'y changes by ' + f(m * step) + ' per step. At x = ' + f(xs[hid]) + ': y = ' + f(m * xs[hid] + b) + '.' };
     },
     function parallel(l) {
+      if (l >= 2) {   // spicy: first calculate the gradient of the other line
+        let m, x1, y1, dx, y2, x0, y0, b; do { m = pick([-4, -3, -2, -0.5, 0.5, 2, 3, 4]); dx = pick([2, 4]); x1 = ri(-4, 2); y1 = ri(-6, 6); y2 = y1 + m * dx; x0 = nz(-4, 4); y0 = ri(-6, 6); b = y0 - m * x0; } while (Math.abs(y2) > 14 || !Number.isInteger(b) || b === y1 - m * x1);
+        return { type: 'multi', fields: ['m', 'b'], ans: [m, b], correct: [String(m), String(b)],
+          html: '<p>Line p passes through <b>' + pt(x1, y1) + '</b> and <b>' + pt(x1 + dx, y2) + '</b>. Line q is parallel to line p and passes through <b>' + pt(x0, y0) + '</b>. Find the formula <b>y = mx + b</b> of line q.</p>',
+          hint: 'Parallel lines have the same gradient. First calculate the gradient of line p. Then substitute the point of line q to find b.',
+          steps: 'm = (' + f(y2) + ' − ' + par(y1) + ') / (' + f(x1 + dx) + ' − ' + par(x1) + ') = ' + f(m * dx) + ' / ' + dx + ' = ' + f(m) + '.<br>' + f(y0) + ' = ' + f(m) + ' · ' + par(x0) + ' + b, so b = ' + f(y0) + ' − ' + par(m * x0) + ' = ' + f(b) + '.' };
+      }
       const m = nz(-4, 4), b0 = ri(-5, 5), x0 = nz(-4, 4), y0 = ri(-6, 6), b = y0 - m * x0;
       return { type: 'multi', fields: ['m', 'b'], ans: [m, b], correct: [String(m), String(b)],
         html: '<p>Line p has the formula <b>y = ' + poly([[m, 'x'], [b0, '']]) + '</b>. Line q is parallel to line p and passes through the point <b>' + pt(x0, y0) + '</b>. Find the formula <b>y = mx + b</b> of line q.</p>',
@@ -147,6 +166,13 @@
         steps: 'm = ' + f(m) + '. ' + f(y0) + ' = ' + f(m) + ' · ' + par(x0) + ' + b, so b = ' + f(y0) + ' − ' + par(m * x0) + ' = ' + f(b) + '.' };
     },
     function xIntercept(l) {
+      if (l >= 2) {   // spicy: make the formula first
+        const m = pick([-4, -3, -2, 2, 3, 4]), x = nz(-6, 6), b = -m * x, x0 = x + nz(-4, 4), y0 = m * x0 + b; if (x0 === 0) return xIntercept(l);
+        return { type: 'num', ans: x, correct: String(x), needStep: true, subs: [],
+          html: '<p>A line has gradient <b>' + f(m) + '</b> and passes through the point <b>' + pt(x0, y0) + '</b>. At which <b>x</b> does this line intersect the x-axis?</p>',
+          hint: 'First find b in y = ' + poly([[m, 'x']]) + ' + b with the point. Then use y = 0.',
+          steps: f(m) + ' · ' + par(x0) + ' + b = ' + f(y0) + ', so b = ' + f(y0) + ' − ' + par(m * x0) + ' = ' + f(b) + '<br>' + poly([[m, 'x'], [b, '']]) + ' = 0 gives ' + f(m) + 'x = ' + f(-b) + ', so x = ' + f(x) };
+      }
       let m = nz(-4, 4), x = nz(-6, 6), b = -m * x;
       if (l >= 2) { m = pick([2, -2, 4, -4]); b = (2 * ri(-6, 5) + 1) * (Math.abs(m) / 2); x = -b / m; }   // spicy: the answer is not a whole number
       return { type: 'num', ans: x, correct: String(x),
@@ -155,6 +181,13 @@
         steps: poly([[m, 'x'], [b, '']]) + ' = 0 gives ' + f(m) + 'x = ' + f(-b) + ', so x = ' + f(x) + '.' };
     },
     function missingCoord(l) {
+      if (l >= 2) {   // spicy: b is missing in the formula too
+        const m = pick([-4, -3, -2, 2, 3, 4]), b = nz(-8, 8), x1 = nz(-4, 4), y1 = m * x1 + b, x = nz(-5, 6), y = m * x + b, askY = Math.random() < .4; if (x === x1) return missingCoord(l);
+        return { type: 'num', ans: askY ? y : x, correct: String(askY ? y : x), needStep: true, subs: [],
+          html: '<p>The points <b>' + pt(x1, y1) + '</b> and <b>' + (askY ? '(' + f(x) + ', p)' : '(p, ' + f(y) + ')') + '</b> both lie on the line <b>y = ' + poly([[m, 'x']]) + ' + b</b>. Calculate <b>p</b>.</p>',
+          hint: 'First substitute ' + pt(x1, y1) + ' to find b. Then use the other point.',
+          steps: f(m) + ' · ' + par(x1) + ' + b = ' + f(y1) + ', so b = ' + f(y1) + ' − ' + par(m * x1) + ' = ' + f(b) + '<br>' + (askY ? 'p = ' + subStep(m, b, x) : poly([[m, 'x'], [b, '']]) + ' = ' + f(y) + ' gives ' + f(m) + 'x = ' + f(y - b) + ', so p = ' + f(x)) };
+      }
       const m = nz(-4, 4), b = Math.abs(m) === 1 ? nz(-6, 6) : ri(-6, 6), x = ri(-4, 5), y = m * x + b, askY = Math.random() < .5;
       return { type: 'num', ans: askY ? y : x, correct: String(askY ? y : x),
         html: '<p>The point <b>' + (askY ? '(' + f(x) + ', p)' : '(p, ' + f(y) + ')') + '</b> lies on the line <b>y = ' + poly([[m, 'x'], [b, '']]) + '</b>. Calculate <b>p</b>.</p>',
@@ -188,6 +221,11 @@
         hint: 'k = y / x. Divide y by x for one pair of the table.', steps: 'k = ' + f(rnd2(k * xs[1])) + ' / ' + xs[1] + ' = ' + f(k) };
     },
     function valueFromPair(l) {
+      if (l >= 2) {   // spicy: how much does it change
+        const k = pick([1.5, 2.5, 3, 4, 6, 0.5, 7]), x1 = pick([2, 4, 6, 8]), x2 = x1 + pick([3, 5, 7, 10, 12]), y1 = rnd2(k * x1), y2 = rnd2(k * x2), up = Math.random() < .5;
+        if (up) return { type: 'num', ans: rnd2(y2 - y1), correct: String(rnd2(y2 - y1)), needStep: true, html: '<p><b>y</b> is directly proportional to <b>x</b>. When x = ' + x1 + ', y = ' + f(y1) + '. By how much does y increase when x increases from ' + x1 + ' to ' + x2 + '?</p>', hint: 'First find k = y / x. Then calculate the new y. How much bigger is it?', steps: 'k = ' + f(y1) + ' / ' + x1 + ' = ' + f(k) + '<br>y = ' + f(k) + ' · ' + x2 + ' = ' + f(y2) + '<br>increase: ' + f(y2) + ' − ' + f(y1) + ' = ' + f(rnd2(y2 - y1)) };
+        return { type: 'num', ans: x2, correct: String(x2), needStep: true, html: '<p><b>y</b> is directly proportional to <b>x</b>. When x = ' + x1 + ', y = ' + f(y1) + '. For which x is y <b>' + f(rnd2(y2 - y1)) + ' more</b> than that?</p>', hint: 'First calculate the new y. Find k = y / x, and then use y = kx.', steps: 'new y: ' + f(y1) + ' + ' + f(rnd2(y2 - y1)) + ' = ' + f(y2) + '<br>k = ' + f(y1) + ' / ' + x1 + ' = ' + f(k) + '<br>x = ' + f(y2) + ' / ' + f(k) + ' = ' + x2 };
+      }
       const k = l === 0 ? ri(2, 5) : pick([1.5, 2.5, 3, 4, 6]), x1 = pick([2, 4, 6, 8]), x2 = pick([3, 5, 7, 10, 12].filter(v => v !== x1)), askY = Math.random() < .6;
       const y1 = rnd2(k * x1), y2 = rnd2(k * x2);
       return { type: 'num', ans: askY ? y2 : x2, correct: String(askY ? y2 : x2),
@@ -213,6 +251,12 @@
         steps: askY ? c.yv + ' = ' + k + ' · ' + t + ' = ' + f(y) : c.v + ' = ' + f(y) + ' / ' + k + ' = ' + t };
     },
     function graphK(l) {
+      if (l >= 2) {   // spicy: find k, then calculate a value outside the picture
+        const [u, v] = pick([[4, 3], [4, 5], [5, 2], [5, 3], [2, 3], [2, 5], [4, 7], [5, 4]]), s = pick([-1, 1]), k = s * v / u, x = u * pick([3, 4, 5, 6, 10]), y = rnd2(k * x);
+        return { type: 'num', ans: y, correct: String(y), needStep: true,
+          html: '<p>This is the graph of a directly proportional relationship <b>y = kx</b>. The graph goes on outside the picture. Calculate y for <b>x = ' + x + '</b>.</p>' + grid({ xmin: -5, xmax: 5, ymin: -8, ymax: 8, curves: [{ f: x => k * x }] }),
+          hint: 'Find a point where the line crosses the grid exactly. Then k = y / x.', steps: 'The graph passes through ' + pt(u, s * v) + ', so k = ' + f(s * v) + ' / ' + u + ' = ' + f(k) + '.<br>y = ' + f(k) + ' · ' + x + ' = ' + f(y) };
+      }
       const k = l === 0 ? ri(1, 3) : nz(-3, 3);
       return { type: 'num', ans: k, correct: String(k),
         html: '<p>This is the graph of a directly proportional relationship <b>y = kx</b>. Find <b>k</b>.</p>' + grid({ xmin: -5, xmax: 5, ymin: -8, ymax: 8, curves: [{ f: x => k * x }], pts: [{ x: 1, y: k, color: '#16803c' }, { x: 2, y: 2 * k, color: '#16803c' }] }),
@@ -310,6 +354,13 @@
         steps: (p > 0 ? 'x − ' + p : 'x + ' + Math.abs(p) + ' = x − (' + f(p) + ')') + ', so p = ' + f(p) + ' and q = ' + f(q) + '. Vertex: ' + pt(p, q) + '.' };
     },
     function findA(l) {
+      if (l >= 2) {   // spicy: find a, then calculate another value
+        let a, p, q, x1, y1, x2, y2; do { a = pick([-3, -2, -1, -0.5, 0.5, 1, 2, 3]); p = ri(-3, 3); q = nz(-5, 5); x1 = p + pick([-4, -2, 2, 4]); y1 = a * (x1 - p) ** 2 + q; x2 = p + pick([-6, -5, -3, 3, 5, 6]); y2 = a * (x2 - p) ** 2 + q; } while (Math.abs(y1) > 30 || !Number.isInteger(y1) || (a % 1 && y2 % 1));
+        return { type: 'num', ans: y2, correct: String(y2), needStep: true,
+          html: '<p>A parabola has its vertex at <b>' + pt(p, q) + '</b> and passes through <b>' + pt(x1, y1) + '</b>. Its formula is <b>y = a(x − p)² + q</b>. Find a, and then calculate y for <b>x = ' + f(x2) + '</b>.</p>',
+          hint: 'Fill in p and q from the vertex, and substitute the other point to find a. Then substitute x = ' + f(x2) + '.',
+          steps: f(y1) + ' = a(' + f(x1) + ' − ' + par(p) + ')² + ' + par(q) + '<br>' + f(y1 - q) + ' = ' + (x1 - p) ** 2 + 'a, so a = ' + f(a) + '<br>y = ' + f(a) + ' · (' + f(x2) + ' − ' + par(p) + ')² + ' + par(q) + ' = ' + f(a) + ' · ' + (x2 - p) ** 2 + ' + ' + par(q) + ' = ' + f(y2) };
+      }
       const a = nz(-3, 3), p = ri(-3, 3), q = ri(-5, 5), x1 = p + pick([-2, -1, 1, 2, 3]), y1 = a * (x1 - p) * (x1 - p) + q;
       return { type: 'num', ans: a, correct: String(a),
         html: '<p>A parabola has its vertex at <b>' + pt(p, q) + '</b> and passes through <b>' + pt(x1, y1) + '</b>. Its formula is <b>y = a(x − p)² + q</b>. Find <b>a</b>.</p>',

@@ -66,6 +66,11 @@ G['6.1'] = [
     return solQ(p('Solve: ' + lin(a, b) + ' = ' + lin(c, d)), s.n, s.d, 'x', 'Get all the ' + X() + '-terms on one side and all the numbers on the other side. Do the same thing on both sides.', bal(s.rows));
   },
   function decimals(l) {
+    if (l >= 2) {   // spicy: with brackets
+      let a, c, r, x, d; do { a = pick([.5, 1.5, 2.5, .25, .75, 1.25]); c = pick([2, 1.5, -1.75, .5, 3.5, -.5]); r = 2 * nz(-6, 6); x = nz(-8, 8); d = Math.round((a * (x + r) - c * x) * 1e6) / 1e6; } while (a === c || d === 0 || (a * r) % 1); const b = a * r, t = Math.round((a - c) * 1e6) / 1e6;
+      const st = [[neg(a) + '(' + lin(1, r) + ') = ' + lin(c, d), 'expand the brackets'], [lin(a, b) + ' = ' + lin(c, d), b > 0 ? '− ' + b : '+ ' + -b], [lin(a, 0) + ' = ' + lin(c, Math.round((d - b) * 1e6) / 1e6), c > 0 ? '− ' + lin(c, 0) : '+ ' + lin(-c, 0)], [lin(t, 0) + ' = ' + neg(Math.round((d - b) * 1e6) / 1e6), t === 1 ? '' : ': ' + (t < 0 ? '(' + neg(t) + ')' : t)]].concat(t === 1 ? [] : [[X() + ' = ' + neg(x)]]);
+      return nu(p('Solve: ' + st[0][0]), x, 'First expand the brackets. Decimals work the same as whole numbers.', bal(st), { noStep: true, eqStep: 'x', ansText: X() + ' = ' + neg(x) });
+    }
     const a = pick([.5, 1.5, 2.5, .25, .75, 1.25]), c = pick([2, 1.5, -1.75, .5, 3.5, -.5]); if (a === c) return G['6.1'][2](l);
     const x = nz(-8, 8) * (l === 2 ? .5 : 1), b = pick([-6, -4, -3, 2, 3, 4, 6]), d = Math.round((a * x + b - c * x) * 1e6) / 1e6;
     const st = [[lin(a, b) + ' = ' + lin(c, d), (b > 0 ? '− ' + b : '+ ' + -b)], [lin(a, 0) + ' = ' + lin(c, Math.round((d - b) * 1e6) / 1e6), c > 0 ? '− ' + lin(c, 0) : '+ ' + lin(-c, 0)], [lin(Math.round((a - c) * 1e6) / 1e6, 0) + ' = ' + neg(Math.round((d - b) * 1e6) / 1e6), ': ' + (a - c < 0 ? '(' + neg(a - c) + ')' : a - c)], [X() + ' = ' + neg(x)]];
@@ -86,6 +91,14 @@ G['6.1'] = [
     return solQ(p('Solve: ' + fr(pp, q) + X() + ' ' + (r < 0 ? '− ' + -r : '+ ' + r) + ' = ' + neg(s)), s * q - r * q, pp, 'x', 'First multiply both sides by ' + q + ' to get rid of the fraction.', bal(rows));
   },
   function lcmFractions(l) {
+    if (l >= 2) {   // spicy: three fractions, or a fraction in front of brackets
+      if (Math.random() < .5) { const [q1, q2, q3] = pick([[2, 3, 6], [2, 4, 8], [3, 4, 6], [2, 5, 10], [2, 3, 4], [3, 6, 9]]), m = [q1, q2, q3].reduce((u, v) => u * v / gcd(u, v)), A1 = m / q1, A2 = m / q2, C = m / q3, x = (m / gcd(m, 6)) * nz(-3, 3), k = nz(-6, 6), d = (A1 + A2 - C) * x / m + k; if (A1 + A2 === C || !Number.isInteger(d)) return lcmFractions(l);
+        const s = solveLin(A1 + A2, k * m, C, d * m), L = fr(1, q1) + X() + ' + ' + fr(1, q2) + X() + (k < 0 ? ' − ' + -k : ' + ' + k) + ' = ' + fr(1, q3) + X() + (d === 0 ? '' : d < 0 ? ' − ' + -d : ' + ' + d);
+        return solQ(p('Solve: ' + L), s.n, s.d, 'x', 'Multiply both sides by ' + m + ', the lowest common multiple of ' + q1 + ', ' + q2 + ' and ' + q3 + '. Then add the ' + X() + '-terms on the left.', p('Multiply by ' + m + ' (the LCM of ' + q1 + ', ' + q2 + ' and ' + q3 + ').') + bal([[L, '× ' + m], [lin(A1, 0) + ' + ' + lin(A2, 0) + (k < 0 ? ' − ' + -k * m : ' + ' + k * m) + ' = ' + lin(C, d * m), 'add the ' + X() + '-terms']].concat(s.rows))); }
+      const [q1, q2] = pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 6], [4, 3], [6, 4]]), m = q1 * q2 / gcd(q1, q2), A = m / q1, C = m / q2, a = nz(-8, 8), x = nz(-9, 9), d = A * (x + a) / m - C * x / m; if (!Number.isInteger(d) || d === 0) return lcmFractions(l);
+      const s = solveLin(A, A * a, C, d * m), L = fr(1, q1) + '(' + lin(1, a) + ') = ' + fr(1, q2) + X() + (d < 0 ? ' − ' + -d : ' + ' + d);
+      return solQ(p('Solve: ' + L), s.n, s.d, 'x', 'Multiply both sides by ' + m + ', the lowest common multiple of ' + q1 + ' and ' + q2 + '. Then expand the brackets.', p('Multiply by ' + m + ' (the LCM of ' + q1 + ' and ' + q2 + ').') + bal([[L, '× ' + m], [A + '(' + lin(1, a) + ') = ' + lin(C, d * m), 'expand the brackets']].concat(s.rows)));
+    }
     // (a/q1)x + b = (c/q2)x + d : multiply by lcm
     const q1 = pick([2, 3, 4, 6]), q2 = pick([2, 3, 4, 5, 6].filter(z => z !== q1)), m = q1 * q2 / gcd(q1, q2);
     const a = pick([1, 1, 2, 3].filter(z => gcd(z, q1) === 1)), c = pick([1, 1, 2, 5].filter(z => gcd(z, q2) === 1)), b = nz(-6, 6), d = nz(-6, 6);
@@ -159,6 +172,11 @@ G['6.2'] = [
     return ch(p('The graphs of the lines ' + X('l') + ' and ' + X('n') + ' intersect at ' + X() + ' = ' + neg(x0) + '. For which values of ' + X() + ' is line ' + X('l') + ' <b>' + (above ? 'above' : 'below') + '</b> line ' + X('n') + '?') + linesFig(L1, L2, 'l', 'n'), X() + ' ' + ineqSym[sym] + ' ' + neg(x0), [X() + ' ' + ineqSym[flip(sym)] + ' ' + neg(x0), X() + ' ' + ineqSym[sym] + ' ' + neg(y0 === x0 ? y0 + 1 : y0), X() + ' ' + ineqSym[flip(sym)] + ' ' + neg(y0 === x0 ? y0 + 1 : y0)], 'Look left and right of the point of intersection. Where is the blue line ' + X('l') + ' higher (or lower) than the red line?', 'The lines intersect at (' + neg(x0) + ', ' + neg(y0) + '). ' + (sym === '>' ? 'To the right' : 'To the left') + ' of the point of intersection, line ' + X('l') + ' is ' + (above ? 'above' : 'below') + ' line ' + X('n') + '. So ' + X() + ' ' + ineqSym[sym] + ' ' + neg(x0) + '.');
   },
   function ineqContext(l) {
+    if (l >= 2) {   // spicy: the first kilometres are free
+      const f1 = pick([20, 25, 30, 40]), r1 = pick([.3, .35, .4, .45]), F = pick([20, 40, 50, 60]), r2 = Math.round((r1 - pick([.1, .15, .2])) * 100) / 100, f2 = f1 + pick([20, 25, 30, 35]), s0 = Math.round((f2 - r2 * F) * 100) / 100, dr = Math.round((r1 - r2) * 100) / 100, t = Math.round((s0 - f1) / dr * 1e6) / 1e6; if (r2 <= 0 || t <= F) return ineqContext(l);
+      const ans = Number.isInteger(t) ? t + 1 : Math.ceil(t);
+      return nu(p('Car rental A: €' + f1 + ' plus €' + r1.toFixed(2) + ' per km. Car rental B: €' + f2 + ' plus €' + r2.toFixed(2) + ' per km, but the <b>first ' + F + ' km are free</b>. From how many km (whole number, more than ' + F + ') is B <b>cheaper</b> than A?'), ans, 'With B you pay for ' + X('k') + ' − ' + F + ' km. Solve ' + f2 + ' + ' + r2 + '(' + X('k') + ' − ' + F + ') &lt; ' + f1 + ' + ' + r1 + X('k') + '.', bal([[f2 + ' + ' + r2 + '(' + X('k') + ' − ' + F + ') &lt; ' + f1 + ' + ' + r1 + X('k'), 'expand the brackets'], [neg(s0) + ' + ' + r2 + X('k') + ' &lt; ' + f1 + ' + ' + r1 + X('k'), '− ' + r1 + X('k')], [neg(s0) + ' − ' + dr + X('k') + ' &lt; ' + f1, '− ' + s0], ['−' + dr + X('k') + ' &lt; ' + neg(Math.round((f1 - s0) * 100) / 100), ': (−' + dr + ') — reverse the inequality sign!'], [X('k') + ' &gt; ' + Math.round(t * 1000) / 1000]]) + p('So B is cheaper from ' + ans + ' km.'), { noStep: true });
+    }
     const f1 = pick([20, 25, 30, 40, 50]), r1 = pick([.3, .35, .4, .45]), f2 = f1 + pick([10, 15, 20, 25]), r2 = Math.round((r1 - pick([.1, .15, .2])) * 100) / 100;
     if (r2 <= 0) return G['6.2'][3](l);
     const t = (f2 - f1) / (r1 - r2), ans = Number.isInteger(Math.round(t * 1e6) / 1e6) ? Math.round(t) + 1 : Math.ceil(t);
@@ -283,6 +301,10 @@ G['6.4'] = [
     return multi(p('Solve: ' + quad(1, S, P) + ' = 0'), r1, r2_, 'Find two numbers with product ' + neg(P) + ' and sum ' + neg(S) + '. Then write (' + X() + ' + .. )(' + X() + ' + .. ) = 0.', psTable(P, S) + p(fac(r1) + fac(r2_) + ' = 0') + p(lin(1, -r1) + ' = 0 or ' + lin(1, -r2_) + ' = 0') + p(X() + ' = ' + neg(r1) + ' or ' + X() + ' = ' + neg(r2_)));
   },
   function factorTrinomial(l) {
+    if (l >= 2) {   // spicy: take out a number first
+      let r1, r2_; do { r1 = nz(-8, 8); r2_ = nz(-8, 8); } while (r1 === r2_ || r1 === -r2_); const k = pick([2, 3, 4, 5]), S = -(r1 + r2_), P = r1 * r2_, right = k + fac(r1) + fac(r2_);
+      return ch(p('Factorise as far as possible: ' + quad(k, k * S, k * P)), right, [k + fac(-r1) + fac(-r2_), fac(r1) + fac(r2_), k + fac(r1) + fac(-r2_), k + fac(-r1) + fac(r2_)].filter(o => o !== right), 'First take ' + k + ' outside the brackets. Then find two numbers with product ' + neg(P) + ' and sum ' + neg(S) + '.', p(quad(k, k * S, k * P) + ' = ' + k + '(' + quad(1, S, P) + ')') + psTable(P, S) + p(k + '(' + quad(1, S, P) + ') = ' + right));
+    }
     let r1, r2_; do { r1 = nz(-9, 9); r2_ = nz(-9, 9); } while (r1 === r2_);
     const S = -(r1 + r2_), P = r1 * r2_, right = fac(r1) + fac(r2_);
     return ch(p('Factorise: ' + quad(1, S, P)), right, [fac(-r1) + fac(-r2_), fac(r1) + fac(-r2_), fac(-r1) + fac(r2_)].filter(o => o !== right), 'Find two numbers with product ' + neg(P) + ' and sum ' + neg(S) + '.', psTable(P, S) + p(quad(1, S, P) + ' = ' + right));
@@ -326,6 +348,10 @@ if (VT) {
       return { type: 'multi', fields: ['a =', 'b =', 'c ='], ans: [a, b, c], html: p('The equation ' + txt + ' = 0 has the form ' + X('a') + X() + '² + ' + X('b') + X() + ' + ' + X('c') + ' = 0. What are ' + X('a') + ', ' + X('b') + ' and ' + X('c') + '?'), hint: X('a') + ' is the number in front of ' + X() + '², ' + X('b') + ' the number in front of ' + X() + ' and ' + X('c') + ' the number without ' + X() + '. Take the sign with it. No term means 0.', steps: p('In the right order: ' + quad(a, b, c) + ' = 0') + p(abcLine(a, b, c)), noStep: true, ansText: abcLine(a, b, c) };
     },
     function discriminant(l) {
+      if (l >= 2) {   // spicy: rearrange the equation first
+        let a, b, c, d, e; do { a = nz(-5, 5); b = nz(-9, 9); c = nz(-9, 9); d = nz(-6, 6); e = nz(-9, 9); } while (b === d || c === e || Math.abs(b - d) > 10); const B = b - d, C = c - e, D = B * B - 4 * a * C;
+        return nu(p('Calculate the discriminant ' + X('D') + ' = ' + X('b') + '² − 4' + X('a') + X('c') + ' of ' + quad(a, b, c) + ' = ' + lin(d, e) + '.'), D, 'First make one side 0. Then write down ' + X('a') + ', ' + X('b') + ' and ' + X('c') + '. Put negative numbers in brackets.', p('Rearrange: ' + quad(a, B, C) + ' = 0') + p(abcLine(a, B, C)) + p(Dtxt(a, B, C)), { needStep: true });
+      }
       const a = l === 0 ? pick([1, 2, 3]) : nz(-6, 6), b = ri(-10, 10), c = l === 0 ? ri(-9, 9) : nz(-9, 9), D = b * b - 4 * a * c;
       return nu(p('Calculate ' + X('b') + '² − 4' + X('a') + X('c') + ' (the discriminant ' + X('D') + ') of ' + quad(a, b, c) + ' = 0.'), D, 'First write down ' + X('a') + ', ' + X('b') + ' and ' + X('c') + '. Put negative numbers in brackets.', p(abcLine(a, b, c)) + p(Dtxt(a, b, c)), { needStep: true });
     },
@@ -411,6 +437,10 @@ if (P.cls === '1HVT') {
       return nu(p('Line ' + X('k') + ': ' + f_ + '. What is the ' + (askM ? 'gradient' : X('y') + '-intercept') + '?'), askM ? m : b, 'In ' + X('y') + ' = ' + X('m') + X() + ' + ' + X('b') + ', ' + X('m') + ' is the gradient (the number in front of ' + X() + ') and ' + X('b') + ' is the ' + X('y') + '-intercept (the number on its own).', p('Write it as ' + yEq(m, b) + '.') + p(askM ? 'The gradient is ' + hv(m) + (Number.isInteger(m) ? '' : ' = ' + neg(m)) + '.' : 'The ' + X('y') + '-intercept is ' + neg(b) + '.'), { noStep: true });
     },
     function tableValue(l) {
+      if (l >= 2) {   // spicy: the difference in height between two lines
+        let m1, b1, m2, b2, x, y1, y2; do { m1 = nz(-6, 6); m2 = nz(-6, 6); b1 = ri(-9, 9); b2 = ri(-9, 9); x = ri(-5, 8); y1 = m1 * x + b1; y2 = m2 * x + b2; } while (m1 === m2 || y1 <= y2 || x === 0);
+        return nu(p('Line ' + X('k') + ': ' + yEq(m1, b1) + ' and line ' + X('m') + ': ' + yEq(m2, b2) + '. How much higher is line ' + X('k') + ' than line ' + X('m') + ' at ' + X() + ' = ' + neg(x) + '?'), y1 - y2, 'Calculate ' + X('y') + ' for both lines. Then subtract.', X('k') + ': ' + X('y') + ' = ' + neg(m1) + ' · ' + par(x) + (b1 < 0 ? ' − ' + -b1 : ' + ' + b1) + ' = ' + neg(y1) + '<br>' + X('m') + ': ' + X('y') + ' = ' + neg(m2) + ' · ' + par(x) + (b2 < 0 ? ' − ' + -b2 : ' + ' + b2) + ' = ' + neg(y2) + '<br>' + neg(y1) + ' − ' + par(y2) + ' = ' + (y1 - y2), { needStep: true, subs: [] });
+      }
       const m = l === 0 ? ri(1, 6) : nz(-6, 6), b = ri(-10, 10), x = l === 0 ? ri(0, 6) : ri(-5, 8), y = m * x + b;
       return nu(p('Line ' + X('k') + ': ' + yEq(m, b) + '. Calculate ' + X('y') + ' for ' + X() + ' = ' + neg(x) + '.'), y, 'Replace ' + X() + ' by ' + par(x) + '. Multiply first, then add.', X('y') + ' = ' + neg(m) + ' · ' + par(x) + (b < 0 ? ' − ' + -b : ' + ' + b) + ' = ' + neg(m * x) + (b < 0 ? ' − ' + -b : ' + ' + b) + ' = ' + neg(y));
     },
@@ -439,6 +469,11 @@ if (P.cls === '1HVT') {
   const E2 = [
     byN('oneStep'),
     function solveFromY(l) {
+      if (l >= 2) {   // spicy: make the formula first
+        const m = pick([-1, 1]) * ri(2, 6), b = nz(-12, 12), x0 = pick([-3, -2, -1, 1, 2, 3, 4]), y0 = m * x0 + b, x = ri(-6, 9), y = m * x + b; if (x === x0) return solveFromY(l);
+        const s = solveLin(m, b, 0, y);
+        return solQ(p('Line ' + X('k') + ' has gradient ' + neg(m) + ' and passes through (' + neg(x0) + ', ' + neg(y0) + '). For which ' + X() + ' is ' + X('y') + ' = ' + neg(y) + '?'), s.n, s.d, 'x', 'First find ' + X('b') + ' in ' + X('y') + ' = ' + lin(m, 0) + ' + ' + X('b') + ' with the point. Then solve the equation with the balance method.', p(neg(m) + ' · ' + par(x0) + ' + ' + X('b') + ' = ' + neg(y0) + ', so ' + X('b') + ' = ' + neg(y0) + ' − ' + par(m * x0) + ' = ' + neg(b)) + bal(s.rows), { subs: [] });
+      }
       const m = l === 0 ? ri(2, 6) : nz(-6, 6), b = ri(-12, 12), x = ri(-6, 9), y = m * x + b;
       const s = solveLin(m, b, 0, y);
       return solQ(p('Line ' + X('k') + ': ' + yEq(m, b) + '. For which ' + X() + ' is ' + X('y') + ' = ' + neg(y) + '?'), s.n, s.d, 'x', 'Set up the equation ' + lin(m, b) + ' = ' + neg(y) + ' and solve it with the balance method.', bal(s.rows));
@@ -452,10 +487,19 @@ if (P.cls === '1HVT') {
   ];
   const E3 = [
     function gradTwoPoints(l) {
+      if (l >= 2) {   // spicy: a third point on the same line
+        let x1, y1, x2, y2, m, x3; do { x1 = ri(-6, 3); x2 = x1 + ri(2, 6); y1 = ri(-8, 8); m = pick([-3, -2, -1.5, -0.5, 0.5, 1.5, 2, 3]); y2 = y1 + m * (x2 - x1); x3 = x2 + ri(2, 8); } while (!Number.isInteger(y2) || !Number.isInteger(m * (x3 - x2)));
+        const y3 = y2 + m * (x3 - x2);
+        return nu(p('A line passes through the points (' + neg(x1) + ', ' + neg(y1) + ') and (' + neg(x2) + ', ' + neg(y2) + '). The point (' + neg(x3) + ', ' + X('p') + ') is on this line too. Calculate ' + X('p') + '.'), y3, 'First calculate the gradient. Then go from ' + X() + ' = ' + neg(x2) + ' to ' + X() + ' = ' + neg(x3) + '.', X('m') + ' = (' + neg(y2) + ' − ' + par(y1) + ') / (' + neg(x2) + ' − ' + par(x1) + ') = ' + neg(y2 - y1) + ' / ' + (x2 - x1) + ' = ' + neg(m) + '<br>From ' + X() + ' = ' + neg(x2) + ' to ' + X() + ' = ' + neg(x3) + ' is ' + (x3 - x2) + ' steps: ' + X('p') + ' = ' + neg(y2) + ' + ' + (x3 - x2) + ' · ' + par(m) + ' = ' + neg(y3), { needStep: true });
+      }
       let x1, y1, x2, y2, m; do { x1 = ri(-6, 4); x2 = x1 + ri(1, 6); y1 = ri(-8, 8); m = l === 0 ? nz(-3, 3) : pick([-3, -2, -1, -0.5, 0.5, 1.5, 2, 3, 0]); y2 = y1 + m * (x2 - x1); } while (!Number.isInteger(y2));
       return nu(p('A line passes through the points (' + neg(x1) + ', ' + neg(y1) + ') and (' + neg(x2) + ', ' + neg(y2) + '). Calculate the gradient.'), m, 'gradient = rise / run = (difference in ' + X('y') + ') / (difference in ' + X() + ').', X('m') + ' = (' + neg(y2) + ' − ' + par(y1) + ') / (' + neg(x2) + ' − ' + par(x1) + ') = ' + neg(y2 - y1) + ' / ' + (x2 - x1) + ' = ' + neg(m), { needStep: true });
     },
     function lineTwoPoints(l) {
+      if (l >= 2) {   // spicy: a parallel line through another point
+        let x1, y1, x2, y2, m, b, x3, y3, c; do { x1 = ri(-5, 4); x2 = x1 + ri(1, 5); m = pick([-3, -2, 2, 3, 4, -0.5, 0.5]); b = ri(-9, 9); y1 = m * x1 + b; y2 = m * x2 + b; x3 = nz(-6, 6); c = nz(-9, 9); y3 = m * x3 + c; } while (![y1, y2, y3].every(Number.isInteger) || b === c);
+        return ex(p('Line ' + X('k') + ' passes through (' + neg(x1) + ', ' + neg(y1) + ') and (' + neg(x2) + ', ' + neg(y2) + '). Line ' + X('m') + ' is <b>parallel</b> to ' + X('k') + ' and passes through (' + neg(x3) + ', ' + neg(y3) + '). Give the formula of line ' + X('m') + '. <small>Type only the right side, for example 2x − 3.</small>'), fA(m, c), 'poly', 'Parallel lines have the same gradient. First calculate the gradient of ' + X('k') + '. Then substitute the point of line ' + X('m') + ' to find ' + X('b') + '.', p('gradient = (' + neg(y2) + ' − ' + par(y1) + ') / (' + neg(x2) + ' − ' + par(x1) + ') = ' + neg(y2 - y1) + ' / ' + (x2 - x1) + ' = ' + hv(m)) + p(X('y') + ' = ' + linH(m, 0) + ' + ' + X('b') + ' through (' + neg(x3) + ', ' + neg(y3) + '): ' + neg(y3) + ' = ' + hv(m) + ' · ' + par(x3) + ' + ' + X('b')) + p(neg(y3) + ' = ' + neg(m * x3) + ' + ' + X('b') + ', so ' + X('b') + ' = ' + neg(c)) + p('The formula is ' + yEq(m, c) + '.'), { keys: ['(', ')', '/'], ansText: yEq(m, c), needStep: true, subs: [] });
+      }
       let x1, y1, x2, y2, m, b; do { x1 = ri(-5, 4); x2 = x1 + ri(1, 5); m = l === 0 ? nz(-3, 3) : pick([-3, -2, -1, 1, 2, 3, 4, -0.5, 0.5]); b = ri(-9, 9); y1 = m * x1 + b; y2 = m * x2 + b; } while (!Number.isInteger(y1) || !Number.isInteger(y2));
       const q = ex(p('Line ' + X('k') + ' passes through (' + neg(x1) + ', ' + neg(y1) + ') and (' + neg(x2) + ', ' + neg(y2) + '). Give the formula of ' + X('k') + '. <small>Type only the right side, for example 2x − 3.</small>'), fA(m, b), 'poly', 'First calculate the gradient ' + X('m') + '. Then substitute one point in ' + X('y') + ' = ' + X('m') + X() + ' + ' + X('b') + ' to find ' + X('b') + '.', p(X('m') + ' = (' + neg(y2) + ' − ' + par(y1) + ') / (' + neg(x2) + ' − ' + par(x1) + ') = ' + neg(y2 - y1) + ' / ' + (x2 - x1) + ' = ' + hv(m)) + p(X('y') + ' = ' + linH(m, 0) + ' + ' + X('b') + ' through (' + neg(x1) + ', ' + neg(y1) + '): ' + neg(y1) + ' = ' + hv(m) + ' · ' + par(x1) + ' + ' + X('b')) + p(neg(y1) + ' = ' + neg(m * x1) + ' + ' + X('b') + ', so ' + X('b') + ' = ' + neg(b)) + p('The formula is ' + yEq(m, b) + '.'), { keys: ['(', ')', '/'], ansText: yEq(m, b) });
       return q;
@@ -480,6 +524,11 @@ if (P.cls === '1HVT') {
     },
     byN('bothSides'), byN('brackets'), byN('withFractions'), byN('lcmFractions'),
     function collectSolve(l) {
+      if (l >= 2) {   // spicy: terms to collect on both sides
+        let a1, a2, a3, c1, c2, c3, x; do { a1 = ri(2, 8); a2 = nz(-5, 5); a3 = nz(-6, 6); c1 = nz(-9, 9); c2 = nz(-9, 9); x = nz(-6, 8); c3 = (a1 + a2 - a3) * x + c1 + c2; } while (a1 + a2 === 0 || Math.abs(a1 + a2 - a3) < 2 || c3 === 0);
+        const e = nz(-7, 7), t = (a, first) => (a < 0 ? (first ? '−' : ' − ') : first ? '' : ' + ') + (Math.abs(a) === 1 ? '' : Math.abs(a)) + X(), n_ = c => (c < 0 ? ' − ' : ' + ') + Math.abs(c), L = t(a1, true) + n_(c1) + t(a2) + n_(c2) + ' = ' + (c3 - e ? neg(c3 - e) + t(a3) : t(a3, true)) + n_(e), s = solveLin(a1 + a2, c1 + c2, a3, c3);
+        return solQ(p('Solve: ' + L), s.n, s.d, 'x', 'First simplify both sides: add the ' + X() + '-terms and add the numbers.', bal([[L, 'simplify']].concat(s.rows)));
+      }
       const a1 = ri(2, 8), a2 = nz(-5, 5), c1 = nz(-9, 9), c2 = nz(-9, 9), x = ri(-6, 8); if (a1 + a2 === 0) return E4[5](l);
       const rhs = (a1 + a2) * x + c1 + c2, L = lin(a1, c1) + (a2 < 0 ? ' − ' : ' + ') + (Math.abs(a2) === 1 ? '' : Math.abs(a2)) + X() + (c2 < 0 ? ' − ' + -c2 : ' + ' + c2);
       const s = solveLin(a1 + a2, c1 + c2, 0, rhs);

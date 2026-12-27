@@ -246,6 +246,12 @@
         hint: 'Compare with a right angle (a square corner). Is the red arc smaller or bigger? Does it go around more than half a turn?', steps: 'This angle is ' + ATYPES[aType(d)].toLowerCase() + '.' };
     },
     function clock(l) {   // whole hours only (1HVT scope: no hour hand between two numbers)
+      if (l >= 2) {   // spicy: reversed: find the time
+        const am = Math.random() < .5, h = am ? ri(1, 5) : ri(7, 11), k = am ? h : 12 - h, d = 30 * k;
+        return { type: 'num', ans: h, correct: String(h), html: '<p>It is a whole hour between <b>' + (am ? '12:00 and 6:00' : '6:00 and 12:00') + '</b>. The (smaller) angle between the hands of the clock is <b>' + d + '°</b>. What time is it? (Type only the hour, for example 4.)</p>',
+          hint: 'Each hour is 30°. How many hours are the hands apart? The minute hand points to the 12.',
+          steps: d + ' : 30 = ' + k + ', so the hands are ' + k + ' hour' + (k > 1 ? 's' : '') + ' apart. The minute hand points to the 12, so the hour hand points to the ' + h + ': it is ' + h + ':00.' };
+      }
       const h = l === 0 ? ri(1, 6) : ri(1, 12), k = h > 6 ? 12 - h : h, d = k * 30;
       return { type: 'num', ans: d, correct: String(d), html: '<p>What is the <b>(smaller) angle between the hands</b> of a clock at <b>' + h + ':00</b>?</p>',
         hint: 'A clock has 12 hours, so each hour is 360° : 12 = 30°. Count how many hours the hands are apart' + (h > 6 ? ', the short way round.' : '.'),
@@ -360,6 +366,12 @@
         hint: 'Look for an example that makes it false, and an example that makes it true.', steps: opts[q[1]] + ': ' + q[0] };
     },
     function circleConv(l) {
+      if (l >= 2) {   // spicy: two circles that touch
+        let r1, r2; do { r1 = pick([2, 2.5, 3, 3.5, 4, 5, 6.5, 8]); r2 = pick([2, 2.5, 3, 4.5, 5, 6, 7.5]); } while (r1 === r2); const big = Math.max(r1, r2), u = 150 / (r1 + r2), W = (2 * r1 + 2 * r2) * u, cy = 10 + big * u, x1 = 10 + r1 * u, x2 = 10 + (2 * r1 + r2) * u;
+        const fig = '<svg class="grid" viewBox="0 0 ' + (W + 20).toFixed(0) + ' ' + (2 * big * u + 20).toFixed(0) + '" style="max-width:340px"><rect width="100%" height="100%" fill="#fff"/>' + [[x1, r1, 'A'], [x2, r2, 'B']].map(c => '<circle cx="' + c[0].toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (c[1] * u).toFixed(1) + '" fill="rgba(27,95,168,.10)" stroke="' + ptc + '" stroke-width="2"/>').join('') + '<line x1="' + x1.toFixed(1) + '" y1="' + cy.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + cy.toFixed(1) + '" stroke="#223" stroke-width="1.6" stroke-dasharray="5 4"/>' + [[x1, 'A'], [x2, 'B']].map(c => '<circle cx="' + c[0].toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.5" fill="#223"/><text x="' + c[0].toFixed(1) + '" y="' + (cy - 9).toFixed(1) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#223">' + c[1] + '</text>').join('') + '</svg>';
+        if (Math.random() < .5) return { type: 'num', ans: r1 + r2, correct: String(r1 + r2), needStep: true, html: '<p>Two circles with centres A and B touch each other. The <b>diameters</b> of the circles are <b>' + 2 * r1 + ' cm</b> and <b>' + 2 * r2 + ' cm</b>. What is the distance between A and B? (Give the number of cm.)</p>' + fig, hint: 'The line from A to B is one radius of the first circle plus one radius of the second circle.', steps: 'Radius of A: ' + 2 * r1 + ' : 2 = ' + r1 + ' cm. Radius of B: ' + 2 * r2 + ' : 2 = ' + r2 + ' cm. AB = ' + r1 + ' + ' + r2 + ' = ' + (r1 + r2) + ' cm.' };
+        return { type: 'num', ans: 2 * r2, correct: String(2 * r2), needStep: true, html: '<p>Two circles with centres A and B touch each other. The distance between A and B is <b>' + (r1 + r2) + ' cm</b>. The circle with centre A has a radius of <b>' + r1 + ' cm</b>. What is the <b>diameter</b> of the other circle? (Give the number of cm.)</p>' + fig, hint: 'The line from A to B is one radius of the first circle plus one radius of the second circle.', steps: 'Radius of B: ' + (r1 + r2) + ' − ' + r1 + ' = ' + r2 + ' cm. Diameter: 2 · ' + r2 + ' = ' + 2 * r2 + ' cm.' };
+      }
       const toD = Math.random() < .5, r = l === 0 ? ri(2, 9) : pick([2.5, 3.5, 4.5, 6.5, 7.5, 12, 15]);
       return toD ? { type: 'num', ans: 2 * r, correct: String(2 * r), html: '<p>A circle has a <b>radius</b> of <b>' + r + ' cm</b>. What is its <b>diameter</b>?</p>', hint: 'The diameter goes through the centre. It is twice the radius.', steps: '2 · ' + r + ' = ' + 2 * r + ' cm.' }
         : { type: 'num', ans: r, correct: String(r), html: '<p>A circle has a <b>diameter</b> of <b>' + 2 * r + ' cm</b>. What is its <b>radius</b>?</p>', hint: 'The radius is half of the diameter.', steps: f(2 * r) + ' : 2 = ' + r + ' cm.' };
@@ -531,6 +543,13 @@
         'P is exactly in the middle of A and A′.', 'P is the middle of A and A′ (marked in green).');
     },
     function mirrorDist(l) {
+      if (l >= 2) {   // spicy: two points, the distance to the mirror line is not given
+        const d = ri(2, 8), e = ri(1, 5), D = d + e;
+        if (Math.random() < .5) return { type: 'num', ans: 2 * D, correct: String(2 * D), needStep: true, html: '<p>Points A and B are reflected in line l. The distance between A and its image A′ is <b>' + 2 * d + ' cm</b>. Point B is <b>' + e + ' cm further away</b> from line l than point A. What is the distance between <b>B and its image B′</b>?</p>',
+          hint: 'The mirror line is exactly in the middle between A and A′. First calculate how far A is from line l.', steps: 'A to line l: ' + 2 * d + ' : 2 = ' + d + ' cm. B to line l: ' + d + ' + ' + e + ' = ' + D + ' cm. B to B′: 2 · ' + D + ' = ' + 2 * D + ' cm.' };
+        return { type: 'num', ans: D + d, correct: String(D + d), needStep: true, html: '<p>P, A and B lie on one line, in this order. PA = <b>' + d + ' cm</b> and AB = <b>' + e + ' cm</b>. Point B is reflected in <b>point P</b>. What is the distance between <b>A and the image B′</b>?</p>',
+          hint: 'Make a drawing. B′ is on the other side of P, just as far from P as B.', steps: 'PB = ' + d + ' + ' + e + ' = ' + D + ' cm, so PB′ = ' + D + ' cm too. AB′ = ' + d + ' + ' + D + ' = ' + (D + d) + ' cm.' };
+      }
       const d = ri(2, 9), line = pick(['line l', 'mirror line n']), mode = pick(['line', 'point']);
       return mode === 'line' ? { type: 'num', ans: 2 * d, correct: String(2 * d), html: '<p>Point A is <b>' + d + ' cm</b> from a mirror line. A is reflected in the line. What is the distance between <b>A and its image A′</b>?</p>',
         hint: 'A′ is also ' + d + ' cm from the mirror line, on the other side.', steps: d + ' + ' + d + ' = ' + 2 * d + ' cm.' }
@@ -538,6 +557,13 @@
         hint: 'P is exactly in the middle between A and A′.', steps: f(2 * d) + ' : 2 = ' + d + ' cm.' };
     },
     function rhombusFacts(l) {   // side facts only: perimeter is not in 1HVT ch2
+      if (l >= 2) {   // spicy: combine the facts of two figures
+        const a = ri(3, 9), b = a + ri(1, 5), k = ri(2, 6);
+        if (Math.random() < .5) return { type: 'num', ans: a + k, correct: String(a + k), needStep: true, html: '<p>ABCD is a <b>rhombus</b>. BCEF is a <b>parallelogram</b>. AB = <b>' + a + ' cm</b>. Side CE is <b>' + k + ' cm longer</b> than side BC. How long is side <b>BF</b>? (Give the number of cm.)</p>',
+          hint: 'Make a drawing. First find BC in the rhombus. BF is opposite to CE in the parallelogram.', steps: 'All sides of a rhombus are equal, so BC = AB = ' + a + ' cm. CE = ' + a + ' + ' + k + ' = ' + (a + k) + ' cm. BF is opposite to CE, so BF = ' + (a + k) + ' cm.' };
+        return { type: 'num', ans: b - a, correct: String(b - a), needStep: true, html: '<p>KLMN is a <b>parallelogram</b> with KL = <b>' + b + ' cm</b> and LM = <b>' + a + ' cm</b>. Point P lies on side MN with <b>NP = NK</b>. How long is <b>PM</b>? (Give the number of cm.)</p>',
+          hint: 'Make a drawing. Opposite sides of a parallelogram are equally long: how long are MN and NK?', steps: 'NK is opposite to LM, so NK = ' + a + ' cm and NP = ' + a + ' cm. MN is opposite to KL, so MN = ' + b + ' cm. PM = ' + b + ' − ' + a + ' = ' + (b - a) + ' cm.' };
+      }
       const side = ri(3, 9), p = ri(3, 8), q = p + ri(1, 5), mode = ri(0, 2);
       if (mode === 0) { const s2 = pick(['BC', 'CD', 'DA']); return { type: 'num', ans: side, correct: String(side),
         html: '<p>ABCD is a <b>rhombus</b>. Side AB is <b>' + side + ' cm</b>. How long is side <b>' + s2 + '</b>? (Give the number of cm.)</p>',

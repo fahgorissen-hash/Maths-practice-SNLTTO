@@ -237,6 +237,10 @@ XG['4.2'] = [
 const PROBS = [[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 10], [3, 10], [7, 10], [1, 8], [3, 8], [5, 8], [7, 8], [9, 20], [7, 20], [13, 20], [3, 25], [11, 25], [7, 40], [13, 50], [3, 16]];
 G['4.3'] = [
   function convertProb(l) {
+    if (l >= 2) {   // spicy: two ways of writing in one question
+      const [n, d] = pick([[1, 4], [1, 5], [2, 5], [1, 8], [3, 8], [3, 20], [1, 10], [3, 10], [7, 20], [3, 25]]), a = Math.round(n / d * 1000) / 10, b = pick([5, 10, 15, 20, 25, 30, 35].filter(v => v + a < 95 && v !== a)), t = Math.round((a + b) * 10) / 10, dc = Math.random() < .5;
+      return nu(p('A spinner has red, blue and green parts. The probability of red is ' + fr(n, d) + ' and the probability of blue is <b>' + (dc ? dec(b / 100) : b + '%') + '</b>. What is the probability of <b>red or blue</b>, as a <b>percentage</b>? (Write the % sign.)'), t, 'Write both probabilities as percentages first. Then add them.', 'Red: ' + n + ' ÷ ' + d + ' = ' + dec(n / d) + ', so ' + dec(a) + '%. ' + (dc ? 'Blue: ' + dec(b / 100) + ' · 100% = ' + b + '%. ' : '') + 'Red or blue: ' + dec(a) + '% + ' + b + '% = ' + dec(t) + '%.', { tol: 1e-9, pct: true, ansText: dec(t) + '%', needStep: true });
+    }
     const [n, d] = PL(l, PROBS), v = n / d, kind = pick(['f2p', 'p2f', 'd2f', 'f2d', 'in2p']);
     if (kind === 'f2p') return nu(p('Write ' + fr(n, d) + ' as a <b>percentage</b>. (Write the % sign.)'), v * 100, 'Divide the top by the bottom to get a decimal. Then multiply by 100.', n + ' ÷ ' + d + ' = ' + dec(v) + ', so ' + dec(v) + ' · 100% = ' + dec(v * 100) + '%.', { tol: 1e-9, pct: true, ansText: dec(v * 100) + '%' });
     if (kind === 'p2f') return frq(p('Write <b>' + dec(v * 100) + '%</b> as a fraction in lowest terms.'), n, d, 'A percentage is a fraction out of 100. Then cancel.', dec(v * 100) + '% = ' + fr(dec(v * 100), 100) + ' = ' + fl(n, d) + '.');
@@ -264,6 +268,10 @@ G['4.3'] = [
     return frq(p('A bag contains ' + list + ' marbles (' + N + ' in total). You take one marble without looking. What is the probability that it is ' + ev.t + '?'), ev.c, N, 'Probability = number of favourable marbles ÷ total number of marbles.', 'Favourable: ' + ev.c + ' of ' + N + '. P = ' + fr(ev.c, N) + (gcd(ev.c, N) > 1 ? ' = ' + fl(ev.c, N) : '') + '.');
   },
   function cardProb(l) {
+    if (l >= 2) {   // spicy: some cards have been taken out
+      const T = pick([['All the <b>hearts</b> are taken out.', 13, 'hearts', [['an ace', 3], ['a red card', 13], ['a picture card (jack, queen or king)', 9], ['a king or a queen', 6], ['a black card', 26], ['a 7', 3]]], ['All the <b>picture cards</b> (jacks, queens and kings) are taken out.', 12, 'picture cards', [['an ace', 4], ['a heart', 10], ['a red card', 20], ['a black ace', 2], ['a card between 2 and 5 (including 2 and 5)', 16], ['a spade or a club', 20]]], ['All the <b>black kings and black queens</b> are taken out.', 4, 'cards', [['a king', 2], ['a red card', 26], ['a black card', 22], ['a picture card (jack, queen or king)', 8], ['an ace', 4], ['a spade', 11]]]]), e = pick(T[3]), n = 52 - T[1];
+      return frq(p('A standard deck has 52 cards: four suits (hearts and diamonds are red; spades and clubs are black), and every suit has an ace, 2 to 10, a jack, a queen and a king. ' + T[0] + ' You draw one card at random from the cards that are left. What is the probability of drawing <b>' + e[0] + '</b>?'), e[1], n, 'How many cards are left? And how many of those fit?', 'Cards left: 52 − ' + T[1] + ' = ' + n + '. Favourable: ' + e[1] + ' cards. P = ' + fr(e[1], n) + (gcd(e[1], n) > 1 ? ' = ' + fl(e[1], n) : '') + '.', { needStep: true });
+    }
     const all = [['an ace', 4], ['a heart', 13], ['a red card', 26], ['a queen', 4], ['the ace of spades', 1], ['a red king', 2], ['a picture card (jack, queen or king)', 12], ['a king or a queen', 8], ['<b>not</b> a heart', 39], ['a heart or an ace', 16], ['a black card that is a 10', 2], ['a card between 2 and 5 (including 2 and 5)', 16]], e = PL(l, all);
     return frq(p('A standard deck has 52 cards: four suits (hearts and diamonds are red; spades and clubs are black), and every suit has an ace, 2 to 10, a jack, a queen and a king. You draw one card at random. What is the probability of drawing <b>' + e[0] + '</b>?'), e[1], 52, 'Count how many cards fit, then divide by 52.', 'Favourable: ' + e[1] + ' cards. P = ' + fr(e[1], 52) + (gcd(e[1], 52) > 1 ? ' = ' + fl(e[1], 52) : '') + '.');
   },
@@ -408,10 +416,18 @@ G['4.5'] = [
     return frq(p(bagText(it, [['red', r], ['blue', b]]) + ' You take a ' + it[1] + ' <b>' + k + ' times</b>. Every time you look at the colour and <b>put it back</b>. What is the probability that you get red <b>at least once</b>?') + drawTree(l, r, n, true), z.num, z.den, z.hint, z.steps, { needStep: true });
   },
   function twoDrawsSame(l) {
+    if (l >= 2) {   // spicy: the same colour: two branches
+      const it = pick(ITEMS), [r, b] = RB(0, 3, 10, 2, 9), n = r + b, x = r * (r - 1), y = b * (b - 1), den = n * (n - 1);
+      return frq(p(bagText(it, [['red', r], ['blue', b]]) + ' You take <b>two</b> ' + it[0] + ' without putting the first back. What is the probability that you get <b>two of the same colour</b>?'), x + y, den, 'Two branches: red twice, or blue twice. Calculate both and add. After the first ' + it[1] + ' there is one fewer.', 'P = ' + fr(r, n) + ' · ' + fr(r - 1, n - 1) + ' + ' + fr(b, n) + ' · ' + fr(b - 1, n - 1) + ' = ' + fr(x, den) + ' + ' + fr(y, den) + ' = ' + fr(x + y, den) + (gcd(x + y, den) > 1 ? ' = ' + fl(x + y, den) : '') + '.', { needStep: true });
+    }
     const it = pick(ITEMS), [r, b] = RB(l, 3, 10, 2, 9), n = r + b, num = r * (r - 1), den = n * (n - 1);
     return frq(p(bagText(it, [['red', r], ['blue', b]]) + ' You take <b>two</b> ' + it[0] + ' without putting the first back. What is the probability that <b>both are red</b>?') + drawTree(l, r, n, false), num, den, 'After the first ' + it[1] + ' is taken, there is one ' + it[1] + ' fewer, and one red fewer too.', 'P = ' + fr(r, n) + ' · ' + fr(r - 1, n - 1) + ' = ' + fr(num, den) + (gcd(num, den) > 1 ? ' = ' + fl(num, den) : '') + '.', { needStep: true });
   },
   function twoDrawsDifferent(l) {
+    if (l >= 2) {   // spicy: there is a third colour
+      const it = pick(ITEMS), r = ri(2, 6), b = ri(2, 6), g = ri(2, 6), n = r + b + g, num = 2 * r * b, den = n * (n - 1); if (r === b) return twoDrawsDifferent(l);
+      return frq(p(bagText(it, [['red', r], ['blue', b], ['green', g]]) + ' You take <b>two</b> ' + it[0] + ' without putting the first back. What is the probability that you get <b>one red and one blue</b> (in any order)?'), num, den, 'Two branches: red then blue, or blue then red. Calculate both and add. Do not forget the green ones in the total.', 'P = ' + fr(r, n) + ' · ' + fr(b, n - 1) + ' + ' + fr(b, n) + ' · ' + fr(r, n - 1) + ' = ' + fr(r * b, den) + ' + ' + fr(r * b, den) + ' = ' + fr(num, den) + (gcd(num, den) > 1 ? ' = ' + fl(num, den) : '') + '.', { needStep: true });
+    }
     const it = pick(ITEMS), [r, b] = RB(l, 2, 10, 2, 10), n = r + b, num = 2 * r * b, den = n * (n - 1);
     return frq(p(bagText(it, [['red', r], ['blue', b]]) + ' You take <b>two</b> ' + it[0] + ' without putting the first back. What is the probability that you get <b>one red and one blue</b> (in any order)?') + drawTree(l, r, n, false), num, den, 'Two branches: red then blue, or blue then red. Calculate both and add.', 'P = ' + fr(r, n) + ' · ' + fr(b, n - 1) + ' + ' + fr(b, n) + ' · ' + fr(r, n - 1) + ' = ' + fr(r * b, den) + ' + ' + fr(r * b, den) + ' = ' + fr(num, den) + (gcd(num, den) > 1 ? ' = ' + fl(num, den) : '') + '.', { needStep: true });
   },

@@ -82,6 +82,11 @@ const angAt = (th, i) => (i % 2 === 1) ? th : 180 - th;
 /* ======================= 7.1 Angles ======================= */
 G['7.1'] = [
   function triSum(l) {
+    if (l >= 2) {   // spicy: one angle depends on another angle
+      const n = pick(LET), k = pick([2, 3, 4]); let c, a; do { c = ri(18, 60); a = 180 - (k + 1) * c; } while (a < 25 || a > 120 || a === c || a === k * c);
+      if (Math.random() < .5) return angQ(p('In triangle ' + n + ', ' + A_(n[0]) + ' = ' + deg(a) + '. ' + A_(n[1]) + ' is <b>' + k + ' times as big</b> as ' + A_(n[2]) + '. Calculate ' + A_(n[2]) + '.') + triFig(n, a, k * c, [deg(a), '', '?']), c, 'First calculate how big ' + A_(n[1]) + ' and ' + A_(n[2]) + ' are together. That is ' + (k + 1) + ' equal parts.' + HINT_STEP.replace('180 − 36 − 119', '180 − ' + a), A_(n[1]) + ' + ' + A_(n[2]) + ' = 180° − ' + deg(a) + ' = ' + deg(180 - a) + ' (sum of the angles in a triangle)<br>' + A_(n[2]) + ' = ' + deg(180 - a) + ' : ' + (k + 1) + ' = ' + deg(c), true);
+      let b, x, y; do { x = ri(25, 95); b = ri(8, 40); y = 180 - 2 * x - b; } while (y < 20 || y === x); return angQ(p('In triangle ' + n + ', ' + A_(n[0]) + ' = ' + deg(x) + '. ' + A_(n[1]) + ' is <b>' + deg(b) + ' bigger</b> than ' + A_(n[0]) + '. Calculate ' + A_(n[2]) + '.') + triFig(n, x, x + b, [deg(x), '', '?']), y, 'First calculate ' + A_(n[1]) + '. Then use that the angles of a triangle add up to 180°.' + HINT_STEP.replace('180 − 36 − 119', x + ' + ' + b), A_(n[1]) + ' = ' + deg(x) + ' + ' + deg(b) + ' = ' + deg(x + b) + '<br>' + A_(n[2]) + ' = 180° − ' + deg(x) + ' − ' + deg(x + b) + ' = ' + deg(y) + ' (sum of the angles in a triangle)', true);
+    }
     const n = pick(LET); let a, b; do { a = LR(l, 25, 100); b = LR(l, 25, 100); } while (a + b > 160);
     const c = 180 - a - b, right = l === 1 && Math.random() < .5;
     if (right) { const x = ri(20, 70); return angQ(p('In triangle ' + n + ' angle ' + n[0] + ' = 90° and ' + A_(n[1]) + ' = ' + deg(x) + '. Calculate ' + A_(n[2]) + '.') + triFig(n, 90, x, ['', deg(x), '?'], { right: [[n[0], n[1], n[2]]] }), 90 - x, 'The angles of a triangle add up to 180°.' + HINT_STEP, A_(n[2]) + ' = 180° − 90° − ' + deg(x) + ' = ' + deg(90 - x) + ' (sum of the angles in a triangle)', true); }
@@ -108,12 +113,23 @@ G['7.1'] = [
     return angQ(p(nm + ' PQRS has ' + A_('P') + ' = ' + deg(a) + '. How big is ' + A_('R') + '?'), a, 'In a ' + kind + ' the opposite angles are equal.', A_('R') + ' = ' + A_('P') + ' = ' + deg(a) + ' (opposite angles of a ' + kind + ')', false);
   },
   function straightVert(l) {
+    if (l >= 2) {   // spicy: only how the angles compare is given
+      const kind = pick(['times', 'more', 'full']);
+      if (kind === 'times') { const k = pick([2, 3, 4, 5, 8]), s = 180 / (k + 1), big = Math.random() < .5; return angQ(p('Two lines cross. One of the four angles is <b>' + k + ' times as big</b> as the angle next to it. How big is the <b>' + (big ? 'biggest' : 'smallest') + '</b> of these two angles?'), big ? k * s : s, 'Two angles next to each other make a straight angle: 180°. That is ' + (k + 1) + ' equal parts.' + HINT_STEP.replace('180 − 36 − 119', '180 : ' + (k + 1)), 'smallest angle = 180° : ' + (k + 1) + ' = ' + deg(s) + ' (straight angle)' + (big ? '<br>biggest angle = ' + k + ' · ' + deg(s) + ' = ' + deg(k * s) : ''), true); }
+      if (kind === 'more') { const d = 2 * ri(6, 60), s = (180 - d) / 2; return angQ(p('Two angles lie next to each other on a straight line. One of them is <b>' + deg(d) + ' bigger</b> than the other one. How big is the <b>smallest</b> angle?'), s, 'Angles on a straight line add up to 180°. First take away the ' + deg(d) + '. Then the two angles are equal.' + HINT_STEP.replace('180 − 36 − 119', '180 − ' + d), '180° − ' + deg(d) + ' = ' + deg(180 - d) + '<br>smallest angle = ' + deg(180 - d) + ' : 2 = ' + deg(s) + ' (straight angle)', true); }
+      const a = 2 * ri(30, 70), r = (360 - a) / 2; return angQ(p('Three angles around one point together make a full turn. One of them is ' + deg(a) + '. The other two are <b>equal</b>. One of these two equal angles is cut in half by a line. How big is each half?'), r / 2, 'A full turn is 360°. First calculate the two equal angles.' + HINT_STEP.replace('180 − 36 − 119', '360 − ' + a), 'together: 360° − ' + deg(a) + ' = ' + deg(360 - a) + ' (full angle)<br>one angle: ' + deg(360 - a) + ' : 2 = ' + deg(r) + '<br>half of it: ' + deg(r) + ' : 2 = ' + deg(r / 2), true);
+    }
     const a = ri(20, 160), kind = pick(['straight', 'vert', 'full']);
     if (kind === 'vert') return angQ(p('Two lines cross. One of the four angles is ' + deg(a) + '. How big is the angle <b>opposite</b> to it (the vertically opposite angle)?'), a, 'Vertically opposite angles are equal.', 'Vertically opposite angles are equal, so the angle is ' + deg(a) + '.', false);
     if (kind === 'full') { const b = ri(30, 150); if (a + b > 340) return G['7.1'][3](l); return angQ(p('Three angles around one point together make a full turn. Two of them are ' + deg(a) + ' and ' + deg(b) + '. How big is the third angle?'), 360 - a - b, 'A full turn is 360°.' + HINT_STEP.replace('180 − 36 − 119', '360 − ' + a + ' − ' + b), 'third angle = 360° − ' + deg(a) + ' − ' + deg(b) + ' = ' + deg(360 - a - b) + ' (full angle)', true); }
     return angQ(p('Two angles lie next to each other on a straight line. One of them is ' + deg(a) + '. How big is the other one?'), 180 - a, 'Angles on a straight line add up to 180°.' + HINT_STEP.replace('180 − 36 − 119', '180 − ' + a), 'other angle = 180° − ' + deg(a) + ' = ' + deg(180 - a) + ' (straight angle)', true);
   },
   function parallel(l) {
+    if (l >= 2) {   // spicy: both angles are unknown, only how they compare is given
+      const big = pick([2, 4]), sm = pick([1, 3]), bigA = Math.random() < .5, times = Math.random() < .5, k = times ? pick([2, 3, 4, 5]) : 2 * ri(12, 50), s = times ? 180 / (k + 1) : (180 - k) / 2, b = 180 - s, P1 = bigA ? 'A' : 'B', P2 = bigA ? 'B' : 'A', n1 = A_(P1) + '<sub>' + big + '</sub>', n2 = A_(P2) + '<sub>' + sm + '</sub>', askS = Math.random() < .6;
+      const o2 = A_(P2) + '<sub>' + big + '</sub>', show = askS ? { [P2 + sm]: '?' } : { [P1 + big]: '?' };
+      return angQ(p('Lines <i>k</i> and <i>l</i> are parallel. ' + n1 + ' is <b>' + (times ? k + ' times as big' : deg(k) + ' bigger') + '</b> ' + (times ? 'as ' : 'than ') + n2 + '. Calculate ' + (askS ? n2 : n1) + '.') + parFig(s, show), askS ? s : b, 'First find an angle at ' + P2 + ' that is just as big as ' + n1 + ' (corresponding angles). Together with ' + n2 + ' it makes a straight angle of 180°.' + HINT_STEP.replace('180 − 36 − 119', times ? '180 : ' + (k + 1) : '180 − ' + k), o2 + ' = ' + n1 + ' (corresponding angles)<br>' + o2 + ' + ' + n2 + ' = 180° (straight angle)<br>' + (times ? '180° : ' + (k + 1) + ' = ' + deg(s) + ', so ' + n2 + ' = ' + deg(s) : '(180° − ' + deg(k) + ') : 2 = ' + deg(s) + ', so ' + n2 + ' = ' + deg(s)) + (askS ? '' : '<br>' + n1 + ' = ' + (times ? k + ' × ' + deg(s) : deg(s) + ' + ' + deg(k)) + ' = ' + deg(b)), true);
+    }
     const th = pick([40, 45, 50, 55, 58, 62, 65, 70, 72, 75]), i = ri(1, 4); let j = ri(1, 4); while (l >= 2 && j === i) j = ri(1, 4);   // spicy: not the same angle number
     const given = angAt(th, i), ans = angAt(th, j), calc = given !== ans;
     const show = {}; show['A' + i] = deg(given); show['B' + j] = '?';
@@ -158,12 +174,20 @@ const kOf = l => pick(l === 0 ? [[2, 1], [3, 1], [1, 2], [4, 1]] : l === 1 ? KS.
 const kTxt = k => k[1] === 1 ? String(k[0]) : k[0] % k[1] === 0 ? String(k[0] / k[1]) : dec(k[0] / k[1]).length <= 4 ? dec(k[0] / k[1]) : fr(k[0], k[1]);
 G['7.2'] = [
   function scaleFactor(l) {
+    if (l >= 2) {   // spicy: the perimeter of the new figure is given
+      const k = pick([[3, 2], [5, 2], [2, 1], [3, 1], [1, 2], [3, 4], [5, 4], [6, 5], [4, 5]]), b = ri(2, 6) * k[1], a = b + ri(1, 5) * k[1], P1 = 2 * a + 2 * b, P2 = P1 * k[0] / k[1], ans = k[0] / k[1];
+      return nu(p('A rectangle is ' + a + ' cm long and ' + b + ' cm wide. It is enlarged (or reduced). The new rectangle has a <b>perimeter</b> of <b>' + dec(P2) + ' cm</b>. What is the scale factor? <small>(A decimal or a fraction like 2/3.)</small>'), ans, 'The perimeter gets the same scale factor as the sides. First calculate the perimeter of the old rectangle.', 'old perimeter: 2 · ' + a + ' + 2 · ' + b + ' = ' + P1 + ' cm<br>scale factor = ' + dec(P2) + ' : ' + P1 + ' = ' + kTxt(k), { needStep: true, ansText: kTxt(k) });
+    }
     const k = kOf(l), base = ri(2, 12) * k[1], img = base * k[0] / k[1], ans = k[0] / k[1], nm = pick(['a photo', 'a rectangle', 'a triangle', 'a map']);
     const html = p('A figure is enlarged (or reduced). A side of <b>' + base + ' cm</b> becomes <b>' + img + ' cm</b>. What is the scale factor? <small>(A decimal or a fraction like 2/3.)</small>'), st = 'scale factor = ' + img + ' : ' + base + ' = ' + kTxt(k);
     if (dec(ans).length > 5) return Object.assign({ type: 'expr', html, ans: ratText(k[0], k[1]), form: null, hint: 'scale factor = new length ÷ old length.', steps: st, keys: ['/'], noStep: true });
     return nu(html, ans, 'scale factor = new length ÷ old length.', st, { noStep: true, ansText: kTxt(k) });
   },
   function missingSide(l) {
+    if (l >= 2) {   // spicy: the letters are not in the usual order
+      const k = pick([[3, 2], [5, 2], [2, 1], [3, 1], [3, 4], [5, 4]]), n1 = 'ABCD', n2 = pick(['RSPQ', 'QRSP', 'SPQR', 'QPSR', 'SRQP']), s = shuffle([2, 3, 4, 5, 6, 7, 8]).slice(0, 4).map(x => x * k[1]), t = s.map(x => x * k[0] / k[1]), sd = (n, i) => [n[i], n[(i + 1) % 4]].sort().join('').replace('AD', 'DA').replace('PS', 'SP'), i = ri(0, 3), j = (i + pick([1, 2, 3])) % 4, f = kTxt(k), toBig = Math.random() < .5;
+      return nu(p('Quadrilateral ABCD is similar to quadrilateral <b>' + n2 + '</b> (the letters are in matching order). ' + sd(n1, i) + ' = ' + s[i] + ', ' + sd(n2, i) + ' = ' + dec(t[i]) + ' and ' + (toBig ? sd(n1, j) + ' = ' + s[j] : sd(n2, j) + ' = ' + dec(t[j])) + '. Calculate <b>' + (toBig ? sd(n2, j) : sd(n1, j)) + '</b>.'), toBig ? t[j] : s[j], 'Match the letters: A ↔ ' + n2[0] + ', B ↔ ' + n2[1] + ', C ↔ ' + n2[2] + ', D ↔ ' + n2[3] + '. So which side belongs to ' + (toBig ? sd(n1, j) : sd(n2, j)) + '?', 'A ↔ ' + n2[0] + ', B ↔ ' + n2[1] + ', C ↔ ' + n2[2] + ', D ↔ ' + n2[3] + ', so ' + sd(n1, i) + ' ↔ ' + sd(n2, i) + ' and ' + sd(n1, j) + ' ↔ ' + sd(n2, j) + '.<br>scale factor = ' + dec(t[i]) + ' : ' + s[i] + ' = ' + f + '<br>' + (toBig ? sd(n2, j) + ' = ' + f + ' · ' + s[j] + ' = ' + dec(t[j]) : sd(n1, j) + ' = ' + dec(t[j]) + ' : ' + f + ' = ' + s[j]), { noStep: true });
+    }
     const k = kOf(l), n1 = pick(['ABCD', 'KLMN']), n2 = n1 === 'ABCD' ? 'PQRS' : 'WXYZ', s = [0, 1, 2, 3].map(() => ri(2, 9) * k[1]), t = s.map(x => x * k[0] / k[1]);
     const sd = (n, i) => n[i] + n[(i + 1) % 4], known = ri(0, 3); let ask; do { ask = ri(0, 3); } while (ask === known);
     const toBig = Math.random() < .5, f = kTxt(k);   // ask in the second figure (multiply by k) or in the first (divide by k)
@@ -198,6 +222,10 @@ XG['7.2'].push(function copyTwice(l) {
 /* ======================= 7.3 Area and volume ======================= */
 G['7.3'] = [
   function areaTimes(l) {
+    if (l >= 2) {   // spicy: from the area to the volume, or back
+      const k = pick([2, 3, 4, 5, 6, 10]), toV = Math.random() < .5, A = k * k, V = k ** 3;
+      return nu(p('A solid is enlarged. The <b>' + (toV ? 'surface area' : 'volume') + '</b> becomes <b>' + (toV ? A : V) + ' times</b> as large. How many times as large does the <b>' + (toV ? 'volume' : 'surface area') + '</b> become?'), toV ? V : A, 'First find the scale factor k. Area: × k². Volume: × k³.', (toV ? 'k² = ' + A + ', so k = √' + A + ' = ' + k + '<br>volume: k³ = ' + k + '³ = ' + V : 'k³ = ' + V + ', so k = ' + k + ' (because ' + k + '³ = ' + V + ')<br>surface area: k² = ' + k + '² = ' + A) + ' times as large', { needStep: true });
+    }
     const k = l === 0 ? ri(2, 5) : pick([2, 3, 4, 5, 10, 1.5, 2.5]), what = pick(['area', 'volume', 'perimeter']);
     const ans = what === 'area' ? k * k : what === 'volume' ? k ** 3 : k;
     return nu(p('A figure is enlarged by a scale factor of <b>' + k + '</b>. How many times as large does the <b>' + what + '</b> become?'), rd(ans, 4), 'Lengths (and the perimeter): × k. Area: × k². Volume: × k³.', what + ': ' + (what === 'area' ? k + '² = ' : what === 'volume' ? k + '³ = ' : '') + dec(ans) + ' times as large', { noStep: true });
@@ -258,6 +286,10 @@ G['7.4'] = [
     return angQ(p('Quadrilateral KLMN is similar to quadrilateral PQRS (K ↔ P, L ↔ Q, M ↔ R, N ↔ S). ' + A_('K') + ' = ' + deg(a) + ', ' + A_('L') + ' = ' + deg(b) + ' and ' + A_('R') + ' = ' + deg(c) + '. Calculate ' + A_('S') + '.'), d, 'Corresponding angles are equal: ∠P = ∠K, ∠Q = ∠L, ∠M = ∠R. Then use the angle sum 360°.' + HINT_STEP.replace('180 − 36 − 119', '360 − ' + a + ' − ' + b + ' − ' + c), A_('P') + ' = ' + A_('K') + ' = ' + deg(a) + ', ' + A_('Q') + ' = ' + A_('L') + ' = ' + deg(b) + '<br>' + A_('S') + ' = 360° − ' + deg(a) + ' − ' + deg(b) + ' − ' + deg(c) + ' = ' + deg(d) + ' (sum of the angles in a quadrilateral)', true);
   },
   function polySide(l) {
+    if (l >= 2) {   // spicy: first calculate another side
+      const k = pick([[3, 2], [5, 2], [2, 1], [3, 1], [3, 4], [5, 4], [7, 4]]), a = ri(3, 8) * k[1], c = ri(1, 4) * k[1], m = Math.random() < .5, b = m ? a + c : 2 * a, f = dec(k[0] / k[1]), i = ri(0, 3), n1 = 'ABCDE', n2 = 'PQRST', S = n1.slice(i, i + 2), S2 = n2.slice(i, i + 2), q = (i + 2) % 5, U = n1[q] + n1[(q + 1) % 5], U2 = n2[q] + n2[(q + 1) % 5];
+      return nu(p('Pentagons ABCDE and PQRST are similar. ' + S + ' = ' + a + ' and ' + S2 + ' = ' + dec(a * k[0] / k[1]) + '. ' + U + ' is <b>' + (m ? c + ' longer than' : '2 times as long as') + ' ' + S + '</b>. Calculate <b>' + U2 + '</b>.'), rd(b * k[0] / k[1], 4), 'First calculate ' + U + ' in the same pentagon. Then use the scale factor.', U + ' = ' + (m ? a + ' + ' + c : '2 · ' + a) + ' = ' + b + '<br>scale factor = ' + dec(a * k[0] / k[1]) + ' : ' + a + ' = ' + f + '<br>' + U2 + ' = ' + f + ' · ' + b + ' = ' + dec(b * k[0] / k[1]), { needStep: true });
+    }
     const k = kOf(l), s = [ri(2, 8), ri(2, 8), ri(2, 8), ri(2, 8), ri(2, 8)].map(x => x * k[1] * 2), t = s.map(x => x * k[0] / k[1]), known = ri(0, 4); let ask; do { ask = ri(0, 4); } while (ask === known);
     const n1 = 'ABCDE', n2 = 'PQRST', sd = (n, i) => n[i] + n[(i + 1) % 5];
     return nu(p('Pentagons ABCDE and PQRST are similar. ' + sd(n1, known) + ' = ' + dec(s[known]) + ', ' + sd(n2, known) + ' = ' + dec(t[known]) + ' and ' + sd(n1, ask) + ' = ' + dec(s[ask]) + '. Calculate <b>' + sd(n2, ask) + '</b>.'), rd(t[ask], 4), 'scale factor = ' + sd(n2, known) + ' : ' + sd(n1, known) + '.', 'scale factor = ' + dec(t[known]) + ' : ' + dec(s[known]) + ' = ' + dec(k[0] / k[1]) + '<br>' + sd(n2, ask) + ' = ' + dec(k[0] / k[1]) + ' · ' + dec(s[ask]) + ' = ' + dec(t[ask]), { noStep: true });
@@ -291,6 +323,10 @@ G['7.5'] = [
     return nu(p('In triangle ABC, DE ∥ BC. AD = ' + ad + ', DB = ' + db + ' and DE = ' + dec(de) + '. Calculate <b>BC</b>' + (Number.isInteger(rd(bc * 100, 6)) ? '.' : ', rounded to 1 decimal place.')) + nestedFig(ad, ab, [['A', 'D', String(ad), 'in'], ['D', 'B', String(db)], ['D', 'E', dec(de), 'in'], ['B', 'C', '?']]), Number.isInteger(rd(bc * 100, 6)) ? rd(bc, 4) : rd(bc, 1), 'Triangles ADE and ABC are similar (corresponding angles, similarity postulate aa). AB = AD + DB. Make a ratio table.', A_('ADE') + ' = ' + A_('B') + ' (corresponding angles) and ' + A_('A') + ' = ' + A_('A') + ' (same angle), so ΔADE ∼ ΔABC.<br>AB = ' + ad + ' + ' + db + ' = ' + ab + '<br>' + ratioTable('ΔADE', 'ΔABC', [['AD', ad, 'AB', ab], ['DE', dec(de), 'BC', '?']]) + 'scale factor = ' + ab + ' : ' + ad + (Number.isInteger(ab / ad) ? ' = ' + ab / ad : '') + '<br>BC = ' + (Number.isInteger(ab / ad) ? ab / ad : ab + '/' + ad) + ' · ' + dec(de) + ' = ' + dec(bc), Object.assign({ noStep: true }, Number.isInteger(rd(bc * 100, 6)) ? {} : { tol: .051 }));
   },
   function hourglass(l) {
+    if (l >= 2) {   // spicy: the whole line is asked
+      const k = pick([[3, 2], [2, 1], [5, 2], [3, 1], [3, 4], [5, 4], [2, 3]]), ac = ri(2, 8) * k[1], ab = ri(2, 9) * k[1], ce = ac * k[0] / k[1], de = ab * k[0] / k[1]; if (ac === ab) return hourglass(l);
+      return nu(p('AB ∥ DE. Lines AE and BD cross at C. AB = ' + ab + ', AC = ' + ac + ' and DE = ' + de + '. Calculate the length of <b>AE</b>.') + hourFig([['A', 'B', String(ab)], ['A', 'C', String(ac)], ['D', 'E', String(de)]]), ac + ce, 'AE = AC + CE. The triangles ABC and EDC are similar: alternate angles (Z) and vertically opposite angles. First calculate CE.', A_('A') + ' = ' + A_('E') + ' (alternate angles) and ' + A_('ACB') + ' = ' + A_('ECD') + ' (vertically opposite), so ΔABC ∼ ΔEDC.<br>' + ratioTable('ΔABC', 'ΔEDC', [['AB', ab, 'ED', de], ['AC', ac, 'EC', '?']]) + 'scale factor = ' + de + ' : ' + ab + ' = ' + kTxt(k) + '<br>CE = ' + kTxt(k) + ' · ' + ac + ' = ' + ce + '<br>AE = ' + ac + ' + ' + ce + ' = ' + (ac + ce), { needStep: true });
+    }
     const k = kOf(Math.max(l, 1)), ac = ri(2, 8) * k[1], ab = ri(2, 9) * k[1], ce = ac * k[0] / k[1], de = ab * k[0] / k[1], askDE = Math.random() < .5;
     const labs = askDE ? [['A', 'B', String(ab)], ['A', 'C', String(ac)], ['C', 'E', dec(ce)], ['D', 'E', '?']] : [['A', 'B', String(ab)], ['A', 'C', String(ac)], ['C', 'E', '?'], ['D', 'E', dec(de)]];
     const ans = askDE ? de : ce;
@@ -612,16 +648,32 @@ if (P.cls === '1HVT') {
       return nu(p('Parallelogram ABCD has base AB = ' + half(b) + ' and height ' + h + '. Calculate the area.') + paraFig(b, h, Math.min(h * .6, b * .4), [String(b), String(h)]), A, 'area of a parallelogram = base × height.', 'area = ' + b + ' × ' + h + ' = ' + A, { needStep: true });
     },
     function heightFromArea(l) {
+      if (l >= 2) {   // spicy: the same parallelogram as a triangle
+        const b = ri(4, 14), h = ri(3, 12), A = b * h, k = pick([2, 3, 4]), T_ = A / 2;
+        if (Math.random() < .5) return nu(p('Diagonal BD cuts parallelogram ABCD into two triangles. The area of triangle ABD is ' + rd(T_, 1) + ' cm² and AB = ' + b + ' cm. Calculate the height of the parallelogram on side AB.'), h, 'The two triangles have the same area. First calculate the area of the parallelogram.', '2 × ' + rd(T_, 1) + ' = ' + A + ' cm²<br>' + A + ' = ' + b + ' × height<br>height = ' + A + ' : ' + b + ' = ' + h + ' cm', { needStep: true });
+        return nu(p('A parallelogram has the same area as a rectangle of ' + b * k + ' cm by ' + h + ' cm. The base of the parallelogram is ' + b + ' cm. Calculate its height.'), h * k, 'First calculate the area of the rectangle. Then use area = base × height.', b * k + ' × ' + h + ' = ' + b * k * h + ' cm²<br>' + b * k * h + ' = ' + b + ' × height<br>height = ' + b * k * h + ' : ' + b + ' = ' + h * k + ' cm', { needStep: true });
+      }
       const b = ri(4, 16), h = l === 0 ? ri(2, 12) : ri(2, 12) + pick([0, .5, .2]), A = rd(b * h, 2);
       return nu(p('A parallelogram has area ' + A + ' cm² and base ' + b + ' cm. Calculate the height.'), rd(h, 2), 'area = base × height, so height = area : base.', 'area = base × height<br>' + A + ' = ' + b + ' × height<br>height = ' + A + ' : ' + b + ' = ' + rd(h, 2) + ' cm', { needStep: true });
     },
     function areaKite(l) {
+      if (l >= 2) {   // spicy: reversed: find a diagonal
+        let d1, d2; do { d1 = ri(5, 16); d2 = ri(3, 14); } while (d1 === d2); const A = rd(d1 * d2 / 2, 2), kite = Math.random() < .5, nm = kite ? 'kite' : 'rhombus';
+        const P_ = kite ? { K: [0, 0], L: [d1 * .35, d2 / 2], M: [d1, 0], N: [d1 * .35, -d2 / 2] } : { K: [0, 0], L: [d1 / 2, d2 / 2], M: [d1, 0], N: [d1 / 2, -d2 / 2] };
+        return nu(p('The area of ' + nm + ' KLMN is ' + A + '. Diagonal KM = ' + d1 + '. Calculate the length of diagonal LN.') + flatFig(P_, { poly: ['K', 'L', 'M', 'N'], dash: [['K', 'M'], ['L', 'N']], W: 240, H: 170 }), d2, 'area = ½ × diagonal 1 × diagonal 2. Fill in what you know and work back.', '½ × ' + d1 + ' × LN = ' + A + '<br>' + rd(d1 / 2, 1) + ' × LN = ' + A + '<br>LN = ' + A + ' : ' + rd(d1 / 2, 1) + ' = ' + d2, { needStep: true, subs: [] });
+      }
       const d1 = ri(3, 16), d2 = ri(2, 14) * (l === 0 ? 2 : 1), kite = Math.random() < .5, A = rd(d1 * d2 / 2, 2), nm = kite ? 'kite' : 'rhombus';
       const P_ = kite ? { K: [0, 0], L: [d1 * .35, d2 / 2], M: [d1, 0], N: [d1 * .35, -d2 / 2] } : { K: [0, 0], L: [d1 / 2, d2 / 2], M: [d1, 0], N: [d1 / 2, -d2 / 2] };
       const fig = flatFig(P_, { poly: ['K', 'L', 'M', 'N'], dash: [['K', 'M'], ['L', 'N']], W: 240, H: 170 });
       return nu(p('In ' + nm + ' KLMN the diagonals are KM = ' + d1 + ' and LN = ' + d2 + '. Calculate the area.') + fig, A, 'area of a rhombus or kite = ½ × diagonal 1 × diagonal 2.', 'area = ½ × ' + d1 + ' × ' + d2 + ' = ' + A, { needStep: true });
     },
     function areaTrapezium(l) {
+      if (l >= 2) {   // spicy: reversed: find the height or a side
+        const a = ri(6, 14), c = ri(3, a - 2), h = ri(3, 10), A = rd((a + c) * h / 2, 3), off = (a - c) * .3, askH = Math.random() < .5;
+        const fig = flatFig({ A: [0, 0], B: [a, 0], C: [off + c, h], D: [off, h], E: [off, 0] }, { poly: ['A', 'B', 'C', 'D'], dash: [['D', 'E']], right: [['E', 'B', 'D']], sides: [['A', 'B', String(a)], ['D', 'C', askH ? String(c) : '?'], ['D', 'E', askH ? '?' : String(h), -14]], noLabel: ['E'], W: 260, H: 160 });
+        if (askH) return nu(p('ABCD is a trapezium with AB ∥ DC. AB = ' + a + ', DC = ' + c + ' and the area is ' + A + '. Calculate the height.') + fig, h, 'area = ½ × (sum of the parallel sides) × height. Fill in what you know and work back.', '½ × (' + a + ' + ' + c + ') = ' + (a + c) / 2 + '<br>' + (a + c) / 2 + ' × height = ' + A + '<br>height = ' + A + ' : ' + (a + c) / 2 + ' = ' + h, { needStep: true, subs: [] });
+        return nu(p('ABCD is a trapezium with AB ∥ DC. AB = ' + a + ', the height is ' + h + ' and the area is ' + A + '. Calculate the length of DC.') + fig, c, 'area = ½ × (sum of the parallel sides) × height. First calculate the sum of the parallel sides.', '½ × (' + a + ' + DC) × ' + h + ' = ' + A + '<br>sum of the parallel sides: 2 × ' + A + ' : ' + h + ' = ' + (a + c) + '<br>DC = ' + (a + c) + ' − ' + a + ' = ' + c, { needStep: true, subs: [] });
+      }
       const a = ri(4, 14), c = ri(2, a - 1), h = ri(2, 10) + (l === 2 ? .5 : 0), A = rd((a + c) * h / 2, 3), off = (a - c) * .3;
       const fig = flatFig({ A: [0, 0], B: [a, 0], C: [off + c, h], D: [off, h], E: [off, 0] }, { poly: ['A', 'B', 'C', 'D'], dash: [['D', 'E']], right: [['E', 'B', 'D']], sides: [['A', 'B', String(a)], ['D', 'C', String(c)], ['D', 'E', String(h), -14]], noLabel: ['E'], W: 260, H: 160 });
       return nu(p('ABCD is a trapezium with AB ∥ DC. AB = ' + a + ', DC = ' + c + ' and the height is ' + h + '. Calculate the area.') + fig, A, 'area of a trapezium = ½ × (sum of the parallel sides) × height.', 'area = ½ × (' + a + ' + ' + c + ') × ' + h + ' = ½ × ' + (a + c) + ' × ' + h + ' = ' + A, { needStep: true });
