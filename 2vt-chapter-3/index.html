@@ -592,6 +592,7 @@ const __def = (function (NX, P) {
   const nz = (a, b) => { let v = 0; while (v === 0) v = ri(a, b); return v; };
   const f = n => (n < 0 ? '−' : '') + Math.abs(n);           // number with real minus
   const par = n => n < 0 ? '(' + f(n) + ')' : String(n);           // (−2)
+  const SB = (...a) => a.map(t => { t = t.replace(/<[^>]*>/g, '').replace(/−/g, '-').replace(/·/g, '*'); return { t, p: t, alt: [t] }; });   // substitution lines that the student must show
   const pt = (x, y) => '(' + f(x) + ', ' + f(y) + ')';
   const linTxt = (a, b, v) => {                                    // "3x − 2"
     v = v || 'x'; let s = '';
@@ -755,7 +756,7 @@ const __def = (function (NX, P) {
     function xIntercept(l) {
       if (l >= 2) {   // spicy: make the formula first
         const m = pick([-4, -3, -2, 2, 3, 4]), x = nz(-6, 6), b = -m * x, x0 = x + nz(-4, 4), y0 = m * x0 + b; if (x0 === 0) return xIntercept(l);
-        return { type: 'num', ans: x, correct: String(x), needStep: true, subs: [],
+        return { type: 'num', ans: x, correct: String(x), needStep: true, subs: SB(f(m) + ' · ' + par(x0) + ' + b = ' + f(y0), poly([[m, 'x'], [b, '']]) + ' = 0'),
           html: '<p>A line has gradient <b>' + f(m) + '</b> and passes through the point <b>' + pt(x0, y0) + '</b>. At which <b>x</b> does this line intersect the x-axis?</p>',
           hint: 'First find b in y = ' + poly([[m, 'x']]) + ' + b with the point. Then use y = 0.',
           steps: f(m) + ' · ' + par(x0) + ' + b = ' + f(y0) + ', so b = ' + f(y0) + ' − ' + par(m * x0) + ' = ' + f(b) + '<br>' + poly([[m, 'x'], [b, '']]) + ' = 0 gives ' + f(m) + 'x = ' + f(-b) + ', so x = ' + f(x) };
@@ -770,7 +771,7 @@ const __def = (function (NX, P) {
     function missingCoord(l) {
       if (l >= 2) {   // spicy: b is missing in the formula too
         const m = pick([-4, -3, -2, 2, 3, 4]), b = nz(-8, 8), x1 = nz(-4, 4), y1 = m * x1 + b, x = nz(-5, 6), y = m * x + b, askY = Math.random() < .4; if (x === x1) return missingCoord(l);
-        return { type: 'num', ans: askY ? y : x, correct: String(askY ? y : x), needStep: true, subs: [],
+        return { type: 'num', ans: askY ? y : x, correct: String(askY ? y : x), needStep: true, subs: SB(f(m) + ' · ' + par(x1) + ' + b = ' + f(y1), askY ? subStep(m, b, x).split(' = ')[0] : poly([[m, 'x'], [b, '']]) + ' = ' + f(y)),
           html: '<p>The points <b>' + pt(x1, y1) + '</b> and <b>' + (askY ? '(' + f(x) + ', p)' : '(p, ' + f(y) + ')') + '</b> both lie on the line <b>y = ' + poly([[m, 'x']]) + ' + b</b>. Calculate <b>p</b>.</p>',
           hint: 'First substitute ' + pt(x1, y1) + ' to find b. Then use the other point.',
           steps: f(m) + ' · ' + par(x1) + ' + b = ' + f(y1) + ', so b = ' + f(y1) + ' − ' + par(m * x1) + ' = ' + f(b) + '<br>' + (askY ? 'p = ' + subStep(m, b, x) : poly([[m, 'x'], [b, '']]) + ' = ' + f(y) + ' gives ' + f(m) + 'x = ' + f(y - b) + ', so p = ' + f(x)) };

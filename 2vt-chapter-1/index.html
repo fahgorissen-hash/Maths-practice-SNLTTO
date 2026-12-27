@@ -847,7 +847,7 @@ G['1.4'] = [
   },
   function simplifySum(l) {
     if (l >= 2) {   // spicy: three roots
-      const r = pick([2, 3, 5, 6, 7]); let q, res; do { q = [ri(1, 6), ri(1, 6), ri(1, 6)]; res = q[0] + q[1] - q[2]; } while (new Set(q).size < 3 || res === 0); const n = q.map(x => x * x * r);
+      const r = pick([2, 3, 5, 6, 7]); let q, res; do { q = [ri(1, 6), ri(1, 6), ri(1, 6)]; res = q[0] + q[1] - q[2]; } while (new Set(q).size < 3 || res === 0 || res === -1); const n = q.map(x => x * x * r);
       return ex(p('Simplify ' + M('√' + n[0] + '+√' + n[1] + '-√' + n[2]) + '.'), radStr(res, r), 'root', 'Simplify each root first. All three become a number times the same root.', q.map((x, i) => '√' + n[i] + ' = ' + radStr(x, r)).filter((_, i) => q[i] > 1).join(', ') + '. So ' + radStr(q[0], r) + ' + ' + radStr(q[1], r) + ' − ' + radStr(q[2], r) + ' = ' + M(radStr(res, r)) + '.');
     }
     const r = PL(l, [2, 3, 5, 6, 7, 10]), [x, y] = PL(l, [[2, 3], [1, 4], [3, 2], [2, 5], [4, 1], [3, 5], [4, 7], [6, 5]]); const a = x * x * r, b = y * y * r; if (a === b) return G['1.4'][2](l);
@@ -871,7 +871,7 @@ G['1.4'] = [
   },
   function rationalise(l) {
     if (l >= 2) {   // spicy: then combine it with another root
-      const r = pick([2, 3, 5, 6, 7]), k = ri(2, 5), b = ri(2, 6), mn = Math.random() < .5, res = mn ? k - b : k + b; if (res === 0) return rationalise(l);
+      const r = pick([2, 3, 5, 6, 7]), k = ri(2, 5), b = ri(2, 6), mn = Math.random() < .5, res = mn ? k - b : k + b; if (res === 0 || res === -1) return rationalise(l);
       return ex(p('Remove the root from the denominator and simplify: ' + M(k * r + '/√' + r + (mn ? '-' : '+') + b + '√' + r) + '. (Type for example <b>3√5</b>.)'), radStr(res, r), 'root', 'Multiply the top and the bottom of the fraction by √' + r + '. Then add or subtract the like radicals.', M(k * r + '/√' + r) + ' = ' + M(k * r + '√' + r + '/' + r) + ' = ' + M(radStr(k, r)) + '. Then ' + M(radStr(k, r)) + (mn ? ' − ' : ' + ') + M(radStr(b, r)) + ' = ' + M(radStr(res, r)) + '.', {});
     }
     let src, ans, n;
