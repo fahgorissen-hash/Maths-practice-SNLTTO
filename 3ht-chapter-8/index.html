@@ -1621,7 +1621,7 @@ function ownStep(q,u){
   const add=t=>{t=t.trim();if(stepLines.indexOf(t)<0)stepLines.push(t)};
   if(full&&rs.length>1&&pl(last)){String(u).split('=').slice(0,-1).forEach(add);const i1=$('#in0'),f=String(u).split('=').pop().trim();if(i1)i1.value=f;drawSteps();return f.replace(/€\s*/,'')}
   add(String(u));drawSteps();const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML='';
-  fb('hint',full?'<b class="h">✓ That calculation is right.</b>Now work it out and type the <b>final number</b> as your answer.':'<b class="h">✓ Good step.</b>That is right. Type your next step, and finish with the answer.');return true;
+  fb('hint',full?'<b class="h">✓ That calculation is right.</b>'+stepNext(q):'<b class="h">✓ Good step.</b>That is right. Type your next step, and finish with the answer.');return true;
 }
 /* Angles in solids (q.pyth): two steps must be shown, Pythagoras for the diagonal and then sin, cos or tan. The order is free, and
    an exact root inside the trig step (tan(x) = 5/√50) shows both.   q.pyth.v: the lengths that Pythagoras may give, q.pyth.l: the sides
@@ -1727,7 +1727,8 @@ const SUBT={};
   'circumCentre':q=>{const [,B,C]=subPts(q),h=B[0]/2;return [[h+'^2 + k^2 = ('+h+' - '+C[0]+')^2 + (k - '+C[1]+')^2',h+'^2 + k^2 = ('+C[0]+' - '+h+')^2 + ('+C[1]+' - k)^2']]},
   'equalDistanceAxis':q=>{const [A,B]=subPts(q),d=(P,s)=>'(x - '+subB(P[0])+')^2 + '+(s?P[1]*P[1]:subB(P[1])+'^2');return [[d(A)+' = '+d(B),d(A,1)+' = '+d(B,1)]]},
   'checkQuotients':q=>{const d=document.createElement('div');d.innerHTML=q.html;const r=[...d.querySelectorAll('tr')].map(t=>[...t.children].slice(1).map(c=>+c.textContent.replace(/[^\d.]/g,''))).pop()||[];return r.slice(1).map((v,i)=>v+' / '+r[i])},
-  'triArea rightTriArea areaParallelogram areaKite areaTrapezium circleArea circumference cuboidVolume cubeVolume surfaceArea areaRect':'f',
+  'triArea rightTriArea areaParallelogram areaKite areaTrapezium circumference cuboidVolume cubeVolume surfaceArea areaRect':'f',
+  'circleArea':q=>subAll(q).filter(t=>/π/.test(t)).slice(0,1),   /* π × 10²; halving the diameter may be done in the head or in the same line */
   'perimeterRect':q=>/calculate the perimeter/i.test(subTx(q.html))?subAll(q).slice(0,1):[],   /* back from the perimeter to a side: any right working counts */
   'volPrism volPyramid volCylinder volCone volSphere volHemisphere surfSphere surfCylinder surfCone surfCuboid':q=>subAll(q).filter(t=>/\*|\d[πa-z(]/.test(t)&&subTk(t).length>1),
   'maxHeight bridgeArch vertexPoint vertexAbc maxMin table quadTable howManyOn checkSol checkSolution':'a',
@@ -1797,6 +1798,21 @@ const subShow=t=>esc(String(t).replace(/NN/g,'…').replace(/√\((\d+)\)/g,'√
 const subBox=q=>!q.two&&q.type!=='num'&&q.type!=='expr'&&q.type!=='proto';
 const subWhat=(s,q)=>subW(q)==='calculation'&&!/=/.test(s.t)?'the calculation with the numbers of this question':/=/.test(s.t)&&subLt(s.t).length&&!/^\s*(?:NN|[A-Za-z])\s*=/.test(s.t)?'the equation that you get when you fill in what you know':'the formula again, with the numbers filled in';
 function subLabel(q){const W=subW(q),n=q.subs.length,d=q.subs.filter(s=>s.ok).length;return d===n?'✓ You showed the '+W+'. Now give your answer.':W[0].toUpperCase()+W.slice(1)+(n>1?', one line at a time ('+d+' of '+n+' done)'+(q.type==='multi'?'. You can also type a line in the answer box itself, with its result behind it':''):'')+(n>1?'.':':')}
+/* the whole calculation in one line, with the value of the answer: 8 × 5 × 9 : 3 shows both substitutions of a pyramid. Every number of the substitutions must be there,
+   except a result that is worked out in this line itself. With one substitution the numbers of the question are enough: π × (20 : 2)². */
+function subWhole(q,t){
+  if(typeof q.ans!=='number'||q.two)return false;
+  const ok=v=>Math.abs(v-q.ans)<=Math.max(q.tol||0,1e-6*Math.max(1,Math.abs(q.ans))),sd=subSd(t).filter(subIsN),c=sd.find(subOp),has=n=>subHas0(c,n)||subHs(subP2(c),n);
+  if(!c||!sd.every(x=>ok(subEv(x,1))))return false;
+  const R=[],need=q.subs.flatMap(s=>{const S=subSd(s.t).filter(subIsN),n=subNd(S.join(' = ')).filter(x=>!R.some(r=>[r,r*r].some(y=>Math.abs(Math.abs(y)-x)<1e-6)));S.forEach(x=>R.push(subEv(x,1)));return n});
+  if(q.subs.length>1)return !q.subs.some(s=>/=/.test(s.t)&&!/^NN = /.test(s.t))&&need.length>0&&has(need);
+  const Q=[...new Set(subNo({html:String(q.html).replace(/<small>[\s\S]*?<\/small>/g,'').replace(/round[^<]*/gi,'')}).map(Math.abs))];return Q.length>0&&has(Q)}
+/* after a right calculation: what is still missing, so that the page never asks for the final number and then refuses it */
+function stepNext(q,more){
+  const s=subNeed(q).find(x=>!x.ok);if(s)return 'You still have to show the '+subW(q)+': write '+subWhat(s,q)+'.';
+  const sm=test?'':workMode(q,''),g=(sm==='enforce'||sm==='trig')&&!q.pyth?stepGap(q):null;
+  if(g&&!(q.gapOK||[]).includes(g.n||'last')&&solLines(q).some(l=>!stepLines.some(s=>needKey(s)===needKey(l))))return g.n?'You use '+esc(g.n)+', but where does it come from? Type that calculation too, and then your answer.':'Now type the calculation that gives your answer.';
+  return 'Now work it out and type the <b>final number</b>'+(q.pct?', with the <b>% sign</b>':'')+(more||' as your answer.')}
 const subNote=q=>!subNeed(q).length?'':'<p class="stepnote"><b>Show the '+subW(q)+'.</b> '+(subBox(q)?(subW(q)==='calculation'?'Type '+(q.subs.length>1?q.subs.length+' calculations, one at a time':'the calculation or the equation that you use')+'. Then give your answer.':'Type '+(q.subs.length>1?'the lines':'the line')+' with the numbers filled in.')+(stepMode(q)==='note'?' Write the rest of your working on paper (in a test you always must).':''):(/^X?(?:abc|parabolaLine)/.test(genName(q)||'')?(/^X?(?:abcRearrange|parabolaLine)$/.test(genName(q))?'Rearrange to … = 0 first. Then type':'Type')+' the quadratic formula with <i>a</i>, <i>b</i> and <i>c</i> filled in, and press Check.':'First type the line with the numbers filled in and press Check.')+(q.two||stepMode(q)==='eq'?'':' Then give your answer.'))+'</p>';
 function subHTML(q){if(!subNeed(q).length||!subBox(q))return '';
   return '<div class="subb"><div id="subl" class="stp"></div><label for="sub0" id="subt">'+subLabel(q)+'</label><input type="text" id="sub0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+subW(q)+'"><div class="subk" id="subk">'+['²','√','·','/','−','(',')'].map(k=>'<button type="button" data-k="'+k+'">'+k+'</button>').join('')+'</div></div>'}
@@ -1845,6 +1861,7 @@ function subGate(q,u){
   const hit=t=>{if(q.two&&/x/i.test(t)&&!twoRight(q,t))return false;if(q.two)t=twoX(t);const h=left().filter(s=>subOK(q,t,s));if(!h.length)String(t).split(/;|\band\b/).forEach(x=>left().forEach(s=>{if(subOK(q,x,s))h.push(s)}));
     /* the whole quadratic formula in one line, with 7² − 4 · (−2) · 8 under the root, shows the discriminant too */
     if(q.two&&need.length>1&&/√|sqrt/i.test(t)&&/4\s*\*/.test(need[0].p)&&!/√/.test(need[0].p)&&subHas0(t,subNd(need[0].p)))left().forEach(s=>{if(!h.includes(s))h.push(s)});
+    if(left().length>h.length&&subWhole(q,t))left().forEach(s=>{if(!h.includes(s))h.push(s)});
     h.forEach(s=>{s.ok=true});return h.length>0};
   if(subBox(q)){
     const b=$('#sub0');if(!b)return;let t=xm(b.value.trim()),got=false;
@@ -2112,7 +2129,7 @@ function check(){
   if(unfinished(q,u)&&chk(q,u).ok){const t=String(u).trim();if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();const i0=$('#in0');i0.value='';i0.focus();const pv=$('#pv');if(pv)pv.innerHTML='';fb('hint','<b class="h">✓ Good step.</b>Now work it out and type the final answer.');return}
   if(!test&&bracketHint(q,u))return;
   if(test){if(q.type==='num'&&!isNaN(E.parseNum(u))&&stepLines.length<4){const rf=E.check(q,u);if(!rf.ok&&rf.why==='form'){stepLines.push(String(u).trim());drawSteps();fb('hint','<b class="h">✓ Right value.</b>'+esc(rf.msg||'Now finish it.'));const i0=$('#in0');if(i0){i0.value='';i0.focus()}return}}
-    if(q.type==='num'&&isNaN(E.parseNum(u))&&E.evalNum&&stepLines.length<4){let vv=NaN;try{vv=E.evalNum(String(u))}catch(e){}if(isFinite(vv)&&Math.abs(vv-q.ans)<=(q.tol||1e-9)+1e-9){stepLines.push(String(u).trim());drawSteps();fb('hint','<b class="h">✓ That calculation is right.</b>Now work it out and type the <b>final number</b>'+(q.tol?', rounded as asked':'')+'.');const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML='';return}}   /* a right calculation is a step (open circle); the final number is still needed */
+    if(q.type==='num'&&isNaN(E.parseNum(u))&&E.evalNum&&stepLines.length<4){let vv=NaN;try{vv=E.evalNum(String(u))}catch(e){}if(isFinite(vv)&&Math.abs(vv-q.ans)<=(q.tol||1e-9)+1e-9){stepLines.push(String(u).trim());drawSteps();fb('hint','<b class="h">✓ That calculation is right.</b>'+stepNext(q,(q.tol?', rounded as asked':'')+'.'));const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML='';return}}   /* a right calculation is a step (open circle); the final number is still needed */
     if(q.type==='expr'&&E.check){const r0=E.check(q,u);if(!r0.ok&&r0.why==='form'&&stepLines.length<4){stepLines.push(String(u).trim());drawSteps();fb('hint','<b class="h">✓ Good step.</b>That has the right value, but it is not finished yet. '+(q.needPi?'Work it out to one number times π (for example 180π).':'Work it out and type the final answer'+(r0.msg?' ('+esc(r0.msg).replace(/\.$/,'')+')':'')+'.'));const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML='';return}}return testCheck(q,u)}   /* test preparation: a right but unfinished expression is a step (open circle), not a wrong answer */
   const sm=workMode(q,u);
   const slashCalc=q.type==='num'&&DIVSTEP.has(String(genName(q)||'').replace(/^X/,''))&&/^\s*\d+(?:[.,]\d+)?\s*\/\s*\d+(?:[.,]\d+)?\s*$/.test(String(u));
@@ -2121,7 +2138,7 @@ function check(){
   let calcWrong=false;
   if(q.type==='num'&&(isNaN(E.parseNum(u))||slashCalc)&&E.parse){let calc=false;try{E.parse(String(u),{noVars:true});calc=true}catch(e){}
     if(calc){let rr;if(q.tol&&E.evalNum){let vv=NaN;try{vv=E.evalNum(u)}catch(e){}rr={ok:Math.abs(vv-q.ans)<=q.tol}}else rr=E.check({type:'expr',ans:String(q.ans),form:'any',noVars:true},u);
-      if(rr.ok){fb('hint','<b class="h">✓ That calculation is right.</b>Now work it out and type the <b>final number</b> as your answer.');stepLines.push(String(u).trim());drawSteps();const i0=$('#in0');i0.value='';i0.focus();const pv=$('#pv');if(pv)pv.innerHTML='';return}calcWrong=true}}
+      if(rr.ok){stepLines.push(String(u).trim());drawSteps();fb('hint','<b class="h">✓ That calculation is right.</b>'+stepNext(q));const i0=$('#in0');i0.value='';i0.focus();const pv=$('#pv');if(pv)pv.innerHTML='';return}calcWrong=true}}
   if(q.type==='expr'&&E.check){const r0=E.check(q,u);
     if(r0.ok&&sm==='enforce'&&!stepLines.length&&(/[*×·:]/.test(u)||/^-?\d+(?:\/\d+)?$/.test(String(q.ans))&&/\d\s*[+−-]\s*\d/.test(u))&&!/10\s*\^/.test(u)&&!/[*]/.test(String(q.ans))){stepLines.push(String(u).trim());drawSteps();const i0=$('#in0');i0.value='';i0.focus();fb('hint','<b class="h">✓ Good step.</b>Now work it out and type the final answer.');return}
     if(r0.ok){if(sm==='enforce'&&!stepLines.length){needAsk(q,'none','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. Type an in-between step first (for example before you simplify or add things up), then type your final answer.');return}}
