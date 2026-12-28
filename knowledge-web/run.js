@@ -7,13 +7,20 @@ const NAME = { own: 'Basics', '1HVT': '1HVT', '2HT': '2HT', '2VT': '2VTb', '3HT'
 const sets = K.p, set = sets.find(p => p.c === want) || sets[0] || {};
 document.title = K.t;
 function load(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s); }); }
+/* "rootSides" and "exactSide" ask for the longest or for a shorter side: each Pythagoras skill keeps only its own kind */
+const LEG = /you SUBTRACT/, sideOk = q => id === 'pyth' ? !LEG.test(q.hint) : LEG.test(q.hint);
+function side(f) {
+  if (!['pyth', 'leg'].includes(id) || !['rootSides', 'exactSide'].includes(f.name)) return f;
+  const g = l => { let q, i = 0; if (id === 'leg') l = Math.max(l, 1); do q = f(l); while (!sideOk(q) && ++i < 60); return q; };
+  return Object.defineProperty(g, 'name', { value: f.name });
+}
 /* collect the wanted questions from the chapter files */
 async function def() {
   const G = [], X = [], book = {}, skip = [];
   for (const [file, names] of set.g) {
     if (!(window.KWC || {})[file]) await load('ch/' + file + '.js');
     const d = KWC[file]();
-    names.forEach(n => { for (const [T, out] of [[d.G, G], [d.XG || {}, X]]) for (const k in T) { const f = T[k].find(x => x.name === n); if (f && !out.includes(f)) { out.push(f); return; } } });
+    names.forEach(n => { for (const [T, out] of [[d.G, G], [d.XG || {}, X]]) for (const k in T) { const f = T[k].find(x => x.name === n); if (f && !out.some(x => x.name === n)) { out.push(side(f)); return; } } });
     Object.assign(book, d.BOOK); (((d.TEST || {}).skip) || []).forEach(s => skip.push(s));
   }
   if (!G.length) X.splice(0).forEach(f => G.push(f));   // skills that only have challenge questions

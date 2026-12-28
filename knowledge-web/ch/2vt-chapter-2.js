@@ -56,9 +56,10 @@ function stackSVG(g, front, rightView) {   // g: rows (back .. front, top to bot
   const U = 44, R = g.length, C = g[0].length; let s = '';
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { s += '<rect x="' + (30 + c * U) + '" y="' + (14 + r * U) + '" width="' + U + '" height="' + U + '" fill="#eaf2fb" stroke="#345" stroke-width="2"/><text x="' + (30 + c * U + U / 2) + '" y="' + (14 + r * U + U / 2 + 7) + '" font-size="20" font-weight="700" text-anchor="middle" fill="#123">' + g[r][c] + '</text>'; }
   const yb = 14 + R * U + 20; s += '<text x="' + (30 + C * U / 2) + '" y="' + yb + '" font-size="14" text-anchor="middle" fill="#a3341b" font-weight="700">▲ front</text>';
-  s += '<text x="' + (30 + C * U + 8) + '" y="' + (14 + R * U / 2 + 5) + '" font-size="14" fill="#16803c" font-weight="700">right ▶</text>';
+  s += '<text x="' + (30 + C * U + 8) + '" y="' + (14 + R * U / 2 + 5) + '" font-size="14" fill="#16803c" font-weight="700">◀ right</text>';
   return svg(30 + C * U + 80, yb + 10, s);
 }
+const sideBySide = (a, b) => '<div style="display:flex;gap:10px 24px;align-items:flex-start">' + [a, b].map(x => '<div style="flex:1 1 0;min-width:0;max-width:270px">' + x + '</div>').join('') + '</div>';   // the plan stays in view while you click
 const colMax = g => g[0].map((_, c) => Math.max(...g.map(r => r[c])));        // front elevation, left to right
 const rowMaxFront = g => g.map(r => Math.max(...r)).reverse();                 // right side elevation, left to right = front to back
 
@@ -229,18 +230,18 @@ G['2.4'] = [
   function frontView(l) {   // build the view by clicking squares (Frank, 2026-10-29)
     const g = randGrid(l === 0 ? 2 : 3, 3, l === 2 ? 4 : 3), cm = colMax(g), H = l === 2 ? 4 : 3, C = cm.length;
     const tg = []; cm.forEach((h, c) => { for (let y = 0; y < h; y++) tg.push([c, y]); });
-    return clickQ(p('This plan view shows the number of cubes on each square. <b>Draw the front elevation</b>: click the squares you see from the front.') + stackSVG(g) +
-      GR({ xmin: 0, xmax: C - 1, ymin: 0, ymax: H - 1, cells: true, click: true, u: 34 }), tg, { segs: [], pts: tg },
+    return clickQ(p('This plan view shows the number of cubes on each square. <b>Draw the front elevation</b>: click the squares you see from the front.') +
+      sideBySide(stackSVG(g), GR({ xmin: 0, xmax: C - 1, ymin: 0, ymax: H - 1, cells: true, click: true, u: 34 })), tg, { segs: [], pts: tg },
       'From the front you see, for each column, the tallest stack. Click that many squares above each other, starting at the bottom.',
-      'Column maxima, left to right: ' + cm.join(', ') + '. Click that many squares in each column.');
+      'The highest stack in each column, from left to right: ' + cm.join(', ') + '. Click that many squares in each column.');
   },
   function sideView(l) {
     const g = randGrid(l === 0 ? 2 : 3, l === 0 ? 2 : 3, l === 2 ? 4 : 3), rm = rowMaxFront(g), H = l === 2 ? 4 : 3, C = rm.length;
     const tg = []; rm.forEach((h, c) => { for (let y = 0; y < h; y++) tg.push([c, y]); });
-    return clickQ(p('This plan view shows the number of cubes on each square. <b>Draw the right side elevation</b>: click the squares you see. The row nearest to you (the <b>front</b>) goes on the <b>left</b>.') + stackSVG(g) +
-      GR({ xmin: 0, xmax: C - 1, ymin: 0, ymax: H - 1, cells: true, click: true, u: 34 }), tg, { segs: [], pts: tg },
+    return clickQ(p('This plan view shows the number of cubes on each square. <b>Draw the right side elevation</b>: click the squares you see. The row nearest to you (the <b>front</b>) goes on the <b>left</b>.') +
+      sideBySide(stackSVG(g), GR({ xmin: 0, xmax: C - 1, ymin: 0, ymax: H - 1, cells: true, click: true, u: 34 })), tg, { segs: [], pts: tg },
       'Looking from the right you see, for each row, the tallest stack in that row. The front row is on your left.',
-      'Row maxima from front to back: ' + rm.join(', ') + '. Click that many squares in each column, starting at the bottom.');
+      'The highest stack in each row, from front to back: ' + rm.join(', ') + '. Click that many squares in each column, starting at the bottom.');
   },
   function viewsToTop(l) {   // front elevation and side view drawn as figures (Frank, 2026-10-29)
     const R = l === 2 ? 3 : 2, C = l === 0 ? 2 : 3; let g, cm, rm;

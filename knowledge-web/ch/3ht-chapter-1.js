@@ -205,7 +205,7 @@ const polyQ = (html, src, hint, extra) => alg(html, src, 'poly', hint, '', extra
 G['1.4'] = [
   function expandBasic(l) {
     const v = V(); const c = nz(-5, 5), a = nz(-6, 6), b = nz(-9, 9), d = ri(2, 4); let src;
-    if (l === 0) src = Math.abs(c) + '(' + v + (b < 0 ? '-' : '+') + Math.abs(b) + ')'.replace('+-', '-'); else if (l === 1) src = (c < 0 ? '-' : '') + Math.abs(c) + '(' + coef(a, v) + (b < 0 ? '-' : '+') + Math.abs(b) + ')'; else src = (c < 0 ? '-' : '') + coef(Math.abs(c), v) + '(' + v + '^2' + (a < 0 ? '-' : '+') + coef(Math.abs(a), v) + (b < 0 ? '-' : '+') + Math.abs(b) + ')';
+    if (l === 0) src = Math.abs(c) + '(' + v + (b < 0 ? '-' : '+') + Math.abs(b) + ')'.replace('+-', '-'); else if (l === 1) src = (c < 0 ? '-' : '') + (c === -1 ? '' : Math.abs(c)) + '(' + coef(a, v) + (b < 0 ? '-' : '+') + Math.abs(b) + ')'; else src = (c < 0 ? '-' : '') + coef(Math.abs(c), v) + '(' + v + '^2' + (a < 0 ? '-' : '+') + coef(Math.abs(a), v) + (b < 0 ? '-' : '+') + Math.abs(b) + ')';
     if (l === 0) src = Math.abs(c) + '*(' + v + (b < 0 ? '-' : '+') + Math.abs(b) + ')';
     return polyQ(p('Expand the brackets: ' + M(src) + '. (Write without brackets.)'), src, 'Multiply every term inside the brackets by the number or term in front.');
   },

@@ -432,7 +432,7 @@ XG['1.4'] = [
   },
   function inheritance(l) {
     const sh = properFrac([4, 5, 8, 6]), each = pick([2, 3, 4, 5, 8]); const tot = sh[1] * each * ri(20, 300); const money = tot * sh[0] / (sh[1] * each); const part = tot * sh[0] / sh[1];
-    return nu(p('A prize of <b>€' + grp(tot) + '</b> is divided. <b>' + fr(sh[0], sh[1]) + '</b> of it goes to a group of <b>' + each + ' friends</b>, who share it equally. How many pounds does each friend get?'), money, 'First find ' + fr(sh[0], sh[1]) + ' of the prize. Then divide by ' + each + '.', fr(sh[0], sh[1]) + ' × ' + grp(tot) + ' = ' + grp(part) + '. Then ' + grp(part) + ' : ' + each + ' = ' + grp(money) + '.');
+    return nu(p('A prize of <b>€' + grp(tot) + '</b> is divided. <b>' + fr(sh[0], sh[1]) + '</b> of it goes to a group of <b>' + each + ' friends</b>, who share it equally. How many euros does each friend get?'), money, 'First find ' + fr(sh[0], sh[1]) + ' of the prize. Then divide by ' + each + '.', fr(sh[0], sh[1]) + ' × ' + grp(tot) + ' = ' + grp(part) + '. Then ' + grp(part) + ' : ' + each + ' = ' + grp(money) + '.');
   }
 ];
 
