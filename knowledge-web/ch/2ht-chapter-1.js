@@ -182,7 +182,7 @@ XG['1.2'] = [
     return nu(p('Find <b>n</b>: ' + M(big + '^' + e + '=' + pair[1] + '^n')), e * pair[2], 'Write ' + big + ' as a power of ' + pair[1] + ' first: ' + big + ' = ' + pair[1] + '^' + pair[2] + '.', big + '^' + e + ' = (' + pair[1] + '^' + pair[2] + ')^' + e + ' = ' + pair[1] + '^' + e * pair[2] + ', so n = ' + e * pair[2] + '.');
   },
   function tenPower(l) {
-    const n = ri(3, 6); return ex(p('Write <b>0.' + '0'.repeat(n - 1) + '1</b> as a power of 10. (Type for example <b>10^2</b>.)'), '10^' + (-n), 'power', 'Count the decimal places: the 1 is in the ' + n + 'th place after the decimal point.', '0.' + '0'.repeat(n - 1) + '1 = ' + M('1/10^' + n) + ' = ' + M('10^(' + -n + ')') + '.', { base: 10, keys: ['^', '-', '(', ')'] });
+    const n = ri(3, 6); return ex(p('Write <b>0.' + '0'.repeat(n - 1) + '1</b> as a power of 10. (Type for example <b>10^2</b>.)'), '10^' + (-n), 'power', 'Count the decimal places: the 1 is in the ' + n + (n === 3 ? 'rd' : 'th') + ' place after the decimal point.', '0.' + '0'.repeat(n - 1) + '1 = ' + M('1/10^' + n) + ' = ' + M('10^(' + -n + ')') + '.', { base: 10, keys: ['^', '-', '(', ')'] });
   },
   function fracPower(l) {
     const a = pick([2, 3, 4, 5]), c = pick([3, 5, 7, 2].filter(x => x !== a)), e = ri(2, 3);

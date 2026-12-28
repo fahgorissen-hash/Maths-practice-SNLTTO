@@ -178,14 +178,14 @@ const CSS = `
 .fe textarea{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;padding:0;border:0;resize:none;font-size:16px;pointer-events:none}
 .fe-m .r{display:inline-block;white-space:nowrap;min-width:2px}.fe-m .c{display:inline-block;white-space:pre}.fe-m .v{font-style:italic;padding-right:.03em}.fe-m .o{margin:0 .2em}.fe-m .sp{width:.28em}.fe-m .sp.t{width:.04em}
 .fe-m .f{display:inline-flex;flex-direction:column;vertical-align:middle;align-items:stretch;text-align:center;margin:0 .12em;font-size:.92em;line-height:1.2}.fe-m .f>.r{padding:1px .25em}.fe-m .f>.r:first-child{border-bottom:2px solid currentColor}
-.fe-m .f .f{font-size:.85em}.fe-m .s{display:inline-block;font-size:.72em;vertical-align:.62em;line-height:1.1;margin-left:.04em}.fe-m .f+.s{vertical-align:1.6em}
+.fe-m .f .f{font-size:.85em}.fe-m .s{display:inline-block;font-size:.72em;vertical-align:.52em;line-height:1;margin-left:.04em}.fe-m .f+.s{vertical-align:1.6em}
 .fe-m .q{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .1em;position:relative}.fe-m .q svg{width:.62em;flex:none;overflow:visible}.fe-m .q>.r{border-top:2px solid currentColor;padding:1px .15em 0 .1em;margin-left:-1px}.fe-m .q sup{font-size:.58em;line-height:1;align-self:flex-start;margin:0 -.45em 0 0;vertical-align:0}
 .fe-m .e{min-width:.85em;min-height:1.1em;background:#eaf1f8;outline:1.5px dashed #9fb0bf;outline-offset:-2px;border-radius:3px}
 .fe-m .car{display:inline-block;width:2px;height:1.15em;margin:0 -1px;vertical-align:-.2em;background:var(--brand,#1b5fa8);animation:feb 1.1s steps(1) infinite}@keyframes feb{55%{opacity:0}}@media(prefers-reduced-motion:reduce){.fe-m .car{animation:none}}
 .fe-m .ph{color:#76838f;font-size:20px}.fe-m .sel{background:#bcd8f5}.fe:not(.on) .car{display:none}
 .fe-t{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;white-space:nowrap;line-height:1.35;padding:1px 0}
 .kp .fek,.subk .fek{display:inline-flex;align-items:center;gap:1px}.fek i{display:inline-block;width:.6em;height:.72em;border:1.5px solid currentColor;border-radius:2px}.fek sup{line-height:0;font-size:1em;position:relative;top:-.4em}.fek sup i{width:.42em;height:.5em}.fek u{text-decoration:none;border-top:1.5px solid currentColor;padding:2px 2px 0;line-height:1}
-.pv.fe-hide{display:none}`;
+.pv.fe-hide{visibility:hidden;height:34px;overflow:hidden}`;   /* hidden, but the place stays: otherwise the Check button jumps while you type */
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; };
 
 function drawRow(row, doc, spots) {

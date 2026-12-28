@@ -26,6 +26,7 @@ const rdiv = (a, b) => rat(a[0] * b[1], a[1] * b[0]);
 const rs = r => r[1] === 1 ? String(r[0]) : r[0] + '/' + r[1];
 const FR = r => r[1] === 1 ? f(r[0]) : sg(r[0]) + fr(Math.abs(r[0]), r[1]);
 const MXd = r => { if (r[1] === 1 || Math.abs(r[0]) < r[1]) return FR(r); const a = Math.abs(r[0]); return sg(r[0]) + mixed(Math.floor(a / r[1]), a % r[1], r[1]); };
+const isMixed = r => r[1] > 1 && Math.abs(r[0]) > r[1];   // 1 1/3 yes, 2 and 5/6 no
 const T = (r, mx) => mx ? MXd(r) : FR(r);
 const TP = (r, mx) => r[0] < 0 ? '(' + T(r, mx) + ')' : T(r, mx);
 const raw = (n, d) => frn(n, d);                          // unreduced display
@@ -92,7 +93,7 @@ G['1.1'] = [
     return ch(p('Which symbol makes this true (&lt; or &gt;)? <b>' + f(a) + ' ? ' + f(b) + '</b>'), right, [right === '<' ? '>' : '<'], 'The number that is further to the right on the number line is bigger. Example: −2 is to the right of −5, so −2 &gt; −5.', f(a) + ' lies ' + (a < b ? 'to the left of ' : 'to the right of ') + f(b) + ' on the number line, so ' + f(a) + ' ' + right + ' ' + f(b) + '.');
   },
   function orderNumbers(l) {
-    const set = new Set();
+    const set = new Set(), mixed4 = a => { let s; do s = shuffle(a); while (s.every((v, i) => !i || v >= s[i - 1])); return s; };   // the list is never in order already
     if (l === 2) {   // extra spicy: close negatives with different numbers of decimals (Frank, 2026-10-30)
       const X = ri(2, 8) / 10, c = shuffle([-X, -rd(X + 0.04), -rd(X + 0.004), -rd(X - 0.05), -rd(X + 0.05), rd(X / 10), -rd(X / 10)]);
       c.slice(0, 4).forEach(v => set.add(v)); if ([...set].filter(v => v < 0).length < 3) set.delete([...set].find(v => v > 0)), set.add(-rd(X + 0.04)), set.add(-X);
@@ -102,7 +103,7 @@ G['1.1'] = [
     const dl = v => (String(Math.abs(v)).split('.')[1] || '').length;
     const wrongs = (l === 2 ? [asc.slice().sort((x, y) => Math.abs(x) - Math.abs(y)), asc.filter(v => v < 0).sort((x, y) => y - x).concat(asc.filter(v => v >= 0)), asc.slice().sort((x, y) => dl(x) - dl(y) || x - y), asc.slice().sort((x, y) => (x < 0) - (y < 0) || dl(x) - dl(y))].concat([0, 1, 2].map(i => { const a = asc.slice(); [a[i], a[i + 1]] = [a[i + 1], a[i]]; return a; })) :
       [asc.slice().reverse(), asc.slice().sort((x, y) => Math.abs(x) - Math.abs(y)), shuffle(asc), shuffle(asc)]).map(a => a.map(f).join(' ; ')).filter((w, i, A) => w !== right && A.indexOf(w) === i).slice(0, 3);
-    return ch(p('Which list is in order from <b>smallest to largest</b>?<br>' + shuffle(arr).map(f).join(' ; ')), right, wrongs, 'The smallest number is the one furthest to the left on the number line (the most negative).', 'Negative numbers first: the bigger the number after the minus, the smaller the number. Order: ' + right + '.');
+    return ch(p('Which list is in order from <b>smallest to largest</b>?<br>' + mixed4(arr).map(f).join(' ; ')), right, wrongs, 'The smallest number is the one furthest to the left on the number line (the most negative).', 'Negative numbers first: the bigger the number after the minus, the smaller the number. Order: ' + right + '.');
   },
   function numberBetween(l) {
     let a, b, right, wr; if (l === 0) { a = ri(-9, -3); b = a + ri(3, 6); right = ri(a + 1, b - 1); wr = [a - 1, b + 1, a, b]; }
@@ -256,9 +257,9 @@ G['1.2'] = [
     return nu(p('Calculate <b>' + e + '</b>'), v, 'Brackets first, then × and :, then + and −. Write down every step.', st, { needStep: true });
   },
   function shopCost(l) {
-    const t = l === 0 ? 0 : l === 1 ? pick([0, 1]) : pick([1, 2]); if (t === 0) { const s = LR(l, 3, 9), r = LR(l, 2, 6), n = LR(l, 3, 8); return nu(p('A taxi costs <b>£ ' + s + '</b> to start and then <b>£ ' + r + '</b> for every kilometre. What do you pay for <b>' + n + ' km</b> (in £)?'), s + r * n, 'Multiply first, then add. Write the calculation as ' + s + ' + ' + r + ' × ' + n + '.', s + ' + ' + r + ' × ' + n + ' = ' + s + ' + ' + r * n + ' = ' + (s + r * n) + '.'); }
-    if (t === 1) { const a = pick([6.75, 4.5, 2.25, 8.5, 3.75]), b = pick([0.5, 0.25, 0.75, 1.5]), n = ri(3, 6); const r = rd(n * (a + b)); return nu(p('A sandwich costs <b>£ ' + a + '</b> and a drink costs <b>£ ' + b + '</b>. You buy <b>' + n + ' sandwiches and ' + n + ' drinks</b>. What do you pay in total (in £)?'), r, 'Write one calculation with brackets: ' + n + ' × (' + a + ' + ' + b + ').', n + ' × (' + a + ' + ' + b + ') = ' + n + ' × ' + rd(a + b) + ' = ' + r + '.'); }
-    const a = ri(5, 20), r1 = ri(2, 8), n = ri(2, 6), d = ri(1, a - 1); return nu(p('You earn <b>£ ' + a + '</b> as a start bonus, plus <b>£ ' + r1 + '</b> for every job. You do <b>' + n + ' jobs</b> and then pay <b>£ ' + d + '</b> for your bike. How much money do you have left (in £)?'), a + r1 * n - d, 'Multiplication first, then add and subtract from left to right.', a + ' + ' + r1 + ' × ' + n + ' − ' + d + ' = ' + a + ' + ' + r1 * n + ' − ' + d + ' = ' + (a + r1 * n - d) + '.');
+    const t = l === 0 ? 0 : l === 1 ? pick([0, 1]) : pick([1, 2]); if (t === 0) { const s = LR(l, 3, 9), r = LR(l, 2, 6), n = LR(l, 3, 8); return nu(p('A taxi costs <b>€' + s + '</b> to start and then <b>€' + r + '</b> for every kilometre. What do you pay for <b>' + n + ' km</b> (in €)?'), s + r * n, 'Multiply first, then add. Write the calculation as ' + s + ' + ' + r + ' × ' + n + '.', s + ' + ' + r + ' × ' + n + ' = ' + s + ' + ' + r * n + ' = ' + (s + r * n) + '.'); }
+    if (t === 1) { const a = pick([6.75, 4.5, 2.25, 8.5, 3.75]), b = pick([0.5, 0.25, 0.75, 1.5]), n = ri(3, 6); const r = rd(n * (a + b)); return nu(p('A sandwich costs <b>€' + a.toFixed(2) + '</b> and a drink costs <b>€' + b.toFixed(2) + '</b>. You buy <b>' + n + ' sandwiches and ' + n + ' drinks</b>. What do you pay in total (in €)?'), r, 'Write one calculation with brackets: ' + n + ' × (' + a + ' + ' + b + ').', n + ' × (' + a + ' + ' + b + ') = ' + n + ' × ' + rd(a + b) + ' = ' + r + '.'); }
+    const a = ri(5, 20), r1 = ri(2, 8), n = ri(2, 6), d = ri(1, a - 1); return nu(p('You earn <b>€' + a + '</b> as a start bonus, plus <b>€' + r1 + '</b> for every job. You do <b>' + n + ' jobs</b> and then pay <b>€' + d + '</b> for your bike. How much money do you have left (in €)?'), a + r1 * n - d, 'Multiplication first, then add and subtract from left to right.', a + ' + ' + r1 + ' × ' + n + ' − ' + d + ' = ' + a + ' + ' + r1 * n + ' − ' + d + ' = ' + (a + r1 * n - d) + '.');
   },
   function fahrenheit(l) {
     if (l === 2 && Math.random() < 0.5) { const k = ri(-8, 14), C = 5 * k, F = 32 + 9 * k; return nu(p('Convert degrees Celsius to degrees Fahrenheit with <b>F = 9 × C : 5 + 32</b>. Calculate F for <b>C = ' + f(C) + '</b>.'), F, 'First multiply C by 9 and divide by 5. Then add 32.', '9 × ' + pn(C) + ' = ' + f(9 * C) + '; ' + f(9 * C) + ' : 5 = ' + f(9 * C / 5) + '; ' + f(9 * C / 5) + ' + 32 = ' + f(F) + ' °F.'); }
@@ -348,6 +349,7 @@ G['1.3'] = [
     const d = pick([3, 4, 5, 6, 7, 8, 9]); let a = impr(ri(1, 6), ri(1, d - 1), d, l >= 1 && Math.random() < 0.4), b = impr(ri(1, 6), ri(1, d - 1), d, l >= 2 && Math.random() < 0.5); const sub = Math.random() < 0.5;
     if (sub && a[0] * b[1] === b[0] * a[1]) b = radd(b, [1, b[1]]);
     const r = sub ? rsub(a, b) : radd(a, b);
+    if (!isMixed(r)) return mixedLike(l);
     return rq(p('Calculate <b>' + T(a, true) + (sub ? ' − ' : ' + ') + TP(b, true) + '</b> and give the answer as a <b>mixed fraction</b>. ' + AF), r, 'mixed', 'Turn both numbers into improper fractions, or calculate the whole numbers and the fractions separately.', 'As improper fractions: ' + FR(a) + (sub ? ' − ' : ' + ') + TP(b) + '. ' + addSteps(a, b, sub) + (Math.abs(r[0]) > r[1] && r[1] !== 1 ? ' As a mixed fraction: ' + MXd(r) + '.' : ''));
   },
   function missingFrac(l) {
@@ -394,6 +396,7 @@ G['1.3'] = [
   },
   function mixedUnlike(l) {
     const d1 = pick(l === 0 ? [2, 4, 3, 6] : [3, 4, 5, 6, 7, 8, 9, 10, 11]), d2 = l === 0 ? d1 * pick([1, 2]) : pick([3, 4, 5, 6, 8, 9, 10, 12]); let a = impr(ri(1, 6), ri(1, d1 - 1), d1, l >= 2 && Math.random() < 0.35), b = impr(ri(1, 6), ri(1, d2 - 1), d2, l >= 2 && Math.random() < 0.25); const sub = Math.random() < 0.5; if (sub && a[0] * b[1] === b[0] * a[1]) b = radd(b, [1, b[1]]); const r = sub ? rsub(a, b) : radd(a, b);
+    if (!isMixed(r)) return mixedUnlike(l);
     return rq(p('Calculate <b>' + T(a, true) + (sub ? ' − ' : ' + ') + TP(b, true) + '</b> and give the answer as a <b>mixed fraction</b>. ' + AF), r, 'mixed', 'Turn both mixed fractions into one fraction each (2 1/3 = 7/3). Make the bottom numbers the same. Calculate. Turn the answer back into a mixed fraction.', FR(a) + (sub ? ' − ' : ' + ') + TP(b) + '. ' + addSteps(a, b, sub) + (r[1] !== 1 && Math.abs(r[0]) > r[1] ? ' As a mixed fraction: ' + MXd(r) + '.' : ''));
   },
   function pyramid(l) {
@@ -405,6 +408,7 @@ G['1.3'] = [
 XG['1.3'] = [
   function threeMixed(l) {
     const a = mt([3, 4, 5], 5), b = impr(ri(1, 5), ri(1, 6), pick([7, 8, 9])), c = impr(ri(1, 4), ri(1, 2), pick([3, 5, 6])); const r = rsub(radd(a, b), c);
+    if (!isMixed(r)) return threeMixed(l);
     return rq(p('Calculate <b>' + T(a, true) + ' + ' + T(b, true) + ' − ' + T(c, true) + '</b> and give the answer as a mixed fraction. ' + AF), r, 'mixed', 'Turn every mixed fraction into one fraction (2 1/3 = 7/3). Make all three bottom numbers the same.', 'Improper fractions: ' + FR(a) + ' + ' + FR(b) + ' − ' + FR(c) + '. ' + addSteps(a, b, false) + ' Then ' + addSteps(radd(a, b), c, true) + ' As a mixed fraction: ' + MXd(r) + '.');
   },
   function remainingTrip(l) {
@@ -425,11 +429,11 @@ G['1.4'] = [
   },
   function fractionOf(l) {
     if (l >= 2) {   // spicy: reversed: from the part back to the whole
-      let q, a; do { q = pick([3, 4, 5, 6, 8, 10, 12]); a = ri(2, q - 1); } while (gcd(a, q) > 1); const k = ri(4, 25), c = pick([['Sam has read ' + a * k + ' pages. That is ' + fr(a, q) + ' of the book.', 'How many pages does the book have?'], ['A tank is ' + fr(a, q) + ' full. There are ' + a * k + ' litres in it.', 'How many litres fit in the tank?'], ['Noor has saved £' + a * k + '. That is ' + fr(a, q) + ' of the price of a phone.', 'What is the price of the phone (in £)?']]);
+      let q, a; do { q = pick([3, 4, 5, 6, 8, 10, 12]); a = ri(2, q - 1); } while (gcd(a, q) > 1); const k = ri(4, 25), c = pick([['Sam has read ' + a * k + ' pages. That is ' + fr(a, q) + ' of the book.', 'How many pages does the book have?'], ['A tank is ' + fr(a, q) + ' full. There are ' + a * k + ' litres in it.', 'How many litres fit in the tank?'], ['Noor has saved €' + a * k + '. That is ' + fr(a, q) + ' of the price of a phone.', 'What is the price of the phone (in €)?']]);
       return nu(p(c[0] + ' ' + c[1]), k * q, 'The amount is ' + a + ' of the ' + q + ' parts. First calculate 1 part, then all ' + q + ' parts.', 'One part (' + fr(1, q) + ') is ' + a * k + ' : ' + a + ' = ' + k + '. The whole is ' + q + ' × ' + k + ' = ' + q * k + '.');
     }
-    const q = pick(l === 0 ? [2, 3, 4, 5] : [3, 4, 5, 8, 10, 12]), pp = ri(l === 2 ? 2 : 1, q - 1), k = ri(l === 2 ? 12 : 2, l === 0 ? 20 : 60); const tot = q * k; const things = ['£ ' + tot, tot + ' km', tot + ' minutes', tot + ' students', tot + ' kg'];
-    const unit = pick(['£', 'km', 'minutes', 'students', 'kg']);
+    const q = pick(l === 0 ? [2, 3, 4, 5] : [3, 4, 5, 8, 10, 12]), pp = ri(l === 2 ? 2 : 1, q - 1), k = ri(l === 2 ? 12 : 2, l === 0 ? 20 : 60); const tot = q * k; const things = ['€' + tot, tot + ' km', tot + ' minutes', tot + ' students', tot + ' kg'];
+    const unit = pick(['€', 'km', 'minutes', 'students', 'kg']);
     return nu(p('Calculate <b>' + fr(pp, q) + ' of ' + tot + '</b>.'), pp * k, 'Divide by the bottom number first, then multiply by the top number. ("of" means ×) Example: 3/4 of 20: 20 : 4 = 5, then 5 × 3 = 15.', fr(pp, q) + ' × ' + tot + ' = ' + tot + ' : ' + q + ' × ' + pp + ' = ' + k + ' × ' + pp + ' = ' + pp * k + '.');
   },
   function mulFrac(l) {
@@ -482,9 +486,9 @@ G['1.4'] = [
         'First calculate how many students have a pet. Then take ' + fr(c, d) + ' of that number.',
         'Students with a pet: ' + fr(a, b) + ' of ' + N + ' = ' + N + ' : ' + b + ' × ' + a + ' = ' + k + '. Students with a cat: ' + fr(c, d) + ' of ' + k + ' = ' + k + ' : ' + d + ' × ' + c + ' = ' + ans + '.'); }
     if (kind === 'rest') { const P = pick([120, 180, 225, 240, 360, 450, 600]), bb = pick([3, 4, 5, 6, 9, 15].filter(x => P % x === 0)), aa = pf(bb), give = P / bb * aa;
-      return nu(p('The winner of a prize of <b>£' + P + '</b> gives ' + fr(aa, bb) + ' of it to charity. How much money (in £) does the winner keep?'), P - give,
-        'Calculate ' + fr(aa, bb) + ' of £' + P + '. Then subtract it from £' + P + '.',
-        fr(aa, bb) + ' of ' + P + ' = ' + P + ' : ' + bb + ' × ' + aa + ' = ' + give + '. The winner keeps ' + P + ' − ' + give + ' = £' + (P - give) + '.'); }
+      return nu(p('The winner of a prize of <b>€' + P + '</b> gives ' + fr(aa, bb) + ' of it to charity. How much money (in €) does the winner keep?'), P - give,
+        'Calculate ' + fr(aa, bb) + ' of €' + P + '. Then subtract it from €' + P + '.',
+        fr(aa, bb) + ' of ' + P + ' = ' + P + ' : ' + bb + ' × ' + aa + ' = ' + give + '. The winner keeps ' + P + ' − ' + give + ' = €' + (P - give) + '.'); }
     const ans = rest / d * c;
     return nu(p('A school has <b>' + N + ' students</b>. ' + fr(a, b) + ' of them have a pet. ' + fr(c, d) + ' of the students <b>without</b> a pet would like to have one. How many students would like to have a pet?'), ans,
       'First calculate how many students have a pet, and how many do not. Then take ' + fr(c, d) + ' of the students without a pet.',
@@ -506,7 +510,7 @@ XG['1.4'] = [
   },
   function inheritance(l) {
     const sh = properFrac([4, 5, 8, 6]), each = pick([2, 3, 4, 5, 8]); const tot = sh[1] * each * ri(20, 300); const money = tot * sh[0] / (sh[1] * each); const part = tot * sh[0] / sh[1];
-    return nu(p('A prize of <b>£ ' + grp(tot) + '</b> is divided. <b>' + fr(sh[0], sh[1]) + '</b> of it goes to a group of <b>' + each + ' friends</b>, who share it equally. How many pounds does each friend get?'), money, 'First find ' + fr(sh[0], sh[1]) + ' of the prize. Then divide by ' + each + '.', fr(sh[0], sh[1]) + ' × ' + grp(tot) + ' = ' + grp(part) + '. Then ' + grp(part) + ' : ' + each + ' = ' + grp(money) + '.');
+    return nu(p('A prize of <b>€' + grp(tot) + '</b> is divided. <b>' + fr(sh[0], sh[1]) + '</b> of it goes to a group of <b>' + each + ' friends</b>, who share it equally. How many euros does each friend get?'), money, 'First find ' + fr(sh[0], sh[1]) + ' of the prize. Then divide by ' + each + '.', fr(sh[0], sh[1]) + ' × ' + grp(tot) + ' = ' + grp(part) + '. Then ' + grp(part) + ' : ' + each + ' = ' + grp(money) + '.');
   }
 ];
 

@@ -33,6 +33,7 @@ svg.grid[data-click]{cursor:crosshair}
 .ans input:focus{outline:3px solid #9cc4ee;border-color:var(--brand)}
 .choices{display:grid;gap:8px;max-width:520px}
 .choice{display:block;text-align:left;font:inherit;font-size:19px;padding:10px 14px;border:2px solid #9fb0bf;border-radius:10px;background:#fff;cursor:pointer}
+.choices.pics{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));max-width:760px}.choices.pics .choice{display:flex;align-items:center;justify-content:center;padding:6px}.left{margin:0 0 6px;font-size:15px;color:var(--mut)}
 .choice:hover{border-color:var(--brand)}.choice[aria-pressed=true]{background:var(--brand2);border-color:var(--brand)}
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .btn{font:inherit;font-weight:700;padding:9px 20px;border-radius:10px;border:2px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;font-size:18px}

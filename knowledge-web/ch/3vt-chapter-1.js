@@ -205,7 +205,7 @@ XG['1.3'] = [
   function sumRationalise(l) {
     const b = pick([2, 3, 5]); const a = ri(1, 4), c = ri(1, 4); const src = a + '/√' + b + '+' + c + '√' + b; const num = a + c * b; const ans = (num === 1 ? '' : num) + '√' + b + '/' + b; const g = gcd(num, b); const out = (num / g === 1 ? '' : num / g) + '√' + b + '/' + (b / g); return ex(p('Simplify ' + M(src) + '.'), (b / g === 1 ? (num / g === 1 ? '' : num / g) + '√' + b : out), 'root', 'Rationalise the first term: ' + a + '/√' + b + ' = ' + a + '√' + b + '/' + b + '. Then add.', M(src) + ' = ' + M(out) + '.');
   },
-  function rootEq(l) { const k = pick([3, 4, 5]), n = ri(2, 4); const v = Math.pow(n, k); return nu(p('Solve ' + M('x^' + k + '=' + v) + ' for x > 0.'), n, 'Take the ' + k + 'th root of both sides.', 'x = ' + sym[k] + v + ' = ' + n + '.'); }
+  function rootEq(l) { const k = pick([3, 4, 5]), n = ri(2, 4); const v = Math.pow(n, k); return nu(p('Solve ' + M('x^' + k + '=' + v) + ' for x > 0.'), n, 'Take the ' + k + (k === 3 ? 'rd' : 'th') + ' root of both sides.', 'x = ' + sym[k] + v + ' = ' + n + '.'); }
 ];
 
 /* ---------- 1.5 LCM and HCF ---------- */
@@ -281,7 +281,7 @@ G['1.2'].push(
   function decimalToFraction(l) {
     if (l >= 2) {   // spicy: a decimal and a fraction together
       const [s, n, d] = pick([['0.45', 9, 20], ['0.35', 7, 20], ['0.375', 3, 8], ['0.625', 5, 8], ['1.25', 5, 4], ['0.15', 3, 20], ['2.4', 12, 5], ['0.36', 9, 25], ['0.875', 7, 8]]), [a, b] = pick([[1, 3], [2, 3], [1, 6], [5, 6], [2, 9], [1, 7], [3, 7]]), mul = Math.random() < .4, N = mul ? n * a : n * b + a * d, D = d * b;
-      return ex(p('Calculate ' + s + (mul ? ' · ' : ' + ') + M(a + '/' + b) + ' exactly. Give your answer as a fraction in lowest terms. (Type for example <b>7/4</b>.)'), ratText(N, D), 'lowest', 'Write ' + s + ' as a fraction in lowest terms first. A rounded decimal is not exact.', s + ' = ' + M(n + '/' + d) + '. ' + M(n + '/' + d) + (mul ? ' · ' : ' + ') + M(a + '/' + b) + ' = ' + (mul ? '' : M(n * b + '/' + D) + ' + ' + M(a * d + '/' + D) + ' = ') + M(N + '/' + D) + (gcd(N, D) > 1 ? ' = ' + M(ratText(N, D)) : '') + '.', { needStep: true });
+      return ex(p('Calculate ' + s + (mul ? ' · ' : ' + ') + M(a + '/' + b) + '. Give your answer as a fraction in lowest terms. (Type for example <b>7/4</b>.)'), ratText(N, D), 'lowest', 'Write ' + s + ' as a fraction in lowest terms first. A rounded decimal is not exact.', s + ' = ' + M(n + '/' + d) + '. ' + M(n + '/' + d) + (mul ? ' · ' : ' + ') + M(a + '/' + b) + ' = ' + (mul ? '' : M(n * b + '/' + D) + ' + ' + M(a * d + '/' + D) + ' = ') + M(N + '/' + D) + (gcd(N, D) > 1 ? ' = ' + M(ratText(N, D)) : '') + '.', { needStep: true });
     }
     const pool = l === 0 ? ['0.5', '0.25', '1.5', '0.75', '0.2'] : ['5.9', '1.12', '0.105', '0.375', '2.45', '6.0082'.slice(0, 5)]; const s = pick(pool); const dec = s.split('.')[1].length; const n = Math.round(Number(s) * Math.pow(10, dec)), d = Math.pow(10, dec);
     return ex(p('Write <b>' + s + '</b> as a fraction in lowest terms. (Type for example <b>7/4</b>.)'), ratText(n, d), 'lowest', 'Write the decimal over 10, 100 or 1000 and simplify.', s + ' = ' + M(n + '/' + d) + ' = ' + M(ratText(n, d)) + '.');

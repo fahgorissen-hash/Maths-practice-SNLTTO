@@ -82,7 +82,7 @@ G['4.2'] = [
       return nu(p('A wall is ' + a + ' m long and ' + b + ' m high. You paint it with <b>two layers</b>. One can of paint is enough for ' + per + ' m². How many cans do you need?'), c, 'Calculate the area of the wall first. Two layers means twice that area.', 'area = ' + a + ' · ' + b + ' = ' + rd(a * b, 2) + ' m²<br>two layers: 2 · ' + rd(a * b, 2) + ' = ' + A + ' m²<br>' + A + ' : ' + per + ' ≈ ' + rd(A / per, 2) + '. Round up: ' + c + ' cans.', { needStep: true });
     }
     if (k === 0) { const area = ri(25, 90), per = pick([6, 8, 10, 12]); if (area % per === 0) return roundContext(l); const c = Math.ceil(area / per); return nu(p('One can of paint is enough for ' + per + ' m². You want to paint ' + area + ' m². How many cans do you need?'), c, 'Divide. Can you round down here, or do you need to round up?', area + ' : ' + per + ' ≈ ' + rd(area / per, 2) + '. With ' + Math.floor(area / per) + ' cans you cannot paint everything, so round up: ' + c + ' cans.', { needStep: true }); }
-    if (k === 1) { const money = ri(30, 90), pr = pick([4, 6, 7, 8, 9]); if (money % pr === 0) return roundContext(l); const c = Math.floor(money / pr); return nu(p('A poster costs £' + pr + '. You have £' + money + '. How many posters can you buy?'), c, 'Divide. Can you buy part of a poster?', money + ' : ' + pr + ' ≈ ' + rd(money / pr, 2) + '. You cannot buy part of a poster, so round down: ' + c + ' posters.', { needStep: true }); }
+    if (k === 1) { const money = ri(30, 90), pr = pick([4, 6, 7, 8, 9]); if (money % pr === 0) return roundContext(l); const c = Math.floor(money / pr); return nu(p('A poster costs €' + pr + '. You have €' + money + '. How many posters can you buy?'), c, 'Divide. Can you buy part of a poster?', money + ' : ' + pr + ' ≈ ' + rd(money / pr, 2) + '. You cannot buy part of a poster, so round down: ' + c + ' posters.', { needStep: true }); }
     if (k === 2) { const st = ri(200, 600), seat = pick([50, 60, 75]); if (st % seat === 0) return roundContext(l); const c = Math.ceil(st / seat); return nu(p(st + ' students and teachers go on a school trip. One bus has ' + seat + ' seats. How many buses are needed?'), c, 'Everybody needs a seat. Round up or down?', st + ' : ' + seat + ' ≈ ' + rd(st / seat, 2) + '. Round up: ' + c + ' buses.', { needStep: true }); }
     const len = ri(20, 60), car = pick([4.5, 5, 5.5, 6]); if (Number.isInteger(len / car)) return roundContext(l); const c = Math.floor(len / car); return nu(p('A parking strip is ' + len + ' m long. Every car needs ' + car + ' m. How many cars can park there at most?'), c, 'Divide. A car cannot park in half a space.', len + ' : ' + car + ' ≈ ' + rd(len / car, 2) + '. Round down: ' + c + ' cars.', { needStep: true });
   },
@@ -172,7 +172,7 @@ G['4.4'] = [
     }
     const d = pick(l === 0 ? [2, 4, 5, 10, 20, 25, 50] : [8, 20, 25, 40, 50, 3]), n = ri(1, d - 1); const v = rd(n / d * 100, 2);
     if (d === 3) return ch(p('Write ' + n + '/3 as a percentage.'), n === 1 ? '33⅓%' : '66⅔%', n === 1 ? ['30%', '33%', '3%'] : ['60%', '66%', '23%'], 'n/3: divide by 3, then × 100%.', n + '/3 = ' + (n === 1 ? '33⅓' : '66⅔') + '/100 = ' + (n === 1 ? '33⅓%' : '66⅔%'));
-    return nu(p('Write ' + n + '/' + d + ' as a percentage.'), v, 'Make the denominator 100, or divide and multiply by 100%.', n + '/' + d + ' = ' + n + ' : ' + d + ' = ' + rd(n / d, 4) + ' = ' + v + '%', { ansText: v + '%' });
+    return nu(p('Write ' + n + '/' + d + ' as a percentage.'), v, 'Make the denominator 100, or divide and multiply by 100%.', n + '/' + d + ' = ' + n + ' : ' + d + ' = ' + rd(n / d, 4) + ' = ' + v + '%', { ansText: v + '%', noStep: d <= 5 || d === 10 });   // 1/2, 3/4 and 2/5 are known by heart
   },
   function percentOf(l) {
     if (l >= 2) {   // spicy: two percentages after each other
@@ -185,18 +185,19 @@ G['4.4'] = [
   function discount(l) {
     if (l >= 2) {   // spicy: compare two shops
       let a, b, da, db, pa, pb; do { a = ri(8, 60) * 10; b = a + ri(1, 8) * 10; da = pick([5, 10, 15, 20, 25]); db = pick([20, 25, 30, 35, 40]); pa = rd(a * (100 - da) / 100); pb = rd(b * (100 - db) / 100); } while (pb >= pa || da >= db || rd(pa - pb) === b - a);
-      return nu(p('The same bike is for sale in two shops. Shop A: £' + a + ' with ' + da + '% discount. Shop B: £' + b + ' with ' + db + '% discount. How many pounds <b>cheaper</b> is the bike in shop B?'), rd(pa - pb), 'First calculate what you pay in each shop. Then subtract.', 'shop A: ' + da + '/100 × ' + a + ' = ' + rd(a - pa) + '<br>you pay ' + a + ' − ' + rd(a - pa) + ' = ' + pa + '<br>shop B: ' + db + '/100 × ' + b + ' = ' + rd(b - pb) + '<br>you pay ' + b + ' − ' + rd(b - pb) + ' = ' + pb + '<br>difference: ' + pa + ' − ' + pb + ' = ' + rd(pa - pb), { needStep: true });
+      const m = v => Number.isInteger(v) ? v : v.toFixed(2);
+      return nu(p('The same bike is for sale in two shops. Shop A: €' + a + ' with ' + da + '% discount. Shop B: €' + b + ' with ' + db + '% discount. How many euros <b>cheaper</b> is the bike in shop B?'), rd(pa - pb), 'First calculate what you pay in each shop. Then subtract.', 'shop A: ' + da + '/100 × ' + a + ' = ' + m(rd(a - pa)) + '<br>you pay ' + a + ' − ' + m(rd(a - pa)) + ' = ' + m(pa) + '<br>shop B: ' + db + '/100 × ' + b + ' = ' + m(rd(b - pb)) + '<br>you pay ' + b + ' − ' + m(rd(b - pb)) + ' = ' + m(pb) + '<br>difference: ' + m(pa) + ' − ' + m(pb) + ' = ' + m(rd(pa - pb)), { needStep: true });
     }
     const pr = ri(4, 90) * 10, pc = pick([10, 15, 20, 25, 30, 40]), d = rd(pr * pc / 100), pay = rd(pr - d), askPay = l > 0 || Math.random() < .5;
-    return nu(p('A bike costs £' + pr + '. You get ' + pc + '% discount. ' + (askPay ? 'How much do you pay?' : 'How much is the discount?')), askPay ? pay : d, askPay ? 'Calculate the discount and subtract it. Or: you pay ' + (100 - pc) + '% of the price.' : pc + '% of ' + pr + '.', 'discount = ' + pc + '/100 × ' + pr + ' = ' + d + (askPay ? '<br>you pay ' + pr + ' − ' + d + ' = ' + pay : ''), { needStep: true });
+    return nu(p('A bike costs €' + pr + '. You get ' + pc + '% discount. ' + (askPay ? 'How much do you pay?' : 'How much is the discount?')), askPay ? pay : d, askPay ? 'Calculate the discount and subtract it. Or: you pay ' + (100 - pc) + '% of the price.' : pc + '% of ' + pr + '.', 'discount = ' + pc + '/100 × ' + pr + ' = ' + d + (askPay ? '<br>you pay ' + pr + ' − ' + d + ' = ' + pay : ''), { needStep: true });
   },
   function vat(l) {
     const pr = ri(5, 80) * 10, pc = pick([9, 21]), v = rd(pr * pc / 100), tot = rd(pr + v);
     if (l >= 2) {   // spicy: a discount first, then VAT
       const dc = pick([10, 15, 20, 25]), d = rd(pr * dc / 100, 2), net = rd(pr - d, 2), v2 = rd(net * pc / 100, 2), t2 = rd(net + v2, 2);
-      return nu(p('A product costs £' + pr + ' without VAT. In the sale you get <b>' + dc + '% discount</b> on this price. Then ' + pc + '% VAT is added. What do you pay? <small>(Round to 2 decimals.)</small>'), t2, 'First calculate the price after the discount. Then add the VAT to that new price.', 'discount = ' + dc + '/100 × ' + pr + ' = ' + d + '<br>new price = ' + pr + ' − ' + d + ' = ' + net + '<br>VAT = ' + pc + '/100 × ' + net + ' = ' + v2 + '<br>you pay ' + net + ' + ' + v2 + ' = ' + t2, { needStep: true, tol: .0051 });
+      return nu(p('A product costs €' + pr + ' without VAT. In the sale you get <b>' + dc + '% discount</b> on this price. Then ' + pc + '% VAT is added. What do you pay? <small>(Round to 2 decimals.)</small>'), t2, 'First calculate the price after the discount. Then add the VAT to that new price.', 'discount = ' + dc + '/100 × ' + pr + ' = ' + d + '<br>new price = ' + pr + ' − ' + d + ' = ' + net + '<br>VAT = ' + pc + '/100 × ' + net + ' = ' + v2 + '<br>you pay ' + net + ' + ' + v2 + ' = ' + t2, { needStep: true, tol: .0051 });
     }
-    return nu(p('A product costs £' + pr + ' without VAT. The VAT is ' + pc + '%. What is the price including VAT?'), tot, 'Calculate the VAT and add it. Or: multiply by ' + rd(1 + pc / 100) + '.', 'VAT = ' + pc + '/100 × ' + pr + ' = ' + v + '<br>price = ' + pr + ' + ' + v + ' = ' + tot, { needStep: true });
+    return nu(p('A product costs €' + pr + ' without VAT. The VAT is ' + pc + '%. What is the price including VAT?'), tot, 'Calculate the VAT and add it. Or: multiply by ' + rd(1 + pc / 100) + '.', 'VAT = ' + pc + '/100 × ' + pr + ' = ' + v + '<br>price = ' + pr + ' + ' + v + ' = ' + tot, { needStep: true });
   },
   function whatPercent(l) {
     if (l >= 2) {   // spicy: not a nice percentage, round
@@ -210,7 +211,7 @@ G['4.4'] = [
 XG['4.4'] = [
   function backToWhole(l) {
     const pc = pick([75, 60, 80, 40, 25]), whole = pick([20, 40, 60, 80, 120]), part = whole * pc / 100, one = part / pc;
-    return nu(p('You paid £' + part + ' after a discount. That is ' + pc + '% of the original price. What was the original price?'), whole, pc + '% is ' + part + '. First find 1%, then 100%.', '1% = ' + part + ' : ' + pc + ' = ' + rd(one) + '<br>100% = ' + rd(one) + ' × 100 = ' + whole, { needStep: true });
+    return nu(p('You paid €' + part + ' after a discount. That is ' + pc + '% of the original price. What was the original price?'), whole, pc + '% is ' + part + '. First find 1%, then 100%.', '1% = ' + part + ' : ' + pc + ' = ' + rd(one) + '<br>100% = ' + rd(one) + ' × 100 = ' + whole, { needStep: true });
   }
 ];
 
@@ -287,7 +288,7 @@ G['4.6'] = [
       curve: [['the temperature of a cup of tea while it cools down', 0], ['the height of a growing sunflower', 0], ['the water level in a bath while it fills up', 1], ['the temperature outside during one day', 1], ['the weight of a baby in its first year', 2]],
       seg: [['the number of visitors to a museum on each day of one week', 0], ['the number of rainy days in each month of a year', 1], ['the number of students who are ill on five Mondays in a row', 1], ['the number of ice days per year over the last ten years', 2]],
       none: [['the price you pay for a number of cinema tickets', 0], ['the total weight of a number of bags of sugar of 1 kg', 1], ['the number of wheels on a number of bicycles', 2]],
-      step: [['the money in a piggy bank when you add £5 every Saturday', 1], ['the price of a parking ticket for each started hour', 2], ['the cost of sending a letter, depending on its weight', 2], ['the minimum wage for each age', 2]]
+      step: [['the money in a piggy bank when you add €5 every Saturday', 1], ['the price of a parking ticket for each started hour', 2], ['the cost of sending a letter, depending on its weight', 2], ['the minimum wage for each age', 2]]
     };
     const NAME = { curve: 'a smooth curve', seg: 'line segments', none: 'do not connect the points', step: 'horizontal line segments' };
     const WHY = { curve: 'the change is gradual: there are no sudden jumps.', seg: 'you do not know what happens between the points, but you want to show the development.', none: 'only certain values are possible on the horizontal axis (you cannot buy half a ticket).', step: 'the value jumps suddenly and stays the same between the jumps.' };
@@ -297,7 +298,7 @@ G['4.6'] = [
     return ch(p('You draw a graph of ' + c[0] + '. How should you connect the points?'), NAME[k], opts, 'Ask yourself: is the change gradual, do you not know what happens in between, are only some values possible, or does the value jump and then stay the same?', 'Use ' + NAME[k].replace('do not connect the points', 'no connections') + ', because ' + WHY[k]);
   },
   function zigzag(l) {
-    const S = [['body temperature (°C)', 36.8, 39.2, 'the temperature'], ['height of a tree (cm)', 32, 41, 'the height'], ['flip-flops sold (× 1000)', 3.3, 6.4, 'the sales'], ['price of a magazine (£)', 100, 161, 'the price']];
+    const S = [['body temperature (°C)', 36.8, 39.2, 'the temperature'], ['height of a tree (cm)', 32, 41, 'the height'], ['flip-flops sold (× 1000)', 3.3, 6.4, 'the sales'], ['price of a magazine (€)', 100, 161, 'the price']];
     const s = pick(S);
     if (l === 0) return ch(p('You draw a graph of the ' + s[0] + '. All values are between ' + s[1] + ' and ' + s[2] + '. Why is a <b>zigzag</b> on the vertical axis convenient?'), 'you can start the axis just below ' + s[1] + ', so the graph is not squashed', ['the zigzag shows that the values go up and down', 'a zigzag is always needed on the vertical axis', 'the zigzag shows that you may not connect the points'], 'A zigzag shows that part of the axis has been left out.', 'Without a zigzag the axis starts at 0 and all points are squashed together near the top. With a zigzag you leave out the part from 0 to about ' + s[1] + '.');
     const lo = s[2] - s[1] < 5 ? Math.floor(s[1]) : Math.floor(s[1] / 10) * 10, st = [0.5, 1, 2, 5, 10, 20].find(x => lo + 10 * x >= s[2]), rngs = [st, st * 10];
@@ -320,7 +321,7 @@ XG['4.9'] = [
   },
   function doubleDiscount(l) {
     const pr = pick([40, 60, 80, 120, 150, 200, 250]), d1 = pick([20, 25, 30, 40]), d2 = pick([10, 20, 25]), pay = rd(pr * (1 - d1 / 100) * (1 - d2 / 100), 2), tot = rd(100 - pay / pr * 100, 2);
-    return nu(p('A jacket costs £' + pr + '. In the sale you get ' + d1 + '% discount. On the last day you get another ' + d2 + '% off the <b>sale price</b>. How many percent discount is that in total, compared with the original price?'), tot, 'It is not ' + d1 + ' + ' + d2 + ' = ' + (d1 + d2) + '%. Calculate what you pay at the end.', 'sale price = ' + (100 - d1) + '% of ' + pr + ' = ' + rd(pr * (1 - d1 / 100), 2) + '<br>last day = ' + (100 - d2) + '% of that = ' + pay + '<br>discount = ' + pr + ' − ' + pay + ' = ' + rd(pr - pay, 2) + '<br>' + rd(pr - pay, 2) + '/' + pr + ' × 100% = ' + tot + '%', { needStep: true, tol: .051, ansText: tot + '%' });
+    return nu(p('A jacket costs €' + pr + '. In the sale you get ' + d1 + '% discount. On the last day you get another ' + d2 + '% off the <b>sale price</b>. How many percent discount is that in total, compared with the original price?'), tot, 'It is not ' + d1 + ' + ' + d2 + ' = ' + (d1 + d2) + '%. Calculate what you pay at the end.', 'sale price = ' + (100 - d1) + '% of ' + pr + ' = ' + rd(pr * (1 - d1 / 100), 2) + '<br>last day = ' + (100 - d2) + '% of that = ' + pay + '<br>discount = ' + pr + ' − ' + pay + ' = ' + rd(pr - pay, 2) + '<br>' + rd(pr - pay, 2) + '/' + pr + ' × 100% = ' + tot + '%', { needStep: true, tol: .051, ansText: tot + '%' });
   },
   function pieMissing(l) {
     const tot = pick([36, 40, 45, 60, 72, 90, 120]), a = [pick([90, 120, 72, 60]), pick([45, 30, 36, 54, 80])], cnt = a.map(x => x * tot / 360);
