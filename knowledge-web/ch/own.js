@@ -375,6 +375,8 @@ const working = f => ({ [f.name](l) {
     if (mid) { q.noStep = false; q.needStep = true; q.mid = [...new Set(mid.filter(Number.isFinite).map(r6))]; if (!/Show (a|your) (step|calc)/.test(q.html)) q.html += p('Show your calculation.'); }
   }
   if (k === 'toDec') q.calc = (plainText(String(q.html).replace(/<span class="nu">(.*?)<\/span><span class="de">(.*?)<\/span>/g, '$1/$2')).match(/\d+\/\d+/) || [''])[0];
+  if (k === 'decKnow') q.calc = plainText(q.html).split('Calculate')[1].replace(/Show your calculation\./, '').trim();
+  if (k === 'calcRest') q.calc = (plainText(q.html).match(/shows\s+(.+?)\s*=/) || ['', ''])[1];
   if (GIVEN.includes(k)) q.calc = plainText(q.html).split('.' + ' Show')[0].replace(/Show (a step|your steps|your calculation)\./, '').replace(/^.*:(?=\s*[\d(])(?<=[a-z]:)/, '').trim();
   return q;
 } })[f.name];

@@ -7,6 +7,13 @@ const hasLessons=Array.isArray(E.LESSONS)&&E.LESSONS.length>0;
 const KEY=E.KEY||'nx-page';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const plain=h=>String(h).replace(/<svg[\s\S]*?<\/svg>/g,' [figure] ').replace(/<span class="nu">/g,'(').replace(/<\/span><span class="de">/g,')/(').replace(/<sup[^>]*>/g,'^').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
+/* a question or a choice as one line of text for "My recent answers": (8)/(10) for a fraction, √(50) for a root, ² for a power; logShow() draws it again.
+   Older saved lines miss the last bracket of a fraction, (8)/(10, and are drawn the same way. */
+const logTx=h=>subTx(String(h).replace(/<svg[\s\S]*?<\/svg>/g,' [figure] ').replace(/<table[\s\S]*?<\/table>/g,' [table] ').replace(/<span class="sm">Type [\s\S]*?<\/span>(?=\s*(?:<\/p>|$))/g,'').replace(/<sup>([-−]?\d+)<\/sup>/g,(m,a)=>[...a].map(c=>c==='-'||c==='−'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('')).replace(/<br\s*\/?>|<\/(?:p|div|li)>/g,' ')).replace(/\s+/g,' ').trim();
+const logCut=(t,n)=>t.length<=n?t:t.slice(0,n).replace(/\s+\S*$/,'')+' …';
+const logShow=t=>{const P=[],f=(m,a,b)=>'\uE000'+(P.push('<span class="fr"><span class="nu">'+a+'</span><span class="de">'+b+'</span></span>')-1)+'\uE001';let s=esc(t),o;
+  do{o=s;s=s.replace(/√\((\w+|\uE000\d+\uE001)\)/g,'√$1').replace(/\(([^()]+)\)\/\(([^()]+)\)/g,f)}while(s!==o);
+  s=s.replace(/\((\w+)\)\/\((\w+)/g,f);for(let i=0;i<9&&/\uE000/.test(s);i++)s=s.replace(/\uE000(\d+)\uE001/g,(m,k)=>P[k]);return s};
 const items=()=>hasLessons&&st.mode==='lesson'?E.LESSONS:E.SECTIONS;
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const latestLesson=()=>{const t=todayISO();let L=E.LESSONS[0];E.LESSONS.forEach(x=>{if(x.date&&x.date<=t&&!x.rev&&x.id!=='L10')L=x});return L.id};
@@ -251,7 +258,7 @@ function renderQ(){
 }
 function logPanel(){
   if(!st.log.length)return '';
-  return '<details class="hl"><summary>My recent answers ('+Math.min(st.log.length,15)+')</summary><ul>'+st.log.slice(-15).reverse().map(l=>'<li><span class="'+(l.ok?'ok':'no')+'">'+(l.ok?'✓':'✗')+'</span> <span class="lq">'+esc(l.t)+'</span> → <b>'+(l.m&&asTyped(l.a)||esc(l.a))+'</b></li>').join('')+'</ul></details>';
+  return '<details class="hl"><summary>My recent answers ('+Math.min(st.log.length,15)+')</summary><ul>'+st.log.slice(-15).reverse().map(l=>'<li><span class="'+(l.ok?'ok':'no')+'">'+(l.ok?'✓':'✗')+'</span> <span class="lq">'+logShow(l.t)+'</span> → <b>'+(l.m&&asTyped(l.a)||logShow(l.a))+'</b></li>').join('')+'</ul></details>';
 }
 function wireChrome(){
   document.querySelectorAll('.pmbar .pm').forEach(b=>b.onclick=()=>{const f=b.dataset.f;free=f==='a'?null:+f;focus=null;mix=false;next(true)});
@@ -323,7 +330,7 @@ function userAns(q){
   return clicked;
 }
 function ansText(q,u){
-  if(q.type==='choice')return u===null?'':plain(q.opts[u]);
+  if(q.type==='choice')return u===null?'':logTx(q.opts[u]);
   if(q.type==='multi')return u.join(' and ');
   if(q.type==='click')return u.map(p=>'('+p[0]+', '+p[1]+')').join(' ');
   if(q.type==='proto')return u+'°';
@@ -334,8 +341,8 @@ function hint(){if(cur.hint){hintUsed=true;fb('hint','<b class="h">Hint</b>'+cur
 function empty(q,u){if(q.type==='proto')return u===null;if(q.type==='num'||q.type==='point'||q.type==='expr')return !String(u).trim();if(q.type==='multi')return u.some(v=>!String(v).trim());if(q.type==='choice')return u===null;return u.length===0}
 function logAnswer(q,u,ok){
   let a=ansText(q,u);if(q.type==='num'&&!/°/.test(a)&&!isNaN(E.parseNum(a))&&/°$/.test(E.answerText(q)))a+='°';const m=q.type==='num'||q.type==='expr'||q.type==='multi'||q.two?1:0;attempts.push({a,ok,m});
-  st.log.push({t:plain(String(q.html).replace(/<table[\s\S]*?<\/table>/g,' [table] ').replace(/<\/p>/g,' ')).replace(/\s+/g,' ').trim().slice(0,90),a:a.slice(0,60),m,ok,d:todayISO()});if(st.log.length>40)st.log.splice(0,st.log.length-40);
-  const h=$('#hist');if(h)h.innerHTML='<div class="at">Your answers on this question: '+attempts.map(x=>'<span class="'+(x.ok?'ok':'no')+'">'+(x.ok?'✓':'✗')+' '+(x.m&&asTyped(x.a)||esc(x.a))+'</span>').join(' ')+'</div>';
+  st.log.push({t:logCut(logTx(q.html),200),a:logCut(a,80),m,ok,d:todayISO()});if(st.log.length>40)st.log.splice(0,st.log.length-40);
+  const h=$('#hist');if(h)h.innerHTML='<div class="at">Your answers on this question: '+attempts.map(x=>'<span class="'+(x.ok?'ok':'no')+'">'+(x.ok?'✓':'✗')+' '+(x.m&&asTyped(x.a)||logShow(x.a))+'</span>').join(' ')+'</div>';
 }
 const chk=(q,u)=>E.check?E.check(q,u):{ok:E.grade(q,u)};
 /* a typed line, shown the way the student typed it in the box (formula-editor/editor.js); null without that file */
@@ -416,8 +423,8 @@ function trigHit(q,v){
 const ANGQ=q=>/°$/.test(E.answerText(q));
 function onWay(q,real,nums){
   const op=/[+\-*\/^√(]/,v=nums[0],A=q.ans,t=1e-6*Math.max(1,Math.abs(A));if(typeof A!=='number'||!op.test(real[0].replace(/^-/,''))||nums.some(n=>Math.abs(n-v)>1e-9*Math.max(1,Math.abs(v))))return false;
-  const own=plainNums(plain(String(q.html).replace(/<svg[\s\S]*?<\/svg>/g,m=>' '+(m.match(/<text[\s\S]*?<\/text>/g)||[]).join(' ')+' '))).map(Number),K=ANGQ(q)?[90,180,360]:[],S=own.concat(K,stepLines.flatMap(l=>stepVals(l)));
-  if(!(real[0].match(/\d+(?:\.\d+)?/g)||[]).every(n=>(ANGQ(q)?S.concat(2):S).some(s=>Math.abs(Math.abs(s)-n)<1e-9)))return false;
+  const own=plainNums(plain(String(q.html).replace(/, for example [^<]*/g,'').replace(/<svg[\s\S]*?<\/svg>/g,m=>' '+(m.match(/<text[\s\S]*?<\/text>/g)||[]).join(' ')+' '))).map(Number),K=ANGQ(q)?[90,180,360]:[],S=own.concat(K,stepLines.flatMap(l=>stepVals(l)));
+  if(!(real[0].match(/\d+(?:\.\d+)?/g)||[]).every(n=>(ANGQ(q)||/perimeter/i.test(q.html)?S.concat(2):S).some(s=>Math.abs(Math.abs(s)-n)<1e-9)))return false;
   return S.some(m=>[v+m,v-m,m-v].concat(ANGQ(q)?[v/2]:[v*m,m?v/m:NaN,v?m/v:NaN]).some(z=>Math.abs(z-A)<=t));
 }
 function trigWork(q,u){
@@ -489,7 +496,7 @@ function badMsg(w){
    Gives true: dealt with (a message is shown); a text: the final answer at the end of a right calculation; false: not for this function. */
 /* the calculation that the question itself asks for ("Calculate 3 × (4 + 5)"), when its solution has more steps */
 function askedCalc(q){
-  if(q.calc!==undefined)return q.calc;if(eqN(q)<2)return '';
+  if(q.calc!==undefined)return q.calc;if(eqN(q)<2)return '';const bn=q.html.match(/<b>N<\/b> = ([\s\S]*?)\. How many/);if(bn)return bn[1].replace(/<sup>([\s\S]*?)<\/sup>/g,'^$1').replace(/<[^>]+>/g,'').replace(/−/g,'-').trim();
   const t=String(q.html||'').replace(/<svg[\s\S]*?<\/svg>/g,' ').replace(/<span class="nu">([\s\S]*?)<\/span><span class="de">([\s\S]*?)<\/span>/g,' $1/$2 ').replace(/<sup>([\s\S]*?)<\/sup>/g,'^$1').replace(/<\/p>/g,' . ').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/−/g,'-');
   const m=t.match(/^\s*(?:Calculate|Simplify|Expand|Expand and simplify|Expand the brackets(?: and simplify)?|Calculate and simplify)\s*:?\s+(.+?)(?=\s+and\s|\s*[.?]\s|\s*\(?(?:Type|Give|Write|Round)|\s*$)/);
   return m&&/^[\d\s.a-z+\-*×·÷:\/()^√π²³]+$/.test(m[1])&&!/[a-z]{2}/.test(m[1])&&/\d|[a-z]/.test(m[1])?m[1].trim():'';
@@ -599,12 +606,15 @@ function stepNums(q){if(q._sn)return q._sn;const o=[],t=String(q.steps||'').repl
   plainNums(t).slice(0,60).forEach(n=>{const r=Math.sqrt(+n);if(/\u00b2|√/.test(t))o.push(r)});Object.defineProperty(q,'_sn',{value:o,enumerable:false,configurable:true});return o}
 function ownStep(q,u){
   const calc=askedCalc(q);midOf(q);
+  if(calc&&!stepLines.length){   /* the calculation of the question, copied, with or without the answer behind it */
+    const cp=t=>{t=supN(t).replace(/[−–—]/g,'-').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d) (?=\d{3}(?!\d))/g,'$1').replace(/(\d|\))\s*[xX]\s*(?=[\d(√])/g,'$1*').replace(/[×·∙•]/g,'*').replace(/[÷:]/g,'/').replace(/(\d)\s+(?=\d)/g,'$1_').replace(/\s/g,'').replace(/\^\((-?\d+)\)/g,'^$1').replace(/\((\d+(?:\.\d+)?)\)\/\((\d+(?:\.\d+)?)\)/g,'$1/$2').replace(/\((\d+\/\d+)\)/g,'$1');return /^\([^()]*\)$/.test(t)?t.slice(1,-1):t},L=String(u).split('=').map(t=>t.trim());
+    if(cp(L[0])===cp(calc)&&/[-+*\/^]/.test(cp(calc).slice(1))&&L.slice(1).every(t=>/^[-−]?[\d.,]+%?$/.test(t)||chk(q,t).ok)&&!(L.length===1&&chk(q,u).ok&&!unfinished(q,u)&&/^-?\d+\/\d+$/.test(cp(u)))){fb('hint','<b class="h">That is the question itself.</b>Type the first calculation that you do to work it out, for example one part of it.');return true}}
   if(/\d\s+\d/.test(String(u).replace(/(\d)[ \u2009\u202f](?=\d{3}(?!\d))/g,'$1')))return false;   /* two calculations behind each other */
-  const raw=String(u).replace(/[−–—]/g,'-').replace(/÷/g,':').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)[ \u2009\u202f](?=\d{3}(?!\d))/g,'$1').replace(/(\d|\)|%)\s*(?:[xX×]|of\b)\s*(?=[€\d(√])/g,'$1*').replace(/[€°\s]/g,'');
+  const raw=String(u).replace(/[−–—]/g,'-').replace(/÷/g,':').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)[ \u2009\u202f](?=\d{3}(?!\d))/g,'$1').replace(/(\d|\)|%)\s*(?:[xX×·∙•]|of\b)\s*(?=[€\d(√])/g,'$1*').replace(/[€°\s]/g,'');
   const pl=t=>/^-?[\d.]+%?$/.test(t),rs=raw.split('=');if(rs.some(t=>!t)||!/\d/.test(raw)||(q.type==='expr'?rs.every(pl):pl(rs[0])))return false;
   if(q.type==='expr'&&/x/.test(String(q.ans))&&/x/i.test(raw))return false;   /* here x is a letter: the answer -2x-1 is not -2 times -1 */
-  if(calc&&!stepLines.length&&rs.slice(1).every(pl)){const c=String(calc).replace(/−/g,'-').replace(/×/g,'*').replace(/(\d) (?=\d{3}(?!\d))/g,'$1').replace(/\s/g,'');
-    if(rs[0]===c||rs[0].replace(/\//g,':')===c){fb('hint','<b class="h">That is the question itself.</b>Type the first calculation that you do to work it out, for example one part of it.');return true}}
+  if(calc&&!stepLines.length&&rs.slice(1).every(pl)){const c=String(calc).replace(/−/g,'-').replace(/[×·]/g,'*').replace(/(\d) (?=\d{3}(?!\d))/g,'$1').replace(/\s/g,''),r0=/^\([^()]*\)$/.test(rs[0])?rs[0].slice(1,-1):rs[0];
+    if(r0===c||r0.replace(/\//g,':')===c){fb('hint','<b class="h">That is the question itself.</b>Type the first calculation that you do to work it out, for example one part of it.');return true}}
   const num=q.type==='num',tol=q.tol||1e-9;
   if(!q.mid&&!(num&&(/^[\d.]+[:\/][\d.]+$/.test(rs[0])||/[%€]/.test(String(u)))))return false;
   const val=t=>{try{return E.evalNum(dv(t).replace(/(\d+(?:\.\d+)?)%/g,'($1/100)'))}catch(e){return NaN}},vs=rs.map(val);if(vs.some(v=>!isFinite(v)))return false;
@@ -693,7 +703,8 @@ const subOp=t=>/[+*\/^√²³(]|[\dA-Za-z)]\s*-|\d[A-Za-z]/.test(t);
 const subTk=t=>(String(t).replace(/\^\s*\(?[23]\)?(?![\d.])/g,'').replace(/\(?(?<![\d.])([1-9])\s*\/\s*([248])(?![\d.])\)?/g,(m,a,b)=>+a<+b?' '+a/b+' ':m).replace(/√\s*\(?\s*(\d+)\s*\)?(?!\s*[\d.*+\-\/])/g,(m,n)=>Number.isInteger(Math.sqrt(+n))?String(Math.sqrt(+n)):m).match(/\d+(?:\.\d+)?|\.\d+/g)||[]).map(Number);
 const subNd=t=>subTk(String(t).replace(/\(?1\s*\/\s*3(?![\d.])\)?/g,' 3 ').replace(/(?<![\d.])1\s*\*\s*/g,'').replace(/\*\s*1\s*\)/g,')').replace(/(?<=[\d)A-Za-z]\s*)[+-]\s*0(?![\d.])/g,''));
 const subZ=t=>String(t).replace(/(?<=[\d)A-Za-z]\s*)[+-]\s*0(?![\d.])/g,'');
-const subHas=(line,need)=>subHs(line,need)||subZ(line)!==line&&subHs(subZ(line),need);
+const subP2=t=>String(t).replace(/(\(-?\d+(?:\.\d+)?\)|(?<![\d.])\d+(?:\.\d+)?)\s*\^\s*\(?([23])\)?(?![\d.])/g,(m,a,n)=>n==='2'?a+'*'+a:a+'*'+a+'*'+a);   /* 2² is 2 · 2 */
+const subHas0=(line,need)=>subHs(line,need)||subZ(line)!==line&&subHs(subZ(line),need);
 const subHs=(line,need)=>{const L=subTk(line);return need.every(n=>{let i=L.findIndex(x=>Math.abs(x-n)<1e-9);if(i<0&&n===.5&&/\/\s*2(?!\d)/.test(line))i=L.indexOf(2);if(i<0&&n>1&&Number.isInteger(Math.sqrt(n))){const k=Math.sqrt(n);if(new RegExp('(?<![\\d.])'+k+'\\s*\\)?\\s*(?:\\^\\s*2|\\*\\s*\\(?-?'+k+')(?![\\d.])').test(line))i=L.indexOf(k)}if(i<0)return false;L.splice(i,1);return true})};
 const subEq=(a,b)=>isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(a));
 /* f(x) or y = ... in the question: [name, letter, right side] */
@@ -731,7 +742,8 @@ const SUBT={};
   'circumCentre':q=>{const [,B,C]=subPts(q),h=B[0]/2;return [[h+'^2 + k^2 = ('+h+' - '+C[0]+')^2 + (k - '+C[1]+')^2',h+'^2 + k^2 = ('+C[0]+' - '+h+')^2 + ('+C[1]+' - k)^2']]},
   'equalDistanceAxis':q=>{const [A,B]=subPts(q),d=(P,s)=>'(x - '+subB(P[0])+')^2 + '+(s?P[1]*P[1]:subB(P[1])+'^2');return [[d(A)+' = '+d(B),d(A,1)+' = '+d(B,1)]]},
   'checkQuotients':q=>{const d=document.createElement('div');d.innerHTML=q.html;const r=[...d.querySelectorAll('tr')].map(t=>[...t.children].slice(1).map(c=>+c.textContent.replace(/[^\d.]/g,''))).pop()||[];return r.slice(1).map((v,i)=>v+' / '+r[i])},
-  'triArea rightTriArea areaParallelogram areaKite areaTrapezium circleArea circumference cuboidVolume cubeVolume surfaceArea perimeterRect areaRect':'f',
+  'triArea rightTriArea areaParallelogram areaKite areaTrapezium circleArea circumference cuboidVolume cubeVolume surfaceArea areaRect':'f',
+  'perimeterRect':q=>/calculate the perimeter/i.test(subTx(q.html))?subAll(q).slice(0,1):[],   /* back from the perimeter to a side: any right working counts */
   'volPrism volPyramid volCylinder volCone volSphere volHemisphere surfSphere surfCylinder surfCone surfCuboid':q=>subAll(q).filter(t=>/\*|\d[πa-z(]/.test(t)&&subTk(t).length>1),
   'maxHeight bridgeArch vertexPoint vertexAbc maxMin table quadTable howManyOn checkSol checkSolution':'a',
   'yAxisCross':q=>subF0(q,0),
@@ -785,8 +797,8 @@ function subOK(q,line,s){
   const num=sd.filter(subIsN).map(t=>subEv(t,1));if(num.some(v=>!isFinite(v))||num.some((v,i)=>i&&Math.abs(v-num[i-1])>Math.max(1e-6,.006*Math.abs(v),subRd(v,num[i-1],sd.join()))))return false;
   if(!q.subKn){const k=new Set(),A=[].concat(q.ans).map(a=>typeof a==='number'?a:subEv(a,0)),add=v=>{if(isFinite(v)){k.add(v);k.add(-v)}};A.forEach(a=>{add(a);add(a*a)});subLines(q).concat(subTx(q.html)).forEach(l=>{subTk(l).forEach(add);subSd(l).filter(subIsN).forEach(t=>add(subEv(t,1)))});[...k].forEach(v=>{if(v>0)add(Math.sqrt(v))});if(q.type==='expr')add(subEv(q.ans,1)-subEv(q.ans,0));q.subKn=[...k]}
   const kn=q.subKn,ax=q.type==='expr'?x=>subEv(q.ans,x):null;
-  return s.alt.some(t=>{const S=subSd(t).filter(x=>!/^(?:NN|[A-Za-z])$/.test(x)),need=subNd(S.join(' = ')),n1=S.length===1&&subIsN(S[0])?subEv(S[0],1):NaN,eq=S.length>1,vs=S.length===1&&!subIsN(S[0]);
-    if(sd.some(c=>subIsN(c)&&subOp(c)&&subHas(c,need)&&(isFinite(n1)?subEq(subEv(c,1),n1)||subPyV(c,n1):eq&&kn.some(v=>subEq(v,subEv(c,1))))))return true;
+  return s.alt.some(t=>{const subHas=(l,n)=>subHas0(l,n)||!/\^/.test(t)&&subHs(subP2(l),n),S=subSd(t).filter(x=>!/^(?:NN|[A-Za-z])$/.test(x)),need=subNd(S.join(' = ')),n1=S.length===1&&subIsN(S[0])?subEv(S[0],1):NaN,eq=S.length>1,vs=S.length===1&&!subIsN(S[0]);
+    if(sd.some(c=>subIsN(c)&&subOp(c)&&subHas(c,need)&&(isFinite(n1)?subEq(subEv(c,1),n1)||subPyV(c,n1)||q.subs&&q.subs.length===1&&typeof q.ans==='number'&&Math.abs(subEv(c,1)-q.ans)<=Math.max(q.tol||0,1e-6*Math.max(1,Math.abs(q.ans))):eq&&kn.some(v=>subEq(v,subEv(c,1))))))return true;
     if(vs&&sd.some(c=>!subIsN(c)&&subHas(c,need)&&([1.3,2.7].every(x=>subEq(subEv(c,x),subEv(S[0],x)))||ax&&[1.3,2.7].every(x=>subEq(subEv(c,x),ax(x))))))return true;
     for(let i=1;i<sd.length;i++){const p=sd[i-1]+' = '+sd[i],L=subLt(p);if(!L.length&&!/NN/.test(p)||!subHas(p,need)||!subOp(sd[i-1])&&!subOp(sd[i]))continue;
       const h=o=>subEq(subEv(sd[i-1],o),subEv(sd[i],o));
@@ -847,7 +859,7 @@ function subGate(q,u){
   const xm=t=>{const a=xMin(t);return typeof t==='string'&&!q.two&&a!==t&&!left().some(s=>subOK(q,t,s))&&left().some(s=>subOK(q,a,s))?a:t};u=xm(u);
   const hit=t=>{if(q.two&&/x/i.test(t)&&!twoRight(q,t))return false;if(q.two)t=twoX(t);const h=left().filter(s=>subOK(q,t,s));if(!h.length)String(t).split(/;|\band\b/).forEach(x=>left().forEach(s=>{if(subOK(q,x,s))h.push(s)}));
     /* the whole quadratic formula in one line, with 7² − 4 · (−2) · 8 under the root, shows the discriminant too */
-    if(q.two&&need.length>1&&/√|sqrt/i.test(t)&&/4\s*\*/.test(need[0].p)&&!/√/.test(need[0].p)&&subHas(t,subNd(need[0].p)))left().forEach(s=>{if(!h.includes(s))h.push(s)});
+    if(q.two&&need.length>1&&/√|sqrt/i.test(t)&&/4\s*\*/.test(need[0].p)&&!/√/.test(need[0].p)&&subHas0(t,subNd(need[0].p)))left().forEach(s=>{if(!h.includes(s))h.push(s)});
     h.forEach(s=>{s.ok=true});return h.length>0};
   if(subBox(q)){
     const b=$('#sub0');if(!b)return;let t=xm(b.value.trim()),got=false;
@@ -1020,6 +1032,7 @@ function twoGate(q,u){
 function check(){
   if(done)return;const q=cur;let u=userAns(q);
   if(typeof u==='string'&&(q.type==='num'||q.type==='expr'))u=u.replace(/≈/g,'=').replace(/(\d)\s*°\s*C(?![a-z])/g,'$1').replace(/(?<![\d.,\/^])[1-9]\d{0,2}(?:[ \u2009\u202f]\d{3})+(?![\d\/])/g,m=>m.replace(/\D/g,'')).replace(/^\s*term\s*(?:number\s*)?\d+\s*=\s*/i,'');   /* 69 : 4 ≈ 17.25, 45 °C, 1 200 and term 13 = 50 */
+  if(typeof u==='string'&&(q.type==='num'||q.type==='expr')&&/\d.*=\s*$/.test(u))u=u.replace(/[\s=]+$/,'');   /* "17 + 4 × 7 =" with nothing behind it */
   /* sin(B) = AC / BC = 16/34 = 0.47, where the ratio itself is the answer */
   if(typeof u==='string'&&(q.type==='num'||q.type==='expr')&&!isRatio(q)&&!/°$/.test(E.answerText(q))){const m=u.match(/^\s*(?:sin|cos|tan)\s*\(?\s*(?:∠|<|angle\s*)?\s*[A-Zα-ω]\s*\)?\s*=\s*(.+)$/),r=m&&m[1].replace(/^[A-Z]{2}\s*[\/:÷]\s*[A-Z]{2}\s*=\s*/,'');if(r&&!/[A-Za-z]/.test(r))u=r}
   if(shownStep(q,u))return;
