@@ -9,6 +9,7 @@ const ch = (html, right, wrongs, hint, steps, extra) => { let o = [right]; wrong
 const ex = (html, ans, form, hint, steps, extra) => Object.assign({ type: 'expr', html, ans, form, hint, steps }, extra || {});
 const nu = (html, ans, hint, steps, extra) => Object.assign({ type: 'num', html, ans, hint, steps }, extra || {});
 const p = x => '<p>' + x + '</p>';
+const nthRoot = n => n === 2 ? 'square root' : n + (n === 3 ? 'rd' : 'th') + ' root';
 const G = {}, XG = {}, H = {}, HX = {};
 
 /* ---------- helpers ---------- */
@@ -425,7 +426,7 @@ G['5.5'] = [
     let n, r; do { n = pick([3, 3, 5]); r = n === 3 ? nz(-9, 9) : nz(-4, 4); } while (Math.abs(r) < 2); const c = Math.pow(r, n);
     if (l >= 2) {   // spicy: a number in front and a number added
       const k = pick([2, 3, 4, -2]), d = nz(-20, 20), rhs = k * c + d, e2 = neg(k) + X() + sup(n) + (d < 0 ? ' − ' + -d : ' + ' + d);
-      return nu(p('Solve: ' + e2 + ' = ' + neg(rhs)), r, 'First get ' + X() + sup(n) + ' on its own by rearranging the equation. Then take the ' + n + 'th root.', bal([[e2 + ' = ' + neg(rhs), d > 0 ? '− ' + d : '+ ' + -d], [neg(k) + X() + sup(n) + ' = ' + neg(k * c), ': ' + (k < 0 ? '(' + neg(k) + ')' : k)], [X() + sup(n) + ' = ' + neg(c), '<sup>' + n + '</sup>√'], [X() + ' = ' + neg(r)]]), { noStep: true, ansText: X() + ' = ' + neg(r) });
+      return nu(p('Solve: ' + e2 + ' = ' + neg(rhs)), r, 'First get ' + X() + sup(n) + ' on its own by rearranging the equation. Then take the ' + nthRoot(n) + '.', bal([[e2 + ' = ' + neg(rhs), d > 0 ? '− ' + d : '+ ' + -d], [neg(k) + X() + sup(n) + ' = ' + neg(k * c), ': ' + (k < 0 ? '(' + neg(k) + ')' : k)], [X() + sup(n) + ' = ' + neg(c), '<sup>' + n + '</sup>√'], [X() + ' = ' + neg(r)]]), { noStep: true, ansText: X() + ' = ' + neg(r) });
     }
     return nu(p('Solve: ' + X() + sup(n) + ' = ' + neg(c)), r, 'For an odd power there is exactly one solution: ' + X() + ' = <sup>' + n + '</sup>√(' + neg(c) + ').', p('Check: ' + (r < 0 ? '(' + neg(r) + ')' : r) + sup(n) + ' = ' + neg(c) + '.') + p(X() + ' = <sup>' + n + '</sup>√(' + neg(c) + ') = ' + neg(r)), { noStep: true, ansText: X() + ' = ' + neg(r) });
   },
@@ -445,7 +446,7 @@ G['5.5'] = [
     const n = pick([3, 4, 5]), k = pick([2, 3, 4, 5]); let c; do { c = k * ri(3, 60); } while (Number.isInteger(rd(Math.pow(c / k, 1 / n), 6)));
     const d = l >= 2 ? nz(-15, 15) : 0, cc = c + d, lhs = k + X() + sup(n) + (d ? (d < 0 ? ' − ' + -d : ' + ' + d) : '');   // spicy: a number added on the left
     const v = c / k, r = rd(Math.pow(v, 1 / n), 2), first = d ? p(k + X() + sup(n) + ' = ' + cc + (d > 0 ? ' − ' + d : ' + ' + -d) + ' = ' + c) : '';
-    if (n % 2) return nu(p('Solve: ' + lhs + ' = ' + cc + '. Round to the nearest hundredth.'), r, (d ? 'Get ' + k + X() + sup(n) + ' on its own first. ' : '') + 'Divide by ' + k + ' first. Then take the ' + n + 'th root.', first + p(X() + sup(n) + ' = ' + c + ' : ' + k + ' = ' + rd(v, 4)) + p(X() + ' = <sup>' + n + '</sup>√' + rd(v, 4) + ' ≈ ' + r), { tol: .0051, ansText: X() + ' ≈ ' + r });
+    if (n % 2) return nu(p('Solve: ' + lhs + ' = ' + cc + '. Round to the nearest hundredth.'), r, (d ? 'Get ' + k + X() + sup(n) + ' on its own first. ' : '') + 'Divide by ' + k + ' first. Then take the ' + nthRoot(n) + '.', first + p(X() + sup(n) + ' = ' + c + ' : ' + k + ' = ' + rd(v, 4)) + p(X() + ' = <sup>' + n + '</sup>√' + rd(v, 4) + ' ≈ ' + r), { tol: .0051, ansText: X() + ' ≈ ' + r });
     return multi(p('Solve: ' + lhs + ' = ' + cc + '. Round to the nearest hundredth.'), -r, r, (d ? 'Get ' + k + X() + sup(n) + ' on its own first. ' : '') + 'Divide by ' + k + ' first. The power is even: two solutions.', first + p(X() + sup(n) + ' = ' + c + ' : ' + k + ' = ' + rd(v, 4)) + p(X() + ' = −<sup>' + n + '</sup>√' + rd(v, 4) + ' or ' + X() + ' = <sup>' + n + '</sup>√' + rd(v, 4)) + p(X() + ' ≈ ' + neg(-r) + ' or ' + X() + ' ≈ ' + r), { tol: .0051, ansText: X() + ' ≈ ' + neg(-r) + ' or ' + X() + ' ≈ ' + r });
   },
   function shiftedPower(l) {

@@ -761,7 +761,7 @@ XG['1.3'] = [
   function sumRationalise(l) {
     const b = pick([2, 3, 5]); const a = ri(1, 4), c = ri(1, 4); const src = a + '/√' + b + '+' + c + '√' + b; const num = a + c * b; const ans = (num === 1 ? '' : num) + '√' + b + '/' + b; const g = gcd(num, b); const out = (num / g === 1 ? '' : num / g) + '√' + b + '/' + (b / g); return ex(p('Simplify ' + M(src) + '.'), (b / g === 1 ? (num / g === 1 ? '' : num / g) + '√' + b : out), 'root', 'Rationalise the first term: ' + a + '/√' + b + ' = ' + a + '√' + b + '/' + b + '. Then add.', M(src) + ' = ' + M(out) + '.');
   },
-  function rootEq(l) { const k = pick([3, 4, 5]), n = ri(2, 4); const v = Math.pow(n, k); return nu(p('Solve ' + M('x^' + k + '=' + v) + ' for x > 0.'), n, 'Take the ' + k + 'th root of both sides.', 'x = ' + sym[k] + v + ' = ' + n + '.'); }
+  function rootEq(l) { const k = pick([3, 4, 5]), n = ri(2, 4); const v = Math.pow(n, k); return nu(p('Solve ' + M('x^' + k + '=' + v) + ' for x > 0.'), n, 'Take the ' + k + (k === 3 ? 'rd' : 'th') + ' root of both sides.', 'x = ' + sym[k] + v + ' = ' + n + '.'); }
 ];
 
 /* ---------- 1.5 LCM and HCF ---------- */

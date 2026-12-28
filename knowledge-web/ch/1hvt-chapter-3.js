@@ -364,7 +364,7 @@ const __def = (function (NX, P) {
       const a = l === 0 ? 1 : l === 1 ? pick([1, 1, 2]) : pick([-1, 2, -2, -1]), c = l === 0 ? ri(0, 4) : ri(-5, 9), xs = l === 0 ? [-2, -1, 0, 1, 2] : [-3, -2, -1, 0, 1, 2, 3];
       const front = a < 0 && c > 0 && Math.random() < .5, ftxt = front ? c + ' − ' + (a === -1 ? '' : Math.abs(a)) + 'x²' : quadTxt(a, c), fn = x => a * x * x + c;
       return { type: 'multi', fields: xs.map(x => 'y at x = ' + f(x)), ans: xs.map(fn), correct: xs.map(x => String(fn(x))),
-        html: '<p>Consider the formula <b>y = ' + ftxt + '</b>. Copy and complete the table.</p>' + tbl(xs, xs.map(() => null)),
+        html: '<p>Consider the formula <b>y = ' + ftxt + '</b>. Complete the table.</p>' + tbl(xs, xs.map(() => null)),
         hint: 'Do the same calculation for every x. Square first: (−3)² = (−3) · (−3) = 9, so a negative x gives the same square as the positive x. The table is symmetric around x = 0.',
         steps: xs.map(x => 'x = ' + f(x) + ': y = ' + sqStep(a, c, x)).join('<br>') };
     },

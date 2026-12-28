@@ -2,6 +2,7 @@ const { ri, pick, shuffle, nz } = NX;
 const ch = (html, right, wrongs, hint, steps, extra) => { let o = [right]; wrongs.forEach(w => { if (!o.includes(w)) o.push(w); }); const opts = shuffle(o); return Object.assign({ type: 'choice', opts, ans: opts.indexOf(right), html, hint, steps, keys: [] }, extra || {}); };
 const nu = (html, ans, hint, steps, extra) => Object.assign({ type: 'num', html, ans, hint, steps }, extra || {});
 const p = x => '<p>' + x + '</p>';
+const nthRoot = n => n === 2 ? 'square root' : n + (n === 3 ? 'rd' : 'th') + ' root';
 const G = {}, XG = {};
 
 /* ---------- helpers ---------- */
@@ -153,8 +154,8 @@ G['7.3'] = [
   function smallerUnit(l) {
     const g = pick([1.5, 2, 0.5, 0.8, 1.3, 3]), k = pick([2, 4, 7, 12, 10, 24]), unit = { 2: ['2 years', 'year'], 4: ['year', 'quarter'], 7: ['week', 'day'], 10: ['decade', 'year'], 12: ['year', 'month'], 24: ['day', 'hour'] }[k], G_ = Math.pow(g, 1 / k);
     if (l >= 2) { const q = rd(g * 100 - 100), P = G_ * 100 - 100;   // spicy: percentages in and out
-      return nr(p('A quantity ' + (q > 0 ? 'grows' : 'shrinks') + ' by ' + Math.abs(q) + '% per ' + unit[0] + '. By what percentage does it change per ' + unit[1] + '? <small>(A decrease is negative. Round your answer to 2 decimal places.)</small>'), P, 2, 'First the growth factor per ' + unit[0] + ' (' + g + '). Then take the ' + k + 'th root. Then back to a percentage.', p(pw(g, '1/' + k) + ap(G_, 5)) + p(rd(G_, 5) + ' · 100% − 100%' + ap(P, 2) + '%'), { needStep: true }); }
-    return nr(p('The growth factor per ' + unit[0] + ' is ' + g + '. Calculate the growth factor per ' + unit[1] + '. Round your answer to the nearest thousandth.'), G_, 3, 'One ' + unit[0] + ' is ' + k + ' ' + unit[1] + 's: take the ' + k + 'th root, or ' + pw(g, '1/' + k) + '.', pw(g, '1/' + k) + ap(G_, 3), { needStep: true });
+      return nr(p('A quantity ' + (q > 0 ? 'grows' : 'shrinks') + ' by ' + Math.abs(q) + '% per ' + unit[0] + '. By what percentage does it change per ' + unit[1] + '? <small>(A decrease is negative. Round your answer to 2 decimal places.)</small>'), P, 2, 'First the growth factor per ' + unit[0] + ' (' + g + '). Then take the ' + nthRoot(k) + '. Then back to a percentage.', p(pw(g, '1/' + k) + ap(G_, 5)) + p(rd(G_, 5) + ' · 100% − 100%' + ap(P, 2) + '%'), { needStep: true }); }
+    return nr(p('The growth factor per ' + unit[0] + ' is ' + g + '. Calculate the growth factor per ' + unit[1] + '. Round your answer to the nearest thousandth.'), G_, 3, 'One ' + unit[0] + ' is ' + k + ' ' + unit[1] + 's: take the ' + nthRoot(k) + ', or ' + pw(g, '1/' + k) + '.', pw(g, '1/' + k) + ap(G_, 3), { needStep: true });
   }
 ];
 XG['7.3'] = [

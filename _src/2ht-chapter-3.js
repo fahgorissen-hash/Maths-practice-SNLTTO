@@ -166,7 +166,7 @@
   /* 3.2 Directly proportional relationships */
   const PC = [
     { t: (k) => 'A tap fills a bath with ' + k + ' litres every minute.', x: 'time t (min)', y: 'volume V (litres)', v: 't', yv: 'V' },
-    { t: (k) => 'One kilogram of apples costs €' + k + '.', x: 'weight w (kg)', y: 'price P (€)', v: 'w', yv: 'P' },
+    { t: (k) => 'One kilogram of apples costs €' + (Number.isInteger(k) ? k : k.toFixed(2)) + '.', x: 'weight w (kg)', y: 'price P (€)', v: 'w', yv: 'P' },
     { t: (k) => 'A cyclist rides at a constant speed of ' + k + ' km/h.', x: 'time t (h)', y: 'distance d (km)', v: 't', yv: 'd' },
     { t: (k) => 'A machine makes ' + k + ' bolts per second.', x: 'time t (s)', y: 'bolts N', v: 't', yv: 'N' }
   ];
