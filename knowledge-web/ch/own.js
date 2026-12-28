@@ -332,16 +332,15 @@ const divs = (n, d) => { const o = [n / d, 10 * (n % d), 10 * (n % d) / d]; for 
 const none = () => [];
 const STEPS = {
   swapDigit: none, between: n => [n[0] + n[1], (n[1] - n[0]) / 2], countBetween: n => [n[1] - 1, n[0] + 1],
-  nlSteps: (n, s) => { const [k, a, c] = s, o = []; for (let i = 1; i < k; i++) o.push(i * (c - a) / k, a + i * (c - a) / k); return o; },
   nlBack: n => [n[1] - n[0], n[1] - n[2], n[2] - n[0]], estAdd: (n, s) => sumsOf(s.slice(0, -1)),
   addMagic: (n, s) => sumsOf(n.slice(0, 5)), addAge: n => [n[0] / 2, n[1] / 2, n[0] + n[1], (n[0] + n[1]) / 2],
   tabStory: none, divShare: none, divChain: n => [n[0] * n[1]], zeroBig: n => [n[1] / n[0], n[0] / n[2]],
   smartGauss: (n, s, a) => [n[n.length - 1] / n[0], a * 2, a / n[0]], smartSquare: none,
   bigBill: (n, s, a) => n.length > 3 ? sumsOf(n.slice(0, 3)).concat([0, 1, 2].map(i => n[3] - n[i]), [[0, 1], [0, 2], [1, 2]].map(q => n[3] - n[q[0]] - n[q[1]])) : sumsOf(n),
   addDigits: none, addWrong: n => [2 * n[0]], bigMul: n => parts(n[0], n[1]), mulStory: n => parts(n[0], n[1]), mulUse: none,
-  longDiv: n => divs(n[0], n[1]), restStory: n => divs(n[0], n[1]).concat(Math.ceil(n[0] / n[1]) * n[1]), divDec: n => divs(n[0], n[1]), restBack: none,
-  decMul: n => { const q = n.map(v => { while (v % 1) v = r6(v * 10); while (v % 10 === 0) v /= 10; return v; }), o = []; for (let k = 1; k < 1e5; k *= 10) o.push(q[0] * q[1] * k); return o; },
-  decDiv: none, decKnow: n => [n[0], n[1], n[2] / n[1], n[2] / n[0]], calcRest: n => [Math.floor(n[2]) * n[1]],
+  longDiv: n => divs(n[0], n[1]), divDec: n => divs(n[0], n[1]), restStory: n => divs(n[0], n[1]).concat(Math.ceil(n[0] / n[1]) * n[1]), restBack: none,
+  decMul: (n, s, a, l) => { if (!l) return null; const q = n.map(v => { while (v % 1) v = r6(v * 10); while (v % 10 === 0) v /= 10; return v; }), o = []; for (let k = 1; k < 1e5; k *= 10) o.push(q[0] * q[1] * k); return o; },
+  decDiv: (n, s, a, l) => l ? [] : null, decKnow: n => [n[0], n[1], n[2] / n[1], n[2] / n[0]], calcRest: n => [Math.floor(n[2]) * n[1]],
   storyTwo: none, situHead: n => [n[0] * 4, n[0] * 4 - n[1], n[0] * 2, n[1] / 2], situWork: n => [n[0] * n[1]],
   missAdd: none, missMul: none, missTwo: none, missBoth: none,
   patFar: (n, s, a) => { const d = n[1] - n[0]; return [d, n[4] - 1, n[4] * d, (n[4] - 1) * d, n[0] - d]; }, patDots: (n, s) => [s[2] * s[3], (s[2] + 1) * 3, (s[2] + 1) * 4, s[2]],
@@ -364,7 +363,7 @@ const STEPS = {
   sightHeight: n => [n[2] - 0, (n[1] - n[0]) / n[2], n[3] / n[2]], sightDist: n => { const h = n[3] - n[1], r = n[1] - n[0]; return [h, r, n[2] / h, r / h, h / n[2], h / r, n[2] * r]; }, sightWall: n => [n[1] / n[2], (n[3] - n[0]) / n[1]],
 };
 /* the working of these is written below each other or has several answers, so the page asks for it on paper */
-const PAPER = ['bigAdd', 'bigSub', 'addError', 'withRest', 'mid3d', 'methodParam', 'methodSub'];
+const PAPER = ['longDiv', 'divDec', 'bigMul', 'bigAdd', 'bigSub', 'addError', 'withRest', 'mid3d', 'methodParam', 'methodSub'];
 /* here the question already is a calculation: typing it again is not a step */
 const GIVEN = ['smartOrder', 'smartNear', 'smartDist', 'smartDouble', 'smartSquare', 'opsCalc', 'bigMul', 'longDiv', 'divDec', 'decMul', 'decDiv'];
 const plainText = h => String(h).replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/−/g, '-');
@@ -375,12 +374,13 @@ const working = f => ({ [f.name](l) {
   if (STEPS[k] && !q.eqStep) {
     const s = numbersIn(q.steps); s.txt = plainText(q.steps);
     const mid = STEPS[k](numbersIn(q.html), s, typeof q.ans === 'number' ? q.ans : NaN, l);
-    if (mid) { q.noStep = false; q.needStep = true; q.mid = [...new Set(mid.filter(Number.isFinite).map(r6))]; if (!/Show (a|your) (step|calc)/.test(q.html)) q.html += p('Show your calculation.'); }
+    if (mid && q.paper) q.mid = [...new Set(mid.filter(Number.isFinite).map(r6))];   // on paper: a typed step is read, but not needed
+    else if (mid) { q.noStep = false; q.needStep = true; q.mid = [...new Set(mid.filter(Number.isFinite).map(r6))]; if (!/Show (a|your) (step|calc)/.test(q.html)) q.html += p('Show your calculation.'); }
   }
   if (k === 'toDec') q.calc = (plainText(String(q.html).replace(/<span class="nu">(.*?)<\/span><span class="de">(.*?)<\/span>/g, '$1/$2')).match(/\d+\/\d+/) || [''])[0];
   if (k === 'decKnow') q.calc = plainText(q.html).split('Calculate')[1].replace(/Show your calculation\./, '').trim();
   if (k === 'calcRest') q.calc = (plainText(q.html).match(/shows\s+(.+?)\s*=/) || ['', ''])[1];
-  if (GIVEN.includes(k)) q.calc = plainText(q.html).split('.' + ' Show')[0].replace(/Show (a step|your steps|your calculation)\./, '').replace(/^.*:(?=\s*[\d(])(?<=[a-z]:)/, '').trim();
+  if (GIVEN.includes(k) && q.needStep && !q.paper) q.calc = plainText(q.html).split('.' + ' Show')[0].replace(/Show (a step|your steps|your calculation)\./, '').replace(/^.*:(?=\s*[\d(])(?<=[a-z]:)/, '').trim();
   return q;
 } })[f.name];
 [A, X].forEach(o => Object.keys(o).forEach(k => { o[k] = working(o[k]); }));

@@ -217,9 +217,9 @@ G['1.2'] = [
     return nu(p('Calculate <b>' + e + '</b>'), v, 'Brackets first, then × and :, then + and −. Write down every step.', st, { needStep: true });
   },
   function shopCost(l) {
-    const t = l === 0 ? 0 : l === 1 ? pick([0, 1]) : pick([1, 2]); if (t === 0) { const s = LR(l, 3, 9), r = LR(l, 2, 6), n = LR(l, 3, 8); return nu(p('A taxi costs <b>£ ' + s + '</b> to start and then <b>£ ' + r + '</b> for every kilometre. What do you pay for <b>' + n + ' km</b> (in £)?'), s + r * n, 'Multiply first, then add. Write the calculation as ' + s + ' + ' + r + ' × ' + n + '.', s + ' + ' + r + ' × ' + n + ' = ' + s + ' + ' + r * n + ' = ' + (s + r * n) + '.'); }
-    if (t === 1) { const a = pick([6.75, 4.5, 2.25, 8.5, 3.75]), b = pick([0.5, 0.25, 0.75, 1.5]), n = ri(3, 6); const r = rd(n * (a + b)); return nu(p('A sandwich costs <b>£ ' + a.toFixed(2) + '</b> and a drink costs <b>£ ' + b.toFixed(2) + '</b>. You buy <b>' + n + ' sandwiches and ' + n + ' drinks</b>. What do you pay in total (in £)?'), r, 'Write one calculation with brackets: ' + n + ' × (' + a + ' + ' + b + ').', n + ' × (' + a + ' + ' + b + ') = ' + n + ' × ' + rd(a + b) + ' = ' + r + '.'); }
-    const a = ri(5, 20), r1 = ri(2, 8), n = ri(2, 6), d = ri(1, a - 1); return nu(p('You earn <b>£ ' + a + '</b> as a start bonus, plus <b>£ ' + r1 + '</b> for every job. You do <b>' + n + ' jobs</b> and then pay <b>£ ' + d + '</b> for your bike. How much money do you have left (in £)?'), a + r1 * n - d, 'Multiplication first, then add and subtract from left to right.', a + ' + ' + r1 + ' × ' + n + ' − ' + d + ' = ' + a + ' + ' + r1 * n + ' − ' + d + ' = ' + (a + r1 * n - d) + '.');
+    const t = l === 0 ? 0 : l === 1 ? pick([0, 1]) : pick([1, 2]); if (t === 0) { const s = LR(l, 3, 9), r = LR(l, 2, 6), n = LR(l, 3, 8); return nu(p('A taxi costs <b>€' + s + '</b> to start and then <b>€' + r + '</b> for every kilometre. What do you pay for <b>' + n + ' km</b> (in €)?'), s + r * n, 'Multiply first, then add. Write the calculation as ' + s + ' + ' + r + ' × ' + n + '.', s + ' + ' + r + ' × ' + n + ' = ' + s + ' + ' + r * n + ' = ' + (s + r * n) + '.'); }
+    if (t === 1) { const a = pick([6.75, 4.5, 2.25, 8.5, 3.75]), b = pick([0.5, 0.25, 0.75, 1.5]), n = ri(3, 6); const r = rd(n * (a + b)); return nu(p('A sandwich costs <b>€' + a.toFixed(2) + '</b> and a drink costs <b>€' + b.toFixed(2) + '</b>. You buy <b>' + n + ' sandwiches and ' + n + ' drinks</b>. What do you pay in total (in €)?'), r, 'Write one calculation with brackets: ' + n + ' × (' + a + ' + ' + b + ').', n + ' × (' + a + ' + ' + b + ') = ' + n + ' × ' + rd(a + b) + ' = ' + r + '.'); }
+    const a = ri(5, 20), r1 = ri(2, 8), n = ri(2, 6), d = ri(1, a - 1); return nu(p('You earn <b>€' + a + '</b> as a start bonus, plus <b>€' + r1 + '</b> for every job. You do <b>' + n + ' jobs</b> and then pay <b>€' + d + '</b> for your bike. How much money do you have left (in €)?'), a + r1 * n - d, 'Multiplication first, then add and subtract from left to right.', a + ' + ' + r1 + ' × ' + n + ' − ' + d + ' = ' + a + ' + ' + r1 * n + ' − ' + d + ' = ' + (a + r1 * n - d) + '.');
   },
   function fahrenheit(l) {
     if (l === 2 && Math.random() < 0.5) { const k = ri(-8, 14), C = 5 * k, F = 32 + 9 * k; return nu(p('Convert degrees Celsius to degrees Fahrenheit with <b>F = 9 × C : 5 + 32</b>. Calculate F for <b>C = ' + f(C) + '</b>.'), F, 'First multiply C by 9 and divide by 5. Then add 32.', '9 × ' + pn(C) + ' = ' + f(9 * C) + '; ' + f(9 * C) + ' : 5 = ' + f(9 * C / 5) + '; ' + f(9 * C / 5) + ' + 32 = ' + f(F) + ' °F.'); }
@@ -358,8 +358,8 @@ G['1.4'] = [
     return rq(p('Calculate <b>' + (intFirst ? f(n) + ' × ' + T(a, mxd) : T(a, mxd) + ' × ' + pn(n)) + '</b>. ' + AF), r, 'lowest', 'Write the whole number as a fraction over 1 (4 = 4/1), or multiply the top number by it. Simplify if you can. Example: 2/3 × 4 = 8/3.', (mxd ? 'As an improper fraction: ' + FR(a) + '. ' : '') + FR(a) + ' × ' + pn(n) + ' = ' + frn(a[0] * n, a[1]) + (r[1] !== a[1] || r[0] !== a[0] * n ? ' = ' + FR(r) : '') + '.');
   },
   function fractionOf(l) {
-    const q = pick(l === 0 ? [2, 3, 4, 5] : [3, 4, 5, 8, 10, 12]), pp = ri(l === 2 ? 2 : 1, q - 1), k = ri(l === 2 ? 12 : 2, l === 0 ? 20 : 60); const tot = q * k; const things = ['£ ' + tot, tot + ' km', tot + ' minutes', tot + ' students', tot + ' kg'];
-    const unit = pick(['£', 'km', 'minutes', 'students', 'kg']);
+    const q = pick(l === 0 ? [2, 3, 4, 5] : [3, 4, 5, 8, 10, 12]), pp = ri(l === 2 ? 2 : 1, q - 1), k = ri(l === 2 ? 12 : 2, l === 0 ? 20 : 60); const tot = q * k; const things = ['€' + tot, tot + ' km', tot + ' minutes', tot + ' students', tot + ' kg'];
+    const unit = pick(['€', 'km', 'minutes', 'students', 'kg']);
     return nu(p('Calculate <b>' + fr(pp, q) + ' of ' + tot + '</b>.'), pp * k, 'Divide by the bottom number first, then multiply by the top number. ("of" means ×) Example: 3/4 of 20: 20 : 4 = 5, then 5 × 3 = 15.', fr(pp, q) + ' × ' + tot + ' = ' + tot + ' : ' + q + ' × ' + pp + ' = ' + k + ' × ' + pp + ' = ' + pp * k + '.');
   },
   function mulFrac(l) {
@@ -408,9 +408,9 @@ G['1.4'] = [
         'First calculate how many students have a pet. Then take ' + fr(c, d) + ' of that number.',
         'Students with a pet: ' + fr(a, b) + ' of ' + N + ' = ' + N + ' : ' + b + ' × ' + a + ' = ' + k + '. Students with a cat: ' + fr(c, d) + ' of ' + k + ' = ' + k + ' : ' + d + ' × ' + c + ' = ' + ans + '.'); }
     if (kind === 'rest') { const P = pick([120, 180, 225, 240, 360, 450, 600]), bb = pick([3, 4, 5, 6, 9, 15].filter(x => P % x === 0)), aa = pf(bb), give = P / bb * aa;
-      return nu(p('The winner of a prize of <b>£' + P + '</b> gives ' + fr(aa, bb) + ' of it to charity. How much money (in £) does the winner keep?'), P - give,
-        'Calculate ' + fr(aa, bb) + ' of £' + P + '. Then subtract it from £' + P + '.',
-        fr(aa, bb) + ' of ' + P + ' = ' + P + ' : ' + bb + ' × ' + aa + ' = ' + give + '. The winner keeps ' + P + ' − ' + give + ' = £' + (P - give) + '.'); }
+      return nu(p('The winner of a prize of <b>€' + P + '</b> gives ' + fr(aa, bb) + ' of it to charity. How much money (in €) does the winner keep?'), P - give,
+        'Calculate ' + fr(aa, bb) + ' of €' + P + '. Then subtract it from €' + P + '.',
+        fr(aa, bb) + ' of ' + P + ' = ' + P + ' : ' + bb + ' × ' + aa + ' = ' + give + '. The winner keeps ' + P + ' − ' + give + ' = €' + (P - give) + '.'); }
     const ans = rest / d * c;
     return nu(p('A school has <b>' + N + ' students</b>. ' + fr(a, b) + ' of them have a pet. ' + fr(c, d) + ' of the students <b>without</b> a pet would like to have one. How many students would like to have a pet?'), ans,
       'First calculate how many students have a pet, and how many do not. Then take ' + fr(c, d) + ' of the students without a pet.',
@@ -432,7 +432,7 @@ XG['1.4'] = [
   },
   function inheritance(l) {
     const sh = properFrac([4, 5, 8, 6]), each = pick([2, 3, 4, 5, 8]); const tot = sh[1] * each * ri(20, 300); const money = tot * sh[0] / (sh[1] * each); const part = tot * sh[0] / sh[1];
-    return nu(p('A prize of <b>£ ' + grp(tot) + '</b> is divided. <b>' + fr(sh[0], sh[1]) + '</b> of it goes to a group of <b>' + each + ' friends</b>, who share it equally. How many pounds does each friend get?'), money, 'First find ' + fr(sh[0], sh[1]) + ' of the prize. Then divide by ' + each + '.', fr(sh[0], sh[1]) + ' × ' + grp(tot) + ' = ' + grp(part) + '. Then ' + grp(part) + ' : ' + each + ' = ' + grp(money) + '.');
+    return nu(p('A prize of <b>€' + grp(tot) + '</b> is divided. <b>' + fr(sh[0], sh[1]) + '</b> of it goes to a group of <b>' + each + ' friends</b>, who share it equally. How many pounds does each friend get?'), money, 'First find ' + fr(sh[0], sh[1]) + ' of the prize. Then divide by ' + each + '.', fr(sh[0], sh[1]) + ' × ' + grp(tot) + ' = ' + grp(part) + '. Then ' + grp(part) + ' : ' + each + ' = ' + grp(money) + '.');
   }
 ];
 

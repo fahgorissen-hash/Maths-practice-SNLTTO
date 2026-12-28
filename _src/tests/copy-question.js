@@ -18,6 +18,7 @@ const scan = () => {
     if (/\)\/\(|√\(\w+\)|[\uE000\uE001]/.test(n.textContent) || (g.match(/\(/g) || []).length !== (g.match(/\)/g) || []).length || (q.html.match(/class="rt/g) || []).length > (g.match(/√/g) || []).length + 3 * /table/.test(q.html)) logs.push(f.name + ' | ' + g + ' | ' + d.textContent);
     if (__T.mode(q) !== 'enforce' || !/num|expr/.test(q.type)) continue;
     const m = (text(q.html).match(/[(√−-]?\(?\d[\d.\s+−\-×·:÷\/()^√²³]*[\d)²³]/g) || []).map(x => x.trim()).filter(x => /\d\S*\s*[+−×·:÷]\s*\S*\d/.test(x)).sort((a, b) => b.length - a.length)[0]; if (!m) continue;
+    { const t = text(q.html); if (/^\s*[a-z(](?![a-z]{2})/.test(t.slice(t.indexOf(m) + m.length))) continue; }   /* −5 + 5(x + 7): only a piece of the calculation */
     for (const c of [m + ' =', m, m + ' = ' + q.ans]) { __T.set(q); const r = [];
       for (const u of [c, String(q.ans)]) { const e = $('#in0'); if (!e || e.disabled) break; e.value = u; $('#chk').click(); r.push(u + ' => ' + $('#fb').innerText.replace(/\s+/g, ' ').slice(0, 90)); }
       if (/Correct/.test(r[r.length - 1])) out.push({ g: f.name, l, one: __T.eqN(q) < 2, own: !!q.own, t: text(q.html).slice(0, 150) + ' | ' + text(q.steps).slice(0, 120) + ' || ' + r.join(' >> ') }); }
