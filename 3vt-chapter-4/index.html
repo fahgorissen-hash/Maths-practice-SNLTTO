@@ -1752,7 +1752,7 @@ function stepNums(q){if(q._sn)return q._sn;const o=[],t=String(q.steps||'').repl
   (t.match(/√\(?\d+(?:\.\d+)?/g)||[]).forEach(m=>o.push(Math.sqrt(parseFloat(m.replace(/[√(]/g,'')))));(t.match(/\d+(?:\.\d+)?\s*[\/:÷]\s*\d+(?:\.\d+)?/g)||[]).forEach(m=>{const [a,b]=m.split(/[\/:÷]/).map(parseFloat);if(b)o.push(a/b)});
   plainNums(t).slice(0,60).forEach(n=>{const r=Math.sqrt(+n);if(/\u00b2|√/.test(t))o.push(r)});Object.defineProperty(q,'_sn',{value:o,enumerable:false,configurable:true});return o}
 function ownStep(q,u){
-  const calc=askedCalc(q);midOf(q);
+  let calc=askedCalc(q);midOf(q);if(/^\s*\d+\s*\/\s*\d+\s*$/.test(calc)&&/[:÷]/.test(String(u)))calc='';   /* 5/8 as a decimal: writing it as the division 5 : 8 is a step */
   if(calc&&!stepLines.length){   /* the calculation of the question, copied, with or without the answer behind it */
     const cp=t=>{t=supN(t).replace(/[−–—]/g,'-').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d) (?=\d{3}(?!\d))/g,'$1').replace(/(\d|\))\s*[xX]\s*(?=[\d(√])/g,'$1*').replace(/[×·∙•]/g,'*').replace(/[÷:]/g,'/').replace(/(\d)\s+(?=\d)/g,'$1_').replace(/\s/g,'').replace(/\^\((-?\d+)\)/g,'^$1').replace(/\((\d+(?:\.\d+)?)\)\/\((\d+(?:\.\d+)?)\)/g,'$1/$2').replace(/\((\d+\/\d+)\)/g,'$1');return /^\([^()]*\)$/.test(t)?t.slice(1,-1):t},L=String(u).split('=').map(t=>t.trim());
     if(cp(L[0])===cp(calc)&&/[-+*\/^]/.test(cp(calc).slice(1))&&L.slice(1).every(t=>/^[-−]?[\d.,]+%?$/.test(t)||chk(q,t).ok)&&!(L.length===1&&chk(q,u).ok&&!unfinished(q,u)&&/^-?\d+\/\d+$/.test(cp(u)))){fb('hint','<b class="h">That is the question itself.</b>Type the first calculation that you do to work it out, for example one part of it.');return true}}
