@@ -123,7 +123,8 @@ the line from the solution to type over (counts as a hint). Test preparation: on
 A last easy calculation may stay in the head. An unfinished calculation such as (3*1)/(8*10) is a good step, not the answer (unfinished()).
 Test (types only the answer, the full solution, and a wrong answer after it): node _src/tests/steps-screen.js [first page] [last page]
 Equations with two solutions (a question with the boxes smallest / largest) use one answer box: the steps, and then both solutions in one line,
-"x = 3 or x = 5", in any order (twoOf, twoGate). x^2 = 4 and equations that are already factorised need no step. Test: node _src/tests/two-solutions.js
+"x = 3 or x = 5", in any order (twoOf, twoGate). This also holds for the knowledge web's own questions. No question asks for the smallest first;
+three solutions in three boxes also count in any order (anyOrder: true). x^2 = 4 and equations that are already factorised need no step. Test: node _src/tests/two-solutions.js
 Filling in a table (fillTable(): a table with "missing value", "missing number" or "complete the table" in the question) asks for no steps and no
 substitution line; a typed line is still read. One value to calculate from a formula does need its line. Test: node _src/tests/fill-table.js
 The verb decides: "calculate" means that a calculation must be shown, also for one missing value in a table. Exceptions: a bare sum, where the
@@ -167,3 +168,15 @@ substitution (xMin()). A true calculation that is not on the way to the answer g
 formulaFromText asks for no working when the start value and the amount are both in the text. tidySteps() in script 1 cleans every solution: "= 4 = 4",
 "+ 0" and a ≈ in front of an exact result.
 Test: node _src/tests/natural-working.js
+
+AFTER A RIGHT CALCULATION (28 Dec 2026)
+"Now type the final number" is only said when that number is then accepted: stepNext() first names what is still missing (the substitution, or a number that
+comes from nowhere). One line that holds the whole calculation shows every substitution in it (subWhole): 8 x 5 x 9 : 3, pi x (20 : 2)^2.
+Tests: node _src/tests/final-number.js, and node _src/tests/wording.js for texts such as "31th" and "GBP 0.5".
+
+COPYING THE QUESTION (28 Dec 2026)
+"17 + 4 x 7 =" typed over from the question, with or without the answer behind it, is not a step: ownStep() in script 3 compares the line with askedCalc(),
+the calculation in the question (own questions of the knowledge web: q.calc). Mixed fractions, powers and brackets around it are read too. A question that is
+one single step (2/3 + 2/3) is exempt. "My recent answers" saves the question with logTx() and draws it with logShow(): real fractions, roots and powers.
+Substitution: 2² counts for 2 · 2, and one line with every number in it and the right answer counts too, such as (47 − 2 × 13.5) : 2.
+Test: node _src/tests/copy-question.js

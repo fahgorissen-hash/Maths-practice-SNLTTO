@@ -384,7 +384,7 @@ if (VT) {
   });
 }
 const neg = n => n < 0 ? '−' + Math.abs(n) : String(n);
-const multi = (html, a, b, hint, steps, extra) => Object.assign({ type: 'multi', fields: ['smallest solution: x =', 'largest solution: x ='], ans: [Math.min(a, b), Math.max(a, b)], html: html + p('<small>Type the smallest solution first.</small>'), hint, steps, noStep: true }, extra || {});
+const multi = (html, a, b, hint, steps, extra) => Object.assign({ type: 'multi', fields: ['smallest solution: x =', 'largest solution: x ='], ans: [Math.min(a, b), Math.max(a, b)], html, hint, steps, noStep: true }, extra || {});
 const r2 = x => Math.round(x * 100) / 100;
 
 const SECTIONS = [
