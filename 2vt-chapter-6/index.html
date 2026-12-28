@@ -906,6 +906,12 @@ G['6.4'] = [
     return multi(p('Solve: ' + left), 0, r, (l === 2 ? 'First make one side 0. ' : '') + 'Take ' + X() + ' (and the common number) outside the brackets. Then a product = 0.', steps);
   },
   function productSum(l) {
+    if (l >= 2) {   // spicy: a common factor first, or from the solutions back to the equation
+      let u, v; do { u = nz(-9, 9); v = nz(-9, 9); } while (Math.abs(u) === Math.abs(v) || (u < 0 && v < 0) || Math.abs(u * v) > 42); const S = -(u + v), P = u * v;
+      if (Math.random() < .35) return { type: 'multi', fields: ['b =', 'c ='], ans: [S, P], noStep: true, html: p('The equation ' + X() + '² + ' + X('b') + X() + ' + ' + X('c') + ' = 0 has the solutions ' + X() + ' = ' + neg(u) + ' and ' + X() + ' = ' + neg(v) + '. Find ' + X('b') + ' and ' + X('c') + '.'), hint: 'Work backwards: which two brackets give these solutions? Expand them.', steps: p(fac(u) + fac(v) + ' = 0') + p('Expand: ' + quad(1, S, P) + ' = 0') + p('So ' + X('b') + ' = ' + neg(S) + ' and ' + X('c') + ' = ' + neg(P) + '.'), ansText: X('b') + ' = ' + neg(S) + ', ' + X('c') + ' = ' + neg(P) };
+      const k = pick([2, 3, 4, 5, -1, -2]);
+      return multi(p('Solve: ' + quad(k, k * S, k * P) + ' = 0'), u, v, 'First divide both sides by ' + neg(k) + '. Then find two numbers with product ' + neg(P) + ' and sum ' + neg(S) + '.', p('Divide both sides by ' + neg(k) + ': ' + quad(1, S, P) + ' = 0') + psTable(P, S) + p(fac(u) + fac(v) + ' = 0') + p(lin(1, -u) + ' = 0 or ' + lin(1, -v) + ' = 0') + p(X() + ' = ' + neg(u) + ' or ' + X() + ' = ' + neg(v)));
+    }
     let r1, r2_; do { r1 = ri(-9, 9); r2_ = ri(-9, 9); } while (r1 === r2_ || r1 === 0 || r2_ === 0 || (l === 0 && (r1 > 0 || r2_ > 0)));
     const S = -(r1 + r2_), P = r1 * r2_;
     [r1, r2_].forEach(x => must(x * x + S * x + P, 0));

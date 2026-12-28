@@ -188,6 +188,10 @@ G['4.4'] = [
     return nu(p('Calculate ' + pc + '% of ' + a + '.'), r, pc + '% = ' + pc + '/100 = ' + rd(pc / 100) + '. Multiply by ' + a + '.', rd(pc / 100) + ' × ' + a + ' = ' + sp(r), { needStep: true });
   },
   function discount(l) {
+    if (l >= 2) {   // spicy: compare two shops
+      let a, b, da, db, pa, pb; do { a = ri(8, 60) * 10; b = a + ri(1, 8) * 10; da = pick([5, 10, 15, 20, 25]); db = pick([20, 25, 30, 35, 40]); pa = rd(a * (100 - da) / 100); pb = rd(b * (100 - db) / 100); } while (pb >= pa || da >= db || rd(pa - pb) === b - a);
+      return nu(p('The same bike is for sale in two shops. Shop A: £' + a + ' with ' + da + '% discount. Shop B: £' + b + ' with ' + db + '% discount. How many pounds <b>cheaper</b> is the bike in shop B?'), rd(pa - pb), 'First calculate what you pay in each shop. Then subtract.', 'shop A: ' + da + '/100 × ' + a + ' = ' + rd(a - pa) + '<br>you pay ' + a + ' − ' + rd(a - pa) + ' = ' + pa + '<br>shop B: ' + db + '/100 × ' + b + ' = ' + rd(b - pb) + '<br>you pay ' + b + ' − ' + rd(b - pb) + ' = ' + pb + '<br>difference: ' + pa + ' − ' + pb + ' = ' + rd(pa - pb), { needStep: true });
+    }
     const pr = ri(4, 90) * 10, pc = pick([10, 15, 20, 25, 30, 40]), d = rd(pr * pc / 100), pay = rd(pr - d), askPay = l > 0 || Math.random() < .5;
     return nu(p('A bike costs £' + pr + '. You get ' + pc + '% discount. ' + (askPay ? 'How much do you pay?' : 'How much is the discount?')), askPay ? pay : d, askPay ? 'Calculate the discount and subtract it. Or: you pay ' + (100 - pc) + '% of the price.' : pc + '% of ' + pr + '.', 'discount = ' + pc + '/100 × ' + pr + ' = ' + d + (askPay ? '<br>you pay ' + pr + ' − ' + d + ' = ' + pay : ''), { needStep: true });
   },

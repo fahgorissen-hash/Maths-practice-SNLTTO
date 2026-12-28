@@ -335,6 +335,10 @@ G['1.3'] = [
     return rq(p('Write <b>' + (neg ? '−' : '') + mixed(w, n, d) + '</b> as <b>one fraction</b> (an improper fraction). Type it like 7/4.'), rat((neg ? -1 : 1) * num, d), 'improper', 'Whole number × bottom number + top number = new top number. Example: 2 1/3 = (2 × 3 + 1)/3 = 7/3.', w + ' × ' + d + ' + ' + n + ' = ' + num + ', so ' + (neg ? '−' : '') + mixed(w, n, d) + ' = ' + (neg ? '−' : '') + fr(num, d) + '.');
   },
   function likeAdd(l) {
+    if (l >= 2) {   // spicy: a whole number minus two fractions
+      let d, w, a, b; do { d = ri(4, 12); w = ri(2, 5); a = ri(1, d - 1); b = ri(1, d - 1); } while (a === b || a + b === d); const t = w * d - a - b, r = rat(t, d);
+      return rq(p('Calculate <b>' + w + ' − ' + fr(a, d) + ' − ' + fr(b, d) + '</b>. ' + AF), r, 'lowest', 'Write the whole number as a fraction with the same bottom number. Example: 2 = 14/7.', w + ' = ' + fr(w * d, d) + '<br>' + fr(w * d, d) + ' − ' + fr(a, d) + ' − ' + fr(b, d) + ' = ' + frn(t, d) + (r[1] !== d ? ' = ' + FR(r) : ''), { needStep: true });
+    }
     const d = ri(3, l === 0 ? 8 : 12); const k = l === 0 ? 2 : 3; const ns = Array.from({ length: k }, () => ri(1, d - 1)); let sg_ = ns.map((_, i) => i === 0 ? 1 : pick([1, -1]));
     let tot = 0; ns.forEach((n, i) => tot += sg_[i] * n); if (tot <= 0) { sg_ = ns.map(() => 1); tot = ns.reduce((a, c) => a + c, 0); } const r = rat(tot, d);
     const html = ns.map((n, i) => (i === 0 ? '' : sg_[i] > 0 ? ' + ' : ' − ') + fr(n, d)).join('');
