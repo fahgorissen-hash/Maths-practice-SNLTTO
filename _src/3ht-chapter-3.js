@@ -123,7 +123,7 @@ G['3.2'] = [
     }
     const [a, b, c] = l === 0 ? [pick([1, 2, -1]), ri(-5, 5), ri(-9, 9)] : [pick([-4, -2, 3, 0.5, -1]), ri(-6, 6), ri(-12, 12)], x = l === 0 ? ri(-3, 4) : nz(-5, 6), y = rd(fx(a, b, c)(x));
     const parts = [[a, a * x * x], [b, b * x], [c, c]].filter(t => t[0] !== 0).map(t => t[1]);
-    return nu(p('Calculate ' + Y + ' for ' + X() + ' = ' + neg(x) + ' if ' + Y + ' = ' + quad(a, b, c) + '.'), y, 'Put ' + X() + ' = ' + par(x) + ' in brackets. Square first.', Y + ' = ' + sub(a, b, c, x) + ' = ' + parts.map((v, i) => i === 0 ? neg(v) : (v < 0 ? ' − ' : ' + ') + neg(Math.abs(v))).join('') + ' = ' + neg(y));
+    return nu(p('Calculate ' + Y + ' for ' + X() + ' = ' + neg(x) + ' if ' + Y + ' = ' + quad(a, b, c) + '.'), y, (x < 0 ? 'Put ' + neg(x) + ' in brackets. ' : 'Replace ' + X() + ' by ' + x + '. ') + 'Square first.', Y + ' = ' + sub(a, b, c, x) + ' = ' + parts.map((v, i) => i === 0 ? neg(v) : (v < 0 ? ' − ' : ' + ') + neg(Math.abs(v))).join('') + ' = ' + neg(y));
   },
   function vertexAbc(l) {
     const [a, b, c] = vtxNice(l), xv = rd(-b / (2 * a)), yv = rd(fx(a, b, c)(xv));
