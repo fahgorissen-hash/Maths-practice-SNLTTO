@@ -180,3 +180,9 @@ the calculation in the question (own questions of the knowledge web: q.calc). Mi
 one single step (2/3 + 2/3) is exempt. "My recent answers" saves the question with logTx() and draws it with logShow(): real fractions, roots and powers.
 Substitution: 2² counts for 2 · 2, and one line with every number in it and the right answer counts too, such as (47 − 2 × 13.5) : 2.
 Test: node _src/tests/copy-question.js
+
+PRACTICE SCREEN (28 Dec 2026)
+One note at most above the answer box: "Show your calculation" / "Show your steps" wherever a step is required (stepMode enforce), EQSUB for substitution with the
+balance method, STEPNOTE (paper) only where there is more than one step. Paper sums (longDiv, divDec, bigMul) and one-step sums ask for no typed step.
+keyIn(): a key such as √ or π is only shown when questions of that section use it. fitFig(): a figure to click on shrinks so that Check stays visible (not on a phone).
+leftNote(): after 10/10, what is still needed for the star or the Master Mix. All prices are in euros.

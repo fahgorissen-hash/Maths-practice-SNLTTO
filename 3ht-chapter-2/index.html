@@ -39,6 +39,7 @@ svg.grid[data-click]{cursor:crosshair}
 .ans input:focus{outline:3px solid #9cc4ee;border-color:var(--brand)}
 .choices{display:grid;gap:8px;max-width:520px}
 .choice{display:block;text-align:left;font:inherit;font-size:19px;padding:10px 14px;border:2px solid #9fb0bf;border-radius:10px;background:#fff;cursor:pointer}
+.choices.pics{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));max-width:760px}.choices.pics .choice{display:flex;align-items:center;justify-content:center;padding:6px}.left{margin:0 0 6px;font-size:15px;color:var(--mut)}
 .choice:hover{border-color:var(--brand)}.choice[aria-pressed=true]{background:var(--brand2);border-color:var(--brand)}
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .btn{font:inherit;font-weight:700;padding:9px 20px;border-radius:10px;border:2px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;font-size:18px}
@@ -1144,18 +1145,20 @@ function stepMode(q){
   return NODISC.has(gn)?'':'note';
 }
 const EQNOTE='<p class="stepnote"><b>Show the balance method.</b> Type each step as an equation (for example <i>4x = 12</i>) and press Check. Finish with the answer, for example <i>x = 3</i>.</p>';
+const EQSUB='<p class="stepnote"><b>Show your steps.</b> First type the line with the numbers filled in. Then solve it with the balance method, one line at a time. Finish with the answer, for example <i>x = 3</i>.</p>';
 const TRIGNOTE='<p class="stepnote"><b>Show your steps.</b> Type each step and press Check, for example <i>sin(60°) = x/8</i>, then <i>x = 8 · sin(60°)</i>. Finish with the rounded answer.</p>';
 const solidNote=q=>'<p class="stepnote"><b>Show both steps.</b> First use Pythagoras for '+q.pyth.t+', for example <i>√(6² + 8²) = 10</i>. Then use sin, cos or tan, for example <i>'+(/°$/.test(E.answerText(q))?'tan(x) = 7/10':'tan(40°) = x/10')+'</i>. Press Check after each step, and finish with the rounded answer.</p>';
-const STEPNOTE='<p class="stepnote"><b>Steps count.</b> Showing your steps is part of a correct answer. '+'This page can only check the final answer of this question, so write your working on paper too (in a test you always must).</p>';
+const STEPNOTE='<p class="stepnote"><b>Steps count.</b> Write your working on paper too.</p>';
+const noteOn=q=>q.type!=='choice'&&(!!q.paper||eqN(q)>=2);   /* choosing and one easy step: no note */
 function qHTML(q){
   twoOf(q);
-  let h='<div class="q">'+q.html+'</div>'+(q.book?'<p class="bookref">Like book '+q.book+'</p>':'')+(twoOf(q)?subNote(q)+TWONOTE:subNote(q)&&stepMode(q)!=='eq'?subNote(q):stepMode(q)==='note'?STEPNOTE:stepMode(q)==='eq'?subNote(q)+EQNOTE:stepMode(q)==='trig'?(q.pyth?solidNote(q):TRIGNOTE):'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">'+subHTML(q);
+  let h='<div class="q">'+q.html+'</div>'+(q.book?'<p class="bookref">Like book '+q.book+'</p>':'')+(twoOf(q)?subNote(q)+TWONOTE:subNote(q)&&stepMode(q)!=='eq'?subNote(q):stepMode(q)==='note'?(noteOn(q)?STEPNOTE:''):stepMode(q)==='eq'?(subNote(q)?EQSUB:EQNOTE):stepMode(q)==='trig'?(q.pyth?solidNote(q):TRIGNOTE):stepMode(q)==='enforce'&&!/show (?:a|your|the|every) /i.test(plain(q.html))?'<p class="stepnote"><b>'+(q.type==='num'?'Show your calculation.':'Show your steps.')+'</b></p>':'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">'+subHTML(q);
   if(q.type==='num')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'your answer')+'">'+kpad(q);
   else if(q.type==='expr')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'type your answer')+'">'+kpad(q);
   else if(q.type==='point')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" autocomplete="off" placeholder="(x, y)">';
   else if(q.two)h+='<label class="sr" for="in0">Your step or both solutions</label><input type="text" id="in0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="a step, or x = … or x = …">'+kpad(q);
   else if(q.type==='multi')q.fields.forEach((f,i)=>{h+='<label for="in'+i+'">'+f+'</label><input type="text" id="in'+i+'" autocomplete="off">'});
-  else if(q.type==='choice'){h+='<div class="choices">'+q.opts.map((o,i)=>'<button type="button" class="choice" data-i="'+i+'" aria-pressed="false">'+o+'</button>').join('')+'</div>'}
+  else if(q.type==='choice'){h+='<div class="choices'+(q.opts.every(o=>/<svg/.test(o))?' pics':'')+'">'+q.opts.map((o,i)=>'<button type="button" class="choice" data-i="'+i+'" aria-pressed="false">'+o+'</button>').join('')+'</div>'}
   h+='</div>';return h;
 }
 /* ---------- learning-goals panel ---------- */
@@ -1175,12 +1178,21 @@ function modeBar(){
   else if(focus){const g=goalById(focus.ids[(focus.i-1+focus.ids.length)%focus.ids.length]);h+='<div class="pmnote"><b>Focused practice</b> on your weakest objectives'+(g?': '+esc(g.title):'')+'. These questions do not count towards the next level. <button type="button" class="btn alt sm" id="back2a">← Back to adaptive</button></div>'}
   return h;
 }
+/* 10/10 is not the end: say what is still needed (the star in the knowledge web, the Master Mix on a chapter page) */
+function leftNote(){
+  if(focus||mix||st.done[st.sec]||(st.prog[st.sec]||0)<GOAL)return '';const l=lvl(),what=E.missPage?'your star':'the Master Mix';
+  return '<p class="left"><b>Well done, 10 questions right!</b> For '+what+': '+(l>2?'':'reach Extra spicy and ')+'get 3 in a row right '+(l>2?'at Extra spicy':'there')+'. You are at '+LV[l]+'.</p>'}
+/* a figure to click on that pushes Check below the screen becomes smaller (not on a phone, where every square must stay big enough to tap) */
+function fitFig(){
+  const sv=document.querySelector('#main svg.grid[data-click],#main svg.proto'),b=$('#chk');if(!sv||!b||innerWidth<700)return;
+  const r=sv.getBoundingClientRect(),over=b.getBoundingClientRect().bottom+scrollY+10-innerHeight;if(over<=0||!r.height)return;
+  sv.style.maxWidth=Math.max(sv.dataset.w>440?330:270,(r.height-over)*r.width/r.height)+'px'}
 function renderQ(){
   const m=$('#main'),q=cur;
   const lvLabel=focus&&focus.miss?'My mistakes · '+LV[q.lvl]:free!==null?'Free practice · '+LV[q.lvl]:LV[q.lvl];
-  m.innerHTML='<div class="top">'+(q.mix?'<span class="badge lm">Master Mix</span> ':'')+'<span class="badge l'+q.lvl+'">'+lvLabel+'</span><span class="streak">'+(focus&&focus.miss?missText():focus?'Free practice':(free!==null&&free<lvl()?'':'In a row: '+[0,1,2].map(i=>'<span class="dot'+(i<streak?' on':'')+'"></span>').join('')+' &nbsp; ')+'Done: '+Math.min(GOAL,st.prog[st.sec]||0)+'/'+GOAL)+'</span></div>'+modeBar()+goalsPanel(q)+
+  m.innerHTML='<div class="top">'+(q.mix?'<span class="badge lm">Master Mix</span> ':'')+'<span class="badge l'+q.lvl+'">'+lvLabel+'</span><span class="streak">'+(focus&&focus.miss?missText():focus?'Free practice':(free!==null&&free<lvl()?'':'In a row: '+[0,1,2].map(i=>'<span class="dot'+(i<streak?' on':'')+'"></span>').join('')+' &nbsp; ')+'Done: '+Math.min(GOAL,st.prog[st.sec]||0)+'/'+GOAL)+'</span></div>'+leftNote()+modeBar()+goalsPanel(q)+
    qHTML(q)+'<div class="btns"><button class="btn" id="chk">Check</button><button class="btn alt" id="hnt">Hint</button><button class="btn alt" id="sol" style="display:none">Show solution</button><button class="btn alt" id="nxt" style="display:none">Next question</button></div><label class="autoc"><input type="checkbox" id="autoc"'+(st.auto===false?'':' checked')+'> Go to the next question automatically after a correct answer</label><div class="fb" id="fb"></div><div id="hist"></div>'+logPanel();
-  wire();wireChrome();
+  wire();wireChrome();fitFig();
   const f=$('#sub0')||$('#in0');if(f)f.focus();
 }
 function logPanel(){
@@ -1224,9 +1236,15 @@ function wireGrid(){
 }
 /* symbol keys under the answer box; FR inserts a fraction to fill in */
 const FRK='<span class="frk"><span>□</span><span>□</span></span>';
+/* √, ³√, ⁴√, π, ^ and ° only when questions of this section use them. The whole section counts, so a key never gives the answer to one question away. */
+const KEYIN={},KEYT={'√':/√|class="rt/,'³√':/³√|class="ix"[^>]*>\s*3|class="rt rn/,'⁴√':/⁴√|class="ix"[^>]*>\s*4/,'π':/π|\bpi\b/,'^':/\^|<sup|[²³⁴⁵⁶⁷⁸⁹]/,'°':/°/};
+function keyIn(q){
+  const s=q.sec||st.sec;if(!KEYIN[s]){let t='';[E.G,E.XG].forEach(D=>((D||{})[s]||[]).forEach(f=>[0,1,2,2].forEach(l=>{try{const x=f(l);t+=' '+x.html+x.steps+x.hint+[].concat(x.ans).join(' ')}catch(e){}})));KEYIN[s]=t||'√³√⁴√π^°'}
+  const t=KEYIN[s]+q.html+q.steps+[].concat(q.ans).join(' ');return k=>!KEYT[k]||KEYT[k].test(t)}
 function kpad(q){
   let ks=q.two?['x','=',' or ','²','^','√','FR','(',')','·']:q.type==='expr'?(q.keys||['√','³√','⁴√','^','/','·','(',')','π']).slice():['°','/','√','^','·','(',')','π'];
   if(ks.indexOf('/')>=0)ks.splice(ks.indexOf('/'),0,'FR');
+  {const on=keyIn(q);if(!q.keys)ks=ks.filter(on)}
   if(q.type==='num'&&/∠|angle/i.test(q.html||''))ks.splice(1,0,'∠');
   if(q.eqStep){ks=ks.filter(k=>k!=='°'&&k!=='∠');ks.unshift(q.eqStep,'=')}
   if(q.type!=='expr'&&/\b(sin|cos|tan)\b|sin⁻|cos⁻|tan⁻|SOH|CAH|TOA/.test(String(q.steps||'')+String(q.hint||'')))ks=ks.concat(['=','F:sin','F:cos','F:tan','F:sin⁻¹','F:cos⁻¹','F:tan⁻¹']);
@@ -2007,7 +2025,7 @@ function check(){
     const m=String(u).match(/^\s*[a-z]\s*=\s*[-−]?\s*[\d.]+\s*[:,;]\s*[a-z]\s*=\s*([-−]?\s*[\d.]+)\s*$/i);if(m)u=m[1].replace(/\s/g,'');
     else if(tabFormula(q,u)){const t=String(u).trim();if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();const i0=$('#in0');i0.value='';i0.focus();fb('hint','<b class="h">✓ Good step.</b>That formula fits the table. Type your next step, and finish with the answer.');return}}
   if(q.type==='num'&&!q.eqStep&&typeof u==='string'&&/=/.test(u)&&relForm(q,u)){const t=u.trim();if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();const i0=$('#in0');i0.value='';i0.focus();fb('hint','<b class="h">✓ Good step.</b>That formula is right. Type your next step, and finish with the answer.');return}
-  if(!test&&typeof u==='string'&&E.evalNum&&workMode(q,u)==='enforce'){const o=ownStep(q,u);if(o===true)return;if(o)u=o}
+  if(!test&&typeof u==='string'&&E.evalNum&&(workMode(q,u)==='enforce'||q.paper&&q.mid)){const o=ownStep(q,u);if(o===true)return;if(o)u=o}
   if(q.eqStep&&E.evalAt&&typeof u==='string'){
     const ip=()=>{const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML=''};
     if(u.indexOf('=')>=0){const fin=eqFinal(q,u);

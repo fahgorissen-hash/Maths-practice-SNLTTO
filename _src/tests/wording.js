@@ -1,5 +1,5 @@
 /* Wording that is wrong on a screen or on paper, in every question type at every level (question, hint, solution and choices):
-   £0.5 (must be £0.50), 31th, "copy the table", an answer that is not a mixed fraction although the question asks for one, a list that must be put in order
+   €0.5 (must be €0.50), £ (all prices are in €), 31th, "copy the table", an answer that is not a mixed fraction although the question asks for one, a list that must be put in order
    but already is, school hours at night, and "smallest solution first" (both orders count).   Run: NODE_PATH=$(npm root -g) node _src/tests/wording.js */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), O = path.resolve(__dirname, '..', '..');
 const scan = () => {
@@ -8,6 +8,7 @@ const scan = () => {
   for (const D of [E.G, E.XG]) for (const k in D) for (const f of D[k]) for (const l of [0, 1, 2]) for (let i = 0; i < 40; i++) {
     let q; try { q = E.tidy(f(l)); } catch (e) { continue; } const Q = text(q.html), T = Q + ' | ' + text(q.hint) + ' | ' + text(q.steps) + ' | ' + (q.opts || []).map(text).join(' | '), add = w => { out[w + ' ' + f.name] = out[w + ' ' + f.name] || 'L' + l + ' ' + T.slice(0, 260) + ' || ' + q.ans; };
     if (/[£€]\s?\d+\.\d(?!\d)/.test(T)) add('MONEY');
+    if (/£/.test(T)) add('POUND');
     if (/(?<!1)(?<![\d.])(?:\d*[02-9])?[123]th\b/.test(T) || /\d*1[123](?:st|nd|rd)\b/.test(T)) add('ORDINAL');
     if (/copy and complete|copy the table/i.test(Q)) add('COPY');
     if (/(?:smallest|smaller|largest)[a-z ]{0,12} first\b|from small to large\./i.test(Q)) add('ORDER OF THE SOLUTIONS');
