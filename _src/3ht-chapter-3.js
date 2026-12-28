@@ -107,7 +107,7 @@ G['3.2'] = [
   function factoredZeros(l) {
     const a = l === 0 ? 1 : pick([2, 3, -1, -2, 0.5]); let r1, r2; do { r1 = ri(-9, 9); r2 = ri(-9, 9); } while (r1 === r2);
     const f = (a === 1 ? '' : a === -1 ? '−' : neg(a)) + '(' + lin(1, -r1) + ')(' + lin(1, -r2) + ')', rs = [r1, r2].sort((u, v) => u - v);
-    return mu(p('Where does the graph of ' + Y + ' = ' + f + ' intersect the ' + X() + '-axis? Give both ' + X() + '-coordinates.') + p('<small>Type the smallest first.</small>'), ['smallest x =', 'largest x ='], rs, 'A product is 0 when one of the factors is 0.', p(f + ' = 0') + p(lin(1, -r1) + ' = 0 or ' + lin(1, -r2) + ' = 0') + p(X() + ' = ' + neg(r1) + ' or ' + X() + ' = ' + neg(r2)), { ansText: X() + ' = ' + neg(rs[0]) + ' and ' + X() + ' = ' + neg(rs[1]) });
+    return mu(p('Where does the graph of ' + Y + ' = ' + f + ' intersect the ' + X() + '-axis? Give both ' + X() + '-coordinates.'), ['smallest x =', 'largest x ='], rs, 'A product is 0 when one of the factors is 0.', p(f + ' = 0') + p(lin(1, -r1) + ' = 0 or ' + lin(1, -r2) + ' = 0') + p(X() + ' = ' + neg(r1) + ' or ' + X() + ' = ' + neg(r2)), { ansText: X() + ' = ' + neg(rs[0]) + ' and ' + X() + ' = ' + neg(rs[1]) });
   },
   function factoredVertex(l) {
     const a = l === 0 ? pick([1, -1]) : pick([2, 3, -1, -2, 0.5, -3]); let r1, r2; do { r1 = ri(-9, 9); r2 = ri(-9, 9); } while (r1 === r2 || (l < 2 && (r1 + r2) % 2 !== 0));
@@ -306,7 +306,7 @@ if (VT) {
     },
     function vertexFormZeros(l) {
       const a = l === 0 ? pick([1, -1]) : pick([1, -1, 2, -2, 3, 0.5, -4]), h = ri(-6, 6), r = ri(1, 6), q = rd(-a * r * r);
-      return mu(p('Calculate where the graph of ' + F('f', X()) + ' = ' + aTxt(a) + sq(h, q) + ' intersects the ' + X() + '-axis. Give both ' + X() + '-coordinates.') + p('<small>Type the smallest first.</small>'), ['smallest x =', 'largest x ='], [h - r, h + r], 'Solve ' + F('f', X()) + ' = 0. Get the square on its own first.', p(aTxt(a) + sq(h, q) + ' = 0') + (a === 1 ? '' : p(aTxt(a) + sq(h, 0) + ' = ' + neg(-q))) + p(sq(h, 0) + ' = ' + r * r) + p(lin(1, -h) + ' = −' + r + ' or ' + lin(1, -h) + ' = ' + r) + p(X() + ' = ' + neg(h - r) + ' or ' + X() + ' = ' + neg(h + r)), { ansText: X() + ' = ' + neg(h - r) + ' and ' + X() + ' = ' + neg(h + r) });
+      return mu(p('Calculate where the graph of ' + F('f', X()) + ' = ' + aTxt(a) + sq(h, q) + ' intersects the ' + X() + '-axis. Give both ' + X() + '-coordinates.'), ['smallest x =', 'largest x ='], [h - r, h + r], 'Solve ' + F('f', X()) + ' = 0. Get the square on its own first.', p(aTxt(a) + sq(h, q) + ' = 0') + (a === 1 ? '' : p(aTxt(a) + sq(h, 0) + ' = ' + neg(-q))) + p(sq(h, 0) + ' = ' + r * r) + p(lin(1, -h) + ' = −' + r + ' or ' + lin(1, -h) + ' = ' + r) + p(X() + ' = ' + neg(h - r) + ' or ' + X() + ' = ' + neg(h + r)), { ansText: X() + ' = ' + neg(h - r) + ' and ' + X() + ' = ' + neg(h + r) });
     }
   );
   G['3.3'].push(

@@ -1713,7 +1713,7 @@ function userAns(q){
   if(q.two)return $('#in0').value;
   if(q.type==='proto')return protoAngle;
   if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value;
-  if(q.type==='multi')return q.fields.map((_,i)=>$('#in'+i).value);
+  if(q.type==='multi'){const v=q.fields.map((_,i)=>$('#in'+i).value);return q.anyOrder&&v.every(x=>!isNaN(E.parseNum(x)))?v.sort((a,b)=>E.parseNum(a)-E.parseNum(b)):v}
   if(q.type==='choice')return choiceSel;
   return clicked;
 }
@@ -2216,7 +2216,7 @@ function stepNext(q,more){
   const sm=test?'':workMode(q,''),g=(sm==='enforce'||sm==='trig')&&!q.pyth?stepGap(q):null;
   if(g&&!(q.gapOK||[]).includes(g.n||'last')&&solLines(q).some(l=>!stepLines.some(s=>needKey(s)===needKey(l))))return g.n?'You use '+esc(g.n)+', but where does it come from? Type that calculation too, and then your answer.':'Now type the calculation that gives your answer.';
   return 'Now work it out and type the <b>final number</b>'+(q.pct?', with the <b>% sign</b>':'')+(more||' as your answer.')}
-const subNote=q=>!subNeed(q).length?'':'<p class="stepnote"><b>Show the '+subW(q)+'.</b> '+(subBox(q)?(subW(q)==='calculation'?'Type '+(q.subs.length>1?q.subs.length+' calculations, one at a time':'the calculation or the equation that you use')+'. Then give your answer.':'Type '+(q.subs.length>1?'the lines':'the line')+' with the numbers filled in.')+(stepMode(q)==='note'?' Write the rest of your working on paper (in a test you always must).':''):(/^X?(?:abc|parabolaLine)/.test(genName(q)||'')?(/^X?(?:abcRearrange|parabolaLine)$/.test(genName(q))?'Rearrange to … = 0 first. Then type':'Type')+' the quadratic formula with <i>a</i>, <i>b</i> and <i>c</i> filled in, and press Check.':'First type the line with the numbers filled in and press Check.')+(q.two||stepMode(q)==='eq'?'':' Then give your answer.'))+'</p>';
+const subNote=q=>!subNeed(q).length?'':'<p class="stepnote"><b>Show the '+subW(q)+'.</b> '+(subBox(q)?(subW(q)==='calculation'?'Type '+(q.subs.length>1?q.subs.length+' calculations, one at a time':'the calculation or the equation that you use')+'. Then give your answer.':'Type '+(q.subs.length>1?'the lines':'the line')+' with the numbers filled in.')+(stepMode(q)==='note'?' Write the rest of your working on paper (in a test you always must).':''):(/^X?(?:abc|solveAbc|parabolaLine)/.test(genName(q)||'')?(/^X?(?:abcRearrange|parabolaLine)$/.test(genName(q))?'Rearrange to … = 0 first. Then type':'Type')+' the quadratic formula with <i>a</i>, <i>b</i> and <i>c</i> filled in, and press Check.':'First type the line with the numbers filled in and press Check.')+(q.two||stepMode(q)==='eq'?'':' Then give your answer.'))+'</p>';
 function subHTML(q){if(!subNeed(q).length||!subBox(q))return '';
   return '<div class="subb"><div id="subl" class="stp"></div><label for="sub0" id="subt">'+subLabel(q)+'</label><input type="text" id="sub0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+subW(q)+'"><div class="subk" id="subk">'+['²','√','·','/','−','(',')'].map(k=>'<button type="button" data-k="'+k+'">'+k+'</button>').join('')+'</div></div>'}
 function subWire(){const i=$('#sub0');if(!i)return;document.querySelectorAll('#subk button').forEach(b=>b.onclick=()=>{if(done)return;const s=i.selectionStart,e=i.selectionEnd,k=b.dataset.k;i.value=i.value.slice(0,s)+k+i.value.slice(e);i.focus();i.setSelectionRange(s+k.length,s+k.length)});i.focus()}
@@ -2363,8 +2363,8 @@ function testSteps(q,u){
 /* ---------- two solutions ---------- */
 const TWOANS=q=>q.ans.map(fmtN2).join(' or ');const fmtN2=x=>'x = '+String(Math.round(x*1e6)/1e6).replace('-','−');
 function twoOf(q){
-  if(!q||q.type!=='multi'||q.own||!q.fields||q.fields.length!==2||!/^small/.test(plain(q.fields[0]).trim())||!/^larg/.test(plain(q.fields[1]).trim()))return false;
-  if(!q.two){q.two=true;q.html=String(q.html).replace(/(?:<br\s*\/?>\s*)?Type the smallest(?: solution)? first\.?/g,'').replace(/\s*\(smaller first\)/g,'').replace(/<p[^>]*>\s*<\/p>/g,'')}
+  if(!q||q.type!=='multi'||!q.fields||q.fields.length!==2||!/^small/.test(plain(q.fields[0]).trim())||!/^larg/.test(plain(q.fields[1]).trim()))return false;
+  if(!q.two){q.two=true;q.html=String(q.html).replace(/<p[^>]*>\s*<\/p>/g,'')}
   return true}
 {const at=E.answerText;E.answerText=q=>twoOf(q)?q.ans.map(a=>fmtN2(a).replace(/= /,q.tol>1e-6?'≈ ':'= ')).join(' or '):at(q)}
 const TWONOTE='<p class="stepnote"><b>Show your steps.</b> Type each step and press Check. This equation has two solutions: finish with both in one line, for example <i>x = 3 or x = 5</i>. The order does not matter.</p>';
@@ -2397,7 +2397,7 @@ function twoRight(q,t){
   const res=any?hit.every(Boolean)?'all':'one':'',rt=String(t).replace(/(?<![\d.)x])\s*([3-9])\s*√/gi,(m,n)=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+n]+'√');return res||rt===String(t)?res:twoRight(q,rt)}
 /* what must be shown before the solutions: '' nothing, 'any' a key line, 'or' the line with "or", 'square' completing the square */
 function twoNeed(q){
-  const g=String(genName(q)||'').replace(/^X/,'');if(/^abc|^parabolaLine/.test(g)&&q.subs&&q.subs.length)return '';
+  const g=String(genName(q)||'').replace(/^X/,'');if(/^abc|^solveAbc|^parabolaLine/.test(g)&&q.subs&&q.subs.length)return '';
   if(/^(csSolve|completeSquare)$/.test(g))return 'square';const k=twoKey(twoEq(q).t);
   if(k==='product')return '';if(k==='power')return q.ans.every(Number.isInteger)&&/^\s*x\s*\^\s*\d+\s*$/.test(twoEq(q).L)?'':'or';if(k==='square')return 'or';return 'any'}
 function twoHas(q){

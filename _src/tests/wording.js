@@ -1,6 +1,6 @@
 /* Wording that is wrong on a screen or on paper, in every question type at every level (question, hint, solution and choices):
    £0.5 (must be £0.50), 31th, "copy the table", an answer that is not a mixed fraction although the question asks for one, a list that must be put in order
-   but already is, and school hours at night.   Run: NODE_PATH=$(npm root -g) node _src/tests/wording.js */
+   but already is, school hours at night, and "smallest solution first" (both orders count).   Run: NODE_PATH=$(npm root -g) node _src/tests/wording.js */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), O = path.resolve(__dirname, '..', '..');
 const scan = () => {
   let s = 9; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -10,6 +10,7 @@ const scan = () => {
     if (/[£€]\s?\d+\.\d(?!\d)/.test(T)) add('MONEY');
     if (/(?<!1)(?<![\d.])(?:\d*[02-9])?[123]th\b/.test(T) || /\d*1[123](?:st|nd|rd)\b/.test(T)) add('ORDINAL');
     if (/copy and complete|copy the table/i.test(Q)) add('COPY');
+    if (/(?:smallest|smaller|largest)[a-z ]{0,12} first\b|from small to large\./i.test(Q)) add('ORDER OF THE SOLUTIONS');
     if (/(?:as|is) a mixed (?:fraction|number)/i.test(Q)) { const m = String(q.ans).match(/^(-?\d+)(?:\/(\d+))?$/); if (m && (!m[2] || Math.abs(m[1]) < +m[2])) add('MIXED'); }
     if (/smallest to largest|largest to smallest|in order/i.test(Q)) { const L = Q.split('?').slice(1).join('?').split(/\s;\s/).map(x => x.trim()).filter(x => /^-?[\d.]+(\/\d+)?$/.test(x)).map(x => x.split('/').reduce((a, b) => a / b)); const g = /largest to smallest/i.test(Q) ? -1 : 1; if (L.length > 2 && L.every((x, i) => !i || g * (x - L[i - 1]) >= 0)) add('IN ORDER'); }
     const t = Q.match(/at school at (\d+):(\d+)\. The trip takes (\d+)/); if (t && (+t[1] < 8 || +t[1] > 12 || +t[3] > 90)) add('SCHOOL');

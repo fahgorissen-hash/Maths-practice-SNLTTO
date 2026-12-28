@@ -278,7 +278,7 @@
     function xIntercepts(l) {
       const a = l === 0 ? 1 : pick([1, 1, -1, 2, -2]), p = ri(1, 6), c = -a * p * p;
       return { type: 'multi', fields: ['smaller x', 'larger x'], ans: [-p, p], correct: [String(-p), String(p)],
-        html: '<p>The parabola <b>y = ' + quad(a, 0, c) + '</b> intersects the x-axis in two points. Give the x-coordinates (smaller first).</p>',
+        html: '<p>The parabola <b>y = ' + quad(a, 0, c) + '</b> intersects the x-axis in two points. Give both x-coordinates.</p>',
         hint: 'Put y = 0 and solve: ' + quad(a, 0, c) + ' = 0. The parabola is symmetric, so there are two answers.',
         steps: quad(a, 0, c) + ' = 0 gives x² = ' + p * p + ', so x = ' + f(-p) + ' or x = ' + p + '.' };
     },
