@@ -18,6 +18,11 @@ const pf = n => { const c = {}; primeFactors(n).forEach(x => c[x] = (c[x] || 0) 
 /* ---------- 1.1 Multiples, factors, LCM, HCF ---------- */
 G['1.1'] = [
   function factorOrNot(l) {
+    if (l >= 2) {   // spicy: two conditions at the same time
+      let a, b, fa, right, wr; do { a = pick([36, 48, 60, 72, 84, 90, 96, 120]); b = pick([28, 40, 42, 54, 56, 63, 64, 70, 75, 80]); fa = [...Array(a)].map((_, i) => i + 1).filter(d => d > 2 && d < a && a % d === 0); right = fa.filter(d => b % d); wr = fa.filter(d => b % d === 0); } while (right.length < 1 || wr.length < 2);
+      const R = pick(right), w = shuffle(wr).slice(0, 2), non = pick([5, 7, 8, 9, 11, 14, 16, 18, 25].filter(d => a % d)); w.push(non);
+      return ch(p('Which number is a factor of <b>' + a + '</b>, but <b>not</b> of <b>' + b + '</b>?'), String(R), w.map(String), 'Try each number: divide ' + a + ' by it, and then divide ' + b + ' by it.', a + ' ÷ ' + R + ' = ' + a / R + ', no remainder. ' + b + ' ÷ ' + R + ' = ' + Math.floor(b / R) + ' remainder ' + b % R + '. So ' + R + ' is a factor of ' + a + ' and not of ' + b + '. (' + w.slice(0, 2).join(' and ') + ' are factors of both numbers, and ' + non + ' is not a factor of ' + a + '.)');
+    }
     const d = ri(3, l === 0 ? 7 : 12), k = ri(2, l === 0 ? 9 : 25), yes = Math.random() < .5; let n = d * k; if (!yes) n += ri(1, d - 1);
     return ch(p('Is <b>' + d + '</b> a factor of <b>' + n + '</b>?'), yes ? 'Yes' : 'No', [yes ? 'No' : 'Yes'], 'Divide ' + n + ' by ' + d + '. A factor divides the number exactly, with no remainder.', n + ' ÷ ' + d + (yes ? ' = ' + k + ', no remainder: yes.' : ' = ' + Math.floor(n / d) + ' remainder ' + (n % d) + ': no.'));
   },
@@ -27,29 +32,56 @@ G['1.1'] = [
     return ch(p('Which of these numbers is a <b>prime number</b>?'), String(right), wr.map(String), 'A prime number has exactly two factors: 1 and itself. Try dividing by 2, 3, 5, 7.', wr.map(w => w + ' = ' + primeFactors(w).join(' · ')).join('; ') + '. Only ' + right + ' has no other factors.');
   },
   function lcmTwo(l) {
+    if (l >= 2) {   // spicy: a common multiple above a limit
+      let a, b, m; do { a = ri(4, 15); b = ri(6, 20); m = lcm(a, b); } while (a === b || a % b === 0 || b % a === 0 || m > 72 || m < 12); const lim = pick([100, 150, 200, 250, 500]), k = Math.floor(lim / m) + 1;
+      return nu(p('What is the smallest number <b>above ' + lim + '</b> that is a multiple of both <b>' + a + '</b> and <b>' + b + '</b>?'), k * m, 'All the common multiples of ' + a + ' and ' + b + ' are multiples of the LCM. So find the LCM first.', 'LCM(' + a + ', ' + b + ') = ' + m + '. ' + (k - 1) + ' · ' + m + ' = ' + (k - 1) * m + ' is not above ' + lim + '. ' + k + ' · ' + m + ' = ' + k * m + '.', { needStep: true });
+    }
     let a, b; do { a = ri(l === 0 ? 3 : 6, l === 0 ? 10 : l === 1 ? 18 : 36); b = ri(l === 0 ? 3 : 6, l === 0 ? 12 : l === 1 ? 24 : 40); } while (a === b || a % b === 0 || b % a === 0);
     const m = lcm(a, b);
     return nu(p('Determine the <b>lowest common multiple</b> LCM(' + a + ', ' + b + ').'), m, 'List the multiples of the bigger number until you find one that the other number also divides.', 'LCM(' + a + ', ' + b + ') = ' + m + '. (' + a + ' · ' + (m / a) + ' = ' + m + ' and ' + b + ' · ' + (m / b) + ' = ' + m + ')');
   },
   function hcfTwo(l) {
+    if (l >= 2) {   // spicy: the numbers are given as prime factorisations
+      let e, g, ok; do { e = [2, 3, 5, 7].map(() => [ri(0, 3), ri(0, 3)]); e[2] = e[2].map(v => Math.min(v, 2)); e[3] = e[3].map(v => Math.min(v, 1)); g = [2, 3, 5, 7].reduce((v, q, i) => v * Math.pow(q, Math.min(...e[i])), 1); ok = [0, 1].map(j => e.filter(x => x[j]).length); } while (g < 6 || g > 120 || ok[0] < 3 || ok[1] < 2 || isPrime(g));
+      const W = j => [2, 3, 5, 7].map((q, i) => e[i][j] ? q + (e[i][j] > 1 ? '^' + e[i][j] : '') : '').filter(Boolean).join('*'), V = j => [2, 3, 5, 7].reduce((v, q, i) => v * Math.pow(q, e[i][j]), 1), com = [2, 3, 5, 7].flatMap((q, i) => Array(Math.min(...e[i])).fill(q));
+      if (V(0) === g || V(1) === g) return hcfTwo(l);
+      return nu(p('<i>a</i> = ' + M(W(0)) + ' and <i>b</i> = ' + M(W(1)) + '. Determine the <b>highest common factor</b> HCF(<i>a</i>, <i>b</i>). Do not calculate <i>a</i> and <i>b</i> first.'), g, 'Which prime factors do both numbers have, and how many times? Multiply those.', 'In both numbers: ' + com.join(' · ') + ' = ' + g + ', so the HCF is ' + g + '.', { needStep: true });
+    }
     let a, b, g; do { g = ri(2, l === 0 ? 6 : 12); a = g * ri(2, l === 0 ? 6 : 9); b = g * ri(2, l === 0 ? 6 : 9); } while (a === b || gcd(a, b) < 2);
     const h = gcd(a, b);
     return nu(p('Determine the <b>highest common factor</b> HCF(' + a + ', ' + b + ').'), h, 'List the factors of both numbers, or use the prime factorisations. Take the biggest factor they share.', a + ' = ' + primeFactors(a).join(' · ') + ' and ' + b + ' = ' + primeFactors(b).join(' · ') + '. HCF(' + a + ', ' + b + ') = ' + h + '.');
   },
   function lcmContext(l) {
+    if (l >= 2) {   // spicy: how many times in a day
+      let a, b, m, h, T; do { a = pick([6, 8, 9, 10, 12, 14, 15, 18, 20]); b = pick([8, 10, 12, 15, 16, 18, 20, 24, 25]); m = lcm(a, b); h = ri(3, 10); T = 60 * h; } while (a === b || a % b === 0 || b % a === 0 || m > 90 || T % m === 0 || T / m < 3);
+      const n = Math.floor(T / m), st = ri(7, 10), who = pick([['Bus A', 'Bus B', 'leave the station'], ['Alarm A', 'Alarm B', 'ring']]);
+      return nu(p(who[0] + ' ' + (who[2] === 'ring' ? 'rings' : 'leaves the station') + ' every <b>' + a + '</b> minutes and ' + who[1] + ' every <b>' + b + '</b> minutes. At ' + st + ':00 they ' + who[2] + ' at the same time. How many times <b>after</b> ' + st + ':00 do they ' + who[2] + ' at the same time <b>before ' + (st + h) + ':00</b>?'), n, 'First find after how many minutes it happens again: the LCM. Then see how often that fits in ' + h + ' hours.', 'LCM(' + a + ', ' + b + ') = ' + m + ', so every ' + m + ' minutes. ' + h + ' · 60 = ' + T + ' minutes. ' + T + ' ÷ ' + m + ' = ' + n + ' remainder ' + T % m + ', so ' + n + ' times.', { needStep: true });
+    }
     let a, b; do { a = ri(l === 0 ? 4 : 5, l === 0 ? 10 : 16); b = ri(l === 0 ? 4 : 6, l === 0 ? 12 : 20); } while (a === b || a % b === 0 || b % a === 0);
     const who = pick([['Bus A', 'Bus B', 'minutes', 'leave the station together'], ['Light A', 'Light B', 'seconds', 'flash together']]), m = lcm(a, b);
     return nu(p(who[0] + ' comes every <b>' + a + '</b> ' + who[2] + ' and ' + who[1] + ' every <b>' + b + '</b> ' + who[2] + '. They ' + who[3] + ' now. After how many ' + who[2] + ' do they ' + who[3].replace('leave the station', 'leave the station') + ' for the next time?'), m, 'You need the first moment that is a multiple of both numbers: the LCM.', 'LCM(' + a + ', ' + b + ') = ' + m + ', so after ' + m + ' ' + who[2] + '.');
   },
   function hcfContext(l) {
+    if (l >= 2) {   // spicy: the number of pieces is asked
+      let g, a, b; do { g = ri(4, 15); a = g * ri(2, 7); b = g * ri(2, 7); } while (a === b || gcd(a, b) !== g || a % b === 0 || b % a === 0);
+      return nu(p('Two ribbons are <b>' + a + '</b> cm and <b>' + b + '</b> cm long. Both are cut into pieces of the same length, as long as possible and with no ribbon left over. How many <b>pieces</b> are there in total?'), a / g + b / g, 'First find the length of one piece: the HCF. Then count the pieces of both ribbons.', 'HCF(' + a + ', ' + b + ') = ' + g + ', so each piece is ' + g + ' cm. ' + a + ' ÷ ' + g + ' = ' + a / g + ' and ' + b + ' ÷ ' + g + ' = ' + b / g + '. Together ' + a / g + ' + ' + b / g + ' = ' + (a / g + b / g) + ' pieces.', { needStep: true });
+    }
     let g, a, b; do { g = ri(3, l === 0 ? 8 : 14); a = g * ri(2, 6); b = g * ri(2, 6); } while (a === b || gcd(a, b) !== g);
     return nu(p('Two ribbons are <b>' + a + '</b> cm and <b>' + b + '</b> cm long. Both are cut into equal pieces, as long as possible and with no ribbon left over. How long is each piece (in cm)?'), g, 'The piece length must divide both numbers exactly, and you want the biggest: the HCF.', 'HCF(' + a + ', ' + b + ') = ' + g + ', so each piece is ' + g + ' cm.');
   },
   function primeFact(l) {
+    if (l >= 2) {   // spicy: of a product, without calculating it
+      let a, b; do { a = pick([12, 15, 18, 20, 24, 28, 36, 45]); b = pick([14, 16, 21, 25, 30, 35, 40, 42, 50, 54]); } while (gcd(a, b) === 1); const n = a * b;
+      return ex(p('Give the <b>prime factorisation</b> of <b>' + a + ' · ' + b + '</b>. You do not need to work out ' + a + ' · ' + b + ' first. (Type for example <b>2^3*5</b> for 2³ · 5.)'), pf(n), 'primes', 'Write ' + a + ' and ' + b + ' as products of primes. Then put all the prime factors together.', a + ' = ' + primeFactors(a).join(' · ') + ' and ' + b + ' = ' + primeFactors(b).join(' · ') + '. Together: ' + primeFactors(n).join(' · ') + ' = ' + M(pf(n)) + '.', { keys: ['^', '*', '(', ')'] });
+    }
     const pool = l === 0 ? [12, 18, 20, 24, 28, 30, 40, 45, 50] : l === 1 ? [48, 54, 60, 72, 84, 90, 96, 100, 108] : [120, 126, 150, 180, 196, 210, 225, 252, 300];
     const n = pick(pool); return ex(p('Give the <b>prime factorisation</b> of <b>' + n + '</b>: write it as a product of prime factors. (Type for example <b>2^3*5</b> for 2³ · 5.)'), pf(n), 'primes', 'Divide by 2 as often as you can, then 3, then 5, and so on, until only primes are left.', n + ' = ' + primeFactors(n).join(' · ') + ' = ' + M(pf(n)) + '.', { keys: ['^', '*', '(', ')'] });
   },
   function likeFractions(l) {
+    if (l >= 2) {   // spicy: a missing fraction
+      const d = pick([4, 5, 6, 8, 9, 10, 12]), k = pick([2, 3]), d2 = d * k, a = ri(1, d - 1), c = ri(1, d2 - 1), sgn = Math.random() < .5 ? 1 : -1, n1 = a * k, res = sgn > 0 ? c - n1 : n1 - c; if (res === 0 || gcd(a, d) > 1 || gcd(c, d2) > 1) return likeFractions(l);
+      return fracQ(p('Which number must replace the question mark?<br>' + M(a + '/' + d) + (sgn > 0 ? ' + ' : ' − ') + '<b>?</b> = ' + M(c + '/' + d2) + '<br>Give your answer as a fraction in its simplest form (like 3/4).'), res, d2, 'Make the denominators equal first. Then work backwards.', M(a + '/' + d) + ' = ' + M(n1 + '/' + d2) + '. The missing number is ' + (sgn > 0 ? M(c + '/' + d2) + ' − ' + M(n1 + '/' + d2) : M(n1 + '/' + d2) + ' − ' + M(c + '/' + d2)) + ' = ' + M(res + '/' + d2) + (gcd(Math.abs(res), d2) > 1 ? ' = ' + M(ratText(res, d2)) : '') + '.');
+    }
     const d = PL(l, [4, 6, 8, 10, 12, 14, 15]), d2 = d * (l === 0 ? 2 : pick([2, 3])), a = LR(l, 1, d - 1), b = LR(l, 1, d2 - 1); const sgn = Math.random() < .5 ? 1 : -1;
     const n1 = a * (d2 / d), n2 = b, res = n1 + sgn * n2; if (res === 0) return G['1.1'][7](l);
     return fracQ(p('Calculate ' + M(a + '/' + d + (sgn > 0 ? '+' : '-') + b + '/' + d2) + '. Give your answer as a fraction in its simplest form (like 3/4) or as a whole number.'), res, d2, 'Make the denominators equal first (use the LCM of ' + d + ' and ' + d2 + ' = ' + d2 + '), then add or subtract the numerators.', M(a + '/' + d) + ' = ' + M(n1 + '/' + d2) + '. Then ' + n1 + (sgn > 0 ? ' + ' : ' − ') + n2 + ' = ' + res + ', so ' + M(res + '/' + d2) + ' = ' + M(ratText(res, d2)) + '.');
@@ -113,6 +145,11 @@ G['1.2'] = [
     return nu(p('Find <b>n</b>: ' + M(b + '^n*' + b + '^' + k + '=' + b + '^' + (n + k))), n, 'Multiplying: the exponents are added.', 'n = ' + n + '.');
   },
   function varPower(l) {
+    if (l >= 2) {   // spicy: three powers, with a negative exponent
+      const v = pick(['x', 'a', 'p', 'k', 'm']), a = ri(2, 7), b = ri(2, 6), c = -ri(2, 6), t = Math.random() < .5, e = t ? a + b - c : a - b + c; if (e === 0 || e === 1) return varPower(l);
+      const src = t ? v + '^' + a + '*' + v + '^' + b + '÷' + v + '^(' + c + ')' : v + '^' + a + '÷' + v + '^' + b + '*' + v + '^(' + c + ')';
+      return ex(p('Simplify: ' + M(src) + '. (Type for example <b>' + v + '^6</b>.)'), v + '^' + e, 'mono', 'Work from left to right. Multiply = add the exponents, divide = subtract the exponents. Subtracting a negative number is adding.', 'Exponent: ' + (t ? a + ' + ' + b + ' − (' + f(c) + ')' : a + ' − ' + b + ' + (' + f(c) + ')') + ' = ' + f(e) + ', so ' + M(src) + ' = ' + M(v + '^' + e) + '.', { negExp: true, keys: ['^', '(', ')', '-'] });
+    }
     const v = pick(['x', 'a', 'p', 'k', 'm']); const a = LR(l, 2, 8), c = LR(l, 2, 6); const t = pick(['mul', 'div']);
     let src, e; if (l < 2) { if (t === 'mul') { src = v + '^' + a + '*' + v + '^' + c; e = a + c; } else { const A = a + c; src = v + '^' + A + '÷' + v + '^' + c; e = a; } }
     else { const x = LR(l, -4, 6), y = LR(l, -4, 6); e = t === 'mul' ? x + y : x - y; if (e === 0) e = 1, src = v + '^' + x + '*' + v + '^' + (1 - x); else src = v + '^' + x + (t === 'mul' ? '*' : '÷') + v + '^' + (y < 0 ? '(' + y + ')' : y); }
@@ -211,6 +248,10 @@ XG['1.3'] = [
 const radStr = (c, r) => (c === 1 && r > 1 ? '' : String(c)) + (r > 1 ? '√' + r : '');
 G['1.4'] = [
   function simplifyRoot(l) {
+    if (l >= 2) {   // spicy: first find the side of a square
+      const [o, r] = pick([[3, 2], [2, 3], [5, 2], [4, 3], [3, 5], [6, 2], [2, 7], [5, 3], [4, 5], [3, 7], [10, 2]]), n = o * o * r;
+      return ex(p('A square has an area of <b>' + n + ' cm²</b>. How long is the <b>perimeter</b> of the square (in cm)? Give an exact answer, as simple as possible. (Type for example <b>3√2</b>.)'), radStr(4 * o, r), 'root', 'The side of the square is √' + n + '. Simplify it. The perimeter is 4 times the side.', 'Side: ' + M('√' + n) + ' = ' + M('√(' + o * o + '*' + r + ')') + ' = ' + M(radStr(o, r)) + ' cm. Perimeter: 4 · ' + M(radStr(o, r)) + ' = ' + M(radStr(4 * o, r)) + ' cm.', { needStep: true });
+    }
     const pool = l === 0 ? [[2, 2], [2, 3], [3, 2], [2, 5], [3, 3], [5, 2], [4, 2], [2, 7]] : l === 1 ? [[4, 3], [3, 5], [6, 2], [5, 3], [7, 2], [4, 5], [6, 3], [3, 7], [8, 2]] : [[12, 2], [6, 5], [10, 3], [9, 5], [15, 2], [11, 3], [7, 6], [8, 7]];
     const [o, r] = pick(pool); const n = o * o * r;
     return ex(p('Simplify ' + M('√' + n) + '. (Type for example <b>3√2</b>.)'), radStr(o, r), 'root', 'Look for the biggest square number that divides ' + n + '. Then take its root outside.', M('√' + n) + ' = ' + M('√(' + o * o + '*' + r + ')') + ' = ' + M(radStr(o, r)) + '.');
@@ -224,6 +265,10 @@ G['1.4'] = [
     return ex(p('Simplify ' + M(src) + '.'), ans, 'root', 'Add the numbers in front of √' + r1 + ' and of √' + r2 + ' separately. Different radicals cannot be combined.', '√' + r1 + ': ' + a + ' + ' + (c < 0 ? '(' + c + ')' : c) + ' = ' + cr1 + '; √' + r2 + ': ' + b + ' + ' + (d < 0 ? '(' + d + ')' : d) + ' = ' + cr2 + '. Answer: ' + M(ans) + '.');
   },
   function simplifySum(l) {
+    if (l >= 2) {   // spicy: three roots
+      const r = pick([2, 3, 5, 6, 7]); let q, res; do { q = [ri(1, 6), ri(1, 6), ri(1, 6)]; res = q[0] + q[1] - q[2]; } while (new Set(q).size < 3 || res === 0 || res === -1); const n = q.map(x => x * x * r);
+      return ex(p('Simplify ' + M('√' + n[0] + '+√' + n[1] + '-√' + n[2]) + '.'), radStr(res, r), 'root', 'Simplify each root first. All three become a number times the same root.', q.map((x, i) => '√' + n[i] + ' = ' + radStr(x, r)).filter((_, i) => q[i] > 1).join(', ') + '. So ' + radStr(q[0], r) + ' + ' + radStr(q[1], r) + ' − ' + radStr(q[2], r) + ' = ' + M(radStr(res, r)) + '.');
+    }
     const r = PL(l, [2, 3, 5, 6, 7, 10]), [x, y] = PL(l, [[2, 3], [1, 4], [3, 2], [2, 5], [4, 1], [3, 5], [4, 7], [6, 5]]); const a = x * x * r, b = y * y * r; if (a === b) return G['1.4'][2](l);
     const sgn = l === 1 ? 1 : pick([1, -1]); const res = x + sgn * y; if (res === 0) return G['1.4'][2](l);
     return ex(p('Simplify ' + M('√' + a + (sgn > 0 ? '+' : '-') + '√' + b) + '.'), radStr(res, r), 'root', 'Simplify each root first. Then you can add or subtract the like radicals.', '√' + a + ' = ' + radStr(x, r) + ' and √' + b + ' = ' + radStr(y, r) + '. So ' + x + '√' + r + (sgn > 0 ? ' + ' : ' − ') + y + '√' + r + ' = ' + M(radStr(res, r)) + '.');
@@ -310,6 +355,10 @@ G['1.5'] = [
     return ex(p('Calculate ' + M(src, { noVars: true }) + ' and give the answer in scientific notation. (Type for example <b>6·10^9</b>.)'), ans, 'sci', 'Multiply (or divide) the numbers, and add (or subtract) the exponents. If the number is not between 1 and 10, adjust it.', M(src, { noVars: true }) + ' = ' + M(ans, { noVars: true }) + '.', { noVars: true, keys: ['·', '^', '-'] });
   },
   function words(l) {
+    if (l >= 2) {   // spicy: a story in which you calculate with big or small numbers
+      const [w, m, e] = pick([['3 billion', 3, 9], ['25 million', 2.5, 7], ['8 billion', 8, 9], ['120 thousand', 1.2, 5], ['40 million', 4, 7], ['6 trillion', 6, 12]]), k = pick([20, 50, 200, 300, 600, 4000]); let mm = m * Number(String(k)[0]), ee = e + String(k).length - 1; if (mm >= 10) { mm = mm / 10; ee++; } mm = Math.round(mm * 1000) / 1000; const c = pick([['A factory makes <b>' + w + '</b> screws. Every screw costs <b>' + k + '</b> eurocents.', 'How many eurocents is that together'], ['A country has <b>' + w + '</b> trees. Every tree has about <b>' + k + '</b> kg of wood.', 'How many kg of wood is that together'], ['A website has <b>' + w + '</b> photos. Every photo is <b>' + k + '</b> kB.', 'How many kB is that together']]);
+      return ex(p(c[0] + ' ' + c[1] + '? Give the answer in scientific notation. (1 billion = 1 000 000 000.)'), mm + '*10^' + ee, 'sci', 'First write ' + w + ' in scientific notation. Then multiply. Make sure that the first number is between 1 and 10.', w + ' = ' + M(m + '*10^' + e, { noVars: true }) + '. ' + k + ' · ' + M(m + '*10^' + e, { noVars: true }) + ' = ' + grp(Math.round(m * k)) + ' · 10' + '<sup>' + e + '</sup> = ' + M(mm + '*10^' + ee, { noVars: true }) + '.', { noVars: true, keys: ['·', '^', '-'] });
+    }
     const t = l >= 2 ? pick([['0.4 million', '4*10^5'], ['35 thousandths', '3.5*10^-2'], ['0.06 billion', '6*10^7'], ['450 millionths', '4.5*10^-4'], ['72 hundredths', '7.2*10^-1'], ['0.3 trillion', '3*10^11'], ['15 billionths', '1.5*10^-8'], ['2500 million', '2.5*10^9']]) : pick([['4 billion', '4*10^9'], ['6 millionths', '6*10^-6'], ['25 million', '2.5*10^7'], ['7 thousandths', '7*10^-3'], ['800 000', '8*10^5'], ['3 trillion', '3*10^12'], ['9 billionths', '9*10^-9'], ['120 thousand', '1.2*10^5']]);
     return ex(p('Write <b>' + t[0] + '</b> in scientific notation.' + (/illion/.test(t[0]) ? { m: ' (1 million = 1 000 000.)', b: ' (1 billion = 1 000 000 000.)', t: ' (1 trillion = 1 000 000 000 000.)' }[t[0].match(/[mbt](?=r?illion)/)[0]] : '')), t[1], 'sci', 'Write the number with all its zeros first, then count the places the decimal point moves.', t[0] + ' = ' + M(t[1], { noVars: true }) + '.', { noVars: true, keys: ['·', '^', '-'] });
   }

@@ -8,7 +8,7 @@
    G  test preparation: the substitution and then the answer -> counts
    Run: NODE_PATH=$(npm root -g) node _src/tests/substitution.js [first page] [last page] [samples] */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), O = path.resolve(__dirname, '..', '..'), N = +process.argv[4] || 5;
-const H = 'window.__T={need:q=>subNeed(q),ok:(q,l,s)=>subOK(q,l,s),get list(){return SUBT},ev:(t,o)=>subEv(t,o),lines:q=>subLines(q),sol:q=>solLines(q),done:()=>done,two:q=>twoOf(q),set:(q,t)=>{q.asked=0;q.gapOK=null;q.shown=null;q.warned=false;q.noWork=false;q.pyOk=q.trOk=false;q.subs=null;q.noSub=false;cur=q;tries=0;done=false;hintUsed=false;stepLines=[];attempts=[];clicked=[];choiceSel=null;test=null;renderQ()},pick:a=>{clicked=a},exam:()=>{test={qs:[cur],i:0,score:0,log:[]}},score:()=>test.score,get E(){return E}};\nfunction renderQ(){';
+const H = 'window.__T={need:q=>subNeed(q),ok:(q,l,s)=>subOK(q,l,s),get list(){return SUBT},ev:(t,o)=>subEv(t,o),lines:q=>subLines(q),sol:q=>solLines(q),done:()=>done,two:q=>twoOf(q),set:(q,t)=>{q.asked=0;q.gapOK=null;q.shown=null;q.warned=false;q.noWork=false;q.pyOk=q.trOk=false;if(q.sub0===undefined)q.sub0=q.subs||null;q.subs=q.sub0&&q.sub0.map(s=>({t:s.t,p:s.p,alt:s.alt}));q.noSub=false;cur=q;tries=0;done=false;hintUsed=false;stepLines=[];attempts=[];clicked=[];choiceSel=null;test=null;renderQ()},pick:a=>{clicked=a},exam:()=>{test={qs:[cur],i:0,score:0,log:[]}},score:()=>test.score,get E(){return E}};\nfunction renderQ(){';
 const scan = N => {
   let s; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const T = __T, E = T.E, $ = x => document.querySelector(x), out = [], n = { questions: 0, forms: 0, wrong: 0 }, fb = () => $('#fb').innerText.replace(/\s+/g, ' ');
@@ -31,7 +31,7 @@ const scan = N => {
     T.set(q); const X = T.need(q);
     for (const x of X) { const t = x.t.replace(/NN\s*=\s*/, ''), eq = /=/.test(t) && !/^\s*[A-Za-z]\s*=/.test(t), sd = t.split('='), v = eq ? NaN : T.ev(sd[sd.length - 1], 1), F = [t.replace(/\s/g, ''), t.replace(/\*/g, ' x ').replace(/x\s+-(\d+(?:\.\d+)?)/g, 'x (-$1)'), t.replace(/\*/g, '·').replace(/-/g, '−').replace(/\^2/g, '²')];
       if (!/[A-Za-z]/.test(t.replace(/sqrt/g, ''))) F.push('y = ' + t, 'f(2) = ' + t); if (isFinite(v) && !/[A-Za-z]/.test(sd[sd.length - 1])) F.push(t + ' = ' + +v.toFixed(6), (/=/.test(t) ? '' : 'y = ') + t + ' = ' + +v.toFixed(6)); if (eq) F.push(sd[1] + ' = ' + sd[0]);
-      for (const u of F) { n.forms++; if (!T.ok(q, u, x)) say('C other form', u, x.t); }
+      for (const u0 of F) { const u = u0.replace(/(?<![A-Za-z])([a-wyz])\s+x\s+(?=[\d(√])/g, '$1 · '); n.forms++; if (!T.ok(q, u, x)) say('C other form', u, x.t); }
       const m = [...t.matchAll(/\d+(?:\.\d+)?/g)]; m.forEach(y => { if (/\^$/.test(t.slice(0, y.index)) || /^1$|^0$/.test(y[0])) return; const u = t.slice(0, y.index) + (+y[0] + 1.5) + t.slice(y.index + y[0].length); n.wrong++; if (T.ok(q, u, x)) say('D wrong number', u, x.t); }); }
   }
   return { out, n };

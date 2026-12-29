@@ -196,6 +196,10 @@ G['2.3'] = [
     return ch(p('The figure shows a cuboid ABCD.EFGH. How are the lines <b>' + a + '</b> and <b>' + b + '</b> positioned relative to each other?') + cuboidSVG([]), rightName, opts.filter(x => x !== rightName), 'Parallel: same direction, never meet. Intersecting: they meet in a point. Skew: not parallel, and they never meet (they are in different planes).', 'Lines ' + a + ' and ' + b + ' are ' + rightName + '.', { keys: [] });
   },
   function countParallel(l) {
+    if (l >= 2) {   // spicy: in a prism that you have to imagine
+      const [n, nm] = pick([[3, 'an equilateral triangle'], [5, 'a regular pentagon'], [6, 'a regular hexagon'], [8, 'a regular octagon']]), up = Math.random() < .4, ans = up ? n - 1 : n % 2 ? 1 : 3;
+      return nu(p('The base of a prism is ' + nm + '. ' + (up ? 'A is a vertex of the base. The edge AE goes straight up from the base to the top.' : 'AB is an edge of the base.') + ' How many <b>other edges</b> of the prism are parallel to <b>' + (up ? 'AE' : 'AB') + '</b>?'), ans, 'Make a sketch. A prism has a base, a top that is exactly the same, and edges that go straight up.', up ? 'An edge goes straight up from each of the ' + n + ' vertices of the base, and they are all parallel. Without AE itself: ' + n + ' − 1 = ' + ans + '.' : n % 2 ? 'In the base no other side is parallel to AB. In the top there is one edge that is parallel to AB: the one right above it. So 1.' : 'In the base the opposite side is parallel to AB. In the top there are two more: the edge right above AB and its opposite side. So 3.');
+    }
     const e = pick(EDGES); const par = EDGES.filter(x => !same(x, e) && relation(e, x) === 'parallel').length;
     return nu(p('How many <b>edges</b> of the cuboid are parallel to edge <b>' + e + '</b>? (Do not count ' + e + ' itself.)') + cuboidSVG([e]), par, 'A cuboid has 12 edges in 3 directions, 4 edges in each direction.', 'There are 4 edges in each direction. Without ' + e + ' itself, 3 are parallel to it.');
   },
@@ -299,6 +303,10 @@ G['2.5'] = [
     return nu(p('A prism has a right-angled triangle as its base, with sides <b>' + T.join(', ') + '</b> cm. The prism is <b>' + L + '</b> cm long. What is its surface area in cm²?'), 2 * base + per * L, 'Surface area = 2 · (area of the base) + (perimeter of the base) · (length of the prism).', 'Two triangles: 2 · ' + base + ' = ' + 2 * base + '. Three rectangles: ' + per + ' · ' + L + ' = ' + per * L + '. Total = ' + (2 * base + per * L) + ' cm².');
   },
   function surfCylinder(l) {
+    if (l >= 2) {   // spicy: the diameter is given and the top is open
+      const r = ri(2, 8), h = ri(4, 14), t = pick(['A drinking cup', 'A flower pot', 'A pencil holder']);
+      return ex_pi(p(t + ' has the shape of a cylinder. The bottom is closed and the <b>top is open</b>. The <b>diameter</b> is <b>' + 2 * r + '</b> cm and the height is <b>' + h + '</b> cm. Give the exact area of the outside in cm² (the bottom counts).'), r * r + 2 * r * h, 1, 'There is only 1 circle. First calculate the radius. The curved face is a rectangle with width 2πr and height h.', 'Radius: ' + 2 * r + ' ÷ 2 = ' + r + ' cm. Bottom: π · ' + r + '² = ' + r * r + 'π. Curved face: 2π · ' + r + ' · ' + h + ' = ' + 2 * r * h + 'π. Total = ' + piTxt(r * r + 2 * r * h, 1) + ' cm².');
+    }
     const r = LR(l, 2, 7), h = LR(l, 2, 10);
     return ex_pi(p('A cylinder has radius <b>' + r + '</b> cm and height <b>' + h + '</b> cm. Give its exact surface area in cm². (The cylinder has a top and a bottom.)'), 2 * r * r + 2 * r * h, 1, 'Surface area = 2 circles (2 · π r²) + the curved face, a rectangle with width 2πr and height h.', 'Circles: 2 · π · ' + r + '² = ' + 2 * r * r + 'π. Curved face: 2π · ' + r + ' · ' + h + ' = ' + 2 * r * h + 'π. Total = ' + piTxt(2 * r * r + 2 * r * h, 1) + ' cm².');
   },
@@ -319,6 +327,10 @@ G['2.5'] = [
     return ch(p('Box A measures ' + A.join(' × ') + ' cm. Box B measures ' + B.join(' × ') + ' cm. Which box needs <b>more wrapping paper</b>?'), t, [s(A) > s(B) ? 'Box B' : 'Box A', 'They need the same'], 'Wrapping paper covers the surface: calculate the surface area of both boxes.', 'Box A: ' + s(A) + ' cm². Box B: ' + s(B) + ' cm². So ' + t + ' needs more.');
   },
   function cylinderNet(l) {
+    if (l >= 2) {   // spicy: reversed: from the net to the surface area
+      const r = ri(2, 8), h = ri(3, 12);
+      return ex_pi(p('The net of a closed cylinder has two circles and a rectangle. The rectangle is <b>' + piTxt(2 * r, 1) + '</b> cm wide and <b>' + h + '</b> cm high. What is the <b>total area</b> of the net in cm²? Give an exact answer.'), 2 * r * r + 2 * r * h, 1, 'The width of the rectangle is the circumference of the circle: 2πr. That gives you the radius.', '2πr = ' + 2 * r + 'π, so r = ' + r + ' cm. Rectangle: ' + 2 * r + 'π · ' + h + ' = ' + 2 * r * h + 'π. Circles: 2 · π · ' + r + '² = ' + 2 * r * r + 'π. Total = ' + piTxt(2 * r * r + 2 * r * h, 1) + ' cm².');
+    }
     const r = ri(2, 8), h = ri(3, 12); return ex_pi(p('The net of a cylinder has a rectangle for the curved face. The cylinder has radius <b>' + r + '</b> cm. How wide is the rectangle (in cm)? Give an exact answer.'), 2 * r, 1, 'The width of the rectangle wraps around the circle once: it equals the circumference of the circle.', 'Circumference = 2 · π · ' + r + ' = ' + piTxt(2 * r, 1) + ' cm.');
   }
 ];

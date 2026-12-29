@@ -23,11 +23,11 @@ const scan = () => {
 };
 const CASES = [['circleArea', 'diameter (\\d+)', 'π × {h}² ; {a}', 'π × ({n} : 2)² ; {a}', '{n} : 2 = {h} ; π × {h}² ; {a}', 'π × {h}² ≈ {a}'],
   ['circleArea', 'radius (\\d+)', 'π × {n}² ; {a}', 'π × {n} × {n} ; {a}'],
-  ['cubeVolume', 'of (\\d[\\d.]*) cm.*volume', '{n}³ ; {a}', 'V = {n}³ ; {a}', '{n} × {n} × {n} ; {a}', '{n}^3 = {a}'],
+  ['cubeVolume', 'edges of (\\d[\\d.]*) cm.*volume', '{n}³ ; {a}', 'V = {n}³ ; {a}', '{n} × {n} × {n} ; {a}', '{n}^3 = {a}'],
   ['squareArea', 's = (\\d+)', 'A = {n}² ; {a}', '{n}^2 ; {a}', '{n} × {n} ; {a}'],
   ['perimeterRect', 'perimeter (\\d[\\d.]*) cm. One side is (\\d[\\d.]*)', '({n} − 2 × {m}) : 2 ; {a}', '{n} : 2 − {m} ; {a}', '{n} : 2 − {m} = {a}'],
   ['circumference', 'diameter (?:of )?(\\d[\\d.]*)', 'π × {n} ; {a}', '2 × π × {h} ; {a}', 'π × {n} ≈ {a}'],
-  ['circumference', 'radius (?:of )?(\\d[\\d.]*)', '2 × π × {n} ; {a}', 'π × 2 × {n} ; {a}'],
+  ['circumference', 'radius (?:of )?(\\d[\\d.]*)(?!.*turns)', '2 × π × {n} ; {a}', 'π × 2 × {n} ; {a}'],
   ['surfaceArea', '(\\d+) cm by (\\d+) cm by (\\d+)', '2 × ({n}×{m} + {n}×{k} + {m}×{k}) ; {a}', '2×{n}×{m} + 2×{n}×{k} + 2×{m}×{k} ; {a} cm²', '2 × ({n}×{m} + {n}×{k} + {m}×{k}) = {a} cm^2']];
 (async () => {
   const b = await chromium.launch(), seen = new Set(); let bad = 0; const N = { typed: 0, asked: 0, cases: 0 };

@@ -595,10 +595,10 @@ function gridSVG(o) {
     for (let y = ymin; y <= ymax; y++) s += '<line x1="' + X(xmin) + '" y1="' + Y(y) + '" x2="' + X(xmax) + '" y2="' + Y(y) + '" stroke="#dbe3ea" stroke-width="1"/>';
     if (!o.noAxes) {
       s += '<line x1="' + X(xmin) + '" y1="' + Y(0) + '" x2="' + X(xmax) + '" y2="' + Y(0) + '" stroke="#334" stroke-width="1.6"/>';
-      s += '<line x1="' + X(0) + '" y1="' + Y(ymin) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="#334" stroke-width="1.6"/>';
+      if (xmin <= 0) s += '<line x1="' + X(0) + '" y1="' + Y(ymin) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="#334" stroke-width="1.6"/>';
       const stx = xmax - xmin > 12 ? 2 : 1, sty = ymax - ymin > 12 ? 2 : 1;
       for (let x = xmin; x <= xmax; x++) if (x !== 0 && x % stx === 0) s += '<text x="' + X(x) + '" y="' + (Y(0) + 14) + '" font-size="10" text-anchor="middle" fill="#556">' + f(x) + '</text>';
-      for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % sty === 0) s += '<text x="' + (X(0) - 5) + '" y="' + (Y(y) + 3.5) + '" font-size="10" text-anchor="end" fill="#556">' + f(y) + '</text>';
+      for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % sty === 0) s += '<text x="' + (X(Math.max(0, xmin)) - 5) + '" y="' + (Y(y) + 3.5) + '" font-size="10" text-anchor="end" fill="#556">' + f(y) + '</text>';
     }
   }
   (o.polys || []).forEach(g => { s += '<polygon points="' + g.pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ') + '" fill="' + (g.fill || 'rgba(27,95,168,.12)') + '" stroke="' + (g.stroke || '#1b5fa8') + '" stroke-width="2.2" clip-path="url(#' + id + ')"/>'; });
@@ -660,6 +660,11 @@ G['4.1'] = [
     return nu(p('The table shows the ' + (l === 0 ? 'marks of a test' : 'number of students per class') + '. Calculate the average. <small>(Round to 1 decimal if needed.)</small>') + tbl(l === 0 ? 'mark' : 'students', 'frequency', xs, fs), m, 'Multiply every value by its frequency and add. Then divide by the total frequency.', p('total = ' + xs.map((x, i) => fs[i] ? fs[i] + ' · ' + x : null).filter(Boolean).join(' + ') + ' = ' + tot) + p('total frequency = ' + fs.join(' + ') + ' = ' + N) + p('average = ' + tot + ' : ' + N + (exact ? ' = ' : ' ≈ ') + m), { tol: .051, needStep: true });
   },
   function listMean(l) {
+    if (l >= 2) {   // spicy: reversed: one number is missing
+      const n = ri(4, 6), m = pick(n === 5 ? [6, 7, 8, 6.4, 7.2] : [6, 6.5, 7, 7.5, 8]); let xs, x; do { xs = Array.from({ length: n - 1 }, () => ri(3, 10)); x = rd(m * n - sum(xs)); } while (x < 1 || x > 10 || !Number.isInteger(x) || xs.every(v => v === xs[0]));
+      const tot = rd(m * n), s = sum(xs);
+      return nu(p('The average of ' + n + ' marks is <b>' + m + '</b>. ' + (n - 1) + ' of the marks are ' + xs.slice(0, -1).join(', ') + ' and ' + xs[n - 2] + '. Calculate the other mark.'), x, 'First calculate what all ' + n + ' marks are together: average × number of marks.', n + ' × ' + m + ' = ' + tot + ' in total<br>' + xs.join(' + ') + ' = ' + s + '<br>' + tot + ' − ' + s + ' = ' + x, { needStep: true });
+    }
     const n = ri(4, 7), dec = l > 0, xs = Array.from({ length: n }, () => dec ? rd(ri(120, 140) / 10, 1) : ri(2, 30)), tot = rd(sum(xs)), m = rd(tot / n, 2);
     return nu(p('Calculate the average of these numbers: ' + xs.join('; ') + '. <small>(Round to 2 decimals if needed.)</small>'), m, 'Add all numbers. Divide by how many numbers there are.', '(' + xs.join(' + ') + ') : ' + n + ' = ' + tot + ' : ' + n + (rd(tot / n) === m ? ' = ' : ' ≈ ') + m, { tol: .0051, needStep: true });
   },
@@ -736,6 +741,10 @@ G['4.3'] = [
     const right = a + ' : ' + b; return ch(p('Write the ratio ' + a * k + ' : ' + b * k + ' as simple as possible.'), right, [b + ' : ' + a, a * 2 + ' : ' + b * 2, (a + 1) + ' : ' + b, a + ' : ' + (b + 1)], 'Divide both numbers by the same number, as far as possible.', a * k + ' : ' + b * k + ' — divide both by ' + k + ' — = ' + right);
   },
   function partWhole(l) {
+    if (l >= 2) {   // spicy: the difference between the parts is given
+      let a, b; do { a = ri(1, 5); b = ri(2, 9); } while (gcd(a, b) !== 1 || b - a < 2); const k = pick([0.5, 1.5, 2, 2.5, 3, 4]), dif = rd((b - a) * k, 3), all = rd((a + b) * k, 3);
+      return nu(p('Lemonade is made of syrup and water in the ratio ' + a + ' : ' + b + ' (syrup : water). There are ' + sp(dif) + ' litres <b>more</b> water than syrup. How many litres of lemonade is there in total?'), all, 'How many parts more water than syrup are there? First calculate how much 1 part is.', 'difference: ' + b + ' − ' + a + ' = ' + (b - a) + ' parts<br>1 part: ' + sp(dif) + ' : ' + (b - a) + ' = ' + sp(k) + ' litres<br>total: ' + (a + b) + ' × ' + sp(k) + ' = ' + sp(all) + ' litres', { needStep: true, tol: .001 });
+    }
     let a, b; do { a = ri(1, 5); b = ri(1, 7); } while (gcd(a, b) !== 1); const tot = l === 0 ? (a + b) * ri(1, 4) : pick([1.5, 2, 3, 4.5]) * (a + b) / (l === 2 ? 1 : 1), part = rd(tot * a / (a + b), 3);
     return nu(p('Lemonade is made of syrup and water in the ratio ' + a + ' : ' + b + ' (syrup : water). How many litres of syrup are in ' + sp(tot) + ' litres of lemonade?'), part, 'The part-to-whole ratio of syrup is ' + a + ' : ' + (a + b) + '. So ' + a + '/' + (a + b) + ' of the lemonade is syrup.', 'part-to-whole ratio: ' + a + ' : ' + (a + b) + '<br>' + a + '/' + (a + b) + ' · ' + sp(tot) + ' = ' + sp(part) + ' litres', { needStep: true, tol: .001 });
   },
@@ -777,15 +786,28 @@ G['4.4'] = [
     return ch(p('Which part-to-whole ratio belongs to ' + pc + '%? Simplify as much as possible.'), right, [a + ' : ' + (b - a), num + ' : ' + den === right ? b + ' : ' + a : num + ' : ' + den, b + ' : ' + a], pc + '% means ' + pc + ' out of 100.' + (den === 1000 ? ' Multiply by 10 to get rid of the decimal.' : ''), pc + '% = ' + pc + '/100' + (den === 1000 ? ' = ' + num + '/1000' : '') + ' = ' + a + '/' + b + ', so the part-to-whole ratio is ' + right + '.');
   },
   function fracToPercent(l) {
+    if (l >= 2) {   // spicy: first find the fraction in a story
+      const d = pick([20, 25, 40, 50, 80, 125]), w = ri(2, Math.floor(d * .4)), r = d - w, v = rd(r / d * 100, 2);
+      return nu(p('A test has ' + d + ' questions. Emma answers ' + w + ' questions <b>wrong</b> and the others right. What percentage of her answers is right?'), v, 'First calculate how many answers are right. Then divide by the number of questions.', d + ' − ' + w + ' = ' + r + ' right<br>' + r + ' : ' + d + ' = ' + rd(r / d, 4) + ' = ' + v + '%', { ansText: v + '%', pct: true, needStep: true });
+    }
     const d = pick(l === 0 ? [2, 4, 5, 10, 20, 25, 50] : [8, 20, 25, 40, 50, 3]), n = ri(1, d - 1); const v = rd(n / d * 100, 2);
     if (d === 3) return ch(p('Write ' + n + '/3 as a percentage.'), n === 1 ? '33⅓%' : '66⅔%', n === 1 ? ['30%', '33%', '3%'] : ['60%', '66%', '23%'], 'n/3: divide by 3, then × 100%.', n + '/3 = ' + (n === 1 ? '33⅓' : '66⅔') + '/100 = ' + (n === 1 ? '33⅓%' : '66⅔%'));
     return nu(p('Write ' + n + '/' + d + ' as a percentage.'), v, 'Make the denominator 100, or divide and multiply by 100%.', n + '/' + d + ' = ' + n + ' : ' + d + ' = ' + rd(n / d, 4) + ' = ' + v + '%', { ansText: v + '%', noStep: d <= 5 || d === 10 });   // 1/2, 3/4 and 2/5 are known by heart
   },
   function percentOf(l) {
+    if (l >= 2) {   // spicy: two percentages after each other
+      const T = pick([200, 400, 600, 800, 1200]), a = pick([15, 35, 40, 45, 60]), b = pick([10, 20, 25, 30, 5]), k = rd(T * a / 100), r = rd(k * b / 100); if (r % 1) return percentOf(l);
+      return nu(p('A school has ' + sp(T) + ' students. ' + a + '% of them come by bike. ' + b + '% of the students with a bike have a flat tyre this year. How many students is that?'), r, 'First calculate how many students come by bike. Then take ' + b + '% of <b>that</b> number.', rd(a / 100) + ' × ' + T + ' = ' + k + ' students come by bike<br>' + rd(b / 100) + ' × ' + k + ' = ' + r + ' students', { needStep: true });
+    }
     const pc = l === 0 ? pick([10, 20, 25, 50, 5]) : pick([15, 35, 12, 7.5, 40, 3]), a = l === 0 ? ri(2, 30) * 20 : ri(10, 200) * 4, r = rd(pc * a / 100);
     return nu(p('Calculate ' + pc + '% of ' + a + '.'), r, pc + '% = ' + pc + '/100 = ' + rd(pc / 100) + '. Multiply by ' + a + '.', rd(pc / 100) + ' × ' + a + ' = ' + sp(r), { needStep: true });
   },
   function discount(l) {
+    if (l >= 2) {   // spicy: compare two shops
+      let a, b, da, db, pa, pb; do { a = ri(8, 60) * 10; b = a + ri(1, 8) * 10; da = pick([5, 10, 15, 20, 25]); db = pick([20, 25, 30, 35, 40]); pa = rd(a * (100 - da) / 100); pb = rd(b * (100 - db) / 100); } while (pb >= pa || da >= db || rd(pa - pb) === b - a);
+      const m = v => Number.isInteger(v) ? v : v.toFixed(2);
+      return nu(p('The same bike is for sale in two shops. Shop A: €' + a + ' with ' + da + '% discount. Shop B: €' + b + ' with ' + db + '% discount. How many euros <b>cheaper</b> is the bike in shop B?'), rd(pa - pb), 'First calculate what you pay in each shop. Then subtract.', 'shop A: ' + da + '/100 × ' + a + ' = ' + m(rd(a - pa)) + '<br>you pay ' + a + ' − ' + m(rd(a - pa)) + ' = ' + m(pa) + '<br>shop B: ' + db + '/100 × ' + b + ' = ' + m(rd(b - pb)) + '<br>you pay ' + b + ' − ' + m(rd(b - pb)) + ' = ' + m(pb) + '<br>difference: ' + m(pa) + ' − ' + m(pb) + ' = ' + m(rd(pa - pb)), { needStep: true });
+    }
     const pr = ri(4, 90) * 10, pc = pick([10, 15, 20, 25, 30, 40]), d = rd(pr * pc / 100), pay = rd(pr - d), askPay = l > 0 || Math.random() < .5;
     return nu(p('A bike costs €' + pr + '. You get ' + pc + '% discount. ' + (askPay ? 'How much do you pay?' : 'How much is the discount?')), askPay ? pay : d, askPay ? 'Calculate the discount and subtract it. Or: you pay ' + (100 - pc) + '% of the price.' : pc + '% of ' + pr + '.', 'discount = ' + pc + '/100 × ' + pr + ' = ' + d + (askPay ? '<br>you pay ' + pr + ' − ' + d + ' = ' + pay : ''), { needStep: true });
   },
@@ -825,6 +847,10 @@ G['4.5'] = [
     return nu(p('In a class survey, ' + part + ' of the ' + tot + ' students chose Texel. Calculate the angle of the Texel sector in a pie chart. <small>(Round to 1 decimal if needed.)</small>'), ang, 'The whole circle is 360°. The part is ' + part + '/' + tot + ' of the circle.', part + '/' + tot + ' × 360°' + (Number.isInteger(ang) ? ' = ' : ' ≈ ') + ang + '°', { needStep: true, tol: .051, ansText: ang + '°' });
   },
   function percentAngle(l) {
+    if (l >= 2) {   // spicy: the angle of the part that is left
+      const a = 5 * ri(3, 8), b = 5 * ri(2, 6) + pick([0, 1, 2]), c = 100 - a - b, ang = rd(c * 3.6, 1);
+      return nu(p('A pie chart has three sectors: football, hockey and tennis. Football is ' + a + '% and hockey is ' + b + '%. Calculate the angle of the tennis sector.'), ang, 'First calculate the percentage of tennis. 100% is 360°, so 1% is 3.6°.', '100% − ' + a + '% − ' + b + '% = ' + c + '%<br>' + c + ' × 3.6° = ' + ang + '°', { ansText: ang + '°', needStep: true });
+    }
     const pc = l === 0 ? pick([10, 25, 50, 20, 5]) : ri(3, 60), ang = rd(pc * 3.6, 1);
     return nu(p('A sector of a pie chart is ' + pc + '%. Calculate its angle.'), ang, '100% is 360°, so 1% is 3.6°.', pc + ' × 3.6° = ' + ang + '°', { ansText: ang + '°' });
   },
@@ -854,6 +880,10 @@ XG['4.5'] = [];
 function temps() { const base = ri(1, 4), amp = ri(12, 16); return MON.map((m, i) => Math.round(base + amp * Math.sin((i - 3) / 12 * 2 * Math.PI) / 2 + amp / 2)); }
 G['4.6'] = [
   function readLine(l) {
+    if (l >= 2) {   // spicy: compare two months
+      const v = temps(), M_ = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']; let i, j; do { i = ri(0, 11); j = ri(0, 11); } while (v[i] - v[j] < 3);
+      return nu(p('The line graph shows the average temperature (°C) in a town. How many degrees <b>warmer</b> is ' + M_[i] + ' than ' + M_[j] + '?') + lineGraph(v, 2, '°C'), v[i] - v[j], 'Read the value for both months. Then subtract.', M_[i] + ': ' + v[i] + ' °C and ' + M_[j] + ': ' + v[j] + ' °C<br>' + v[i] + ' − ' + v[j] + ' = ' + (v[i] - v[j]) + ' degrees', { needStep: true });
+    }
     const v = temps(), i = ri(0, 11);
     return nu(p('The line graph shows the average temperature (°C) in a town. What was the temperature in ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][i] + '?') + lineGraph(v, 2, '°C'), v[i], 'Find the month on the horizontal axis. Go up to the graph and read the value on the vertical axis.', 'In ' + MON[i] + ' the graph is at ' + v[i] + ' °C.');
   },
@@ -1333,7 +1363,7 @@ function drawMarks(sv){
 function userAns(q){
   if(q.two)return $('#in0').value;
   if(q.type==='proto')return protoAngle;
-  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value;
+  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value.replace(/(?<![A-Za-z])([a-wyz])\s+[xX]\s+(?=[\d(√])/g,'$1 · ');   /* a x 4: here x means times */
   if(q.type==='multi'){const v=q.fields.map((_,i)=>$('#in'+i).value);return q.anyOrder&&v.every(x=>!isNaN(E.parseNum(x)))?v.sort((a,b)=>E.parseNum(a)-E.parseNum(b)):v}
   if(q.type==='choice')return choiceSel;
   return clicked;
@@ -2090,7 +2120,7 @@ function decProb(q,u){
 /* √(2² + 3²) or 2 · √13 typed without an = sign, on a question whose answer is a root or a fraction: a step when the solution uses that value */
 function bareStep(q,u){
   if(!/√|\^|[²³]|[+*×·]|[\d)]\s*[-−:]\s*[\d(√]/.test(u)||/[=A-Za-z]/.test(String(u).replace(/(\d|\))\s*[xX]\s*(?=[\d(√])/g,'$1*')))return false;
-  const fl=t=>supN(String(t)).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/[÷:]/g,'/').replace(/[\s()]+/g,'');if(fl(u).length>2&&fl(subTx(q.html)).includes(fl(u)))return false;   /* the calculation of the question itself */
+  const fl=t=>supN(String(t)).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/[÷:]/g,'/').replace(/[\s()]+/g,'');if(fl(u).length>2&&[fl(subTx(q.html)),fl(subTx(q.html)).replace(/√/g,'')].some(x=>x.includes(fl(u))))return false;   /* the calculation of the question itself */
   u=String(u).replace(/(\d+) (\d+\/\d+)/g,'($1+$2)');
   let v,a;try{v=E.evalNum(dv(supN(u)).replace(/[−–—]/g,'-').replace(/(\d|\))\s*[xX×·]\s*(?=[\d(√])/g,'$1*'));a=E.evalNum(String(q.ans))}catch(e){return false}
   if(!isFinite(v)||Math.abs(v-a)<1e-9||chk(q,u).ok||!stepNums(q).concat(partProds(q)).some(n=>Math.abs(Math.abs(v)-n)<=1e-6*Math.max(1,n)))return false;

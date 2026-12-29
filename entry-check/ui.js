@@ -348,7 +348,7 @@ function drawMarks(sv){
 function userAns(q){
   if(q.two)return $('#in0').value;
   if(q.type==='proto')return protoAngle;
-  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value;
+  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value.replace(/(?<![A-Za-z])([a-wyz])\s+[xX]\s+(?=[\d(√])/g,'$1 · ');   /* a x 4: here x means times */
   if(q.type==='multi'){const v=q.fields.map((_,i)=>$('#in'+i).value);return q.anyOrder&&v.every(x=>!isNaN(E.parseNum(x)))?v.sort((a,b)=>E.parseNum(a)-E.parseNum(b)):v}
   if(q.type==='choice')return choiceSel;
   return clicked;
@@ -1105,7 +1105,7 @@ function decProb(q,u){
 /* √(2² + 3²) or 2 · √13 typed without an = sign, on a question whose answer is a root or a fraction: a step when the solution uses that value */
 function bareStep(q,u){
   if(!/√|\^|[²³]|[+*×·]|[\d)]\s*[-−:]\s*[\d(√]/.test(u)||/[=A-Za-z]/.test(String(u).replace(/(\d|\))\s*[xX]\s*(?=[\d(√])/g,'$1*')))return false;
-  const fl=t=>supN(String(t)).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/[÷:]/g,'/').replace(/[\s()]+/g,'');if(fl(u).length>2&&fl(subTx(q.html)).includes(fl(u)))return false;   /* the calculation of the question itself */
+  const fl=t=>supN(String(t)).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/[÷:]/g,'/').replace(/[\s()]+/g,'');if(fl(u).length>2&&[fl(subTx(q.html)),fl(subTx(q.html)).replace(/√/g,'')].some(x=>x.includes(fl(u))))return false;   /* the calculation of the question itself */
   u=String(u).replace(/(\d+) (\d+\/\d+)/g,'($1+$2)');
   let v,a;try{v=E.evalNum(dv(supN(u)).replace(/[−–—]/g,'-').replace(/(\d|\))\s*[xX×·]\s*(?=[\d(√])/g,'$1*'));a=E.evalNum(String(q.ans))}catch(e){return false}
   if(!isFinite(v)||Math.abs(v-a)<1e-9||chk(q,u).ok||!stepNums(q).concat(partProds(q)).some(n=>Math.abs(Math.abs(v)-n)<=1e-6*Math.max(1,n)))return false;

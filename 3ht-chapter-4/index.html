@@ -595,10 +595,10 @@ function gridSVG(o) {
     for (let y = ymin; y <= ymax; y++) s += '<line x1="' + X(xmin) + '" y1="' + Y(y) + '" x2="' + X(xmax) + '" y2="' + Y(y) + '" stroke="#dbe3ea" stroke-width="1"/>';
     if (!o.noAxes) {
       s += '<line x1="' + X(xmin) + '" y1="' + Y(0) + '" x2="' + X(xmax) + '" y2="' + Y(0) + '" stroke="#334" stroke-width="1.6"/>';
-      s += '<line x1="' + X(0) + '" y1="' + Y(ymin) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="#334" stroke-width="1.6"/>';
+      if (xmin <= 0) s += '<line x1="' + X(0) + '" y1="' + Y(ymin) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="#334" stroke-width="1.6"/>';
       const stx = xmax - xmin > 12 ? 2 : 1, sty = ymax - ymin > 12 ? 2 : 1;
       for (let x = xmin; x <= xmax; x++) if (x !== 0 && x % stx === 0) s += '<text x="' + X(x) + '" y="' + (Y(0) + 14) + '" font-size="10" text-anchor="middle" fill="#556">' + f(x) + '</text>';
-      for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % sty === 0) s += '<text x="' + (X(0) - 5) + '" y="' + (Y(y) + 3.5) + '" font-size="10" text-anchor="end" fill="#556">' + f(y) + '</text>';
+      for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % sty === 0) s += '<text x="' + (X(Math.max(0, xmin)) - 5) + '" y="' + (Y(y) + 3.5) + '" font-size="10" text-anchor="end" fill="#556">' + f(y) + '</text>';
     }
   }
   (o.polys || []).forEach(g => { s += '<polygon points="' + g.pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ') + '" fill="' + (g.fill || 'rgba(27,95,168,.12)') + '" stroke="' + (g.stroke || '#1b5fa8') + '" stroke-width="2.2" clip-path="url(#' + id + ')"/>'; });
@@ -682,6 +682,10 @@ G['4.1'] = [
     return nu(p('The table shows the results of a survey. Calculate the relative frequency of <b>' + cats[i] + '</b>. Round your answer to 1 decimal place.') + vtbl(['answer', 'frequency'], cats.map((c, k) => [c, f[k]])), r, 'Relative frequency = frequency / total · 100%.', p('total = ' + f.join(' + ') + ' = ' + tot) + p(f[i] + ' / ' + tot + ' · 100%' + ap(f[i] / tot * 100, 1) + '%'), { tol: .051 });
   },
   function fromRelative(l) {
+    if (l >= 2) {   // spicy: reversed: from the percentage to the others
+      let tot, pc; do { tot = pick([25, 40, 50, 75, 80, 120, 150, 200, 240, 300, 360]); pc = pick([15, 20, 24, 28, 30, 35, 40, 45, 56, 60, 65, 72]); } while (!Number.isInteger(tot * pc / 100)); const n = tot * pc / 100, W = pick([['play football', 'do not play football'], ['walk to school', 'do not walk to school'], ['have a dog', 'do not have a dog'], ['play an instrument', 'do not play an instrument']]);
+      return nu(p('In a group of students, <b>' + n + '</b> students ' + W[0] + '. That is <b>' + pc + '%</b> of the group. How many students ' + W[1] + '?'), tot - n, 'First calculate how many students are in the whole group: that is 100%.', p(n + ' / ' + pc + ' · 100 = ' + tot + ' students in the group') + p(tot + ' − ' + n + ' = ' + (tot - n) + ' students'), { needStep: true });
+    }
     let tot, pc; do { tot = pick([25, 40, 50, 75, 80, 120, 150, 200, 240, 300, 360]); pc = pick([4, 5, 8, 10, 12, 15, 20, 24, 25, 28, 30, 35, 40, 45, 56, 60]); } while (!Number.isInteger(tot * pc / 100));
     const what = pick(['play football', 'walk to school', 'have a dog', 'play an instrument']);
     return nu(p('In a group of ' + tot + ' students, ' + pc + '% ' + what + '. How many students is that?'), tot * pc / 100, 'Absolute frequency = percentage / 100 · total.', pc + ' / 100 · ' + tot + ' = ' + tot * pc / 100 + ' students');
@@ -711,6 +715,10 @@ XG['4.1'] = [
 /* ======================= 4.2 Diagrams ======================= */
 G['4.2'] = [
   function pieAngle(l) {
+    if (l >= 2) {   // spicy: reversed: from the angles to a number of people
+      let tot, n, a, b; do { tot = pick([24, 30, 36, 40, 45, 60, 72, 90, 120, 180, 240]); a = ri(4, 16) * 10 + pick([0, 5]); b = ri(4, 14) * 10 + pick([0, 5]); n = (360 - a - b) / 360 * tot; } while (!Number.isInteger(n) || n < 3 || a === b);
+      return nu(p('A pie chart of ' + tot + ' students has three sectors: walk, bike and bus. The angle of the sector "walk" is ' + a + '° and the angle of the sector "bike" is ' + b + '°. How many students take the <b>bus</b>?'), n, 'The three angles together are 360°. Number = angle / 360° · total.', p('360 − ' + a + ' − ' + b + ' = ' + (360 - a - b) + '°') + p((360 - a - b) + ' / 360 · ' + tot + ' = ' + n + ' students'), { needStep: true });
+    }
     let tot, n; do { tot = pick([20, 24, 30, 36, 40, 45, 60, 72, 90, 120]); n = ri(1, tot - 1); } while (l < 2 && !Number.isInteger(n / tot * 360));
     const what = pick(['students chose C&S', 'people voted for party A', 'trips were made by the ambulance']);
     return nu(p('Out of ' + tot + ', ' + n + ' ' + what + '. Calculate the angle of this sector in a pie chart. Round your answer to a whole number of degrees.'), rd(n / tot * 360, 0), 'A full circle is 360°. Angle = part / total · 360°.', n + ' / ' + tot + ' · 360°' + ap(n / tot * 360, 0) + '°', { tol: .51 });
@@ -764,6 +772,10 @@ G['4.3'] = [
     return ch(p('The classes are ' + [0, 1, 2, 3, 4, 5].map(i => cl(start + i * w, excl)).slice(0, 4).join(', ') + ', … In which class does the value <b>' + v + '</b> belong?'), right, wr, excl ? 'In a –< b the lower limit a is in the class, but b is not.' : 'In a – b both limits belong to the class.', excl ? v + ' is a lower limit: ' + v + ' belongs to ' + right + ', not to ' + cl(v - w, true) + '.' : 'Both limits are included, so ' + v + ' belongs to ' + right + '.');
   },
   function midpoint(l) {
+    if (l >= 2) {   // spicy: reversed: only the midpoints are given
+      const w = pick([4, 5, 6, 8, 10, 15, 20, 25]), a = ri(1, 9) * w, k = ri(4, 5), ms = Array.from({ length: k }, (_, i) => a + w / 2 + i * w), up = Math.random() < .5;
+      return nu(p('The classes in a frequency table all have the same width. The class midpoints are <b>' + ms.join(', ') + '</b>. What is the ' + (up ? '<b>upper</b> limit of the <b>last</b>' : '<b>lower</b> limit of the <b>first</b>') + ' class?'), up ? a + k * w : a, 'The distance between two midpoints is the class width. A midpoint is half a class width from each limit.', p('Class width: ' + ms[1] + ' − ' + ms[0] + ' = ' + w + '. Half of that is ' + w / 2 + '.') + p(up ? ms[k - 1] + ' + ' + w / 2 + ' = ' + (a + k * w) : ms[0] + ' − ' + w / 2 + ' = ' + a), { noStep: true });
+    }
     const w = pick([5, 10, 20, 2, 4]), a = ri(1, 15) * w, m = a + w / 2;
     return nu(p('What is the class midpoint of the class ' + a + ' –< ' + (a + w) + '?'), m, 'The midpoint is the mean of the two class limits.', '(' + a + ' + ' + (a + w) + ') / 2 = ' + m, { noStep: true });
   },
@@ -799,6 +811,10 @@ G['4.4'] = [
     return nu(p('What is the <b>median</b> of these numbers?') + list(vals), med(a), 'Put the numbers in order from small to large first.', p('In order: ' + a.join(', ')) + p('There are ' + n + ' numbers, so the median is ' + medTxt(a) + '.'), { noStep: true });
   },
   function modeList(l) {
+    if (l >= 2) {   // spicy: the mean and the mode from a frequency table
+      let v, f, n, s, m, mo; do { v = [ri(2, 6)]; while (v.length < 5) v.push(v[v.length - 1] + ri(1, 2)); f = shuffle([ri(1, 3), ri(1, 4), ri(2, 5), ri(3, 6), ri(7, 9)]); n = sum(f); s = sum(v.map((x, i) => x * f[i])); m = s / n; mo = v[f.indexOf(Math.max(...f))]; } while (!Number.isInteger(rd(m * 10)) || m === mo);
+      return nu(p('The table shows the marks of a class.') + vtbl(['mark', 'frequency'], v.map((x, i) => [x, f[i]])) + p('How big is the <b>difference</b> between the mean and the mode?'), rd(Math.abs(m - mo), 1), 'The mode is the mark with the highest frequency. For the mean, multiply each mark by its frequency, add, and divide by the total.', p('Mode: ' + mo + ' (frequency ' + Math.max(...f) + ')') + p('Mean: (' + v.map((x, i) => f[i] + ' · ' + x).join(' + ') + ') / ' + n + ' = ' + s + ' / ' + n + ' = ' + rd(m, 1)) + p('Difference: ' + (m > mo ? rd(m, 1) + ' − ' + mo : mo + ' − ' + rd(m, 1)) + ' = ' + rd(Math.abs(m - mo), 1)), { needStep: true });
+    }
     const n = ri(8, 12), m = ri(2, 20); let vals = [m, m, m]; while (vals.length < n) { const v = ri(1, 25); if (vals.filter(x => x === v).length < 2 && v !== m) vals.push(v); }
     vals = shuffle(vals);
     return nu(p('What is the <b>mode</b> of these numbers?') + list(vals), m, 'The mode is the number that occurs most often.', m + ' occurs 3 times, every other number at most twice. The mode is ' + m + '.', { noStep: true });
@@ -813,6 +829,10 @@ G['4.4'] = [
     return nu(p('The table shows the marks of ' + n + ' students. What is the median mark?') + vtbl(['mark', 'frequency'], xs.map((x, i) => [x, f[i]])), med(a), 'There are ' + n + ' values. Find the middle position, then count down the table.', p('Running totals: ' + cum.map((c, i) => 'up to ' + xs[i] + ': ' + c).join(', ') + '.') + p(n + ' values, so the median is ' + medTxt(a) + '.'), { noStep: true });
   },
   function weightedMean(l) {
+    if (l >= 2) {   // spicy: reversed: which mark do you need
+      let m, w, M_, x, W, s; do { m = [ri(40, 85) / 10, ri(40, 85) / 10]; w = [ri(1, 3), ri(1, 3), ri(2, 4)]; M_ = pick([6, 6.5, 7, 7.5]); W = sum(w); s = rd(m[0] * w[0] + m[1] * w[1]); x = (M_ * W - s) / w[2]; } while (x < 5 || x > 9.8 || !Number.isInteger(rd(x * 10)));
+      return nu(p('A student has these marks, and one more test to go:') + vtbl(['mark', 'weight'], [[m[0], w[0]], [m[1], w[1]], ['?', w[2]]]) + p('Which mark does the student need for the last test to get a weighted mean of exactly <b>' + M_ + '</b>?'), rd(x, 1), 'All the weights together times the mean gives the total that is needed. Subtract what the student has already.', p('Total needed: ' + W + ' · ' + M_ + ' = ' + rd(W * M_)) + p('Already: ' + w[0] + ' · ' + m[0] + ' + ' + w[1] + ' · ' + m[1] + ' = ' + s) + p('(' + rd(W * M_) + ' − ' + s + ') / ' + w[2] + ' = ' + rd(x, 1)), { needStep: true });
+    }
     const k = l === 0 ? 2 : 3, w = Array.from({ length: k }, () => ri(1, 3)), m = w.map(() => rd(ri(40, 95) / 10, 1)), W = sum(w), s = rd(sum(m.map((v, i) => v * w[i]))), r = rd(s / W, 1);
     return nu(p('A student has these marks:') + vtbl(['mark', 'weight'], m.map((v, i) => [v, w[i]])) + p('Calculate the weighted mean. Round your answer to 1 decimal place.'), r, 'Multiply each mark by its weight, add, and divide by the sum of the weights.', p('(' + m.map((v, i) => w[i] + ' · ' + v).join(' + ') + ') / (' + w.join(' + ') + ')') + p('= ' + s + ' / ' + W + ap(s / W, 1)), { tol: .051 });
   },
@@ -862,6 +882,10 @@ G['4.5'] = [
     return nu(p('The boxplot shows the scores of ' + N + ' students. About how many students scored ' + (dir === 'more' ? 'more than ' : 'less than ') + cut + '?') + boxplot(f, f[0] - st, f[4] + st, st), N * pc / 100, 'Each of the four parts of a boxplot (whisker, half box, half box, whisker) holds about 25% of the data.', p((dir === 'more' ? 'Above ' : 'Below ') + cut + (pc === 25 ? ' is 1 part' : ' are ' + pc / 25 + ' parts') + ' of 25%: ' + pc + '%.') + p(pc + ' / 100 · ' + N + ' = ' + N * pc / 100 + ' students'), { noStep: true });
   },
   function shiftScale(l) {
+    if (l >= 2) {   // spicy: two changes, and also the mean
+      const R = 2 * ri(3, 12), I = 2 * ri(1, R / 2 - 1), m = 2 * ri(6, 20), k = pick([2, 1.5, 3, 0.5]), c = ri(2, 9), md = m + 2 * ri(-2, 2), T = pick([['mean', m, 1], ['median', md, 1], ['range', R, 0], ['interquartile range', I, 0]]), first = Math.random() < .5, v = T[2] ? (first ? k * T[1] + c : k * (T[1] + c)) : k * T[1];
+      return nu(p('A dataset has mean ' + m + ', median ' + md + ', range ' + R + ' and interquartile range ' + I + '. ' + (first ? 'Every value is multiplied by ' + k + '. After that, ' + c + ' is added to every value.' : c + ' is added to every value. After that, every value is multiplied by ' + k + '.') + ' What is the new <b>' + T[0] + '</b>?'), rd(v), 'The mean and the median change with every value. For the range and the interquartile range only the multiplication counts, because adding does not change distances.', p(T[2] ? (first ? k + ' · ' + T[1] + ' + ' + c : k + ' · (' + T[1] + ' + ' + c + ')') + ' = ' + rd(v) : 'Adding ' + c + ' does not change the distances. ' + k + ' · ' + T[1] + ' = ' + rd(v)), { noStep: true });
+    }
     const R = ri(4, 20), I = ri(2, R - 1), c = ri(2, 9), k = pick([2, 1.5, 3, 0.5]), add = Math.random() < .5, ask = pick(['range', 'IQR']), v = ask === 'range' ? R : I;
     return nu(p('A dataset has range ' + R + ' and interquartile range ' + I + '. ' + (add ? 'You add ' + c + ' to every value.' : 'You multiply every value by ' + k + '.') + ' What is the new ' + (ask === 'range' ? 'range' : 'interquartile range') + '?'), add ? v : rd(v * k), 'Adding the same number moves all values, but the distances stay the same. Multiplying multiplies the distances too.', add ? 'All values move up ' + c + '; the distances do not change: ' + v + '.' : 'All distances are multiplied by ' + k + ': ' + v + ' · ' + k + ' = ' + rd(v * k) + '.', { noStep: true });
   }
@@ -917,7 +941,7 @@ if (P.cls === '3VT') {
   /* ---------- 4.1 Tables ---------- */
   G['4.1'].push(function freqTotal(l) {
     const C = shuffle(pick([['football', 'hockey', 'tennis', 'swimming'], ['bike', 'bus', 'car', 'on foot'], ['cat', 'dog', 'fish', 'no pet'], ['pop', 'rock', 'hip-hop', 'classical']]));
-    let T, pc; do { T = pick([20, 40, 50, 60, 80, 100, 120, 160, 200, 240, 300, 400]); pc = pctParts(l === 0 ? 3 : 4, T); } while (!pc);
+    let T, pc; do { T = pick([20, 40, 50, 60, 80, 100, 120, 160, 200, 240, 300, 400]); pc = pctParts(l === 0 ? 3 : 4, T); } while (!pc || l >= 2 && T === 100);
     const n = pc.map(x => T * x / 100);
     if (l === 0) return nu(p('In a survey, ' + pc[0] + '% chose <b>' + C[0] + '</b>. That is ' + n[0] + ' people. How many people took part in the survey?'), T, n[0] + ' people are ' + pc[0] + '%. Find 1% first, then 100%.', p(pc[0] + '% → ' + n[0] + ' people') + p('total = ' + n[0] + ' / ' + pc[0] + ' · 100 = ' + T + ' people'));
     if (l === 1) return nu(p('The table shows the relative frequencies of a survey. ' + n[1] + ' people chose <b>' + C[1] + '</b>. How many people chose <b>' + C[2] + '</b>?') + vtbl(['answer', 'relative frequency'], C.map((c, k) => [c, pc[k] + '%'])), n[2], 'First find the total from the ' + n[1] + ' people who chose ' + C[1] + '.', p('total = ' + n[1] + ' / ' + pc[1] + ' · 100 = ' + T) + p(C[2] + ': ' + pc[2] + ' / 100 · ' + T + ' = ' + n[2] + ' people'));
@@ -1505,7 +1529,7 @@ function drawMarks(sv){
 function userAns(q){
   if(q.two)return $('#in0').value;
   if(q.type==='proto')return protoAngle;
-  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value;
+  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value.replace(/(?<![A-Za-z])([a-wyz])\s+[xX]\s+(?=[\d(√])/g,'$1 · ');   /* a x 4: here x means times */
   if(q.type==='multi'){const v=q.fields.map((_,i)=>$('#in'+i).value);return q.anyOrder&&v.every(x=>!isNaN(E.parseNum(x)))?v.sort((a,b)=>E.parseNum(a)-E.parseNum(b)):v}
   if(q.type==='choice')return choiceSel;
   return clicked;
@@ -2262,7 +2286,7 @@ function decProb(q,u){
 /* √(2² + 3²) or 2 · √13 typed without an = sign, on a question whose answer is a root or a fraction: a step when the solution uses that value */
 function bareStep(q,u){
   if(!/√|\^|[²³]|[+*×·]|[\d)]\s*[-−:]\s*[\d(√]/.test(u)||/[=A-Za-z]/.test(String(u).replace(/(\d|\))\s*[xX]\s*(?=[\d(√])/g,'$1*')))return false;
-  const fl=t=>supN(String(t)).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/[÷:]/g,'/').replace(/[\s()]+/g,'');if(fl(u).length>2&&fl(subTx(q.html)).includes(fl(u)))return false;   /* the calculation of the question itself */
+  const fl=t=>supN(String(t)).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/[÷:]/g,'/').replace(/[\s()]+/g,'');if(fl(u).length>2&&[fl(subTx(q.html)),fl(subTx(q.html)).replace(/√/g,'')].some(x=>x.includes(fl(u))))return false;   /* the calculation of the question itself */
   u=String(u).replace(/(\d+) (\d+\/\d+)/g,'($1+$2)');
   let v,a;try{v=E.evalNum(dv(supN(u)).replace(/[−–—]/g,'-').replace(/(\d|\))\s*[xX×·]\s*(?=[\d(√])/g,'$1*'));a=E.evalNum(String(q.ans))}catch(e){return false}
   if(!isFinite(v)||Math.abs(v-a)<1e-9||chk(q,u).ok||!stepNums(q).concat(partProds(q)).some(n=>Math.abs(Math.abs(v)-n)<=1e-6*Math.max(1,n)))return false;

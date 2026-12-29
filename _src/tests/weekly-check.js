@@ -8,7 +8,7 @@
    Run: NODE_PATH=$(npm root -g) node _src/tests/weekly-check.js [seed] [samples] [only this page, for example 2ht-chapter-4 or web/own] */
 const { chromium } = require('playwright'), fs = require('fs'), http = require('http'), path = require('path');
 const O = path.resolve(__dirname, '..', '..'), SEED = +process.argv[2] || +new Date().toISOString().slice(0, 10).replace(/-/g, ''), N = +process.argv[3] || 4, ONLY = process.argv[4];
-const HOOK = 'window.__T={lines:q=>solLines(q),two:q=>twoOf(q),show:l=>subShow(l),done:()=>done,pick:a=>{clicked=a},turn:a=>{protoAngle=a},set:q=>{q.asked=0;q.gaps=0;q.gapOK=null;q.shown=null;q.warned=false;q.noWork=false;q.pyOk=q.trOk=false;q.subs=null;q.noSub=false;cur=q;tries=0;done=false;hintUsed=false;stepLines=[];attempts=[];clicked=[];choiceSel=null;protoAngle=null;test=null;clearTimeout(autoT);renderQ()},get E(){return E}};\nfunction renderQ(){';
+const HOOK = 'window.__T={lines:q=>solLines(q),two:q=>twoOf(q),show:l=>subShow(l),done:()=>done,pick:a=>{clicked=a},turn:a=>{protoAngle=a},set:q=>{q.asked=0;q.gaps=0;q.gapOK=null;q.shown=null;q.warned=false;q.noWork=false;q.pyOk=q.trOk=false;if(q.sub0===undefined)q.sub0=q.subs||null;q.subs=q.sub0&&q.sub0.map(s=>({t:s.t,p:s.p,alt:s.alt}));q.noSub=false;cur=q;tries=0;done=false;hintUsed=false;stepLines=[];attempts=[];clicked=[];choiceSel=null;protoAngle=null;test=null;clearTimeout(autoT);renderQ()},get E(){return E}};\nfunction renderQ(){';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const srv = http.createServer((q, r) => {
   let f = path.join(O, decodeURIComponent(q.url.split(/[?#]/)[0])); if (f.endsWith(path.sep)) f += 'index.html';

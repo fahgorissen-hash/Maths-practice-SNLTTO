@@ -5,7 +5,7 @@
    C  one line of the solution, then the answer (every line in turn) -> listed when it is accepted although the solution has more lines
    Run: NODE_PATH=$(npm root -g) node _src/tests/steps-screen.js [first page] [last page] [out.json] */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), O = path.resolve(__dirname, '..', '..');
-const H = 'window.__T={mode:q=>stepMode(q),done:()=>done,exam:()=>{test={qs:[cur],i:0,score:0,log:[]}},score:()=>test.score,set:q=>{q.asked=0;q.gapOK=null;q.shown=null;q.warned=false;q.noWork=false;q.pyOk=q.trOk=false;q.subs=null;q.noSub=false;cur=q;tries=0;done=false;hintUsed=false;stepLines=[];attempts=[];test=null;renderQ()},get E(){return E}};\nfunction renderQ(){';
+const H = 'window.__T={mode:q=>stepMode(q),done:()=>done,exam:()=>{test={qs:[cur],i:0,score:0,log:[]}},score:()=>test.score,set:q=>{q.asked=0;q.gapOK=null;q.shown=null;q.warned=false;q.noWork=false;q.pyOk=q.trOk=false;if(q.sub0===undefined)q.sub0=q.subs||null;q.subs=q.sub0&&q.sub0.map(s=>({t:s.t,p:s.p,alt:s.alt}));q.noSub=false;cur=q;tries=0;done=false;hintUsed=false;stepLines=[];attempts=[];test=null;renderQ()},get E(){return E}};\nfunction renderQ(){';
 const scan = () => {
   let s; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const out = [], $ = x => document.querySelector(x);

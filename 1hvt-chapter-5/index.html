@@ -595,10 +595,10 @@ function gridSVG(o) {
     for (let y = ymin; y <= ymax; y++) s += '<line x1="' + X(xmin) + '" y1="' + Y(y) + '" x2="' + X(xmax) + '" y2="' + Y(y) + '" stroke="#dbe3ea" stroke-width="1"/>';
     if (!o.noAxes) {
       s += '<line x1="' + X(xmin) + '" y1="' + Y(0) + '" x2="' + X(xmax) + '" y2="' + Y(0) + '" stroke="#334" stroke-width="1.6"/>';
-      s += '<line x1="' + X(0) + '" y1="' + Y(ymin) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="#334" stroke-width="1.6"/>';
+      if (xmin <= 0) s += '<line x1="' + X(0) + '" y1="' + Y(ymin) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="#334" stroke-width="1.6"/>';
       const stx = xmax - xmin > 12 ? 2 : 1, sty = ymax - ymin > 12 ? 2 : 1;
       for (let x = xmin; x <= xmax; x++) if (x !== 0 && x % stx === 0) s += '<text x="' + X(x) + '" y="' + (Y(0) + 14) + '" font-size="10" text-anchor="middle" fill="#556">' + f(x) + '</text>';
-      for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % sty === 0) s += '<text x="' + (X(0) - 5) + '" y="' + (Y(y) + 3.5) + '" font-size="10" text-anchor="end" fill="#556">' + f(y) + '</text>';
+      for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % sty === 0) s += '<text x="' + (X(Math.max(0, xmin)) - 5) + '" y="' + (Y(y) + 3.5) + '" font-size="10" text-anchor="end" fill="#556">' + f(y) + '</text>';
     }
   }
   (o.polys || []).forEach(g => { s += '<polygon points="' + g.pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ') + '" fill="' + (g.fill || 'rgba(27,95,168,.12)') + '" stroke="' + (g.stroke || '#1b5fa8') + '" stroke-width="2.2" clip-path="url(#' + id + ')"/>'; });
@@ -664,6 +664,10 @@ G['5.1'] = [
     const h = ri(2, 6), m = pick([12, 15, 24, 30, 36, 45, 48]); return nu(p('Write ' + h + ' hours and ' + m + ' minutes as a decimal number of hours.'), rd(h + m / 60), m + ' minutes = ' + m + '/60 hour.', m + ' : 60 = ' + rd(m / 60) + ', so ' + h + ' h ' + m + ' min = ' + rd(h + m / 60) + ' hours');
   },
   function speedConvert(l) {
+    if (l >= 2) {   // spicy: first calculate the speed, or compare two speeds
+      if (Math.random() < .5) { const ms = pick([2.5, 5, 7.5, 10, 12.5, 15]), t = pick([4, 6, 8, 12, 20]), s = rd(ms * t), kmh = rd(ms * 3.6); return nu(p('A cyclist rides ' + s + ' m in ' + t + ' seconds. Calculate the speed in km/h.'), kmh, 'First calculate the speed in m/s: distance : time. Then multiply by 3.6.', s + ' : ' + t + ' = ' + ms + ' m/s<br>' + ms + ' × 3.6 = ' + kmh + ' km/h', { needStep: true }); }
+      const ms = pick([5, 10, 15, 20, 25, 30]), kmh = rd(ms * 3.6), t = pick([3, 5, 12, 30, 40]), s = ms * t; return nu(p('A car drives ' + kmh + ' km/h. How many metres does it drive in ' + t + ' seconds?'), s, 'First convert the speed to m/s: divide by 3.6.', kmh + ' : 3.6 = ' + ms + ' m/s<br>' + ms + ' × ' + t + ' = ' + sp(s) + ' m', { needStep: true });
+    }
     const toMs = Math.random() < .5;
     if (toMs) { const ms = l === 0 ? pick([5, 10, 15, 20, 25, 30]) : pick([2.5, 7.5, 12.5, 22.5, 35]), kmh = rd(ms * 3.6); return nu(p('Convert ' + kmh + ' km/h to m/s.'), ms, 'From km/h to m/s: divide by 3.6 (1 km = 1000 m and 1 hour = 3600 s).', kmh + ' : 3.6 = ' + ms + ' m/s'); }
     const ms = l === 0 ? pick([5, 10, 20, 25]) : pick([6, 8, 12, 15, 2.5, 30]), kmh = rd(ms * 3.6); return nu(p('Convert ' + ms + ' m/s to km/h.'), kmh, 'From m/s to km/h: multiply by 3.6.', ms + ' × 3.6 = ' + kmh + ' km/h');
@@ -693,6 +697,11 @@ G['5.2'] = [
     const s = ri(3, 15) + pick([0, .5]), P_ = 4 * s; return nu(p('A square has perimeter ' + P_ + ' cm. How long is one side?'), s, 'A square has four equal sides.', P_ + ' : 4 = ' + s + ' cm');
   },
   function areaRect(l) {
+    if (l >= 2) {   // spicy: reversed, or the area without a pond
+      if (Math.random() < .5) { const b = ri(3, 12), a = b + ri(2, 9) + pick([0, .5]), A = rd(a * b), P_ = 2 * a + 2 * b; return nu(p('The area of a rectangle is ' + A + ' m². It is ' + b + ' m wide. Calculate the <b>perimeter</b> in metres.') + rectFig(a, b, '?', b + ' m'), P_, 'First calculate the length: length = area : width.', 'length: ' + A + ' : ' + b + ' = ' + a + ' m<br>perimeter: 2 × ' + a + ' + 2 × ' + b + ' = ' + P_ + ' m', { needStep: true, subs: [] }); }
+      const b = ri(8, 14), a = b + ri(3, 9), s = ri(2, 5), A = a * b - s * s, k = Math.min(200 / a, 120 / b);
+      return nu(p('A garden is ' + a + ' m long and ' + b + ' m wide. In the garden is a square pond with sides of ' + s + ' m. The rest is grass. Calculate the area of the grass.') + svg(rd(a * k + 75, 1), rd(b * k + 30, 1), '<rect x="60" y="20" width="' + rd(a * k, 1) + '" height="' + rd(b * k, 1) + '" fill="rgba(22,128,60,.14)" stroke="#1b5fa8" stroke-width="2"/><rect x="' + rd(60 + a * k * .55, 1) + '" y="' + rd(20 + b * k * .3, 1) + '" width="' + rd(s * k, 1) + '" height="' + rd(s * k, 1) + '" fill="#cfe3f7" stroke="#1b5fa8" stroke-width="2"/>' + txt(a + ' m', 60 + a * k / 2, 14) + txt(b + ' m', 52, 24 + b * k / 2, 'end')), A, 'Calculate the area of the whole garden and the area of the pond. Then subtract.', a + ' × ' + b + ' = ' + a * b + ' m²<br>' + s + ' × ' + s + ' = ' + s * s + ' m²<br>' + a * b + ' − ' + s * s + ' = ' + A + ' m²', { needStep: true, subs: [] });
+    }
     const b = ri(2, 15), a = ri(b + 1, 20) + (l === 2 ? pick([.5, .2]) : 0), A = rd(a * b), sq = l === 0 && Math.random() < .3;
     if (sq) return nu(p('A square has sides of ' + b + ' m. Calculate the area.'), b * b, 'area of a square = side × side.', b + ' × ' + b + ' = ' + b * b + ' m²');
     return nu(p('A rectangle is ' + a + ' m long and ' + b + ' m wide. Calculate the area.') + rectFig(a, b, a + ' m', b + ' m'), A, 'area = length × width.', a + ' × ' + b + ' = ' + A + ' m²');
@@ -724,6 +733,10 @@ function triFig(b, h, off, lb, lh) {
 }
 G['5.3'] = [
   function triArea(l) {
+    if (l >= 2) {   // spicy: two different units
+      const b = pick([1.2, 1.5, 1.8, 2.4, 2.5]), h = 10 * ri(4, 13) + pick([0, 5]), B = rd(b * 100), A = rd(B * h / 2);
+      return nu(p('A triangle has base ' + b + ' m and height ' + h + ' cm. Calculate the area in cm².') + triFig(B, h, B * .35, b + ' m', h + ' cm'), A, 'Both lengths must have the same unit. First write the base in cm.', b + ' m = ' + b + ' × 100 = ' + B + ' cm<br>½ × ' + B + ' × ' + h + ' = ' + sp(A) + ' cm²', { needStep: true, subs: [] });
+    }
     const b = ri(4, 20) + (l === 2 ? .5 : 0), h = ri(2, 14), A = rd(b * h / 2);
     return nu(p('A triangle has base ' + b + ' cm and height ' + h + ' cm. Calculate the area.') + triFig(b, h, b * .35, b + ' cm', h + ' cm'), A, 'area of a triangle = ½ × base × height.', '½ × ' + b + ' × ' + h + ' = ' + A + ' cm²', { needStep: true });
   },
@@ -740,6 +753,10 @@ G['5.3'] = [
     return ch(p('In triangle ' + n + ' the angle at ' + V + ' is 90°. You take side ' + base + ' as the base. Which side is the height?'), right, [base, n[1] + n[2]], 'The height is perpendicular (at 90°) to the base and goes to the opposite vertex.', right + ' is perpendicular to ' + base + ', because the angle at ' + V + ' is 90°. So ' + right + ' is the height.');
   },
   function heightFromArea(l) {
+    if (l >= 2) {   // spicy: the area comes from another figure
+      const w = ri(4, 12), len = w + ri(1, 6), A = w * len, bs = [...Array(24)].map((_, i) => i + 4).filter(b => (2 * A / b * 2) % 1 === 0 && b !== w && b !== len && b !== 2 * w && b !== 2 * len && 2 * A / b >= 3 && 2 * A / b <= 30); if (!bs.length) return heightFromArea(l); const b = pick(bs), h = 2 * A / b;
+      return nu(p('A triangle has the <b>same area</b> as a rectangle of ' + len + ' cm by ' + w + ' cm. The base of the triangle is ' + b + ' cm. Calculate the height of the triangle.'), h, 'First calculate the area of the rectangle. The triangle has that area too: ½ × base × height.', len + ' × ' + w + ' = ' + A + ' cm²<br>½ × ' + b + ' × height = ' + A + '<br>' + b / 2 + ' × height = ' + A + '<br>height = ' + A + ' : ' + b / 2 + ' = ' + h + ' cm', { needStep: true });
+    }
     const b = ri(4, 16), h = ri(2, 12) + (l === 2 ? .5 : 0), A = rd(b * h / 2);
     return nu(p('A triangle has area ' + A + ' cm² and base ' + b + ' cm. Calculate the height.'), h, 'area = ½ × base × height. So ½ × ' + b + ' × height = ' + A + '.', '½ × ' + b + ' × height = ' + A + '<br>' + b / 2 + ' × height = ' + A + '<br>height = ' + A + ' : ' + b / 2 + ' = ' + h + ' cm', { needStep: true });
   }
@@ -760,6 +777,10 @@ XG['5.3'] = [
 /* ======================= 5.4 Circles ======================= */
 G['5.4'] = [
   function circumference(l) {
+    if (l >= 2) {   // spicy: a wheel that turns many times
+      const d = pick([28, 50, 55, 62, 66, 70]), n = pick([20, 50, 80, 150, 200]), C = Math.PI * d * n / 100, r2 = rd(C, 1);
+      return nu(p('The wheel of a bike has a ' + (d % 4 ? 'diameter of ' + d : 'radius of ' + d / 2) + ' cm. How many <b>metres</b> does the bike go forward when the wheel turns ' + n + ' times? <small>(Round to 1 decimal.)</small>'), r2, 'In one turn the bike goes forward one circumference. Do not forget to change cm to m.', (d % 4 ? 'π × ' + d : '2 × π × ' + d / 2) + ' ≈ ' + rd(Math.PI * d, 2) + ' cm in one turn<br>' + n + ' × ' + rd(Math.PI * d, 2) + ' ≈ ' + sp(rd(C * 100, 0)) + ' cm<br>' + sp(rd(C * 100, 0)) + ' : 100 ≈ ' + r2 + ' m', { tol: .06, needStep: true });
+    }
     const giveD = Math.random() < .5, v = ri(2, 20) + (l === 2 ? .5 : 0), C = giveD ? Math.PI * v : 2 * Math.PI * v, r2 = rd(C, 2);
     return nu(p('A circle has ' + (giveD ? 'diameter' : 'radius') + ' ' + v + ' cm. Calculate the circumference. <small>(Round to 2 decimals.)</small>'), r2, 'circumference = π × diameter = 2 × π × radius.', (giveD ? 'π × ' + v : '2 × π × ' + v) + ' ≈ ' + r2 + ' cm', { tol: .0051 });
   },
@@ -824,10 +845,18 @@ XG['5.4'] = [
 const VOL = ['mm³', 'cm³', 'dm³', 'm³'];
 G['5.5'] = [
   function cubeVolume(l) {
+    if (l >= 2) {   // spicy: reversed: first find the edge
+      if (Math.random() < .5) { const s = ri(2, 11), T = 12 * s; return nu(p('All the edges of a cube <b>together</b> are ' + T + ' cm long. Calculate the volume of the cube.'), s * s * s, 'How many edges does a cube have? First calculate the length of one edge.', 'A cube has 12 edges: ' + T + ' : 12 = ' + s + ' cm<br>' + s + ' × ' + s + ' × ' + s + ' = ' + sp(s * s * s) + ' cm³', { needStep: true, subs: [] }); }
+      const s = ri(3, 12); return nu(p('One face of a cube has an area of ' + s * s + ' cm². Calculate the volume of the cube.'), s * s * s, 'One face is a square. Which number times itself is ' + s * s + '?', 'edge: ' + s + ' × ' + s + ' = ' + s * s + ', so the edge is ' + s + ' cm<br>' + s + ' × ' + s + ' × ' + s + ' = ' + sp(s * s * s) + ' cm³', { needStep: true, subs: [] });
+    }
     const s = l === 0 ? ri(2, 9) : ri(2, 12) + (l === 2 ? .5 : 0), V = rd(s * s * s);
     return nu(p('A cube has edges of ' + s + ' cm. Calculate the volume.'), V, 'volume of a cube = edge × edge × edge = edge³.', s + ' × ' + s + ' × ' + s + ' = ' + sp(V) + ' cm³', { needStep: true });
   },
   function cuboidVolume(l) {
+    if (l >= 2) {   // spicy: the box is not filled to the top
+      const a = 10 * ri(3, 8), b = 10 * ri(2, 5), c = 5 * ri(6, 10), t = ri(2, 9), h = c - t, V = a * b * h, L = rd(V / 1000);
+      return nu(p('An aquarium is ' + a + ' cm long, ' + b + ' cm wide and ' + c + ' cm high. The water is ' + t + ' cm <b>below the top</b>. How many litres of water are in the aquarium?'), L, 'First calculate how high the water is. 1 litre = 1000 cm³.', c + ' − ' + t + ' = ' + h + ' cm high<br>' + a + ' × ' + b + ' × ' + h + ' = ' + sp(V) + ' cm³<br>' + sp(V) + ' : 1000 = ' + L + ' litres', { needStep: true, subs: [] });
+    }
     const a = ri(2, 20), b = ri(2, 15), c = ri(2, 12) + (l === 2 ? .5 : 0), V = rd(a * b * c);
     return nu(p('A box (cuboid) is ' + a + ' cm long, ' + b + ' cm wide and ' + c + ' cm high. Calculate the volume.'), V, 'volume = length × width × height.', a + ' × ' + b + ' × ' + c + ' = ' + sp(V) + ' cm³', { needStep: true });
   },
@@ -845,6 +874,10 @@ G['5.5'] = [
     return nu(p('Convert: ' + sp(v) + ' ' + VOL[a] + ' = … ' + VOL[b]), r, 'For volume units every step is × 1000 or : 1000 (1 m³ = 1000 dm³).', convSteps(v, a, b, 3));
   },
   function litres(l) {
+    if (l >= 2) {   // spicy: fill bottles: convert both amounts to the same unit
+      const b = pick([[250, 'mL', 'glasses'], [500, 'mL', 'bottles'], [750, 'mL', 'bottles'], [20, 'cL', 'glasses'], [75, 'cL', 'bottles']]), one = b[1] === 'cL' ? b[0] * 10 : b[0], n = pick([12, 16, 24, 40, 60]), dm3 = rd(one * n / 1000), inM = Math.random() < .5;
+      return nu(p('A barrel holds ' + (inM ? sp(rd(dm3 / 1000)) + ' m³' : sp(dm3) + ' dm³') + ' of juice. How many ' + b[2] + ' of ' + b[0] + ' ' + b[1] + ' can you fill?'), n, '1 m³ = 1000 dm³, 1 dm³ = 1 L = 1000 mL and 1 cL = 10 mL. Write both amounts in mL.', (inM ? sp(rd(dm3 / 1000)) + ' × 1000 = ' + sp(dm3) + ' dm³ = ' + sp(dm3) + ' L<br>' : '') + sp(dm3) + ' × 1000 = ' + sp(one * n) + ' mL<br>' + (b[1] === 'cL' ? b[0] + ' × 10 = ' + one + ' mL<br>' : '') + sp(one * n) + ' : ' + one + ' = ' + n + ' ' + b[2], { needStep: true });
+    }
     const k = ri(0, 3);
     if (k === 0) { const v = pick([2.5, 0.75, 12, 1.2, 0.33]); return nu(p('How many mL is ' + v + ' L?'), rd(v * 1000), '1 L = 1000 mL.', v + ' × 1000 = ' + sp(rd(v * 1000)) + ' mL'); }
     if (k === 1) { const v = pick([33, 50, 75, 150, 25]); return nu(p('How many L is ' + v + ' cL?'), rd(v / 100), '1 L = 100 cL.', v + ' : 100 = ' + rd(v / 100) + ' L'); }
@@ -1279,7 +1312,7 @@ function drawMarks(sv){
 function userAns(q){
   if(q.two)return $('#in0').value;
   if(q.type==='proto')return protoAngle;
-  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value;
+  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value.replace(/(?<![A-Za-z])([a-wyz])\s+[xX]\s+(?=[\d(√])/g,'$1 · ');   /* a x 4: here x means times */
   if(q.type==='multi'){const v=q.fields.map((_,i)=>$('#in'+i).value);return q.anyOrder&&v.every(x=>!isNaN(E.parseNum(x)))?v.sort((a,b)=>E.parseNum(a)-E.parseNum(b)):v}
   if(q.type==='choice')return choiceSel;
   return clicked;
@@ -2036,7 +2069,7 @@ function decProb(q,u){
 /* √(2² + 3²) or 2 · √13 typed without an = sign, on a question whose answer is a root or a fraction: a step when the solution uses that value */
 function bareStep(q,u){
   if(!/√|\^|[²³]|[+*×·]|[\d)]\s*[-−:]\s*[\d(√]/.test(u)||/[=A-Za-z]/.test(String(u).replace(/(\d|\))\s*[xX]\s*(?=[\d(√])/g,'$1*')))return false;
-  const fl=t=>supN(String(t)).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/[÷:]/g,'/').replace(/[\s()]+/g,'');if(fl(u).length>2&&fl(subTx(q.html)).includes(fl(u)))return false;   /* the calculation of the question itself */
+  const fl=t=>supN(String(t)).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/[÷:]/g,'/').replace(/[\s()]+/g,'');if(fl(u).length>2&&[fl(subTx(q.html)),fl(subTx(q.html)).replace(/√/g,'')].some(x=>x.includes(fl(u))))return false;   /* the calculation of the question itself */
   u=String(u).replace(/(\d+) (\d+\/\d+)/g,'($1+$2)');
   let v,a;try{v=E.evalNum(dv(supN(u)).replace(/[−–—]/g,'-').replace(/(\d|\))\s*[xX×·]\s*(?=[\d(√])/g,'$1*'));a=E.evalNum(String(q.ans))}catch(e){return false}
   if(!isFinite(v)||Math.abs(v-a)<1e-9||chk(q,u).ok||!stepNums(q).concat(partProds(q)).some(n=>Math.abs(Math.abs(v)-n)<=1e-6*Math.max(1,n)))return false;

@@ -595,10 +595,10 @@ function gridSVG(o) {
     for (let y = ymin; y <= ymax; y++) s += '<line x1="' + X(xmin) + '" y1="' + Y(y) + '" x2="' + X(xmax) + '" y2="' + Y(y) + '" stroke="#dbe3ea" stroke-width="1"/>';
     if (!o.noAxes) {
       s += '<line x1="' + X(xmin) + '" y1="' + Y(0) + '" x2="' + X(xmax) + '" y2="' + Y(0) + '" stroke="#334" stroke-width="1.6"/>';
-      s += '<line x1="' + X(0) + '" y1="' + Y(ymin) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="#334" stroke-width="1.6"/>';
+      if (xmin <= 0) s += '<line x1="' + X(0) + '" y1="' + Y(ymin) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="#334" stroke-width="1.6"/>';
       const stx = xmax - xmin > 12 ? 2 : 1, sty = ymax - ymin > 12 ? 2 : 1;
       for (let x = xmin; x <= xmax; x++) if (x !== 0 && x % stx === 0) s += '<text x="' + X(x) + '" y="' + (Y(0) + 14) + '" font-size="10" text-anchor="middle" fill="#556">' + f(x) + '</text>';
-      for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % sty === 0) s += '<text x="' + (X(0) - 5) + '" y="' + (Y(y) + 3.5) + '" font-size="10" text-anchor="end" fill="#556">' + f(y) + '</text>';
+      for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % sty === 0) s += '<text x="' + (X(Math.max(0, xmin)) - 5) + '" y="' + (Y(y) + 3.5) + '" font-size="10" text-anchor="end" fill="#556">' + f(y) + '</text>';
     }
   }
   (o.polys || []).forEach(g => { s += '<polygon points="' + g.pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ') + '" fill="' + (g.fill || 'rgba(27,95,168,.12)') + '" stroke="' + (g.stroke || '#1b5fa8') + '" stroke-width="2.2" clip-path="url(#' + id + ')"/>'; });
@@ -697,12 +697,20 @@ const SOH = 'SOH CAH TOA: sin = opposite / hypotenuse, cos = adjacent / hypotenu
 /* ======================= 6.1 Pythagoras and similar right triangles ======================= */
 G['6.1'] = [
   function hypotenuse(l) {
+    if (l >= 2) {   // spicy: the perimeter is asked
+      const n = pick(LET), A = ri(5, 15), B = Math.max(3, Math.min(15, Math.round(A * pick([.55, .7, .85, 1.2, 1.5, 1.8])))), c2 = A * A + B * B, c = Math.sqrt(c2), H = side(n, 1, 2), a1 = side(n, 0, 1), a2 = side(n, 0, 2);
+      return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ' + a1 + ' = ' + A + ' and ' + a2 + ' = ' + B + '. Calculate the <b>perimeter</b> of the triangle.' + (isSq(c2) ? '' : ' Round your answer to the nearest tenth.')) + rt(n, A, B, [A, B, ''], null, ROT(l)), A + B + c, 1, 'First calculate the hypotenuse ' + H + ' with Pythagoras. Then add the three sides.', a1 + '² + ' + a2 + '² = ' + H + '²<br>' + A + '² + ' + B + '² = ' + H + '²<br>' + A * A + ' + ' + B * B + ' = ' + H + '²<br>' + H + '² = ' + c2 + '<br>' + H + ' = √' + c2 + (isSq(c2) ? ' = ' + c : ' ≈ ' + rd(c, 2)) + '<br>perimeter = ' + A + ' + ' + B + ' + ' + rd(c, 2) + (isSq(c2) ? ' = ' : ' ≈ ') + R1(A + B + c));
+    }
     const n = pick(LET), a = l === 0 ? pick(TRIPLES.slice(0, 4))[0] : ri(2, 15), b = l === 0 ? null : ri(2, 15);
     let A = a, B = b; if (l === 0) { const t = pick(TRIPLES.slice(0, 5)); A = t[0]; B = t[1]; }
     const c2 = A * A + B * B, c = Math.sqrt(c2), H = side(n, 1, 2);
     return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ' + side(n, 0, 1) + ' = ' + A + ' and ' + side(n, 0, 2) + ' = ' + B + '. Calculate ' + H + '. Round your answer to the nearest tenth.') + rt(n, A, B, [A, B, '?'], null, ROT(l)), c, 1, 'The side opposite the right angle is the hypotenuse: ' + side(n, 0, 1) + '² + ' + side(n, 0, 2) + '² = ' + H + '².', side(n, 0, 1) + '² + ' + side(n, 0, 2) + '² = ' + H + '²<br>' + A + '² + ' + B + '² = ' + H + '²<br>' + A * A + ' + ' + B * B + ' = ' + H + '²<br>' + H + '² = ' + c2 + '<br>' + H + ' = √' + c2 + (isSq(c2) ? ' = ' + c : ' ≈ ' + R1(c)));
   },
   function leg(l) {
+    if (l >= 2) {   // spicy: the area is asked
+      const n = pick(LET), A = ri(4, 15), C = Math.max(A + 1, Math.round(A * pick([1.15, 1.25, 1.4, 1.6, 1.9, 2.2]))), b2 = C * C - A * A, b = Math.sqrt(b2), Bn = side(n, 0, 2), H = side(n, 1, 2), a1 = side(n, 0, 1), S = A * b / 2;
+      return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ' + a1 + ' = ' + A + ' and ' + H + ' = ' + C + '. Calculate the <b>area</b> of the triangle.' + (isSq(b2) ? '' : ' Round your answer to the nearest tenth. Do not round before the end.')) + rt(n, A, b, [A, '', C], null, ROT(l)), S, 1, 'The area is ½ · base · height. The sides at the right angle are the base and the height, so first calculate ' + Bn + '.', a1 + '² + ' + Bn + '² = ' + H + '²<br>' + A + '² + ' + Bn + '² = ' + C + '²<br>' + A * A + ' + ' + Bn + '² = ' + C * C + '<br>' + Bn + '² = ' + C * C + ' − ' + A * A + ' = ' + b2 + '<br>' + Bn + ' = √' + b2 + (isSq(b2) ? ' = ' + b : ' ≈ ' + rd(b, 2)) + '<br>area = ½ · ' + A + ' · ' + rd(b, 2) + (isSq(b2) ? ' = ' : ' ≈ ') + R1(S), { tol: .051 + A * .0026 });
+    }
     const n = pick(LET); let A, C; if (l === 0) { const t = pick(TRIPLES.slice(0, 5)); A = t[0]; C = t[2]; } else { A = ri(2, 15); C = A + ri(2, 10); }
     const b2 = C * C - A * A, b = Math.sqrt(b2), Bn = side(n, 0, 2), H = side(n, 1, 2);
     return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ' + side(n, 0, 1) + ' = ' + A + ' and ' + H + ' = ' + C + '. Calculate ' + Bn + '. Round your answer to the nearest tenth.') + rt(n, A, b, [A, '?', C], null, ROT(l)), b, 1, 'You know the hypotenuse, so you subtract: ' + Bn + '² = ' + H + '² − ' + side(n, 0, 1) + '².', side(n, 0, 1) + '² + ' + Bn + '² = ' + H + '²<br>' + A + '² + ' + Bn + '² = ' + C + '²<br>' + A * A + ' + ' + Bn + '² = ' + C * C + '<br>' + Bn + '² = ' + C * C + ' − ' + A * A + ' = ' + b2 + '<br>' + Bn + ' = √' + b2 + (isSq(b2) ? ' = ' + b : ' ≈ ' + R1(b)));
@@ -755,6 +763,10 @@ G['6.2'] = [
     return ch(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°. Which ratio is ' + f + '(∠' + v + ')?') + rt(n, ri(3, 6), ri(3, 6), ['', '', ''], [v === n[1] ? '•' : '', v === n[2] ? '•' : ''], ROT(l)), right, all.filter(o => o !== right), SOH, 'Seen from ∠' + v + ': opposite side ' + s.opp + ', adjacent side ' + s.adj + ', hypotenuse ' + s.hyp + '. ' + f + '(∠' + v + ') = ' + right + '.');
   },
   function exactRatio(l) {
+    if (l >= 2) {   // spicy: one side is missing
+      const n = pick(LET), t = pick(TRIPLES), v = pick([n[1], n[2]]), f = pick(['sin', 'cos', 'tan']), s = sidesFrom(n, v), one = v === n[1], op = one ? t[1] : t[0], ad = one ? t[0] : t[1], num = f === 'cos' ? ad : op, den = f === 'tan' ? ad : t[2], g = NX.gcd(num, den), need = f === 'sin' ? op : f === 'cos' ? ad : t[2], hid = f === 'tan' ? (Math.random() < .5 ? 0 : 1) : (f === 'sin') === one ? 1 : 0, nm = [side(n, 0, 1), side(n, 0, 2)], lb = [t[0], t[1], t[2]]; lb[hid] = '';
+      return ex(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ' + nm[1 - hid] + ' = ' + t[1 - hid] + ' and ' + side(n, 1, 2) + ' = ' + t[2] + '. Give ' + f + '(∠' + v + ') as a fraction in lowest terms.') + rt(n, t[0], t[1], lb, one ? ['•', ''] : ['', '•'], ROT(l)), (num / g) + '/' + (den / g), 'lowest', 'First calculate ' + nm[hid] + ' with Pythagoras. ' + SOH, nm[hid] + '² = ' + t[2] + '² − ' + t[1 - hid] + '² = ' + t[hid] * t[hid] + ', so ' + nm[hid] + ' = ' + t[hid] + '<br>' + f + '(∠' + v + ') = ' + (f === 'sin' ? s.opp + ' / ' + s.hyp : f === 'cos' ? s.adj + ' / ' + s.hyp : s.opp + ' / ' + s.adj) + ' = ' + num + '/' + den + (g > 1 ? ' = ' + num / g + '/' + den / g : ''), { keys: ['/'] });
+    }
     const n = pick(LET), t = pick(TRIPLES.slice(0, l === 0 ? 3 : 8)), v = n[1], f = pick(['sin', 'cos', 'tan']);
     // leg n0n1 = t[0] (adjacent to v), leg n0n2 = t[1] (opposite v), hyp = t[2]
     const num = f === 'cos' ? t[0] : t[1], den = f === 'tan' ? t[0] : t[2], g = NX.gcd(num, den), s = sidesFrom(n, v);
@@ -788,6 +800,10 @@ XG['6.2'] = [
 
 G['6.3'] = [
   function trigValue(l) {
+    if (l >= 2) {   // spicy: which angle has the same value
+      const a = ri(8, 82), s = Math.random() < .5, n = pick(LET); if (a === 45) return trigValue(l);
+      return nu(p('∠A is an acute angle, and ' + (s ? 'sin(∠A) = cos(' : 'cos(∠A) = sin(') + a + '°). How big is ∠A?'), 90 - a, 'Draw a right-angled triangle with an angle of ' + a + '°. The side that is adjacent to one acute angle is opposite the other one.', p('In a right-angled triangle with an angle of ' + a + '°, the other acute angle is 180° − 90° − ' + a + '° = ' + (90 - a) + '°.') + p('The side ' + (s ? 'adjacent to' : 'opposite') + ' the angle of ' + a + '° is ' + (s ? 'opposite' : 'adjacent to') + ' the angle of ' + (90 - a) + '°, so ' + (s ? 'cos(' + a + '°) = sin(' : 'sin(' + a + '°) = cos(') + (90 - a) + '°).') + p('∠A = ' + (90 - a) + '°'), { noStep: true, ansText: (90 - a) + '°' });
+    }
     const f = pick(['sin', 'cos', 'tan']), a = ri(5, 85);
     return nu(p('Use your calculator (in degrees): ' + f + '(' + a + '°) ≈ ? Round your answer to the nearest hundredth.'), rd(T[f](a), 2), 'Check that your calculator is in degrees (D or DEG).', f + '(' + a + '°) ≈ ' + rd(T[f](a), 2), { tol: .0051, noStep: true });
   },
@@ -797,6 +813,10 @@ G['6.3'] = [
     return ch(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°. You know ∠' + v + ' and ' + known + '. You want to calculate ' + want + '. Which ratio do you use?'), pr[2], ['sin', 'cos', 'tan'].filter(o => o !== pr[2]), SOH, 'Seen from ∠' + v + ': ' + known + ' is the ' + { opp: 'opposite side', adj: 'adjacent side', hyp: 'hypotenuse' }[pr[giv]] + ' and ' + want + ' is the ' + { opp: 'opposite side', adj: 'adjacent side', hyp: 'hypotenuse' }[pr[1 - giv]] + '. Use ' + pr[2] + '.');
   },
   function sideMultiply(l) {
+    if (l >= 2) {   // spicy: the area is asked
+      const n = pick(LET), v = n[1], a = ri(20, 70), k = ri(5, 20), s = sidesFrom(n, v), x = k * T.cos(a), y = k * T.sin(a), S = x * y / 2;
+      return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ∠' + v + ' = ' + a + '° and ' + s.hyp + ' = ' + k + '. Calculate the <b>area</b> of the triangle. Round your answer to a whole number. Do not round before the end.') + rt(n, 1, Math.tan(a * D), ['', '', k], [a + '°', ''], ROT(l)), S, 0, 'You need the two sides at the right angle. ' + SOH, p(s.opp + ' = ' + k + ' · sin(' + a + '°) ≈ ' + rd(y, 2)) + p(s.adj + ' = ' + k + ' · cos(' + a + '°) ≈ ' + rd(x, 2)) + p('area = ½ · ' + rd(x, 2) + ' · ' + rd(y, 2) + ' ≈ ' + rd(S, 0)), { keys: KEYS, tol: .51 + k * .035 });
+    }
     const n = pick(LET), v = n[1], a = ri(15, 75), f = pick(['sin', 'cos', 'tan']), s = sidesFrom(n, v), k = ri(3, 20), adjL = 1, oppL = Math.tan(a * D);
     // known side is the denominator; unknown is the numerator: unknown = known · f(a)
     const den = f === 'tan' ? s.adj : s.hyp, num = f === 'cos' ? s.adj : s.opp, ans = k * T[f](a);
@@ -804,6 +824,10 @@ G['6.3'] = [
     return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ∠' + v + ' = ' + a + '° and ' + den + ' = ' + k + '. Calculate ' + num + '. Round your answer to the nearest tenth.') + rt(n, adjL, oppL, sl, [a + '°', ''], ROT(l)), ans, 1, SOH + ' Then multiply.', p(f + '(∠' + v + ') = ' + num + ' / ' + den) + p(f + '(' + a + '°) = ' + num + ' / ' + k) + p(num + ' = ' + k + ' · ' + f + '(' + a + '°) ≈ ' + R1(ans)), { keys: KEYS });
   },
   function sideDivide(l) {
+    if (l >= 2) {   // spicy: the perimeter is asked
+      const n = pick(LET), v = n[1], a = ri(20, 70), k = ri(4, 18), s = sidesFrom(n, v), h = k / T.cos(a), y = k * T.tan(a), P = k + h + y;
+      return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ∠' + v + ' = ' + a + '° and ' + s.adj + ' = ' + k + '. Calculate the <b>perimeter</b> of the triangle. Round your answer to the nearest tenth. Do not round before the end.') + rt(n, 1, Math.tan(a * D), [k, '', ''], [a + '°', ''], ROT(l)), P, 1, 'You need all three sides. ' + SOH, p('cos(' + a + '°) = ' + k + ' / ' + s.hyp + ', so ' + s.hyp + ' = ' + k + ' / cos(' + a + '°) ≈ ' + rd(h, 2)) + p('tan(' + a + '°) = ' + s.opp + ' / ' + k + ', so ' + s.opp + ' = ' + k + ' · tan(' + a + '°) ≈ ' + rd(y, 2)) + p('perimeter ≈ ' + k + ' + ' + rd(h, 2) + ' + ' + rd(y, 2) + ' ≈ ' + R1(P)), { keys: KEYS, tol: .11 });
+    }
     const n = pick(LET), v = n[1], a = ri(15, 75), f = pick(['sin', 'cos', 'tan']), s = sidesFrom(n, v), k = ri(3, 20);
     // known side is the numerator; unknown is the denominator: unknown = known / f(a)
     const den = f === 'tan' ? s.adj : s.hyp, num = f === 'cos' ? s.adj : s.opp, ans = k / T[f](a);
@@ -811,6 +835,10 @@ G['6.3'] = [
     return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ∠' + v + ' = ' + a + '° and ' + num + ' = ' + k + '. Calculate ' + den + '. Round your answer to the nearest tenth.') + rt(n, 1, Math.tan(a * D), sl, [a + '°', ''], ROT(l)), ans, 1, SOH + ' The unknown side is in the denominator, so you divide.', p(f + '(∠' + v + ') = ' + num + ' / ' + den) + p(f + '(' + a + '°) = ' + k + ' / ' + den) + p(den + ' · ' + f + '(' + a + '°) = ' + k) + p(den + ' = ' + k + ' / ' + f + '(' + a + '°) ≈ ' + R1(ans)), { keys: KEYS });
   },
   function findAngle(l) {
+    if (l >= 2) {   // spicy: an isosceles triangle
+      const n = pick(LET), c = ri(6, 20), b0 = ri(4, Math.min(2 * c - 3, 26)), b = b0 === c ? c - 1 : b0, h = Math.sqrt(c * c - b * b / 4), top = Math.random() < .5, half = INV.sin(b / 2 / c), v = top ? 2 * half : 90 - half; if (Math.abs(v * 2 - Math.round(v * 2)) < .08 && !top) return findAngle(l);
+      return nr(p('In triangle ' + n + ', ' + side(n, 0, 2) + ' = ' + side(n, 1, 2) + ' = ' + c + ' and ' + side(n, 0, 1) + ' = ' + b + '. Calculate ∠' + (top ? n[2] : n[0]) + '. Round your answer to the nearest degree. Do not round before the end.') + (() => { const P = {}; P[n[0]] = [0, 0]; P[n[1]] = [b, 0]; P[n[2]] = [b / 2, h]; return flatFig(P, { poly: [n[0], n[1], n[2]], sides: [[n[0], n[1], String(b)], [n[0], n[2], String(c)], [n[1], n[2], String(c)]] }); })(), v, 0, 'Draw the altitude from ' + n[2] + '. It cuts ' + side(n, 0, 1) + ' into two equal parts, and you get a right-angled triangle. ' + SOH, top ? p('sin(½ · ∠' + n[2] + ') = ' + b / 2 + '/' + c) + p('½ · ∠' + n[2] + ' = sin<sup>−1</sup>(' + b / 2 + '/' + c + ') ≈ ' + rd(half, 1) + '°') + p('∠' + n[2] + ' = 2 · ' + rd(half, 1) + ' ≈ ' + rd(v, 0) + '°') : p('cos(∠' + n[0] + ') = ' + b / 2 + '/' + c) + p('∠' + n[0] + ' = cos<sup>−1</sup>(' + b / 2 + '/' + c + ') ≈ ' + rd(v, 0) + '°'), { keys: KEYS, ansText: rd(v, 0) + '°', tol: top ? 1.01 : .51 });
+    }
     const n = pick(LET), v = n[1], s = sidesFrom(n, v), f = pick(['sin', 'cos', 'tan']); let x, y; do { x = ri(2, 15); y = ri(2, 15); } while (f !== 'tan' && x >= y || x === y);
     // f = x / y
     const num = f === 'cos' ? s.adj : s.opp, den = f === 'tan' ? s.adj : s.hyp, ang = INV[f](x / y);
@@ -819,6 +847,10 @@ G['6.3'] = [
     return nr(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°, ' + num + ' = ' + x + ' and ' + den + ' = ' + y + '. Calculate ∠' + v + '. Round your answer to the nearest degree.') + rt(n, adj, opp, sl, ['?', ''], ROT(l)), ang, 0, SOH + ' Then use ' + f + '<sup>−1</sup> on your calculator.', p(f + '(∠' + v + ') = ' + num + ' / ' + den + ' = ' + x + '/' + y) + p('∠' + v + ' = ' + f + '<sup>−1</sup>(' + x + '/' + y + ') ≈ ' + rd(ang, 0) + '°'), { keys: KEYS, ansText: rd(ang, 0) + '°' });
   },
   function otherAngle(l) {
+    if (l >= 2) {   // spicy: only how the angles compare is given
+      const n = pick(LET), t = Math.random() < .5, k = pick([2, 3, 4, 5, 8, 9]), d = 2 * ri(4, 36), s = t ? 90 / (k + 1) : (90 - d) / 2;
+      return nu(p('In triangle ' + n + ', ∠' + n[0] + ' = 90°. ∠' + n[1] + ' is <b>' + (t ? k + ' times as big as' : d + '° bigger than') + '</b> ∠' + n[2] + '. Calculate ∠' + n[2] + '.'), s, '∠' + n[1] + ' and ∠' + n[2] + ' together are 180° − 90° = 90°.', t ? '∠' + n[1] + ' + ∠' + n[2] + ' = 180° − 90° = 90°. That is ' + (k + 1) + ' equal parts.<br>∠' + n[2] + ' = 90° / ' + (k + 1) + ' = ' + s + '°' : '∠' + n[1] + ' + ∠' + n[2] + ' = 180° − 90° = 90°.<br>∠' + n[2] + ' = (90° − ' + d + '°) / 2 = ' + s + '°', { needStep: true, ansText: s + '°' });
+    }
     const a = ri(12, 78), n = pick(LET);
     return nu(p('In triangle ' + n + ', ∠' + n[0] + ' = 90° and ∠' + n[1] + ' = ' + a + '°. Calculate ∠' + n[2] + '.'), 90 - a, 'The angles of a triangle add up to 180°.', '∠' + n[2] + ' = 180° − 90° − ' + a + '° = ' + (90 - a) + '°', { needStep: true, ansText: (90 - a) + '°' });
   }
@@ -1265,7 +1297,7 @@ function drawMarks(sv){
 function userAns(q){
   if(q.two)return $('#in0').value;
   if(q.type==='proto')return protoAngle;
-  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value;
+  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value.replace(/(?<![A-Za-z])([a-wyz])\s+[xX]\s+(?=[\d(√])/g,'$1 · ');   /* a x 4: here x means times */
   if(q.type==='multi'){const v=q.fields.map((_,i)=>$('#in'+i).value);return q.anyOrder&&v.every(x=>!isNaN(E.parseNum(x)))?v.sort((a,b)=>E.parseNum(a)-E.parseNum(b)):v}
   if(q.type==='choice')return choiceSel;
   return clicked;
@@ -2022,7 +2054,7 @@ function decProb(q,u){
 /* √(2² + 3²) or 2 · √13 typed without an = sign, on a question whose answer is a root or a fraction: a step when the solution uses that value */
 function bareStep(q,u){
   if(!/√|\^|[²³]|[+*×·]|[\d)]\s*[-−:]\s*[\d(√]/.test(u)||/[=A-Za-z]/.test(String(u).replace(/(\d|\))\s*[xX]\s*(?=[\d(√])/g,'$1*')))return false;
-  const fl=t=>supN(String(t)).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/[÷:]/g,'/').replace(/[\s()]+/g,'');if(fl(u).length>2&&fl(subTx(q.html)).includes(fl(u)))return false;   /* the calculation of the question itself */
+  const fl=t=>supN(String(t)).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/[÷:]/g,'/').replace(/[\s()]+/g,'');if(fl(u).length>2&&[fl(subTx(q.html)),fl(subTx(q.html)).replace(/√/g,'')].some(x=>x.includes(fl(u))))return false;   /* the calculation of the question itself */
   u=String(u).replace(/(\d+) (\d+\/\d+)/g,'($1+$2)');
   let v,a;try{v=E.evalNum(dv(supN(u)).replace(/[−–—]/g,'-').replace(/(\d|\))\s*[xX×·]\s*(?=[\d(√])/g,'$1*'));a=E.evalNum(String(q.ans))}catch(e){return false}
   if(!isFinite(v)||Math.abs(v-a)<1e-9||chk(q,u).ok||!stepNums(q).concat(partProds(q)).some(n=>Math.abs(Math.abs(v)-n)<=1e-6*Math.max(1,n)))return false;
