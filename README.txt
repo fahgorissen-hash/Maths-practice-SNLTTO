@@ -138,6 +138,7 @@ solution are the substitution; subNeed() makes the lines, subOK() reads a typed 
 NEW QUESTION TYPE with a substitution: add its name to SUBT in all 40 pages. If the solution does not show the line, subNeed() adds it.
 Number and expression questions use the normal answer box; other questions get an extra box. Filling in a table: not asked (see above).
 Help: 1st time what to write, 2nd time the line with empty boxes, 3rd time the line itself (counts as a hint). Test preparation: one warning, then not counted.
+A line through (0, b): b may be read off, so no substitution for b; the gradient from two points is still asked (readB() in script 3, test _src/tests/read-off-b.js).
 Left out: proportional tables, graph reading, "for which x" by working backwards (1HVT chapter 3), y = x and y = -x, trigonometry (asks for the ratio already).
 Test: node _src/tests/substitution.js [first page] [last page] [samples]
 
