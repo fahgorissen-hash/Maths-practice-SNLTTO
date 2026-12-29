@@ -204,3 +204,15 @@ bareStep() takes √(2² + 3²) without an = sign as a step; stepGap() knows the
 Only write "Round to 2 decimals" when the answer can need rounding, else "if needed".
 formula-editor/editor.js: room() makes the space under the box smaller as the box grows, so that Check stays in its place.
 Test: _src/tests/question-types.js
+
+FLEXIBLE ANSWERS (29 Dec 2026)
+Students found the pages too strict about how an answer is typed. Script 3 of every chapter page, between "FLEXIBLE ANSWERS" and "end of flexible answers":
+check() is what the Check button calls, checkOne() is the marking itself. The rules stay the same: steps, the % sign, rounding and true = signs are still asked.
+- cleanAns() takes away what does no harm: a full stop, "the answer is", "about", a word behind a number (17 marbles), "percent" for %, capitals (X^9 for x^9), and
+  reads 1,200 as 1200 when that number belongs to the question (bigNum). cleanPt() reads points such as x = 3, y = -2, A(3, -2) and (3 | -2).
+- A typing problem (cannot be read, no % sign, not rounded or simplified yet) never counts as a wrong try: freeSlip(). In test preparation: one warning per question, slipTest().
+- Several steps on one line, with ; or a comma and a space, "so", "then" or an arrow between them: partsOf() cuts the line, and the parts are checked one by one.
+- keepAns() remembers an answer that was typed without its steps; as soon as the step is there, tryKept() gives in that answer. Wrong: the student types a new one.
+- "I think my answer is right": a button after a wrong answer or two refusals. It shows the question and everything typed in one box, with how to take a screenshot
+  on this device, to send to the teacher. Saved only on the device itself (localStorage "mp-right", the last 20). Nothing is sent by the page.
+Test: node _src/tests/flexible-answers.js (right answers in many notations, and wrong answers in the same notations, on all pages).

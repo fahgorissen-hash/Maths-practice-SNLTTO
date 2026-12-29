@@ -11,7 +11,7 @@ const angle = [
   ['letters', v => [`AC² = ${v.a}² + ${v.b}² = ${v.D}`, `AC = √${v.D} ≈ ${v.d.toFixed(3)}`, `x = tan⁻¹(${v.c}/${v.d.toFixed(3)})`, v.A], [OK, OK, OK, C]],
   ['one line', v => [`${v.a}² + ${v.b}² = ${v.D}, √${v.D} = ${v.d.toFixed(2)}`, `tan(α) = ${v.c} : ${v.d.toFixed(3)}`, v.A], [OK, OK, C]],
   ['Pythagoras only', v => [`√(${v.a}²+${v.b}²) = ${v.d.toFixed(2)}`, v.A], [OK, T]],
-  ['trig first, decimal', v => [`tan(x) = ${v.c}/${v.d.toFixed(3)}`, v.A, `√(${v.a}²+${v.b}²)`, v.A], [P, P, OK, C]],
+  ['trig first, decimal', v => [`tan(x) = ${v.c}/${v.d.toFixed(3)}`, v.A, `√(${v.a}²+${v.b}²)`], [P, P, C]],
   ['root inside tan', v => [`tan(x) = ${v.c}/√(${v.a}²+${v.b}²)`, v.A], [OK, C]],
   ['all in one', v => [`x = tan⁻¹(${v.c}/√${v.D}) = ${v.A}`], [C]],
   ['all in one, decimal', v => [`tan⁻¹(${v.c}/${v.d.toFixed(3)}) = ${v.A}`], [P]],

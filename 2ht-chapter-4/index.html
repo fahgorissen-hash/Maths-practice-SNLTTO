@@ -87,6 +87,7 @@ svg.fig{max-width:430px;width:100%;height:auto;display:block;margin:6px 0 10px}
 .subb{margin-bottom:.9rem}.subb label{display:block;margin-bottom:.3rem}.subk{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}.subk button{font:inherit;min-width:2.6rem;min-height:2.6rem;border:2px solid var(--line,#b8c4d0);border-radius:9px;background:transparent;color:inherit;cursor:pointer}
 .stp .stl{font-size:1.15rem;margin:.35rem 0;color:var(--ink,inherit)}.stp .eq{margin-left:.15rem;font-weight:700}
 .stp .stl{display:flex;gap:.6rem;align-items:flex-start}.ci{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid #22a050;color:#22a050;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1;margin-top:.1rem}.ci.open{color:transparent}.ci.full{background:#22a050;color:#fff}.fnote{font-size:.85rem;color:#16803c;margin-top:.1rem}.bookref{margin:.35rem 0 0;font-size:.82rem;color:#5b6b7a}@media (prefers-color-scheme:dark){.bookref{color:#a9b6c2}}.stepnote{margin:.5rem 0;padding:.45rem .7rem;border-left:4px solid #b7791f;background:#fff7e6;border-radius:6px;font-size:.92rem;color:#5a3d00}@media (prefers-color-scheme:dark){.stepnote{background:#3a2d12;color:#f3d9a4}}
+.kept{display:block;margin-top:4px}#mr{margin-top:10px}#mr .btn.sm{margin-left:0;margin-right:8px}.mrhow{padding:10px 14px;border-radius:10px;background:var(--brand2);margin-bottom:10px}.mrbox{border:2px solid var(--brand);border-radius:10px;padding:10px 14px;background:var(--card,#fff);font-size:16px}.mrbox .q{font-size:17px}.mrt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 6px}.mrt span,.mrid{color:var(--mut);font-size:14px}.mrid{margin:6px 0 0}.mrbox svg{max-width:100%;max-height:170px;width:auto;pointer-events:none}.mrl{border-collapse:collapse;width:100%;margin:8px 0}.mrl th,.mrl td{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid var(--line);vertical-align:top}.mrold{margin-top:8px}.mrold pre{white-space:pre-wrap;font-size:14px;border-top:1px solid var(--line);padding-top:6px}
 </style>
 </head>
 <body>
@@ -1400,6 +1401,7 @@ const solidNote=q=>'<p class="stepnote"><b>Show both steps.</b> First use Pythag
 const STEPNOTE='<p class="stepnote"><b>Steps count.</b> Write your working on paper too.</p>';
 const noteOn=q=>q.type!=='choice'&&(!!q.paper||eqN(q)>=2);   /* choosing and one easy step: no note */
 function qHTML(q){
+  delete q.kept;
   twoOf(q);
   let h='<div class="q">'+q.html+'</div>'+(q.book?'<p class="bookref">Like book '+q.book+'</p>':'')+(twoOf(q)?subNote(q)+TWONOTE:subNote(q)&&stepMode(q)!=='eq'?subNote(q):stepMode(q)==='note'?(noteOn(q)?STEPNOTE:''):stepMode(q)==='eq'?(subNote(q)?EQSUB:EQNOTE):stepMode(q)==='trig'?(q.pyth?solidNote(q):TRIGNOTE):stepMode(q)==='enforce'&&!/show (?:a|your|the|every) /i.test(plain(q.html))?'<p class="stepnote"><b>'+(q.type==='num'?'Show your calculation.':'Show your steps.')+'</b></p>':'')+'<div id="stp" class="stp"></div><div class="ans" id="ans">'+subHTML(q);
   if(q.type==='num')h+='<label class="sr" for="in0">Your answer</label><input type="text" id="in0" inputmode="text" autocomplete="off" placeholder="'+(q.eqStep?'a step, or '+q.eqStep+' = …':'your answer')+'">'+kpad(q);
@@ -1521,7 +1523,8 @@ function drawMarks(sv){
   const u=+sv.dataset.u,pad=+sv.dataset.pad,xmin=+sv.dataset.xmin,ymax=+sv.dataset.ymax;
   sv.querySelector('.marks').innerHTML=clicked.map(p=>{const cx=pad+(p[0]-xmin)*u,cy=pad+(ymax-p[1])*u;return sv.dataset.cell?'<rect x="'+(cx-u/2+1)+'" y="'+(cy-u/2+1)+'" width="'+(u-2)+'" height="'+(u-2)+'" fill="#f4a58a" stroke="#d1471f" stroke-width="2"/>':'<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="#d1471f" stroke="#fff" stroke-width="1.5"/>'}).join('');
 }
-function userAns(q){
+function userAns(q,raw){
+  if(!raw){const v=userAns(q,true);return Array.isArray(v)&&q.type==='multi'?v.map(x=>cleanAns(q,x)):typeof v==='string'?cleanAns(q,v):v}
   if(q.two)return $('#in0').value;
   if(q.type==='proto')return protoAngle;
   if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value.replace(/(?<![A-Za-z])([a-wyz])\s+[xX]\s+(?=[\d(√])/g,'$1 · ');   /* a x 4: here x means times */
@@ -2042,6 +2045,7 @@ function subHTML(q){if(!subNeed(q).length||!subBox(q))return '';
   return '<div class="subb"><div id="subl" class="stp"></div><label for="sub0" id="subt">'+subLabel(q)+'</label><input type="text" id="sub0" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+subW(q)+'"><div class="subk" id="subk">'+['²','√','·','/','−','(',')'].map(k=>'<button type="button" data-k="'+k+'">'+k+'</button>').join('')+'</div></div>'}
 function subWire(){const i=$('#sub0');if(!i)return;document.querySelectorAll('#subk button').forEach(b=>b.onclick=()=>{if(done)return;const s=i.selectionStart,e=i.selectionEnd,k=b.dataset.k;i.value=i.value.slice(0,s)+k+i.value.slice(e);i.focus();i.setSelectionRange(s+k.length,s+k.length)});i.focus()}
 function subAsk(q,s,typed){
+  if(!typed)askFor={sub:s};if(soft==='kept')return true;
   const n=s.ask=(s.ask||0)+1,many=q.subs.length>1?' You need '+q.subs.length+' of these lines; this is number '+(q.subs.indexOf(s)+1)+'.':'';
   if(test){fb('hint','<b class="h">Show the '+subW(q)+'.</b>Write '+subWhat(s,q)+'.'+many+(typed?'':' Without that line your answer does not count. If you cannot do it, press Check again.'));return true}
   const p=subShow(s.p);if(n>2)hintUsed=true;
@@ -2083,13 +2087,13 @@ function subGate(q,u){
   const need=subNeed(q);if(!need.length)return;const left=()=>need.filter(s=>!s.ok);if(!left().length&&!q.subOpt&&!($('#sub0')&&$('#sub0').value.trim()))return;
   const xm=t=>{const a=xMin(t);return typeof t==='string'&&!q.two&&a!==t&&!left().some(s=>subOK(q,t,s))&&left().some(s=>subOK(q,a,s))?a:t};u=xm(u);
   const hit=t=>{if(q.two&&/x/i.test(t)&&!twoRight(q,t))return false;if(q.two)t=twoX(t);const h=left().filter(s=>subOK(q,t,s));if(h.length>1&&/^X?(?:formulaFromPoints|lineTwoPoints)$/.test(genName(q)||'')&&!/[A-Za-z]/.test(String(t).replace(/^\s*m\s*=/,'')))h.length=1;   /* the gradient alone does not show the substitution for b */
-    if(!h.length)String(t).split(/;|\band\b/).forEach(x=>left().forEach(s=>{if(subOK(q,x,s))h.push(s)}));
+    if(!h.length)String(t).split(/;|→|,(?=\s)|\bso\b|\band\b/).forEach(x=>left().forEach(s=>{if(subOK(q,x,s))h.push(s)}));
     /* the whole quadratic formula in one line, with 7² − 4 · (−2) · 8 under the root, shows the discriminant too */
     if(q.two&&need.length>1&&/√|sqrt/i.test(t)&&/4\s*\*/.test(need[0].p)&&!/√/.test(need[0].p)&&subHas0(t,subNd(need[0].p)))left().forEach(s=>{if(!h.includes(s))h.push(s)});
     if(left().length>h.length&&subWhole(q,t))left().forEach(s=>{if(!h.includes(s))h.push(s)});
     h.forEach(s=>{s.ok=true});return h.length>0||!!q.subOpt&&subOK(q,t,q.subOpt)};
   if(subBox(q)){
-    const b=$('#sub0');if(!b)return;let t=xm(b.value.trim()),got=false;
+    const b=$('#sub0');if(!b)return;let t=xm(String(cleanAns({...q,type:'num'},b.value.trim()))),got=false;
     const draw=l=>{const d=$('#subl');if(d)d.insertAdjacentHTML('beforeend','<div class="stl"><span class="ci open" aria-label="correct step">○</span><span class="sv">'+(asTyped(l)||subShow(l))+'</span></div>');$('#subt').textContent=subLabel(q)};
     const untrue=t=>{const w=subSd(t).filter(subIsN).map(x=>[x,subEv(x,1)]),i=w.findIndex((x,i)=>i&&Math.abs(x[1]-w[i-1][1])>.51);if(i<1)return false;
       fb('hint','<b class="h">One = sign is not true.</b>'+(asTyped(w[i-1][0])||subShow(w[i-1][0]))+' is '+fmtV(w[i-1][1])+', but '+(asTyped(w[i][0])||subShow(w[i][0]))+' is '+fmtV(w[i][1])+'. Every = sign must be true. Check that line and type it again.');return true};
@@ -2144,6 +2148,7 @@ function solX(q){
 function needAsk(q,k,msg,g){
   if(g&&!solLines(q).some(l=>!stepLines.some(s=>needKey(s)===needKey(l))))return 'pass';   /* every line of the page's own solution is there */
   if(probe){probe.ask=true;return}
+  askFor={n:g&&g.n};if(soft==='kept')return;
   const n=q.asked=(q.asked||0)+1;
   if(n<3){fb('hint',msg);return}
   const L=solLines(q).filter(l=>!stepLines.some(s=>needKey(s)===needKey(l))),has=(l,x)=>l.split(/[=≈]/).slice(1).some(p=>plainNums(p).some(m=>nearNum(m,parseFloat(x))||nearNum(String(x),parseFloat(m))));
@@ -2172,7 +2177,7 @@ function bracketHint(q,u){
 /* test preparation: the steps are read as in practice, but a missing step is asked for only once */
 function testSteps(q,u){
   if(q.noSub)q.warned=true;
-  const T=test,p=probe={};test=null;$('#fb').innerHTML='';let e0=null;try{check()}catch(e){e0=e}finally{test=T;probe=null}if(e0)throw e0;
+  const T=test,p=probe={};test=null;$('#fb').innerHTML='';let e0=null;try{checkOne()}catch(e){e0=e}finally{test=T;probe=null}if(e0)throw e0;
   const eqn=!q.two&&(/=/.test(u)||q.type==='num'&&isNaN(E.parseNum(u))),line=()=>{fb('hint','<b class="h">I cannot use that line.</b>Check it and type it again, or type only your answer.')};
   if('final' in p){if(eqn&&!chk(q,p.final).ok)return line();return testCheck(q,p.final)}
   const bare=q.two?p.two:u.split('=').pop().replace(/≈/g,'').trim(),isFin=q.two?!!p.two:p.ask||chk(q,bare).ok||!eqn&&q.type==='num'&&!isNaN(E.parseNum(bare));
@@ -2180,7 +2185,7 @@ function testSteps(q,u){
   if(eqn&&!chk(q,bare).ok)return line();
   if(!chk(q,bare).ok&&!p.ask)return testCheck(q,bare);
   if(!chk(q,bare).ok||q.warned){if(chk(q,bare).ok)q.noWork=true;return testCheck(q,bare)}
-  q.warned=true;fb('hint','<b class="h">Show your steps.</b>A step is missing. Type your working, one line at a time, and then your answer. Without the steps your answer does not count. If you cannot do it, press Check again.')}
+  askFor={};if(soft)return;q.warned=true;fb('hint','<b class="h">Show your steps.</b>A step is missing. Type your working, one line at a time, and then your answer. Without the steps your answer does not count. If you cannot do it, press Check again.')}
 
 /* ---------- two solutions ---------- */
 const TWOANS=q=>q.ans.map(fmtN2).join(' or ');const fmtN2=x=>'x = '+String(Math.round(x*1e6)/1e6).replace('-','−');
@@ -2293,7 +2298,122 @@ function bareStep(q,u){
   if(!isFinite(v)||Math.abs(v-a)<1e-9||chk(q,u).ok||!stepNums(q).concat(partProds(q)).some(n=>Math.abs(Math.abs(v)-n)<=1e-6*Math.max(1,n)))return false;
   const t=String(u).trim();if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();const i=$('#in0');if(i){i.value='';i.focus()}const p=$('#pv');if(p)p.innerHTML='';
   fb('hint','<b class="h">✓ Good step.</b>That is right. Type your next step, and finish with the answer.');return true}
+/* FLEXIBLE ANSWERS (29 Dec 2026): a right answer is not refused for the way it is typed. check() below is what the Check button calls;
+   checkOne() is the marking itself. cleanAns() takes away harmless extras, partsOf() cuts a line with several steps, keepAns() and tryKept() remember an
+   answer while a step is still missing, freeSlip() and slipTest() tell about a typing problem without counting it, rightBtn() is "I think my answer is right".
+   soft: 'mid' (a step from the middle of a line) or 'kept' (the remembered answer): then nothing is ever counted as wrong. */
+let soft=null,askFor=null;
+const TIMEW={second:1,minute:60,hour:3600,day:86400,week:604800},NOTW='(?!(?:or|and|of|sin|cos|tan|sqrt|pi|remainder|rest|rem|plus|minus|times|divided|percent|so|then|thus|gives|therefore)\\b)';
+const mathCap=(q,L)=>q.type!=='expr'&&!q.eqStep&&!q.two||new RegExp('(?<![A-Za-z])'+L+'(?![a-z])').test(String(q.ans))||new RegExp('<i>'+L+'</i>|(?<![A-Za-z])'+L+'(?=\\s*[=+\\-−·×*²³()\\d/])|(?<=[A-Z\\d·×*])'+L+'(?![a-z])').test(plain(q.html));
+/* 1,200 is 1200 when the question, its solution or its answer has 1200 and not 1.2 */
+function bigNum(q,t){
+  if(!q._kn){const s=(plain(q.html)+' ; '+plain(q.steps)+' ; '+[].concat(q.ans).join(' ; ')).replace(/(\d)[ \u00a0\u2009\u202f](?=\d{3}(?!\d))/g,'$1');q._kn=new Set((s.match(/\d+(?:\.\d+)?/g)||[]).map(Number))}
+  const K=q._kn,big=[...K].some(n=>n>=1000),dec3=[...K].some(n=>/\.\d{3}/.test(String(n)));
+  return t.replace(/(?<![\d.,])[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?(?![\d,])/g,m=>{const v=+m.replace(/,/g,''),d=+m.replace(',','.');return /,.*,|\./.test(m)||K.has(v)&&(!K.has(d)||q.ans===v||/^\d+,000$/.test(m))||big&&!dec3&&!K.has(d)?m.replace(/,/g,''):m})}
+/* a point typed in another way: A(3, -2), (3 | -2), x = 3, y = -2, (3,5; 2), (4, -7/2) */
+function cleanPt(q,t){
+  let s=t.replace(/[−–—]/g,'-').replace(/\u00a0/g,' ').trim();
+  const num=x=>{x=x.trim().replace(/½/,'1/2').replace(',','.');const m=x.match(/^([+-]?)\s*(\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*(\d+))?$/);return m&&m[3]!=='0'?(m[1]==='-'?-1:1)*m[2]/(m[3]||1):NaN},out=(a,b)=>'('+a+', '+b+')';
+  const xy=s.replace(/^\(|\)$/g,'').match(/^([xy])\s*=\s*([^=]+?)\s*(?:[;,&|]|\band\b|\s)\s*([xy])\s*=\s*([^=]+)$/i);
+  if(xy&&xy[1].toLowerCase()!==xy[3].toLowerCase()){const a=num(xy[2]),b=num(xy[4]);if(!isNaN(a)&&!isNaN(b)){const p=/x/i.test(xy[1])?out(a,b):out(b,a);return chk(q,p).ok||!ptStep(q,t)?p:t}}
+  const m=s.match(/^(?:(?:the\s+)?[A-Za-z]+\s*(?:=|is|:)?\s*)?[(\[]\s*([^()=]+)\s*[)\]]$/)||s.match(/^([^()=]+)$/);if(!m)return t;
+  const c=m[1],p=/[;|]/.test(c)?c.split(/[;|]/):/,\s/.test(c)&&c.split(/,\s+/).length===2?c.split(/,\s+/):c.split(',');if(p.length!==2)return t;
+  const a=num(p[0]),b=num(p[1]);return isNaN(a)||isNaN(b)?t:out(a,b)}
+function cleanAns(q,t0){
+  if(typeof t0!=='string'||!t0.trim())return t0;let t=t0.replace(/\u00a0/g,' ').trim();
+  t=t.replace(/^(?:(?:so|then|thus|and|my|the|final|correct)\s+)*(?:answers?|solutions?|results?)\s*(?:is|are|=|:)\s*/i,'').replace(/^(?:it|that)\s+is\s+/i,'').replace(/^(?:so|thus|therefore|then)\b[\s,:]*/i,'')
+    .replace(/^(?:≈|~|=|about\b|approximately\b|approx\b\.?|around\b|roughly\b)\s*/i,'').replace(/(?<=[\d\w)\]²³°%π⁰¹⁴-⁹])\s*[.,;]+$/,'').trim();
+  if(!t)return t0;
+  if(q.type==='point')return cleanPt(q,t);
+  t=t.replace(/(\d)\s*(?:per\s?cent|percent|procent|pct)\b\.?/gi,'$1%').replace(/([\d)])\s*(?:times|multiplied by)\s*(?=[-(\d√])/gi,'$1 × ').replace(/([\d)])\s*divided by\s*(?=[-(\d√])/gi,'$1 : ').replace(/([\d)])\s*plus\s*(?=[(\d√])/gi,'$1 + ').replace(/([\d)])\s*minus\s*(?=[(\d√])/gi,'$1 - ');
+  t=bigNum(q,t);if(/[:÷]/.test(t))t=t.replace(/(?<![\w.)])\((\d+)\)\/\((\d+)\)/g,'($1/$2)');   /* fractions made with the button, in a division */
+  const vars=q.type==='expr'?String(q.ans).replace(/sqrt|pi/g,''):q.eqStep||q.two?'x'+(q.eqStep||''):'';
+  if(vars||q.type==='expr'){[...new Set(t.match(/[A-Z]/g)||[])].forEach(L=>{const l=L.toLowerCase();if(vars.includes(l)&&!mathCap(q,L))t=t.replace(new RegExp(L+'(?![a-z]{2})','g'),l)})}
+  /* a word behind a number: 17 marbles, 12 degrees + 5 degrees. Units such as cm are read by unitOut(). */
+  const un=w=>new RegExp('^'+UNR+'$').test(w),own=w=>[...w.replace(/\s/g,'')].every(c=>vars.includes(c));
+  if(q.type==='expr'||q.two||q.eqStep)t=t.replace(new RegExp('(?<=[\\w)²³π])\\s+('+NOTW+'[a-z]{3,}(?:\\s+[a-z]+){0,3})$','i'),(m,w)=>own(w)?m:'');
+  else if(q.type==='num'||q.type==='multi')t=t.replace(new RegExp('(\\d|[)%²³])\\s*('+NOTW+'[A-Za-z][a-z]{2,}(?:\\s+'+NOTW+'[a-z]{2,}){0,3})\\s*(?=$|[-=+−×*·:÷/),;→]|[xX]\\s*[\\d(])','g'),(m,a,w)=>un(w)||/^litres?$|^liters?$/i.test(w)?m:a);
+  return t.trim()||t0}
+/* 2 hours where the question asks for minutes */
+function timeOff(q,raw){
+  if(q.type!=='num')return false;const m=raw.match(/^(.*\d)\s*(second|minute|hour|day|week)s?\.?$/i),w=plain(q.html).match(/(?:how many|\bin)\s+(second|minute|hour|day|week)s\b/i);
+  if(!m||!w||m[2].toLowerCase()===w[1].toLowerCase())return false;const v=E.parseNum(cleanAns(q,m[1]).split('=').pop().trim()),k=TIMEW[m[2].toLowerCase()]/TIMEW[w[1].toLowerCase()];
+  if(isNaN(v)||Math.abs(v-q.ans)>(q.tol||1e-9)&&Math.abs(v*k-q.ans)>(q.tol||1e-9))return false;
+  fb('hint','<b class="h">Check the unit.</b>The question asks for '+w[1].toLowerCase()+'s, and you typed '+m[2].toLowerCase()+'s.');return true}
+/* several steps on one line, with ; , so then → or a new line between them. An arrow behind a calculation can also be an = sign: 12 + 5 → 17 */
+function partsOf(q,t0){
+  const no=[t0];if(!/^(?:num|expr)$/.test(q.type)&&!q.two||!/\d/.test(t0))return no;if(/^\s*a\s*=.*b\s*=.*c\s*=/i.test(t0)||isList(q,t0))return no;
+  let t=t0.replace(/->|=>|⇒|⟶/g,'→').replace(/([^=→;,]*[-+*×·:÷/^²³√][^=→;,]*)→\s*([-−]?\(?\d[\d.,]*(?:\)?\/\(?\d+\)?)?[%°]?)\s*(?=$|→|;|,\s|\bso\b|\bthen\b)/g,'$1= $2');
+  const P=[];let d=0,s=0;const cut=(i,n)=>{P.push(t.slice(s,i));s=i+n};
+  for(let i=0;i<t.length;i++){const c=t[i];if(c==='(')d++;else if(c===')')d--;if(d>0||i<s)continue;
+    const w=/^(?:\s+(?:and\s+)?(?:so|then|thus|therefore|gives)\b[\s,:]*|\s*[;→\n]\s*(?:(?:so|then|thus)\b[\s,:]*)?|\s*,\s+(?:(?:and\s+)?(?:so|then|thus|and)\b[\s,:]*)?)/i.exec(t.slice(i));if(w&&w[0]&&i>=s){cut(i,w[0].length);i=s-1}}
+  P.push(t.slice(s));const L=P.map(x=>x.trim()).filter(Boolean);if(L.length<2)return [t];
+  const op=x=>/=/.test(x)||/[+*×·:÷/^²³√]|\d\s*[-−xX]\s*[\d(]/.test(x);if(!L.every((x,i)=>/\d/.test(x)&&(op(x)||i===L.length-1)))return /→/.test(t)?[t.replace(/→/g,'=')]:no;
+  if(q.two&&L.every(x=>twoVal(x)!==null))return no;
+  return L}
+const stepSaid=()=>/^\s*✓/.test($('#fb').textContent);
+const snap=q=>{const k=['asked','shown','shownFor','gapOK','warned','noWork','noSub','pyOk','trOk'],o=k.map(x=>Array.isArray(q[x])?q[x].slice():q[x]),S=(q.subs||[]).map(s=>[s.ok,s.ask]),L=stepLines.slice(),h=hintUsed,c=$('#fb').className,m=$('#fb').innerHTML;
+  return ()=>{k.forEach((x,i)=>{if(o[i]===undefined)delete q[x];else q[x]=o[i]});(q.subs||[]).forEach((s,i)=>{if(S[i]){s.ok=S[i][0];s.ask=S[i][1]}});stepLines=L;hintUsed=h;$('#fb').className=c;$('#fb').innerHTML=m;drawSteps()}};
+function keepAns(q,t){
+  const b=$('#in0');if(!b||q.type==='point'||subNeed(q).length&&subBox(q))return;const c=cleanAns(q,t),v=q.two?c:c.split('=').pop().trim();if(!v||q.type==='num'&&isNaN(E.parseNum(v)))return;
+  q.kept=c;b.value='';const p=$('#pv');if(p)p.innerHTML='';b.focus();
+  $('#fb').insertAdjacentHTML('beforeend',' <span class="kept">Your answer <b>'+(asTyped(q.two?c:v)||esc(q.two?c:v))+'</b> is remembered. You only have to type what is missing.</span>')}
+function tryKept(q){
+  const b=$('#in0'),t=q.kept,head=($('#fb').querySelector('b.h')||{}).outerHTML||'<b class="h">✓ Good step.</b>',back=snap(q),sh='<b>'+(asTyped(q.two?t:t.split('=').pop().trim())||esc(t))+'</b>';
+  soft='kept';askFor=null;b.value=t;try{checkOne()}finally{var s=soft;soft=null}
+  if(done)return;const a=askFor;askFor=null;back();b.value='';b.focus();
+  if(a){fb('hint',head+(a.n?'You use '+esc(a.n)+', but where does it come from? Type that calculation too.':a.sub?'You still have to show the '+subW(q)+': write '+subWhat(a.sub,q)+'.':'One step is still missing.')+' Your answer '+sh+' is remembered.');return}
+  q.kept=null;if(s==='wrong')fb('hint',head+'Your earlier answer '+sh+' does not fit. Check your calculation, and then type your answer.')}
+/* a typing problem: nothing is counted, the student gets the message and can type it again */
+const slipOf=(q,u)=>{if(q.type!=='num'&&q.type!=='expr'||typeof u!=='string'||!u.trim()||!E.check)return null;const r=chk(q,u);if(r.ok)return null;if(r.why==='form')return r.msg||'Write it in the form that is asked for.';
+  const w=q.type==='expr'&&(u.match(/[A-Za-z]{4,}/g)||[]).some(x=>!/^(?:sqrt|sin|cos|tan)/i.test(x)&&[...x].some(c=>!String(q.ans).includes(c)&&!plain(q.html).replace(/[A-Za-z]{3,}/g,'').includes(c)));
+  return r.why==='parse'&&(()=>{if(q.type==='expr')return true;try{E.parse(u,{noVars:true});return false}catch(e){return true}})()||w?'':null};
+function slipMsg(q,m,more){fb('hint',m?'<b class="h">Almost: change how you wrote it.</b>'+esc(m)+more:'<b class="h">I cannot read that answer.</b>Check your brackets and symbols, and type only '+(q.type==='num'?'the number':'the answer')+'.'+more)}
+function freeSlip(q,u){
+  if(soft){if(chk(q,u).ok)return false;soft='wrong';return true}
+  const m=slipOf(q,u);if(m===null)return false;q.slips=(q.slips||0)+1;if(q.slips>2)$('#sol').style.display='';slipMsg(q,m,' This does not count as a wrong try.');return true}
+function slipTest(q,u){
+  if(soft){if(E.grade(q,u)&&!q.noSub&&!q.noWork)return false;soft='wrong';return true}
+  const m=q.slips?null:slipOf(q,u);if(m===null)return false;q.slips=1;slipMsg(q,m,' You get this warning once in every question.');return true}
+function checkTry(){
+  const q=cur,b=$('#in0'),raw=b?b.value:'';if(b&&!probe&&timeOff(q,raw))return;
+  askFor=null;const n=stepLines.length,k=(q.subs||[]).filter(s=>s.ok).length;checkOne();if(done||soft)return;
+  if(askFor){if(b&&raw.trim())keepAns(q,raw)}
+  else if(q.kept&&b&&stepSaid()&&!/Check that it helps/.test($('#fb').textContent)&&(stepLines.length>n||(q.subs||[]).filter(s=>s.ok).length>k))tryKept(q)}
+function checkLine(){
+  const q=cur,b=$('#in0'),raw=b?b.value:'',nk=t=>needKey(t).replace(/^\d+\|/,''),P=b?q.shown&&nk(raw)===nk(q.shown)?[cleanAns(q,raw)]:partsOf(q,cleanAns(q,raw)):[''];if(P.length<2){if(b&&P[0]!==cleanAns(q,raw))b.value=P[0];return checkTry()}
+  const whole=()=>{const back=snap(q);soft='mid';b.value=raw.replace(/->|=>|⇒|⟶|→/g,'=');checkOne();const s=soft;soft=null;if(done||s!=='wrong'&&!askFor&&stepSaid())return true;back();return false};
+  for(let i=0;i<P.length;i++){const last=i===P.length-1;b.value=P[i];
+    if(last){if(stepSaid()||i)return checkTry()}
+    const back=snap(q);soft='mid';askFor=null;checkOne();const s=soft;soft=null;if(done)return;
+    if(s==='wrong'||askFor||!stepSaid()){
+      if(!i){const c=$('#fb').className,m=$('#fb').innerHTML;back();if(whole())return;$('#fb').className=c;$('#fb').innerHTML=m}
+      if(s==='wrong'||askFor){back();fb('hint','<b class="h">I cannot use this part: '+(asTyped(P[i])||esc(P[i]))+'.</b>'+(i?'The part before it is right. ':'')+'Check it and type it again. This does not count as a wrong try.')}
+      b.value=P.slice(i).join('; ');b.focus();return}}}
 function check(){
+  if(done)return;const q=cur,u=userAns(q,true),s=$('#sub0'),t=[s&&s.value.trim(),typeof u==='string'?u:ansText(q,u)].filter(Boolean).join('  |  ');
+  checkLine();if(!t)return;
+  const f=$('#fb'),h=f.querySelector('b.h'),said=(h?h.textContent:f.textContent).replace(/\s+/g,' ').trim().slice(0,110);(q.typed=q.typed||[]).push({t,m:/^(?:num|expr|multi)$/.test(q.type)||q.two?1:0,said});
+  if(!stepSaid()&&!(done&&f.classList.contains('ok'))){q.refused=(q.refused||0)+1;if(done||tries||q.refused>1)rightBtn(q)}else if(done){const m=$('#mr');if(m)m.remove()}}
+/* "I think my answer is right": the question and everything that was typed, in one box to take a screenshot of */
+function rightBtn(q){
+  if($('#mr'))return;$('#fb').insertAdjacentHTML('afterend','<div id="mr"><button type="button" class="btn alt sm" id="mrb">I think my answer is right</button></div>');
+  $('#mrb').onclick=()=>rightShow(q)}
+function shotHow(){
+  const a=navigator.userAgent||'',tch=navigator.maxTouchPoints>1;
+  return /iPhone/.test(a)?'press the side button and the volume up button at the same time':/iPad/.test(a)||/Macintosh/.test(a)&&tch?'press the top button and a volume button (or the home button) at the same time':/Android/.test(a)?'press the power button and the volume down button at the same time':/CrOS/.test(a)?'press Ctrl + Shift + the key with the window and lines':/Macintosh/.test(a)?'press Shift + Command + 4 and draw a box around it':/Windows/.test(a)?'press Windows + Shift + S and draw a box around it':'use the screenshot key of your device'}
+function rightShow(q){
+  autoT&&clearTimeout(autoT);const h1=document.querySelector('header h1'),pg=missPage&&missPage.t||h1&&h1.textContent||document.title,id=[(missPage&&missPage.u||location.pathname).replace(/\/?#.*$/,'').split('/').filter(Boolean).pop()||'',q.sec,genName(q),'level '+(q.lvl||0)].filter(Boolean).join(' · '),d=new Date(),when=todayISO()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const T=q.typed||[],ans=done?E.answerText(q):'',txt='I think my answer is right\n'+pg+' ('+id+'), '+when+'\nQuestion: '+logTx(q.html)+(q.type==='choice'?'\nChoices: '+q.opts.map(logTx).join(' / '):'')+'\n'+T.map((x,i)=>(i+1)+'. I typed: '+x.t+'\n   The page said: '+x.said).join('\n')+(ans?'\nAnswer of the page: '+plain(ans):'');
+  let R=[];try{R=JSON.parse(localStorage.getItem('mp-right')||'[]')}catch(e){}R=R.filter(x=>x.k!==q.mrK);q.mrK=q.mrK||d.getTime();const old=R.slice().reverse();R.push({k:q.mrK,x:txt});try{localStorage.setItem('mp-right',JSON.stringify(R.slice(-20)))}catch(e){}
+  $('#mr').innerHTML='<div class="mrhow"><b>Take a screenshot of the box below and send it to your maths teacher.</b> To take one, '+shotHow()+'. Your teacher can then see exactly what you typed. Sending it does not change your score.</div><div class="mrbox"><p class="mrt"><b>I think my answer is right</b><span>'+esc(pg)+' · '+when+'</span></p><div class="q">'+q.html+'</div>'+(q.type==='choice'?'<ul>'+q.opts.map(o=>'<li>'+o+'</li>').join('')+'</ul>':'')+
+    '<table class="mrl"><tr><th>I typed</th><th>The page said</th></tr>'+T.slice(-6).map(x=>'<tr><td>'+(x.m&&!/ \| /.test(x.t)&&asTyped(x.t)||logShow(x.t))+'</td><td>'+esc(x.said)+'</td></tr>').join('')+'</table>'+(ans?'<p>Answer of the page: '+ans+'</p>':'')+'<p class="mrid">For the teacher: '+esc(id)+'</p></div><div class="btns"><button type="button" class="btn alt sm" id="mrc">Copy as text</button><button type="button" class="btn alt sm" id="mrx">Close</button></div>'+
+    (old.length?'<details class="mrold"><summary>Questions that you saved before ('+old.length+')</summary>'+old.map(x=>'<pre>'+esc(x.x)+'</pre>').join('')+'</details>':'');
+  $('#mrx').onclick=()=>{$('#mr').remove();rightBtn(q)};
+  $('#mrc').onclick=()=>{const ok=()=>{$('#mrc').textContent='Copied'},alt=()=>{const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{if(document.execCommand('copy'))ok()}catch(e){}a.remove()};navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt).then(ok,alt):alt()};
+  $('#mr').scrollIntoView({block:'nearest'})}
+/* end of flexible answers */
+function checkOne(){
   if(done)return;const q=cur;let u=userAns(q),typed='';
   if(typeof u==='string'&&(q.type==='num'||q.type==='expr'))u=u.replace(/≈/g,'=').replace(/(\d)\s*°\s*C(?![a-z])/g,'$1').replace(/(?<![\d.,\/^])[1-9]\d{0,2}(?:[ \u2009\u202f]\d{3})+(?![\d\/])/g,m=>m.replace(/\D/g,'')).replace(/^\s*term\s*(?:number\s*)?\d+\s*=\s*/i,'');   /* 69 : 4 ≈ 17.25, 45 °C, 1 200 and term 13 = 50 */
   if(typeof u==='string'&&(q.type==='num'||q.type==='expr')&&/\d.*=\s*$/.test(u))u=u.replace(/[\s=]+$/,'');   /* "17 + 4 × 7 =" with nothing behind it */
@@ -2373,7 +2493,7 @@ function check(){
     if(w.ok){add(String(u).trim());ip();fb('hint','<b class="h">✓ Good step.</b>'+(/=/.test(u)&&/[a-z]/i.test(String(u).replace(/(\d|\))\s*[xX]\s*(?=[\d(−-])/g,'$1*').replace(/sin|cos|tan|sqrt/gi,''))&&!/^\s*[A-Za-z∠]{1,3}\s*=/.test(u)?'That equation is right. Now get the unknown on its own.':'That is right. Type your next step, and finish with the answer.'));return}
     if(w.bad==='eq'){fb('hint','<b class="h">That equation is not right.</b>Check that you used the right numbers and the right rule. Then type the step again.');return}
     if(w.bad==='calc'&&TRY.has(String(genName(q)||'').replace(/^X/,''))&&plainNums(u).some(n=>plainNums(plain(q.html)).includes(n))){add(String(u).trim());ip();fb('hint','<b class="h">✓ That calculation is right.</b>It gives about '+fmtV(Math.round(w.v*100)/100)+'. Compare it with what you need, and try another value or type your answer.');return}
-    if(w.bad==='calc'){fb('hint','<b class="h">That calculation does not lead to the answer.</b>It gives '+(Math.abs(w.v*100-Math.round(w.v*100))<1e-7?'':'about ')+(Math.round(w.v*100)/100)+'. Check it, or put your steps together in one calculation (for example <i>'+(ANGQ(q)?'180 − 35 − 75':'12 : 8 × 16')+'</i>).');return}
+    if(w.bad==='calc'){const fw=/=/.test(u)&&freeWork(u);if(fw&&fw.bad){fb('hint',badMsg(fw));return}fb('hint','<b class="h">That calculation does not lead to the answer.</b>It gives '+(Math.abs(w.v*100-Math.round(w.v*100))<1e-7?'':'about ')+(Math.round(w.v*100)/100)+'. Check it, or put your steps together in one calculation (for example <i>'+(ANGQ(q)?'180 − 35 − 75':'12 : 8 × 16')+'</i>).');return}
     if(w.fin!==undefined){w.steps.forEach(add);u=w.fin}
   }
   else if(q.type==='num'&&!test&&typeof u==='string'&&E.evalNum&&/=/.test(u)&&/°$/.test(E.answerText(q))){const ts=trigStep(q,u);
@@ -2417,6 +2537,7 @@ function check(){
   if(probe){probe.final=u;return}
   if(!test&&sm==='enforce'&&q.type==='num'&&stepLines.length&&!isNaN(E.parseNum(u))&&!chk(q,u).ok&&/√/.test(plain(String(q.steps||'')))){const v=E.parseNum(u);   /* 176 after 15² − 7²: right, but still the square */
     if(v>0&&Math.abs(Math.sqrt(v)-q.ans)<=trigTol(q)&&plainNums(plain(String(q.steps))).some(n=>+n===v)&&!stepLines.includes(String(u).trim())){stepLines.push(String(u).trim());drawSteps();const i0=$('#in0');i0.value='';i0.focus();fb('hint','<b class="h">✓ Good step.</b>That is the square of the answer. Now take the square root.');return}}
+  if(freeSlip(q,u))return;
   const R_=chk(q,u),ok=R_.ok;tries++;
   logAnswer(q,u,ok);
   const S=focus&&focus.miss?{}:st.stat[st.sec]=st.stat[st.sec]||{n:0,ok:0};
@@ -2494,6 +2615,7 @@ function testShow(){
   wireExpr();wireGrid();toTop();
 }
 function testCheck(q,u){
+  if(slipTest(q,u))return;
   done=true;const val=E.grade(q,u),ok=val&&!q.noSub&&!q.noWork;if(ok)test.score++;revealQ(q);record(q,ok?1:0);save();
   test.log.push({q,ok,u});
   fb(ok?'ok':'no',ok?'<b class="h">Correct</b>'+(q.construct?q.steps:''):'<b class="h">'+(val?'Your answer is right, but you did not show '+(q.noSub?'the '+subW(q):'the steps')+', so it does not count.':'Not correct. The answer is: '+E.answerText(q))+'</b>'+q.steps);

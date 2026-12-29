@@ -17,7 +17,7 @@ const scan = N => {
     const [a, b] = q.ans, A = 'x = ' + b + ' or x = ' + a, Q = $('.q').innerText.replace(/\s+/g, ' ').slice(0, 130), say = (w, u, r) => out.push([w, f.name, l, Q, u, String(r).slice(0, 200)]), nd = T.need(q), sub = () => T.subs(q).filter(x => !x.ok), bareOK = !nd && !T.subs(q).length;
     let r = ''; for (let j = 0; j < 4; j++) { r = go(A); if (/^Correct/.test(r)) { if (!bareOK) say('A bare answer', A, r); break; } }
     if (bareOK) { if (!/^Correct/.test(r)) say('A easy question refused', A, r); } else {
-      for (let j = 0; j < 12 && !T.done(); j++) { const x = shown(); if (x) { r = go(x); if (!/✓/.test(r)) { say('C shown line', x, r); break; } } r = go(A); }
+      for (let j = 0; j < 12 && !T.done(); j++) { const x = shown(); if (x) { r = go(x); if (T.done()) break; if (!/✓/.test(r)) { say('C shown line', x, r); break; } } r = go(A); }
       if (!/^Correct/.test(r)) say('C not correct', '', r); }
     T.set(q); const L = T.lines(q); for (const x of L) { if (T.done()) break; r = go(x); if (!/✓|the question itself|^Correct/.test(r)) say('B own line', x, r); }
     if (l < 2 && !i) ex.push(f.name + ' L' + l + ' need ' + (nd || '-') + ' subs ' + T.subs(q).length + ' | ' + Q + ' | ' + L.join(' ;; '));
