@@ -222,7 +222,7 @@
       const fT = l === 1 && Math.random() < .6 ? 'table' : l === 2 ? 'formula' : 'graph';
       const html = fT === 'graph' ? '<p>This is the graph of <b>y = ' + quadTxt(a, c) + '</b>. Write the ordered pair for the <b>vertex</b> of the graph.</p>' + grid({ xmin: -5, xmax: 5, ymin: -8, ymax: 8, curves: [{ f: fn }] })
         : fT === 'table' ? '<p>The table of values belongs to the formula <b>y = ' + quadTxt(a, c) + '</b>. Write the ordered pair for the <b>vertex</b> of its graph.</p>' + tbl(xs, xs.map(fn))
-        : '<p>Consider the formula <b>y = ' + quadTxt(a, c) + '</b>. Does the parabola open upwards or downwards? Write the ordered pair for its <b>vertex</b>.</p>';
+        : '<p>Consider the formula <b>y = ' + quadTxt(a, c) + '</b>. Think first: does the parabola open upwards or downwards? Then write the ordered pair for its <b>vertex</b>. (You only type the vertex.)</p>';
       return { type: 'point', ans: [0, c], correct: pt(0, c), html,
         hint: 'The vertex is the ' + lowHigh + ' point of the parabola, where the graph turns. ' + (fT === 'graph' ? 'Read its x and y.' : 'In a table the y-values are the same on both sides of the vertex (mirror image). For y = ax² + c it is at x = 0.'),
         steps: (a > 0 ? 'The number in front of x² is positive, so the parabola opens upwards: the vertex is the lowest point.' : 'The number in front of x² is negative, so the parabola opens downwards: the vertex is the highest point.') + '<br>At x = 0: y = ' + (a === 1 ? '' : a === -1 ? '−' : f(a) + ' · ') + '0²' + (c ? (c < 0 ? ' − ' : ' + ') + Math.abs(c) : '') + ' = ' + f(c) + '. Vertex ' + pt(0, c) + '.' };
@@ -411,13 +411,15 @@
     function meaning(l) {
       const c = pick(CTX), s = ri(2, 12), r = ri(2, 7), askStart = Math.random() < .5;
       if (l >= 2) {   // spicy: what does a number in a worked-out calculation mean?
-        const x = ri(3, 12), tot = s + r * x, askX = Math.random() < .5, what = 'the ' + c.yn.replace(/ \(.*\)/, '') + ' after ' + x + ' ' + c.xn;
+        const x = ri(3, 12), tot = s + r * x; if (new Set([s, r, x, tot]).size < 4) return G['3.5'].find(g => g.name === 'meaning')(l);   // every number stands for one thing
+        const askX = Math.random() < .5, what = 'the ' + c.yn.replace(/ \(.*\)/, '') + ' after ' + x + ' ' + c.xn;
         const o2 = [c.sn, c.rn, 'the number of ' + c.xn, what], a2 = askX ? 2 : 3;
         return { type: 'choice', opts: o2, ans: a2, correct: a2,
           html: '<p>' + c.t(s, r) + ' The formula is <b>' + cf(c, s, r) + '</b>. Tom calculates <b>' + c.y + ' = ' + r + ' × ' + x + ' + ' + s + ' = ' + tot + '</b>. What does the number <b>' + (askX ? x : tot) + '</b> mean?</p>',
           hint: 'Look at where the number is in the formula: ' + c.v + ' stands for the number of ' + c.xn + ', ' + c.y + ' is the result.',
           steps: askX ? x + ' is put in for ' + c.v + ', so it is the number of ' + c.xn + '.' : tot + ' is the result ' + c.y + ' for ' + c.v + ' = ' + x + ', so it is ' + what + '.' };
       }
+      if (s === r) return G['3.5'].find(g => g.name === 'meaning')(l);   // the same number twice: you cannot see which one is meant
       const opts = [c.sn, c.rn, 'the total after ' + c.xn];
       const ans = askStart ? 0 : 1;
       return { type: 'choice', opts, ans, correct: ans,
@@ -523,14 +525,17 @@
         hint: 'Find the gradient: (change in y) : (change in x). Then continue to the new x.',
         steps: 'Gradient: (' + f(ev(a, b, x2)) + ' − ' + par(ev(a, b, x1)) + ') : ' + (x2 - x1) + ' = ' + f(a) + ' per 1 in x. From x = ' + x2 + ' to x = ' + x3 + ' is ' + (x3 - x2) + ' steps: ' + f(ev(a, b, x2)) + ' + ' + (x3 - x2) + ' · ' + par(a) + ' = ' + f(ev(a, b, x3)) + '.' };
     },
-    function whichIsLinear() {
-      const a = nz(-3, 3), b = ri(-4, 4), xs = [0, 1, 2, 3, 4], good = xs.map(x => ev(a, b, x));
-      const bad = good.slice(); const k = ri(1, 3); bad[k + 1] += pick([-2, -1, 1, 2]);
-      const opts = shuffle([['Table A', good], ['Table B', bad]]), ans = opts.findIndex(o => o[1] === good);
-      return { type: 'choice', opts: opts.map(o => o[0]), ans, correct: ans,
-        html: '<p>Which table is <b>linear</b>?</p>' + opts.map(o => '<p><b>' + o[0] + '</b></p>' + tbl(xs, o[1])).join(''),
+    function whichIsLinear() {   // four tables: a question with only two choices never comes up at Extra spicy
+      const a = nz(-3, 3), b = ri(-4, 4), xs = [0, 1, 2, 3, 4], good = xs.map(x => ev(a, b, x)), c = ri(-3, 3), s = pick([1, -1]);
+      const lin = t => t.every((y, i) => !i || y - t[i - 1] === t[1] - t[0]); let one, two, three;
+      do { const m = nz(-3, 3), k = ri(1, 3), n = ri(-4, 4); one = xs.map(x => m * x + n); one[k + 1] += pick([-2, -1, 1, 2]); } while (lin(one));   // one value is wrong
+      two = xs.map(x => s * x * x + c);   // a parabola
+      do { const m = nz(-3, 3), n = ri(-4, 4); three = xs.map(x => m * x + n + (x > 2 ? (x - 2) * pick([1, -1]) : 0)); } while (lin(three));   // another gradient from x = 2
+      const T = shuffle([good, one, two, three]), ans = T.indexOf(good);
+      return { type: 'choice', opts: T.map(t => tbl(xs, t)), ans, correct: ans,
+        html: '<p>Which table is <b>linear</b>?</p>',
         hint: 'In a linear table y changes by the same amount for every step of 1 in x. Check the differences.',
-        steps: opts[ans][0] + ': y changes by ' + f(a) + ' every step. In the other table the steps are not all the same.' };
+        steps: 'In that table y changes by ' + f(a) + ' every step. In the other tables the steps are not all the same.' };
     }
   ];
   XG['3.5'] = [

@@ -74,7 +74,7 @@ G['3.1'] = [
 XG['3.1'] = [
   function tankDrain(l) {
     const V0 = pick([600, 800, 1000, 1200, 1500]), r = pick([25, 40, 50, 60, 75]), t = rd(V0 / r, 2);
-    return nu(p('A tank holds ' + V0 + ' litres of water. Every hour ' + r + ' litres run out. The formula is ' + X('V') + ' = ' + V0 + ' − ' + r + X('t') + '. After how many hours is the tank empty? <small>(Round your answer to 2 decimal places.)</small>'), t, 'Empty means ' + X('V') + ' = 0. Solve ' + V0 + ' − ' + r + X('t') + ' = 0.', V0 + ' − ' + r + X('t') + ' = 0 gives ' + r + X('t') + ' = ' + V0 + ', so ' + X('t') + ' = ' + V0 + ' : ' + r + ' ≈ ' + t + ' hours.', { noStep: true, tol: .006 });
+    return nu(p('A tank holds ' + V0 + ' litres of water. Every hour ' + r + ' litres run out. The formula is ' + X('V') + ' = ' + V0 + ' − ' + r + X('t') + '. After how many hours is the tank empty? <small>(Round your answer to 2 decimal places if needed.)</small>'), t, 'Empty means ' + X('V') + ' = 0. Solve ' + V0 + ' − ' + r + X('t') + ' = 0.', V0 + ' − ' + r + X('t') + ' = 0 gives ' + r + X('t') + ' = ' + V0 + ', so ' + X('t') + ' = ' + V0 + ' : ' + r + ' ≈ ' + t + ' hours.', { noStep: true, tol: .006 });
   },
   function shoeSize(l) {
     const a1 = 38, a2 = 46, u1 = 5, u2 = 11, m = (u2 - u1) / (a2 - a1), b = u1 - m * a1, eu = pick([40, 42, 43, 44]);

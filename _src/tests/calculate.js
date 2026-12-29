@@ -2,7 +2,7 @@
    BARE: the kinds that may be answered at once: a sum where the question is the whole calculation, and equal angles, where there is nothing to calculate.
    Run: NODE_PATH=$(npm root -g) node _src/tests/calculate.js [samples] */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), O = path.resolve(__dirname, '..', '..'), N = +process.argv[2] || 6;
-const BARE = ('addInt subInt mulInt divInt evalPower negPower powersTwo squares niceRoot nthRootCalc nthRootDecimal rootSq likeAdd addLikeDen mulFrac divFrac fracDivInt fracTimesInt multFrac divByTerm numFracMulDiv mixedAsInteger ' +
+const BARE = ('addInt subInt mulInt divInt evalPower negPower powersTwo squares niceRoot nthRootCalc nthRootPow nthRootDecimal rootSq likeAdd addLikeDen mulFrac divFrac fracDivInt fracTimesInt multFrac divByTerm numFracMulDiv mixedAsInteger ' +
   'parallel parallelTriangle crossing').split(' ');
 const ASIDE = 'domainSide meaning whichRatio canCalc'.split(' ');   /* the word is in the text, but calculating is not the task */
 const H = 'window.__T={fill:q=>fillTable(q),subs:q=>subNeed(q),two:q=>twoOf(q),done:()=>done,set:q=>{cur=q;tries=0;done=false;hintUsed=false;stepLines=[];attempts=[];clicked=[];choiceSel=null;test=null;renderQ()},get E(){return E}};\nfunction renderQ(){';

@@ -343,7 +343,7 @@ XG['2.5'] = [
 ];
 if (VT) XG['2.5'].push(function coneSector(l) {
   const R = pick([6, 8, 9, 12]), frac = pick([[1, 2], [1, 4], [1, 3], [3, 4]]); if ((R * frac[0]) % frac[1]) return XG['2.5'][3](l); const r = R * frac[0] / frac[1];
-  return nu(p('The curved face of a cone is a sector of a circle with radius <b>' + R + '</b> cm and angle <b>' + (360 * frac[0] / frac[1]) + '°</b> (' + (frac[0] === 1 && frac[1] === 2 ? 'a half circle' : frac[0] + '/' + frac[1] + ' of a circle') + '). What is the radius of the base circle of the cone in cm?'), r, 'The arc of the sector wraps around the base: arc length = circumference of the base circle.', 'Arc = ' + frac[0] + '/' + frac[1] + ' · 2π · ' + R + '. Base circumference = 2π r. So r = ' + frac[0] + '/' + frac[1] + ' · ' + R + ' = ' + fmtNum(r) + ' cm.');
+  return nu(p('The curved face of a cone is a sector of a circle with radius <b>' + R + '</b> cm and angle <b>' + (360 * frac[0] / frac[1]) + '°</b> (' + (frac[0] === 1 && frac[1] === 2 ? 'a half circle' : frac[0] + '/' + frac[1] + ' of a circle') + '). What is the radius of the base circle of the cone in cm?'), r, 'The arc of the sector wraps around the base: arc length = circumference of the base circle.', 'Whole circle: 2 · π · ' + R + ' ≈ ' + fmtNum(Math.round(2 * Math.PI * R * 100) / 100) + ' cm. Arc = ' + frac[0] + '/' + frac[1] + ' · 2 · π · ' + R + ' ≈ ' + fmtNum(Math.round(2 * Math.PI * r * 100) / 100) + ' cm. Base circumference = 2 · π · r. So r = ' + frac[0] + '/' + frac[1] + ' · ' + R + ' = ' + fmtNum(r) + ' cm.');
 });
 
 /* ---------- sections and lessons ---------- */

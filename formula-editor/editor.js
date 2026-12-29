@@ -185,7 +185,7 @@ const CSS = `
 .fe-m .ph{color:#76838f;font-size:20px}.fe-m .sel{background:#bcd8f5}.fe:not(.on) .car{display:none}
 .fe-t{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;white-space:nowrap;line-height:1.35;padding:1px 0}
 .kp .fek,.subk .fek{display:inline-flex;align-items:center;gap:1px}.fek i{display:inline-block;width:.6em;height:.72em;border:1.5px solid currentColor;border-radius:2px}.fek sup{line-height:0;font-size:1em;position:relative;top:-.4em}.fek sup i{width:.42em;height:.5em}.fek u{text-decoration:none;border-top:1.5px solid currentColor;padding:2px 2px 0;line-height:1}
-.pv.fe-hide{visibility:hidden;height:34px;overflow:hidden}`;   /* hidden, but the place stays: otherwise the Check button jumps while you type */
+.pv.fe-hide{visibility:hidden;height:34px;overflow:hidden}.pv{box-sizing:border-box}`;   /* hidden, but the place stays: otherwise the Check button jumps while you type */
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; };
 
 function drawRow(row, doc, spots) {
@@ -248,10 +248,18 @@ function Editor(inp) {
     stretch(view); box.classList.toggle('on', on); box.classList.toggle('off', inp.disabled); kbd.disabled = inp.disabled;
     kbd.setAttribute('aria-label', name + (inp.value ? ': ' + inp.value : '') + (inp.value || !inp.placeholder ? '' : ' (' + inp.placeholder + ')'));
     const c = view.querySelector('.car'); if (c && vis) { const b = box.getBoundingClientRect(), x = c.getBoundingClientRect(); if (x.right > b.right - 12) box.scrollLeft += x.right - b.right + 30; else if (x.left < b.left + 8) box.scrollLeft -= b.left - x.left + 30; }
+    room();
+  }
+  /* a fraction makes the box higher: the place under it (#pv) becomes smaller, and the text of a fraction in a fraction too, so that the Check button stays where it is */
+  function room() {
+    const pv = document.getElementById('pv'); box.style.fontSize = ''; if (!pv) return;
+    const grown = () => [...document.querySelectorAll('.fe')].reduce((a, e) => a + Math.max(0, e.offsetHeight - 46), 0);
+    for (let z = 20; grown() > 40 && z > 15; z -= 2) box.style.fontSize = z + 'px';
+    pv.style.height = pv.style.minHeight = Math.max(0, 40 - grown()) + 'px';
   }
   function changed() { quiet = true; proto.set.call(inp, doc.text()); inp.dispatchEvent(new Event('input', { bubbles: true })); quiet = false; draw(); preview(); }
   /* the old line "Your answer reads" is not needed any more; "I cannot read that" still is, once the answer looks finished */
-  function preview() { const pv = document.getElementById('pv'); if (!pv || inp.id !== 'in0') return; pv.classList.toggle('fe-hide', !/cannot read/.test(pv.textContent) || !!doc.hole() || depth(doc.row) > 0 || /[+\-−*·×:÷]\s*$/.test(inp.value)); }
+  function preview() { const pv = document.getElementById('pv'); if (!pv || inp.id !== 'in0') return; pv.classList.toggle('fe-hide', !/cannot read/.test(pv.textContent) || !!doc.hole() || depth(doc.row) > 0 || /[+\-−*·×:÷]\s*$/.test(inp.value)); room(); }
 
   function edit(fn) { if (inp.disabled) return; const b = doc.text(); fn(); if (doc.text() !== b) { undo.push(b); if (undo.length > 100) undo.shift(); } changed(); }
   const rest = () => { kbd.value = seen = BASE; try { kbd.setSelectionRange(2, 2); } catch (e) { } };

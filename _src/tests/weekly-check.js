@@ -94,7 +94,7 @@ const scan = ([file, SEED, N]) => {
     F.forEach(a => { tries++; let r; try { r = solve(make(), a); } catch (e) { r = 'crash: ' + e.message; } if (r) add('REFUSED', a, r); });
     const C = calcs(q.steps), wrong = C.find(c => c.bad); if (wrong) add('BROKEN', undefined, 'the solution has an = sign that is not true: ' + wrong.t);
     /* a line of working in a question that asks for a point, and the last line of the balance method with its calculation */
-    const own = i < 2 && T.two && !T.two(q) ? q.type === 'point' ? ['x = ' + q.ans[0], 'y = ' + 2 * q.ans[1] + ' : 2 = ' + q.ans[1]] : q.type === 'num' && q.eqStep && Number.isInteger(q.ans) ? [q.eqStep + ' = ' + 3 * q.ans + ' : 3 = ' + q.ans] : [] : [];
+    const own = i < 2 && T.two && !T.two(q) ? q.type === 'point' ? ['x = ' + q.ans[0], 'y = ' + 2 * q.ans[1] + ' : 2 = ' + q.ans[1]] : q.type === 'num' && q.eqStep && q.eqAt === undefined && Number.isInteger(q.ans) ? [q.eqStep + ' = ' + 3 * q.ans + ' : 3 = ' + q.ans] : [] : [];
     for (const u of own) { tries++; let r; try { T.set(make()); $('#in0').value = u; $('#chk').click(); r = fb(); } catch (e) { r = 'crash: ' + e.message; } if (!/^(?:✓|Correct|Show the|Show your)/.test(r)) add('STEP', u, r); }
     if ((q.type === 'num' || q.type === 'expr') && i < 2) for (const u of C.filter(c => c.ok && c.u).map(c => c.u).concat(ratios(q.steps))) { tries++; let r; try { T.set(make()); $('#in0').value = u; $('#chk').click(); r = fb(); if (/not true|not right|^Not yet|cannot read|could not read|does not (?:give|lead)/.test(r)) add('STEP', u, r); } catch (e) { add('STEP', u, 'crash: ' + e.message); } }
   } });

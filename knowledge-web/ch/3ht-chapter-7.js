@@ -108,8 +108,8 @@ G['7.2'] = [
   function completeTable(l) {
     const g = pick([1.2, 1.5, 0.8, 0.9, 1.1, 0.6, 2, 3]), b = pick([50, 100, 200, 400, 800, 1000]), k = ri(3, 5), v = b * Math.pow(g, k);
     if (l >= 2) { const mins = pick([30, 90, 150, 45, 135]), th = mins / 60, v2 = b * Math.pow(g, th);   // spicy: the time is in minutes, the growth factor per hour
-      return nr(p('A quantity grows exponentially with growth factor ' + g + ' per hour. At ' + X('t') + ' = 0 it is ' + b + '. Calculate the quantity after <b>' + mins + ' minutes</b>. Round your answer to 1 decimal place.'), v2, 1, 'Write the time in hours first: ' + mins + ' minutes = ' + mins + '/60 hour.', p(mins + ' min = ' + th + ' hour') + p(b + ' · ' + pw(g, th) + ap(v2, 1)), { needStep: true }); }
-    return nr(p('A quantity grows exponentially with growth factor ' + g + ' per hour. At ' + X('t') + ' = 0 it is ' + b + '. Calculate the quantity at ' + X('t') + ' = ' + k + '. Round your answer to 1 decimal place.'), v, 1, 'Multiply ' + k + ' times by ' + g + ': ' + b + ' · ' + pw(g, k) + '.', b + ' · ' + pw(g, k) + ap(v, 1), { needStep: true });
+      return nr(p('A quantity grows exponentially with growth factor ' + g + ' per hour. At ' + X('t') + ' = 0 it is ' + b + '. Calculate the quantity after <b>' + mins + ' minutes</b>. Round your answer to 1 decimal place if needed.'), v2, 1, 'Write the time in hours first: ' + mins + ' minutes = ' + mins + '/60 hour.', p(mins + ' min = ' + th + ' hour') + p(b + ' · ' + pw(g, th) + ap(v2, 1)), { needStep: true }); }
+    return nr(p('A quantity grows exponentially with growth factor ' + g + ' per hour. At ' + X('t') + ' = 0 it is ' + b + '. Calculate the quantity at ' + X('t') + ' = ' + k + '. Round your answer to 1 decimal place if needed.'), v, 1, 'Multiply ' + k + ' times by ' + g + ': ' + b + ' · ' + pw(g, k) + '.', b + ' · ' + pw(g, k) + ap(v, 1), { needStep: true });
   },
   function percentToFactor(l) {
     const up = Math.random() < .5, pc = pick([2, 3, 5, 8, 10, 12, 15, 20, 25, 30, 40, 0.5]), v = up ? pc : -pc;
@@ -165,7 +165,7 @@ G['7.3'] = [
 ];
 XG['7.3'] = [
   function halfLife(l) {
-    const T = pick([5, 8, 10, 24000, 12]), unit = T > 100 ? 'years' : pick(['hours', 'days', 'years']), g = Math.pow(0.5, 1 / T);
+    const T = pick([5, 8, 10, 30, 12]), unit = pick(['hours', 'days', 'years']), g = Math.pow(0.5, 1 / T);
     return nr(p('A substance halves every ' + sp(T) + ' ' + unit + '. Calculate the growth factor per ' + unit.slice(0, -1) + '. Round your answer to 4 decimal places.'), g, 4, 'Halving means g = 0.5 per ' + sp(T) + ' ' + unit + '.', pw('0.5', '1/' + sp(T)) + ap(g, 4), { needStep: true });
   },
   function deerYears(l) {
@@ -198,8 +198,8 @@ G['7.4'] = [
   function tableFromFormula(l) {
     const b = pick([150, 200, 1000, 64]), g = pick([1.5, 0.75, 0.5, 1.2]), t = ri(2, 5), v = b * Math.pow(g, t);
     if (l >= 2) { const n1 = b * g, n2 = b * g * g;   // spicy: the start value is missing, find g first
-      return nr(p('The table belongs to ' + X('N') + ' = ' + X('b') + ' · ' + pw(X('g'), X('t')) + '. Calculate the missing number. Round your answer to 1 decimal place.') + tbl(X('t'), X('N'), [0, 1, 2], ['?', sp(rd(n1, 2)), sp(rd(n2, 2))]), b, 1, 'First find the growth factor ' + X('g') + ' from ' + X('t') + ' = 1 to ' + X('t') + ' = 2. Then go one step back.', p(X('g') + ' = ' + rd(n2, 2) + ' / ' + rd(n1, 2) + ' = ' + g) + p(X('N') + '(0) = ' + rd(n1, 2) + ' / ' + g + ap(b, 1)), { needStep: true }); }
-    return nr(p('Complete the table for ' + X('N') + ' = ' + b + ' · ' + pw(g, X('t')) + '. Round your answer to 1 decimal place.') + tbl(X('t'), X('N'), [0, 1, t], [b, rd(b * g, 1), '?']), v, 1, 'Substitute ' + X('t') + ' = ' + t + '.', b + ' · ' + pw(g, t) + ap(v, 1), { needStep: true });
+      return nr(p('The table belongs to ' + X('N') + ' = ' + X('b') + ' · ' + pw(X('g'), X('t')) + '. Calculate the missing number. Round your answer to 1 decimal place if needed.') + tbl(X('t'), X('N'), [0, 1, 2], ['?', sp(rd(n1, 2)), sp(rd(n2, 2))]), b, 1, 'First find the growth factor ' + X('g') + ' from ' + X('t') + ' = 1 to ' + X('t') + ' = 2. Then go one step back.', p(X('g') + ' = ' + rd(n2, 2) + ' / ' + rd(n1, 2) + ' = ' + g) + p(X('N') + '(0) = ' + rd(n1, 2) + ' / ' + g + ap(b, 1)), { needStep: true }); }
+    return nr(p('Complete the table for ' + X('N') + ' = ' + b + ' · ' + pw(g, X('t')) + '. Round your answer to 1 decimal place if needed.') + tbl(X('t'), X('N'), [0, 1, t], [b, rd(b * g, 1), '?']), v, 1, 'Substitute ' + X('t') + ' = ' + t + '.', b + ' · ' + pw(g, t) + ap(v, 1), { needStep: true });
   }
 ];
 XG['7.4'] = [

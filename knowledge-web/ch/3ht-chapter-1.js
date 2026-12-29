@@ -92,7 +92,7 @@ XG['1.1'] = [
   },
   function countRational(l) {
     const set = shuffle(NUMS.filter(n => /√|∛|π/.test(n.s))).slice(0, 6); const c = set.filter(n => n.k !== 'irr').length;
-    return nu(p('How many of these six numbers are <b>rational</b>? ' + set.map(n => M(n.s)).join(', ') + '.'), c, 'Calculate every root you can. A root of a perfect square (or cube) gives a whole number.', set.map(n => M(n.s) + ' is ' + (n.k === 'irr' ? 'irrational' : 'rational')).join('; ') + '. So ' + c + ' are rational.');
+    return nu(p('How many of these six numbers are <b>rational</b>? ' + set.map(n => M(n.s)).join(', ') + '.'), c, 'Calculate every root you can. A root of a perfect square (or cube) gives a whole number.', set.map(n => M(n.s) + ' is ' + (n.k === 'irr' ? 'irrational' : 'rational')).join('; ') + '. So ' + c + (c === 1 ? ' number is' : ' numbers are') + ' rational.');
   }
 ];
 
@@ -281,7 +281,7 @@ G['1.5'] = [
 ];
 XG['1.5'] = [
   function divByTerm(l) {
-    const [v, w] = V2(); const a = ri(2, 6), b = ri(2, 5), c = ri(2, 4); const src = '(' + a + v + '/(' + b + w + '))÷' + c + v; const ans = ALG.canon(src.replace('÷', '/'));
+    const [v, w] = V2(); const a = ri(2, 6), b = ri(2, 5), c = ri(2, 4); const src = '(' + a + v + '/(' + b + w + '))÷' + c + v; const ans = ALG.canon('(' + a + v + '/(' + b + w + '))/(' + c + v + ')');
     return ex(p('Calculate: ' + M(src) + '.'), ans, 'lowest', 'Dividing by ' + c + v + ' is the same as multiplying by 1/(' + c + v + ').', M(src) + ' = ' + M(ans) + '.');
   },
   function sumDiff(l) {

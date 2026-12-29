@@ -686,14 +686,14 @@ const __def = (function (NX, P) {
     },
   ];
   XG['2.4'] = [
-    function canMake(l) {
-      const yes = Math.random() < .5; let a, b, c;
-      if (yes) { do { a = ri(2, 9); b = ri(2, 9); c = ri(2, 9); } while (Math.max(a, b, c) >= a + b + c - Math.max(a, b, c)); }
-      else { a = ri(2, 6); b = ri(2, 6); c = a + b + (l === 0 ? ri(1, 5) : l === 1 ? pick([0, 1, 2]) : pick([0, 0, 1])); }
-      const t = shuffle([a, b, c]);
-      return { type: 'choice', opts: ['Yes, you can make this triangle', 'No, you cannot make this triangle'], ans: yes ? 0 : 1, correct: yes ? 0 : 1,
-        html: '<p>Can you construct a triangle with sides of <b>' + t.join(' cm, ') + ' cm</b>?</p>', hint: 'The longest side must be less than the sum of the other two sides.',
-        steps: 'Longest side: ' + Math.max(a, b, c) + ' cm. The other two: ' + (a + b + c - Math.max(a, b, c)) + ' cm. ' + (yes ? 'The longest side is smaller, so yes.' : 'The longest side is not smaller, so no.') };
+    function canMake(l) {   // four sets of sides: a question with only two choices never comes up at Extra spicy
+      const yes = () => { let a, b, c; do { a = ri(3, 11); b = ri(3, 11); c = ri(3, 11); } while (2 * Math.max(a, b, c) >= a + b + c || new Set([a, b, c]).size < 3); return shuffle([a, b, c]); };
+      const no = () => { let a, b; do { a = ri(2, 7); b = ri(2, 7); } while (a === b); return shuffle([a, b, a + b + pick([0, 0, 1, 2])]); };
+      const can = Math.random() < .5, key = t => t.slice().sort((a, b) => a - b).join(); let L; do L = [can ? yes() : no()].concat([0, 1, 2].map(can ? no : yes)); while (new Set(L.map(key)).size < 4);
+      const txt = t => t.join(' cm, ').replace(/, (\d+)$/, ' and $1') + ' cm', order = shuffle(L), line = t => { const m = Math.max(...t), r = t.reduce((a, b) => a + b, 0) - m, o = t.slice(); o.splice(o.indexOf(m), 1); return txt(t) + ': ' + o.join(' + ') + ' = ' + r + ', and that is ' + (r > m ? 'more than ' + m + ', so you can make it.' : (r === m ? 'the same as ' : 'less than ') + m + ', so you cannot make it.'); };
+      return { type: 'choice', opts: order.map(txt), ans: order.indexOf(L[0]), correct: order.indexOf(L[0]),
+        html: '<p>With which sides <b>' + (can ? 'can' : 'can’t') + '</b> you construct a triangle?</p>', hint: 'The longest side must be shorter than the other two sides together.',
+        steps: order.map(line).join('<br>') };
     },
     function thirdSide() {
       const a = ri(3, 6), b = a + ri(2, 6), lo = b - a, hi = a + b;

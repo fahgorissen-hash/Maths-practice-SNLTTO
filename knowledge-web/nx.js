@@ -387,8 +387,17 @@ function tidySteps(s) {
     const w = parseFloat(r[1].replace(/−/g, '-').replace(/[ \u00a0]/g, '')); return Math.abs(v - w) < 1e-9 * Math.max(1, Math.abs(v)) ? '=' : m; });
   return t.replace(/[\uE000-\uF8FF]/g, c => tag(c));
 }
+/* "Type for example 3√2" may not show the answer itself: then another number is used */
+function otherExample(q) {
+  const flat = t => String(t === undefined ? '' : t).replace(/<[^>]+>/g, '').replace(/[\s()]/g, '').replace(/−/g, '-').replace(/\*/g, '·');
+  q.html = q.html.replace(/((?:Type )?for example <b>)([^<]+)(<\/b>)/g, (m, a, x, z) => {
+    const f = flat(x); if (!/\d/.test(x) || f !== flat(q.ans) && f !== flat(q.ansText) && !(/π/.test(x) && f.replace('π', '') === flat(q.ans))) return m;
+    const y = /\^\d/.test(x) ? x.replace(/\^(\d+)/, (n, e) => '^' + (+e + 1)) : /π/.test(x) ? x.replace(/^\d+/, n => 2 * n) : /^3√/.test(x) ? x.replace(/^3/, '2') : x.replace(/\d+/, n => +n + 2);
+    return a + y + z; });
+}
 function tidy(q) {
   if (!q) return q;
+  if (typeof q.html === 'string' && /for example <b>/.test(q.html)) otherExample(q);
   ['html', 'hint', 'steps', 'ansText'].forEach(k => { if (typeof q[k] === 'string') q[k] = tidyHtml(q[k]); else if (Array.isArray(q[k])) q[k] = q[k].map(tidyHtml); });
   if (typeof q.steps === 'string') q.steps = tidySteps(q.steps);
   if (Array.isArray(q.opts)) { const o = q.opts.map(tidyHtml); if (new Set(o).size === new Set(q.opts).size) q.opts = o; }

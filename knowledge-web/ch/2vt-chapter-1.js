@@ -311,7 +311,7 @@ G['1.5'] = [
   },
   function words(l) {
     const t = l >= 2 ? pick([['0.4 million', '4*10^5'], ['35 thousandths', '3.5*10^-2'], ['0.06 billion', '6*10^7'], ['450 millionths', '4.5*10^-4'], ['72 hundredths', '7.2*10^-1'], ['0.3 trillion', '3*10^11'], ['15 billionths', '1.5*10^-8'], ['2500 million', '2.5*10^9']]) : pick([['4 billion', '4*10^9'], ['6 millionths', '6*10^-6'], ['25 million', '2.5*10^7'], ['7 thousandths', '7*10^-3'], ['800 000', '8*10^5'], ['3 trillion', '3*10^12'], ['9 billionths', '9*10^-9'], ['120 thousand', '1.2*10^5']]);
-    return ex(p('Write <b>' + t[0] + '</b> in scientific notation. (1 billion = 1 000 000 000.)'), t[1], 'sci', 'Write the number with all its zeros first, then count the places the decimal point moves.', t[0] + ' = ' + M(t[1], { noVars: true }) + '.', { noVars: true, keys: ['·', '^', '-'] });
+    return ex(p('Write <b>' + t[0] + '</b> in scientific notation.' + (/illion/.test(t[0]) ? { m: ' (1 million = 1 000 000.)', b: ' (1 billion = 1 000 000 000.)', t: ' (1 trillion = 1 000 000 000 000.)' }[t[0].match(/[mbt](?=r?illion)/)[0]] : '')), t[1], 'sci', 'Write the number with all its zeros first, then count the places the decimal point moves.', t[0] + ' = ' + M(t[1], { noVars: true }) + '.', { noVars: true, keys: ['·', '^', '-'] });
   }
 ];
 XG['1.5'] = [
