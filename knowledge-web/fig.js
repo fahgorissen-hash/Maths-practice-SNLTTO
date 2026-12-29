@@ -94,10 +94,10 @@ function tree(t) {
   return svg(W, y + 26, s);
 }
 /* clock face with hands */
-function clock(h, m) {
+function clock(h, m, mirror) {   // mirror: the clock as you see it in a mirror: the numbers are swapped and mirrored too
   const c = 80, P = (r, a) => [c + r * Math.sin(a * Math.PI / 180), c - r * Math.cos(a * Math.PI / 180)]; let s = '<circle cx="80" cy="80" r="72" fill="#fff" stroke="' + BLUE + '" stroke-width="3"/>';
   for (let i = 0; i < 60; i++) s += line(...P(i % 5 ? 68 : 64, i * 6), ...P(71, i * 6), { w: i % 5 ? 1 : 2.4 });
-  for (let i = 1; i <= 12; i++) { const p = P(53, i * 30); s += txt(p[0], p[1] + 5, i, 'middle', { z: 14 }); }
+  for (let i = 1; i <= 12; i++) { const p = P(53, i * 30); const t = txt(p[0], p[1] + 5, i, 'middle', { z: 14 }); s += mirror ? '<g transform="translate(160 0) scale(-1 1)">' + t + '</g>' : t; }
   s += line(c, c, ...P(33, h % 12 * 30 + m / 2), { w: 6 }) + line(c, c, ...P(58, m * 6), { w: 3.5, c: BLUE });
   return svg(160, 160, s);
 }

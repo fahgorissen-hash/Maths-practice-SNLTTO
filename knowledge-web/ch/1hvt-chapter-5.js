@@ -278,7 +278,7 @@ G['5.5'] = [
 XG['5.5'] = [
   function fillTime(l) {
     const a = ri(4, 10) * 10, b = ri(3, 8) * 10, c = ri(3, 6) * 10, V = a * b * c / 1000, f = pick([5, 8, 10, 12]), t = rd(V / f, 1);
-    return nu(p('A tank is ' + a + ' cm by ' + b + ' cm by ' + c + ' cm. A tap fills ' + f + ' litres per minute. How many minutes does it take to fill the tank? <small>(Round to 1 decimal.)</small>'), t, 'Volume in cm³, then in litres (: 1000), then : ' + f + '.', a + ' × ' + b + ' × ' + c + ' = ' + sp(a * b * c) + ' cm³ = ' + sp(V) + ' L<br>' + sp(V) + ' : ' + f + (rd(V / f) === t ? ' = ' : ' ≈ ') + t + ' minutes', { tol: .051, needStep: true });
+    return nu(p('A tank is ' + a + ' cm by ' + b + ' cm by ' + c + ' cm. A tap fills ' + f + ' litres per minute. How many minutes does it take to fill the tank? <small>(Round to 1 decimal if needed.)</small>'), t, 'Volume in cm³, then in litres (: 1000), then : ' + f + '.', a + ' × ' + b + ' × ' + c + ' = ' + sp(a * b * c) + ' cm³ = ' + sp(V) + ' L<br>' + sp(V) + ' : ' + f + (rd(V / f) === t ? ' = ' : ' ≈ ') + t + ' minutes', { tol: .051, needStep: true });
   }
 ];
 

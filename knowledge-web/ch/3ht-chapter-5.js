@@ -583,7 +583,7 @@ if (VT) {
   const VX4 = [
     function soundSpeed(l) {
       const v = pick([320, 330, 340, 300]), T = rd(Math.pow(v / 20, 2) - 273, 2);
-      return nu(p('The speed of sound is ' + X('v') + ' = 20√(273 + ' + X('T') + ') m/s, with ' + X('T') + ' the temperature in °C. At what temperature is the speed ' + v + ' m/s? <small>(Round to 1 decimal.)</small>'), rd(T, 1), 'Divide by 20, then square both sides.', p('√(273 + ' + X('T') + ') = ' + v + ' : 20 = ' + rd(v / 20)) + p('273 + ' + X('T') + ' = ' + rd(v / 20) + '² = ' + rd(Math.pow(v / 20, 2))) + p(X('T') + ' = ' + rd(Math.pow(v / 20, 2)) + ' − 273 ≈ ' + rd(T, 1) + ' °C'), { tol: .051, noStep: true });
+      return nu(p('The speed of sound is ' + X('v') + ' = 20√(273 + ' + X('T') + ') m/s, with ' + X('T') + ' the temperature in °C. At what temperature is the speed ' + v + ' m/s? <small>(Round to 1 decimal if needed.)</small>'), rd(T, 1), 'Divide by 20, then square both sides.', p('√(273 + ' + X('T') + ') = ' + v + ' : 20 = ' + rd(v / 20)) + p('273 + ' + X('T') + ' = ' + rd(v / 20) + '² = ' + rd(Math.pow(v / 20, 2))) + p(X('T') + ' = ' + rd(Math.pow(v / 20, 2)) + ' − 273 ≈ ' + rd(T, 1) + ' °C'), { tol: .051, noStep: true });
     }
   ];
   const V5 = [

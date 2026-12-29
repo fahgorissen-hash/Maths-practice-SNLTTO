@@ -194,3 +194,12 @@ toTop() after every new question: the question starts in view and Check fits whe
 nearMiss(): "4 of the 5 points that you clicked are right", and for the protractor "Almost" or "You used the other row of numbers".
 Knowledge web: the search shows a list for several hits and "Did you mean" after a typing mistake; Fit zooms to the chosen class. run.js keeps rootSides and exactSide
 to the side that each Pythagoras skill is about. Tests: _src/tests/practice-screen.js, and _src/tests/triangles.js (every triangle with three given sides must exist).
+
+QUESTION TYPE CHECK (29 Dec 2026)
+A choice question with two options never comes up above Mild (make() in script 1 skips it), so an Extra spicy type needs at least three options, or a click or typed answer.
+otherExample() in script 1: "Type for example ..." gets another number when it would show the answer.
+Script 3: q.eqAt = the value of x when an equation helps but x is not the answer (rectangleEq); decProb() accepts 0.72 or 72% for 18/25 unless the question asks for a fraction;
+bareStep() takes √(2² + 3²) without an = sign as a step; stepGap() knows the prime factors of the numbers in HCF and LCM questions.
+Only write "Round to 2 decimals" when the answer can need rounding, else "if needed".
+formula-editor/editor.js: room() makes the space under the box smaller as the box grows, so that Check stays in its place.
+Test: _src/tests/question-types.js

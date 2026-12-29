@@ -484,8 +484,17 @@ function tidySteps(s) {
     const w = parseFloat(r[1].replace(/−/g, '-').replace(/[ \u00a0]/g, '')); return Math.abs(v - w) < 1e-9 * Math.max(1, Math.abs(v)) ? '=' : m; });
   return t.replace(/[\uE000-\uF8FF]/g, c => tag(c));
 }
+/* "Type for example 3√2" may not show the answer itself: then another number is used */
+function otherExample(q) {
+  const flat = t => String(t === undefined ? '' : t).replace(/<[^>]+>/g, '').replace(/[\s()]/g, '').replace(/−/g, '-').replace(/\*/g, '·');
+  q.html = q.html.replace(/((?:Type )?for example <b>)([^<]+)(<\/b>)/g, (m, a, x, z) => {
+    const f = flat(x); if (!/\d/.test(x) || f !== flat(q.ans) && f !== flat(q.ansText) && !(/π/.test(x) && f.replace('π', '') === flat(q.ans))) return m;
+    const y = /\^\d/.test(x) ? x.replace(/\^(\d+)/, (n, e) => '^' + (+e + 1)) : /π/.test(x) ? x.replace(/^\d+/, n => 2 * n) : /^3√/.test(x) ? x.replace(/^3/, '2') : x.replace(/\d+/, n => +n + 2);
+    return a + y + z; });
+}
 function tidy(q) {
   if (!q) return q;
+  if (typeof q.html === 'string' && /for example <b>/.test(q.html)) otherExample(q);
   ['html', 'hint', 'steps', 'ansText'].forEach(k => { if (typeof q[k] === 'string') q[k] = tidyHtml(q[k]); else if (Array.isArray(q[k])) q[k] = q[k].map(tidyHtml); });
   if (typeof q.steps === 'string') q.steps = tidySteps(q.steps);
   if (Array.isArray(q.opts)) { const o = q.opts.map(tidyHtml); if (new Set(o).size === new Set(q.opts).size) q.opts = o; }
@@ -1378,9 +1387,9 @@ function next(reset){
 }
 
 /* ---------- steps: which questions need working ---------- */
-const NOSTEP=new Set('missingExp multDiv rootEq volPrism volPyramid volCone volHemisphere cylinderNet surfCuboid primeFact nthRootCalc findNumber centroidRatio zToMidpoint decimalToFraction subInt missingNumber divInt missingFactor toMixed toImproper likeAdd equivFrac fractionOf fracDivInt riverShare missingFraction areaVolume maxIntersect maxIntersect5 axisDist substitute readLineY valueAt squareArea findK context graphK symmetryLine findKInv inverseContext axisFromPoints yIntercept exactTrig lcmTwo hcfTwo'.split(' '));
+const NOSTEP=new Set('missingExp multDiv rootEq volPrism volPyramid volCone volHemisphere cylinderNet surfCuboid primeFact nthRootCalc findNumber centroidRatio zToMidpoint decimalToFraction subInt missingNumber divInt missingFactor toMixed toImproper likeAdd equivFrac fractionOf fracDivInt riverShare missingFraction tenPower convertProb nthRootPow areaVolume maxIntersect maxIntersect5 axisDist substitute readLineY valueAt squareArea findK context graphK symmetryLine findKInv inverseContext axisFromPoints yIntercept exactTrig lcmTwo hcfTwo'.split(' '));
 const ADDMULTI=new Set('divideTerms nthRootFraction rootOfFraction calcRoots nthMix minusBracket binomMul threeFactors powerSpecial simplifyBinom numFracAdd numFracMulDiv numberAndFraction intDivFraction longProduct quotientPower chainBrackets differenceOfSquares2 sumDiff threeFracs binomialDen rootsFractionSum nthRootPow substitute addUnlike quotientRoots difference gauss howManyTerms productRule evenSum sumBetween sumRationalise aspectRatio twoFactors areaFactor mulSci timesBigger commonFactorCount coneInCylinder frustum identity tanFromSinCos missingAngle thirdAngle bisectAngle bisectedFull reflex isosceles angleFromTwo isoscelesAngle slopeToAngle rectDiagAngle cubeAngle cuboidDiag pyramidAngle angleOfElevation'.split(' '));
-const EXPRSTEP=new Set('divideTerms nthRootFraction rootOfFraction calcRoots minusBracket binomMul threeFactors powerSpecial simplifyBinom numFracAdd numFracMulDiv numberAndFraction intDivFraction longProduct quotientPower chainBrackets differenceOfSquares2 sumDiff threeFracs binomialDen rootsFractionSum sumRationalise quotientRoots mulSci timesBigger commonFactorCount simplifyRoot likeRadicals simplifySum mixedRoot rationaliseSimplify threeRoots bigRoot addSci distance surfCylinder surfCone divideRoots pythRoot addSimplify simplifyByPrimes rootOfFractionSimp exactRatios mixedLike addUnlike landUse mixedUnlike pyramid mulFrac fracOrder fracDivOrder threeMixed remainingTrip fracChain tenPower'.split(' '));
+const EXPRSTEP=new Set('divideTerms nthRootFraction rootOfFraction calcRoots minusBracket binomMul threeFactors powerSpecial simplifyBinom numFracAdd numFracMulDiv numberAndFraction intDivFraction longProduct quotientPower chainBrackets differenceOfSquares2 sumDiff threeFracs binomialDen rootsFractionSum sumRationalise quotientRoots mulSci timesBigger commonFactorCount simplifyRoot likeRadicals simplifySum mixedRoot rationaliseSimplify threeRoots bigRoot addSci distance surfCylinder surfCone divideRoots pythRoot addSimplify simplifyByPrimes rootOfFractionSimp exactRatios mixedLike addUnlike landUse mixedUnlike pyramid mulFrac fracOrder fracDivOrder threeMixed remainingTrip fracChain'.split(' '));
 const DISC=new Set('identity tanFromSinCos howManyOn'.split(' '));
 const NODISC=new Set('primeOrNot readPoint gradientIntercept abc vertex table frontView sideView cubeNet pickSkew'.split(' '));
 const DIVSTEP=new Set('bisectAngle'.split(' '));   /* a typed a/b is a division step here, not a fraction answer */
@@ -1388,7 +1397,7 @@ const eqN=q=>(String(q.steps||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[
 const canType=q=>q.type==='num'||(q.type==='expr'&&!!E.check);
 /* which questions must show working, by name (screening of every question type against a full solution, 24 December 2026).
    MUSTN: number answers, MUSTX: fraction, root or formula answers, MUSTIF: only when the solution has an in-between form, ONPAPER: several answers or ordering data, so the page asks for the working on paper */
-const MUSTN=new Set('identity tanFromSinCos hcfTwo lcmTwo threeNumbers fractionOf riverShare tempBelow tempDiff yearsBC compositeArea semicircle substitute valueAt missingCoord yIntercept context inverseContext findK findKInv symmetryLine axisFromPoints timeConvert speedConvert avgSpeed perimeterRect areaRect areHectare circumference percentAngle totalFreq barRead relFreq expectedCount convertProb volPrism volPyramid volCylinder volSphere surfCuboid surfSphere boxFit maxSideAcute squaresArea eulerEdges prismFromEdges prismDiagonals scaleFactor missingSide polySide nested hourglass twoWays mapArea shadow similarPyth towerShadow cubeArea areaEq boxVolume ineqContext gridSize choiceCount codeCount arrangeCount committee oddFirstDifferent numbersFromDigits atMostHeads vennCalc vennRead heartbeat tankDrain altitudeArea twoAltitudes growthFactor exactPower withFactor trialRound doublingTime whenBelow deerYears savingsGoal solveFx familyP onGraph oddPower shiftedPower slopePct slopeRun tanRatioSide sinHyp vertexFormFind factoredFind crossMultiply rationalZero soundSpeed soilMoisture solveRoot oneSolution fracExponent centroidSplit parallelThrough baseChange'.split(' '));
+const MUSTN=new Set('identity tanFromSinCos hcfTwo lcmTwo threeNumbers fractionOf riverShare tempBelow tempDiff yearsBC compositeArea semicircle substitute valueAt missingCoord yIntercept context inverseContext findK findKInv symmetryLine axisFromPoints timeConvert speedConvert avgSpeed perimeterRect areaRect areHectare circumference percentAngle totalFreq barRead relFreq expectedCount volPrism volPyramid volCylinder volSphere surfCuboid surfSphere boxFit maxSideAcute squaresArea eulerEdges prismFromEdges prismDiagonals scaleFactor missingSide polySide nested hourglass twoWays mapArea shadow similarPyth towerShadow cubeArea areaEq boxVolume ineqContext gridSize choiceCount codeCount arrangeCount committee oddFirstDifferent numbersFromDigits atMostHeads vennCalc vennRead heartbeat tankDrain altitudeArea twoAltitudes growthFactor exactPower withFactor trialRound doublingTime whenBelow deerYears savingsGoal solveFx familyP onGraph oddPower shiftedPower slopePct slopeRun tanRatioSide sinHyp vertexFormFind factoredFind crossMultiply rationalZero soundSpeed soilMoisture solveRoot oneSolution fracExponent centroidSplit parallelThrough baseChange'.split(' '));
 const MUSTX=new Set('exactRatios tri3060 mixedLike mixedUnlike missingFrac missingFraction powerMix lineTwoPoints parallelThrough formulaFromText lineThrough rectExpr bracketsSimplify doubleBracket areaExpr special lShape expandSimplify squaresDiff squareHole twoBrackets mixedRules numberSquare boxVolume expandRoot negFactor rootsCombined multiplyShift newFunction volCylinder volCone volSphere surfSphere cylinderNet volHemisphere volComposite frustum exactSide tiltedSide tri4545 drawTwo gamesWon missingProb targetProb areaProb'.split(' '));
 const MUSTIF=new Set('mulFrac divFrac fracDivInt diceProb bagProb cardProb gridProb spinnersPrime diceSum diceAtMost fracTimesInt likeAdd'.split(' '));
 const ONPAPER=new Set('productSum special squareEq bracketSq roundedSq commonFactorEq negSquare rearrange abcExact abcRounded abcRearrange parabolaLine csForm csSolve csWithA evenPower powerRounded shiftedPower vertexFormZeros slopeForm substitution elimination completeSquare tickets cafePrices investigation boxFromTable fiveNumbers tableMedian measureList'.split(' '));
@@ -1613,7 +1622,7 @@ function stepEq(q,pt){
 /* balance method: is "L = R" a correct in-between equation (same solution as the question, still linear, not 0 = 0)? */
 function eqLine(q,s){
   const v=q.eqStep,sd=String(s).split('=').map(t=>t.trim().replace(/:/g,'/').replace(/,/g,'.'));if(sd.length!==2||!sd[0]||!sd[1])return false;
-  let sol=q.type==='num'?q.ans:NaN;if(q.type!=='num'){try{sol=E.evalNum(String(q.ans))}catch(e){}}
+  let sol=q.type==='num'?q.eqAt!==undefined?q.eqAt:q.ans:NaN;if(q.type!=='num'){try{sol=E.evalNum(String(q.ans))}catch(e){}}
   const g=t=>{const env={};env[v]=t;let r=NaN;try{r=E.evalAt(sd[0],env)-E.evalAt(sd[1],env)}catch(e){}return Object.keys(env).length===1?r:NaN};
   const a=g(sol),b=g(sol+1),c=g(sol+2.5);if(![a,b,c].every(isFinite))return false;
   const sc=Math.max(1,Math.abs(b),Math.abs(c));
@@ -1654,8 +1663,8 @@ function trigStep(q,u){
   const dec=/^-?\d*\.(\d+)$/.test(R)?R.split('.')[1].length:-1,da=Math.max(0.06,q.tol||0),tl=Math.max(Math.abs(t(q.ans+da)-t(q.ans)),Math.abs(t(q.ans-da)-t(q.ans)))+(dec>=0?0.5*Math.pow(10,-dec):0)+1e-9;
   if(Math.abs(v-t(q.ans))<=tl)return 'ok';
   /* another angle that the solution uses first, such as tan(BAS) = 11/8 for half of angle BAD */
-  const lb=x=>x.toLowerCase().replace(/[^a-zα-ω]/g,'').replace(/^(sin|cos|tan)(angle)?/,'$1'),me=lb(String(u).split('=')[0]);
-  return plain(String(q.steps||'').replace(/<(?:br|\/p)[^>]*>/g,' ; ')).split(/ ; |→/).some(l=>{const c=l.replace(/−/g,'-').replace(/½/g,'1/2').split(/[=≈]/);return c.length>1&&lb(c[0])===me&&c.slice(1).some(x=>{let w=NaN;try{w=E.evalNum(x.trim())}catch(e){}return Math.abs(w-v)<1e-6})})?'ok':'bad';
+  const lb=x=>x.toLowerCase().replace(/[^a-zα-ω]/g,'').replace(/^(sin|cos|tan)(angle)?/,'$1'),me=lb(String(u).split('=')[0]),own=/^\s*(?:sin|cos|tan)\s*\(?\s*[a-zα-ω]?\s*\)?\s*$/.test(String(u).split('=')[0]);   /* tan(x): the student's own letter for an angle that the solution uses */
+  return plain(String(q.steps||'').replace(/<(?:br|\/p)[^>]*>/g,' ; ')).split(/ ; |→/).some(l=>{const c=l.replace(/−/g,'-').replace(/½/g,'1/2').split(/[=≈]/);return c.length>1&&(lb(c[0])===me||own&&lb(c[0]).startsWith(fn))&&c.slice(1).some(x=>{let w=NaN;try{w=E.evalNum(x.trim())}catch(e){}return Math.abs(w-v)<1e-6})})?'ok':'bad';
 }
 /* trig questions: how far a step may be from the rounded answer */
 function trigTol(q){
@@ -1783,7 +1792,8 @@ function stepGap(q){
     if(K.concat(T10).some(k=>Math.abs(k-x)<=1e-9)||S.some(a=>Math.abs(a-x)<=t||Math.abs(a*a-x)<=t||a>=0&&vals.includes(a)&&(Math.abs(Math.sqrt(a)-x)<=t||Math.abs(Math.cbrt(a)-x)<=t)||T10.some(k=>Math.abs(a*k-x)<=t||Math.abs(a/k-x)<=t)))return true;
     return S.some(a=>T.some(b=>[a+b,a-b,b-a,a*b,b?a/b:NaN,a?b/a:NaN,(a+b)/2].some(z=>Math.abs(Math.abs(z)-Math.abs(x))<=t)))};
   if(lines.some(l=>supN(l).replace(/[\s()]/g,'').replace(/[−–—]/g,'-').split('^').slice(1).some(e=>parseFloat(e)===A)))return null;   /* the answer is an exponent in the working */
-  let seen=base.slice(),pv=NaN;
+  const pr=/^(?:hcf|lcm|threeNumbers|simplifyByPrimes)/i.test(gn_)?base.flatMap(n=>{const o=[];for(let d=2,m=n;m>1&&d<=m&&d<2000;)m%d?d++:(o.push(d),m/=d);return o}):[];   /* the prime factors come from the numbers in the question */
+  let seen=base.concat(pr),pv=NaN;
   for(const l of lines){const v0=stepVals(l),go=v0.length&&Math.abs(v0[0]-pv)<=Math.max(tol,.06);if(v0.length)pv=v0[v0.length-1];   /* the next part of the same chain */
     const ns=go?[]:plainNums(l.split('=')[0].replace(/\^\s*\d+/g,''));
     for(const n of ns){const x=parseFloat(n);if(x<=2||seen.some(s=>nearNum(n,Math.abs(s)))||nearNum(n,Math.abs(A)))continue;
@@ -1792,6 +1802,7 @@ function stepGap(q){
     seen=seen.concat(plainNums(l).map(Number),stepVals(l).map(Math.abs),eqv(l).map(Math.abs))}
   if(vals.some(v=>Math.abs(v-A)<=tol||(q.pct&&Math.abs(100*v-A)<=tol)))return null;
   if(Number.isInteger(A)&&/whole|how many|nearest (?:cm|m|euro|degree)|at least|at most|largest|longest/i.test(q.html)&&!/decimal/i.test(q.html)&&seen.some(a=>!Number.isInteger(a)&&Math.abs(a-A)<1))return null;   /* rounded up or down */
+  if(pr.length&&new Set(base.filter(b=>lines.some(l=>/[*·×^²³]/.test(l)&&stepVals(l).some(v=>Math.abs(v-b)<1e-9)))).size>1)return null;   /* both numbers are written as a product of primes */
   /* the answer must be one easy calculation away from something that the student worked out */
   const B_=Math.abs(A),own=[...new Set(vals.map(Math.abs))].filter(v=>!base.some(b=>Math.abs(b-v)<1e-9)),src=own.length?own:[...new Set(seen)],T=src.concat(seen,K);
   if(own.some(a=>Math.abs(a-B_)<=tol||Math.abs(Math.sqrt(a)-B_)<=tol||Math.abs(Math.cbrt(a)-B_)<=tol||T10.some(k=>Math.abs(a*k-B_)<=tol||Math.abs(a/k-B_)<=tol)))return null;
@@ -2326,13 +2337,31 @@ function unitOut(q,u){
     const v=e[1].trim(),n=E.parseNum(v),conv=last[0]===w[0]&&q.type==='num'&&Math.abs(n*last[1]/w[1]-q.ans)<=Math.max(q.tol||0,1e-9*Math.abs(q.ans)),L={L1:'A length',L2:'An area',L3:'A volume',V:'A speed',M:'A mass'};
     if(conv||chk(q,v).ok){fb('hint','<b class="h">Check the unit.</b>'+(conv?'That is the same amount, but this answer must be in '+w[2]+'. Change it to '+w[2]+'.':last[0]===w[0]?'Your number is right, but it is in '+w[2]+', not in '+last[2]+'.':'Your number is right, but '+esc(last[2])+' does not fit. '+(L[w[0]]||'This')+' is measured in '+w[2]+' here.'));return true}}
   return out}
+/* a probability question that does not ask for a fraction: 0.72 and 72% are as right as 18/25; a rounded decimal gets a message */
+function decProb(q,u){
+  const t=plain(String(q.html).replace(/<svg[\s\S]*?<\/svg>/g,''));if(!/probab|chance/i.test(t)||/fraction|simpl/i.test(t))return u;
+  const m=String(u).replace(/(\d),(\d)/g,'$1.$2').match(/^((?:.*=)?\s*)(\d*\.\d+|\d+(?:\.\d+)?\s*%)\s*$/);if(!m)return u;
+  let A;try{A=E.evalNum(String(q.ans))}catch(e){return u}const pc=/%/.test(m[2]),v=parseFloat(m[2])/(pc?100:1),d=(m[2].replace(/[%\s]/g,'').split('.')[1]||'').length+(pc?2:0);
+  if(Math.abs(v-A)<1e-9)return m[1]+q.ans;
+  if(!test&&Math.abs(v-A)<=.5*Math.pow(10,-d)+1e-9&&d>1){fb('hint','<b class="h">That is rounded.</b>Give the exact answer, as a fraction.');return true}
+  return u}
+/* √(2² + 3²) or 2 · √13 typed without an = sign, on a question whose answer is a root or a fraction: a step when the solution uses that value */
+function bareStep(q,u){
+  if(!/√|\^|[²³]|[+*×·]|[\d)]\s*[-−:]\s*[\d(√]/.test(u)||/[=A-Za-z]/.test(String(u).replace(/(\d|\))\s*[xX]\s*(?=[\d(√])/g,'$1*')))return false;
+  const fl=t=>supN(String(t)).replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/[÷:]/g,'/').replace(/[\s()]+/g,'');if(fl(u).length>2&&[fl(subTx(q.html)),fl(subTx(q.html)).replace(/√/g,'')].some(x=>x.includes(fl(u))))return false;   /* the calculation of the question itself */
+  u=String(u).replace(/(\d+) (\d+\/\d+)/g,'($1+$2)');
+  let v,a;try{v=E.evalNum(dv(supN(u)).replace(/[−–—]/g,'-').replace(/(\d|\))\s*[xX×·]\s*(?=[\d(√])/g,'$1*'));a=E.evalNum(String(q.ans))}catch(e){return false}
+  if(!isFinite(v)||Math.abs(v-a)<1e-9||chk(q,u).ok||!stepNums(q).concat(partProds(q)).some(n=>Math.abs(Math.abs(v)-n)<=1e-6*Math.max(1,n)))return false;
+  const t=String(u).trim();if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();const i=$('#in0');if(i){i.value='';i.focus()}const p=$('#pv');if(p)p.innerHTML='';
+  fb('hint','<b class="h">✓ Good step.</b>That is right. Type your next step, and finish with the answer.');return true}
 function check(){
-  if(done)return;const q=cur;let u=userAns(q);
+  if(done)return;const q=cur;let u=userAns(q),typed='';
   if(typeof u==='string'&&(q.type==='num'||q.type==='expr'))u=u.replace(/≈/g,'=').replace(/(\d)\s*°\s*C(?![a-z])/g,'$1').replace(/(?<![\d.,\/^])[1-9]\d{0,2}(?:[ \u2009\u202f]\d{3})+(?![\d\/])/g,m=>m.replace(/\D/g,'')).replace(/^\s*term\s*(?:number\s*)?\d+\s*=\s*/i,'');   /* 69 : 4 ≈ 17.25, 45 °C, 1 200 and term 13 = 50 */
   if(typeof u==='string'&&(q.type==='num'||q.type==='expr')&&/\d.*=\s*$/.test(u))u=u.replace(/[\s=]+$/,'');   /* "17 + 4 × 7 =" with nothing behind it */
   /* sin(B) = AC / BC = 16/34 = 0.47, where the ratio itself is the answer */
-  if(typeof u==='string'&&(q.type==='num'||q.type==='expr')&&!isRatio(q)&&!/°$/.test(E.answerText(q))){const m=u.match(/^\s*(?:sin|cos|tan)\s*\(?\s*(?:∠|<|angle\s*)?\s*[A-Zα-ω]\s*\)?\s*=\s*(.+)$/),r=m&&m[1].replace(/^[A-Z]{2}\s*[\/:÷]\s*[A-Z]{2}\s*=\s*/,'');if(r&&!/[A-Za-z]/.test(r))u=r}
+  if(typeof u==='string'&&(q.type==='num'||q.type==='expr')&&!isRatio(q)&&!/°$/.test(E.answerText(q))){const m=u.match(/^\s*(?:sin|cos|tan)\s*\(?\s*(?:∠|<|angle\s*)?\s*[A-Zα-ω]\s*\)?\s*=\s*(.+)$/),r=m&&m[1].replace(/^[A-Z]{2}\s*[\/:÷]\s*[A-Z]{2}\s*=\s*/,'');if(r&&!/[A-Za-z]/.test(r)){typed=u.trim();u=r}}
   if(typeof u==='string'&&(q.type==='num'||q.type==='expr')){u=unitOut(q,u);if(u===true)return}
+  if(typeof u==='string'&&q.form==='frac'){u=decProb(q,u);if(u===true)return}
   if(shownStep(q,u))return;
   if(isList(q,u)){fb('hint','<b class="h">That is a list.</b>Use it to find your answer. Then type '+(q.type==='num'?'one number':'the answer itself')+', not the list.');return}
   if(q.type==='num'&&typeof u==='string'){   /* 47 : 5 = 9 remainder 2 */
@@ -2353,6 +2382,7 @@ function check(){
   if(!isPt(q,u)){ptLine(q,u);return}
   if(q.type==='num'&&typeof u==='string'){const rt=String(q.steps||'').match(/<sup[^>]*>([3-9])<\/sup>(?:<span[^>]*>)?√/);if(rt)u=u.replace(new RegExp('(^|[^\\d.,^)a-z])'+rt[1]+'\\s*√','g'),(m,p)=>p+'⁰¹²³⁴⁵⁶⁷⁸⁹'[+rt[1]]+'√')}   /* "3√49" typed for the cube root of 49 */
   if((q.type==='expr'&&!/=/.test(String(q.ans))||q.type==='num')&&!test&&!q.eqStep&&!q.pyth&&typeof u==='string'&&/=/.test(u)&&E.evalAt){const o=lineStep(q,u);if(o===true)return;if(o)u=o}
+  if(q.type==='expr'&&!test&&!q.eqStep&&!q.pyth&&typeof u==='string'&&stepMode(q)==='enforce'&&bareStep(q,u))return;
   if(q.type!=='choice'&&isRatio(q)){const m=String(u).match(/^\s*(?:sin|cos|tan)\s*[αa]?\s*=\s*(.+)$/i);
     if(m&&chk(q,m[1].split('=').pop().trim()).ok)u=m[1].trim();
     else if(m&&subTx(q.html).replace(/[\s()]/g,'').includes(String(u).replace(/[\s()]/g,''))){fb('hint','<b class="h">That is what you know already.</b>Use it in your first calculation.');return}}
@@ -2365,6 +2395,7 @@ function check(){
   if(q.eqStep&&E.evalAt&&typeof u==='string'){
     const ip=()=>{const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML=''};
     if(u.indexOf('=')>=0){const fin=eqFinal(q,u);
+      if(fin!==null&&q.eqAt!==undefined&&!chk(q,fin).ok&&Math.abs(E.parseNum(fin)-q.eqAt)<1e-9){const t=u.trim();if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();ip();fb('hint','<b class="h">✓ Good step.</b>'+esc(t)+' is right, but it is not the answer yet. Read again what the question asks, and calculate that.');return}   /* x is the width, and the question asks for the length */
       if(fin!==null){u=fin}
       else if(test){}
       else if(!stepLines.length&&String(q.html).replace(/<[^>]+>/g,'').replace(/−/g,'-').replace(/\s+/g,'').includes(String(u).replace(/−/g,'-').replace(/\s+/g,''))){fb('hint','<b class="h">That is the question itself.</b>Do the same thing on both sides, and type the new equation.');return}
@@ -2393,6 +2424,7 @@ function check(){
     if(w.bad==='calc'){fb('hint','<b class="h">That calculation does not give the right answer.</b>It gives about '+(Math.round(w.v*100)/100)+'. Check the ratio (SOH CAH TOA) and whether you multiply or divide.');return}
     if(w.fin!==undefined){if(!test)w.steps.forEach(add);u=w.fin}
     else if(w.bad===''){fb('hint','<b class="h">I cannot read this step.</b>Write it like <i>sin(60) = x/8</i>, <i>x = 8 · sin(60)</i> or <i>B = cos⁻¹(15/17)</i>. Use one letter for the unknown.');return}
+    if(!test&&!stepLines.length&&/^\s*\d[\d.]*\s*[\/:÷]\s*\d[\d.]*\s*$/.test(u)&&/decimal/i.test(plain(q.html))&&chk(q,u).ok){add(typed||String(u).trim());ip();fb('hint','<b class="h">✓ Good step.</b>That ratio is right. Now write it as a decimal, rounded as asked.');return}   /* tan A = 12/9 */
     if(!stepLines.length&&chk(q,u).ok){needAsk(q,'none','<b class="h">Show your working first.</b>Showing your steps is part of a correct answer. Type a step first, for example <i>sin(60) = x/8</i> or <i>x = 8 · sin(60)</i>, then type the rounded answer.');return}
   }
   else if(workMode(q,u)==='enforce'&&q.type==='num'&&!test&&typeof u==='string'&&E.evalAt&&isNaN(E.parseNum(u))&&!(()=>{try{return E.check({type:'expr',ans:String(q.ans),form:'any',noVars:true},u).ok}catch(e){return false}})()){
@@ -2401,6 +2433,7 @@ function check(){
     const w=trigWork(q,u),add=t=>{if(stepLines.indexOf(t)<0)stepLines.push(t)},ip=()=>{drawSteps();const i0=$('#in0');i0.value='';i0.focus();const pv=$('#pv');if(pv)pv.innerHTML=''};
     if(w.ok){add(String(u).trim());ip();fb('hint','<b class="h">✓ Good step.</b>'+(/=/.test(u)&&/[a-z]/i.test(String(u).replace(/(\d|\))\s*[xX]\s*(?=[\d(−-])/g,'$1*').replace(/sin|cos|tan|sqrt/gi,''))&&!/^\s*[A-Za-z∠]{1,3}\s*=/.test(u)?'That equation is right. Now get the unknown on its own.':'That is right. Type your next step, and finish with the answer.'));return}
     if(w.bad==='eq'){fb('hint','<b class="h">That equation is not right.</b>Check that you used the right numbers and the right rule. Then type the step again.');return}
+    if(w.bad==='calc'&&TRY.has(String(genName(q)||'').replace(/^X/,''))&&plainNums(u).some(n=>plainNums(plain(q.html)).includes(n))){add(String(u).trim());ip();fb('hint','<b class="h">✓ That calculation is right.</b>It gives about '+fmtV(Math.round(w.v*100)/100)+'. Compare it with what you need, and try another value or type your answer.');return}
     if(w.bad==='calc'){fb('hint','<b class="h">That calculation does not lead to the answer.</b>It gives '+(Math.abs(w.v*100-Math.round(w.v*100))<1e-7?'':'about ')+(Math.round(w.v*100)/100)+'. Check it, or put your steps together in one calculation (for example <i>'+(ANGQ(q)?'180 − 35 − 75':'12 : 8 × 16')+'</i>).');return}
     if(w.fin!==undefined){w.steps.forEach(add);u=w.fin}
   }
