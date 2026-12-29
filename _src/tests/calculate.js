@@ -12,6 +12,7 @@ const scan = ([N, skip]) => {
     let q; try { q = E.tidy(f(l)); } catch (e) { continue; } q.gen = f.name; q.sec = k; q.lvl = l; T.set(q);
     const t = $('.q').innerText.replace(/\s+/g, ' '); if (!/\bcalculate/i.test(t) || skip.includes(f.name.replace(/^X/, ''))) continue; n++;
     if (T.fill(q)) out.push([f.name, l, t.slice(0, 150), 'counts as filling in a table']);
+    if (f.name === 'parallelThrough' && /passes through \(0,/.test(t)) continue;   // b may be read off
     if (q.type === 'num' || q.type === 'expr') { $('#in0').value = String(q.ans) + (q.pct ? '%' : ''); $('#chk').click(); if (/^Correct/.test($('#fb').innerText)) out.push([f.name, l, t.slice(0, 150), 'bare answer accepted']); }
     else if (!T.subs(q).length && !T.two(q)) out.push([f.name, l, t.slice(0, 150), q.type + ': asks for nothing']);
   }

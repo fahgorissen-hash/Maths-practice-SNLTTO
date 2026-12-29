@@ -1589,7 +1589,7 @@ const MUSTIF=new Set('mulFrac divFrac fracDivInt diceProb bagProb cardProb gridP
 const ONPAPER=new Set('productSum special squareEq bracketSq roundedSq commonFactorEq negSquare rearrange abcExact abcRounded abcRearrange parabolaLine csForm csSolve csWithA evenPower powerRounded shiftedPower vertexFormZeros slopeForm substitution elimination completeSquare tickets cafePrices investigation boxFromTable fiveNumbers tableMedian measureList'.split(' '));
 const RATIO=new Set('identity tanFromSinCos exactRatios'.split(' '));   /* sin, cos or tan is in the solution, but the working is an ordinary calculation */
 const isRatio=q=>RATIO.has(String(genName(q)||'').replace(/^X/,''));
-const mustStep=q=>{if(q.own)return false;if(/^X?formulaFromText$/.test(genName(q))&&!/Go back to/.test(q.steps))return false;   /* the start value and the amount are both in the text: nothing to calculate */
+const mustStep=q=>{if(q.own)return false;if(/^X?(?:lineThrough|parallelThrough)$/.test(genName(q)||'')&&readB(q)!==null)return false;if(/^X?formulaFromText$/.test(genName(q))&&!/Go back to/.test(q.steps))return false;   /* the start value and the amount are both in the text: nothing to calculate */
   if(/^(?:hcf|lcm)Two$/.test(genName(q))&&!/calculate/i.test(q.html))return false;const g=String(genName(q)||'').replace(/^X/,'');return q.type==='num'?MUSTN.has(g):q.type==='expr'?MUSTX.has(g)||(MUSTIF.has(g)&&eqN(q)>=2):false};
 /* the example in "Show your working first" fits the kind of question */
 const EQT=new Set('solveRoot soundSpeed soilMoisture familyP vertexP touchP oneSolution factoredFind vertexFormFind findA crossMultiply rationalZero crossCondition withFactor exactPower solveFx tankDrain areaEq missingCoord bFromGradientPoint oddPower shiftedPower anglesWithX threeOnLine bisectedFull'.split(' '));
@@ -2187,6 +2187,8 @@ const subPts=q=>[...subTx(q.html).replace(/[−–]/g,'-').matchAll(/\(\s*(-?[\d
 const subB=n=>n<0?'('+n+')':String(n);
 /* the two averages for the midpoint of A and B; an equal coordinate needs no calculation */
 const subMid=(A,B,more)=>[0,1].filter(i=>A[i]!==B[i]).map(i=>['('+A[i]+' + '+subB(B[i])+') / 2',...(more?more(i):[])]);
+/* a line through (0, b): the y-intercept b may be read off, so no substitution for b and nothing to calculate when the gradient is known */
+const readB=q=>{if(!/^X?(?:formulaFromPoints|lineTwoPoints|lineThrough|parallelThrough)$/.test(genName(q)||''))return null;const P=subPts(q),p=/\bparallel\b/.test(q.html)&&P.length>1?null:P.find(p=>p[0]===0);return p?p[1]:null};
 const SUBT={};
 (o=>Object.keys(o).forEach(k=>k.split(' ').forEach(n=>SUBT[n]=o[k])))({
   'substitute substQuad valueAt tableValue context inverseContext squareArea symmetryLine yIntercept startValue sqrtValue rootValue evalLinear evalQuad fValue powerValue powerTable evalFp substituteTwo completeTable averageCost gradTwoPoints gradientTwoPoints canCalc onLine circleO':'f',
@@ -2206,9 +2208,10 @@ const SUBT={};
   'maxHeight bridgeArch vertexPoint vertexAbc maxMin table quadTable howManyOn checkSol checkSolution':'a',
   'yAxisCross':q=>subF0(q,0),
   'factoredVertex maxMinFactored':q=>subAll(q).slice(-1),
-  'findA vertexFormFind factoredFind bFromGradientPoint parallelThrough shiftThroughPoint':'e',
-  'formulaFromPoints lineTwoPoints':q=>{const p=[...subTx(q.html).replace(/−/g,'-').matchAll(/\((-?[\d.]+), (-?[\d.]+)\)/g)].map(m=>[+m[1],+m[2]]);if(p.length<2)return[];const m=Array.isArray(q.ans)?q.ans[0]:+(subEv(q.ans,1)-subEv(q.ans,0)).toFixed(6);return [subAll(q)[0],p.map(a=>a[1]+' = '+m+'*'+(a[0]<0?'('+a[0]+')':a[0])+'+b')]},
-  'lineThrough':q=>{const p=subPt(q),m=subEv(q.ans,1)-subEv(q.ans,0);return p?[p[1]+' = '+m+'*'+(p[0]<0?'('+p[0]+')':p[0])+'+b']:[]},
+  'findA vertexFormFind factoredFind bFromGradientPoint shiftThroughPoint':'e',
+  'formulaFromPoints lineTwoPoints':q=>{const p=[...subTx(q.html).replace(/−/g,'-').matchAll(/\((-?[\d.]+), (-?[\d.]+)\)/g)].map(m=>[+m[1],+m[2]]);if(p.length<2)return[];const m=Array.isArray(q.ans)?q.ans[0]:+(subEv(q.ans,1)-subEv(q.ans,0)).toFixed(6);return readB(q)!==null?[subAll(q)[0]]:[subAll(q)[0],p.map(a=>a[1]+' = '+m+'*'+(a[0]<0?'('+a[0]+')':a[0])+'+b')]},
+  'parallelThrough':q=>readB(q)!==null?[]:subEqs(q).slice(0,1),
+  'lineThrough':q=>{if(readB(q)!==null)return [];const p=subPt(q),m=subEv(q.ans,1)-subEv(q.ans,0);return p?[p[1]+' = '+m+'*'+(p[0]<0?'('+p[0]+')':p[0])+'+b']:[]},
   'fahrenheit':q=>subF0(q,subVal(q,'F')),
   'onGraph':q=>q.type==='num'?subEqs(q).slice(0,1):subPt(q)?subF0(q,subPt(q)[0]):[],
   'plotLine':q=>{const T=subTx(q.html).match(/x = (\S+) and x = ([^\s.]+)/);return T&&subOp(subFs(q)[0]?subNm(subFs(q)[0][2]):'')?[T[1],T[2]].map(x=>subF0(q,+x.replace('−','-'))[0]):[]},
@@ -2246,6 +2249,8 @@ function subNeed(q){
   /* the solution shows the line too */
   const L=subLines(q),miss=q.subs.filter(s=>!L.some(l=>subOK(q,l,s)));
   if(miss.length)q.steps='<p>'+(subW(q)==='calculation'?'Calculation: ':'Substitution: ')+miss.map(s=>subShow(s.p)).join(' &nbsp;and&nbsp; ')+'</p>'+q.steps;
+  const rb=readB(q);if(rb!==null&&!/Shorter: the line goes/.test(q.steps))q.steps+='<p>Shorter: the line goes through (0, '+subShow(rb)+'), so you can read off <i>b</i> = '+subShow(rb)+'.</p>';
+  if(rb!==null&&q.type==='multi')q.subOpt={alt:subPts(q).map(a=>a[1]+' = '+q.ans[0]+'*'+subB(a[0])+'+b')};   /* filling in a point is still a good step */
   if(fillTable(q))q.subs=[];   /* the solution shows the lines, but the student does not have to */
   return q.subs}
 /* does the typed line show substitution s? */
@@ -2328,13 +2333,14 @@ function isList(q,u){
   return p.length>=(w?2:3)&&p.every(x=>x.length<12&&/\d/.test(x)&&!/[A-Za-z]{2}/.test(x))&&!chk(q,p[p.length-1]).ok}
 /* true: the message is on the screen; a text: go on with this answer; nothing: go on */
 function subGate(q,u){
-  const need=subNeed(q);if(!need.length)return;const left=()=>need.filter(s=>!s.ok);if(!left().length&&!($('#sub0')&&$('#sub0').value.trim()))return;
+  const need=subNeed(q);if(!need.length)return;const left=()=>need.filter(s=>!s.ok);if(!left().length&&!q.subOpt&&!($('#sub0')&&$('#sub0').value.trim()))return;
   const xm=t=>{const a=xMin(t);return typeof t==='string'&&!q.two&&a!==t&&!left().some(s=>subOK(q,t,s))&&left().some(s=>subOK(q,a,s))?a:t};u=xm(u);
-  const hit=t=>{if(q.two&&/x/i.test(t)&&!twoRight(q,t))return false;if(q.two)t=twoX(t);const h=left().filter(s=>subOK(q,t,s));if(!h.length)String(t).split(/;|\band\b/).forEach(x=>left().forEach(s=>{if(subOK(q,x,s))h.push(s)}));
+  const hit=t=>{if(q.two&&/x/i.test(t)&&!twoRight(q,t))return false;if(q.two)t=twoX(t);const h=left().filter(s=>subOK(q,t,s));if(h.length>1&&/^X?(?:formulaFromPoints|lineTwoPoints)$/.test(genName(q)||'')&&!/[A-Za-z]/.test(String(t).replace(/^\s*m\s*=/,'')))h.length=1;   /* the gradient alone does not show the substitution for b */
+    if(!h.length)String(t).split(/;|\band\b/).forEach(x=>left().forEach(s=>{if(subOK(q,x,s))h.push(s)}));
     /* the whole quadratic formula in one line, with 7² − 4 · (−2) · 8 under the root, shows the discriminant too */
     if(q.two&&need.length>1&&/√|sqrt/i.test(t)&&/4\s*\*/.test(need[0].p)&&!/√/.test(need[0].p)&&subHas0(t,subNd(need[0].p)))left().forEach(s=>{if(!h.includes(s))h.push(s)});
     if(left().length>h.length&&subWhole(q,t))left().forEach(s=>{if(!h.includes(s))h.push(s)});
-    h.forEach(s=>{s.ok=true});return h.length>0};
+    h.forEach(s=>{s.ok=true});return h.length>0||!!q.subOpt&&subOK(q,t,q.subOpt)};
   if(subBox(q)){
     const b=$('#sub0');if(!b)return;let t=xm(b.value.trim()),got=false;
     const draw=l=>{const d=$('#subl');if(d)d.insertAdjacentHTML('beforeend','<div class="stl"><span class="ci open" aria-label="correct step">○</span><span class="sv">'+(asTyped(l)||subShow(l))+'</span></div>');$('#subt').textContent=subLabel(q)};
@@ -2342,7 +2348,7 @@ function subGate(q,u){
       fb('hint','<b class="h">One = sign is not true.</b>'+(asTyped(w[i-1][0])||subShow(w[i-1][0]))+' is '+fmtV(w[i-1][1])+', but '+(asTyped(w[i][0])||subShow(w[i][0]))+' is '+fmtV(w[i][1])+'. Every = sign must be true. Check that line and type it again.');return true};
     if(!t&&q.type==='point'&&!/^\s*\([^()=]*[,;][^()=]*\)\s*$/.test(String(u))&&/[=+*·^²√\/]|\d\s*[-−]/.test(String(u))&&hit(u)){draw(u);$('#in0').value='';u='';got=true}
     if(q.type==='multi'&&left().length&&u.some(v=>/=/.test(v)&&untrue(v)))return true;
-    if(q.type==='multi')u.forEach(v=>{if(String(v).trim()&&left().length&&hit(v)){draw(v);got=true}});
+    if(q.type==='multi')u.forEach((v,i)=>{if(String(v).trim()&&(left().length||q.subOpt)&&hit(v)){draw(v);got=true;if(q.subOpt&&subOK(q,v,q.subOpt)){const e=$('#in'+i);if(e)e.value='';u[i]=''}}});
     if(t){if(hit(t)){draw(t);b.value='';got=true}else{
       if(left().length&&untrue(t))return true;
       if(left().length&&ptStep(q,t)==='ok')return ptOK(q,t,b,left().length);
