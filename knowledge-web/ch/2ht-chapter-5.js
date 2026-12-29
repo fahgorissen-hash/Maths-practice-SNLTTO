@@ -126,6 +126,10 @@ function pyramidFig(o) {
 /* ======================= 5.1 Pythagoras' theorem ======================= */
 G['5.1'] = [
   function hypName(l) {
+    if (l >= 2) {   // spicy: the right angle is not given
+      const nm = pick(LETTERS), k = ri(0, 2), n = nm.slice(k) + nm.slice(0, k), sd = (a, b) => [a, b].sort().join(''), a = ri(21, 44), [b1, b2] = shuffle([[n[1], a], [n[2], 90 - a]]), hyp = sd(n[1], n[2]), legs = [sd(n[0], n[1]), sd(n[0], n[2])];
+      return ch(p('In triangle ' + nm + ', ∠' + b1[0] + ' = ' + b1[1] + '° and ∠' + b2[0] + ' = ' + b2[1] + '°. Which side is the <b>hypotenuse</b>?'), hyp, legs.concat(['there is no hypotenuse']), 'The angles of a triangle add up to 180°. First calculate the third angle.', '∠' + n[0] + ' = 180° − ' + b1[1] + '° − ' + b2[1] + '° = 90°. The hypotenuse is the side opposite the right angle, so it does not touch ' + n[0] + ': ' + hyp + '.');
+    }
     const nm = pick(LETTERS), rot = ROTS(l), k = ri(0, 2), names = nm.slice(k) + nm.slice(0, k);   // names[0] has the right angle
     const hyp = [names[1], names[2]].sort().join(''), legs = [[names[0], names[1]].sort().join(''), [names[0], names[2]].sort().join('')];
     return ch(p('In triangle ' + nm + ' angle <b>' + names[0] + '</b> is a right angle. Which side is the <b>hypotenuse</b>?') + rightTri(names, ri(3, 8), ri(3, 8), ['', '', ''], rot, Math.random() < .5),
@@ -148,6 +152,10 @@ G['5.1'] = [
     return nu(p('Squares are drawn on the three sides of a right-angled triangle. The area of ' + known + '. What is the area of ' + nm[find] + ' (in ' + u + ')?'), ans, 'Pythagoras: the two small squares together have the same area as the big square on the hypotenuse.', 'area small square + area small square = area big square.<br>' + st2 + ' ' + u + '.', { noStep: true });
   },
   function hypInt(l) {
+    if (l >= 2) {   // spicy: the perimeter is asked
+      const t = pick(TRIPLES.slice(1, 13)), nm = pick(LETTERS), n = nm, sd = (a, b) => [a, b].sort().join(''), u = unitOf(), sw = Math.random() < .5, a = sw ? t[1] : t[0], b = sw ? t[0] : t[1], c = t[2], hyp = sd(n[1], n[2]), A = sd(n[0], n[1]), B = sd(n[0], n[2]);
+      return nu(p('Triangle ' + nm + ' has a right angle at <b>' + n[0] + '</b>. ' + A + ' = ' + a + ' ' + u + ' and ' + B + ' = ' + b + ' ' + u + '. Calculate the <b>perimeter</b> of the triangle (in ' + u + ').') + rightTri(n, a, b, [a + ' ' + u, b + ' ' + u, ''], ROTS(l)), a + b + c, 'You need all three sides. First calculate ' + hyp + ' with Pythagoras.' + HINT_TYPE, hypWork(A, B, hyp, a, b) + '<br>perimeter = ' + a + ' + ' + b + ' + ' + c + ' = ' + (a + b + c), { needStep: true });
+    }
     const t = tripleL(l), nm = pick(LETTERS), u = unitOf(), n = nm, sd = (a, b) => [a, b].sort().join(''), m = l === 2 ? pick([1, 2, 3]) : 1;
     const a = t[0] * m, b = t[1] * m, c = t[2] * m, hyp = sd(n[1], n[2]), A = sd(n[0], n[1]), B = sd(n[0], n[2]);
     return nu(p('Triangle ' + nm + ' has a right angle at <b>' + n[0] + '</b>. ' + A + ' = ' + a + ' ' + u + ' and ' + B + ' = ' + b + ' ' + u + '. Calculate the length of <b>' + hyp + '</b> (in ' + u + ').') + rightTri(n, a, b, [a + ' ' + u, b + ' ' + u, '?'], ROTS(l)), c, HINT_HYP + HINT_TYPE, hypWork(A, B, hyp, a, b), { needStep: true });
@@ -197,12 +205,27 @@ G['5.2'] = [
   function findHyp(l) { return sideQ(l, 'hyp', false); },
   function findLeg(l) { return sideQ(l, 'leg', false); },
   function legInt(l) {
+    if (l >= 2) {   // spicy: the area is asked
+      const t = pick(TRIPLES.slice(1, 13)), nm = pick(LETTERS), n = nm, sd = (a, b) => [a, b].sort().join(''), u = unitOf(), sw = Math.random() < .5, a = sw ? t[1] : t[0], b = sw ? t[0] : t[1], c = t[2], hyp = sd(n[1], n[2]), A = sd(n[0], n[1]), B = sd(n[0], n[2]), S = a * b / 2;
+      return nu(p('Triangle ' + nm + ': angle ' + n[0] + ' = 90°, ' + A + ' = ' + a + ' ' + u + ' and ' + hyp + ' = ' + c + ' ' + u + '. Calculate the <b>area</b> of the triangle (in ' + u + '²).') + rightTri(n, a, b, [a + ' ' + u, '', c + ' ' + u], ROTS(l)), S, 'The area is ½ · base · height. The two sides at the right angle are the base and the height, so first calculate ' + B + '. ' + HINT_LEG, legWork(A, B, hyp, a, c) + '<br>area = ½ · ' + a + ' · ' + b + ' = ' + sp(S), { needStep: true });
+    }
     const t = tripleL(l), nm = pick(LETTERS), n = nm, sd = (a, b) => [a, b].sort().join(''), u = unitOf(), sw = Math.random() < .5;
     const a = sw ? t[1] : t[0], b = sw ? t[0] : t[1], c = t[2], hyp = sd(n[1], n[2]), A = sd(n[0], n[1]), B = sd(n[0], n[2]);
     return nu(p('Triangle ' + nm + ': angle ' + n[0] + ' = 90°, ' + A + ' = ' + a + ' ' + u + ' and ' + hyp + ' = ' + c + ' ' + u + '. Calculate <b>' + B + '</b>.') + rightTri(n, a, b, [a + ' ' + u, '?', c + ' ' + u], ROTS(l)), b, HINT_LEG + HINT_TYPE.replace('sqrt(8^2+6^2)', 'sqrt(13^2-5^2)'), legWork(A, B, hyp, a, c), { needStep: true });
   },
-  function exactSide(l) { return sideQ(Math.max(l, 1), pick(['hyp', 'leg']), true); },
+  function exactSide(l) {
+    if (l >= 2) {   // spicy: only how the two short sides compare is given
+      const m = pick([1, 2, 3]), k = ri(2, 8), h = k * (m === 1 ? 2 : m === 2 ? 5 : 10), s2v = h * h / (1 + m * m), nm = pick(LETTERS), n = nm, sd = (a, b) => [a, b].sort().join(''), hyp = sd(n[1], n[2]), A = sd(n[0], n[1]), B = sd(n[0], n[2]), u = unitOf(), q = 1 + m * m;
+      return ex(p('Triangle ' + nm + ' has a right angle at ' + n[0] + '. ' + (m === 1 ? A + ' and ' + B + ' are <b>equally long</b>' : B + ' is <b>' + m + ' times as long</b> as ' + A) + ', and ' + hyp + ' = ' + h + ' ' + u + '. Calculate <b>' + A + '</b> exactly (use √ and simplify if possible).') + rightTri(n, 1, m, ['?', '', h + ' ' + u], ROTS(l)), rootForm(s2v), 'root', 'Call ' + A + ' = x. Then ' + B + ' = ' + (m === 1 ? 'x' : m + 'x') + '. Fill that in in Pythagoras.', 'Call ' + A + ' = x, then ' + B + ' = ' + (m === 1 ? 'x' : m + 'x') + '.<br>x² + ' + (m === 1 ? 'x' : '(' + m + 'x)') + '² = ' + h + '²<br>' + (m === 1 ? '' : 'x² + ' + m * m + 'x² = ' + sq(h) + '<br>') + q + 'x² = ' + sq(h) + '<br>x² = ' + sq(h) + ' : ' + q + ' = ' + sp(s2v) + '<br>' + A + ' = ' + RT(s2v) + ' = ' + rootForm(s2v), { needStep: true, subs: [], keys: ['√', '(', ')', '^'] });
+    }
+    return sideQ(Math.max(l, 1), pick(['hyp', 'leg']), true); },
   function rootSides(l) {
+    if (l >= 2) {   // spicy: roots with a number in front
+      const nm = pick(LETTERS), n = nm, sd = (a, b) => [a, b].sort().join(''), hyp = sd(n[1], n[2]), A = sd(n[0], n[1]), B = sd(n[0], n[2]), T = () => { const c = ri(2, 4), r = pick([2, 3, 5, 6, 7]); return { c, r, v: c * c * r, t: c + '√' + r }; }; let a, b; do { a = T(); b = T(); } while (a.r === b.r || a.v === b.v);
+      if (Math.random() < .5) { const v = a.v + b.v; return ex(p('Triangle ' + nm + ': angle ' + n[0] + ' = 90°, ' + A + ' = ' + M(a.t) + ' and ' + B + ' = ' + M(b.t) + '. Calculate <b>' + hyp + '</b> exactly.'), rootForm(v), 'root', 'Remember (' + a.t + ')² = ' + a.c + '² · ' + a.r + ' = ' + a.v + '. ' + HINT_HYP, A + '² + ' + B + '² = ' + hyp + '²<br>(' + a.t + ')² + (' + b.t + ')² = ' + hyp + '²<br>' + a.v + ' + ' + b.v + ' = ' + hyp + '²<br>' + hyp + '² = ' + v + '<br>' + hyp + ' = ' + RT(v) + (rootForm(v) !== '√' + v ? ' = ' + rootForm(v) : ''), { needStep: true, keys: ['√', '(', ')', '^'] }); }
+      const [s, g] = a.v < b.v ? [a, b] : [b, a], v = g.v - s.v;
+      return ex(p('Triangle ' + nm + ': angle ' + n[0] + ' = 90°, ' + A + ' = ' + M(s.t) + ' and ' + hyp + ' = ' + M(g.t) + '. Calculate <b>' + B + '</b> exactly.'), rootForm(v), 'root', 'Remember (' + s.t + ')² = ' + s.c + '² · ' + s.r + ' = ' + s.v + '. ' + HINT_LEG, A + '² + ' + B + '² = ' + hyp + '²<br>(' + s.t + ')² + ' + B + '² = (' + g.t + ')²<br>' + B + '² = ' + g.v + ' − ' + s.v + ' = ' + v + '<br>' + B + ' = ' + RT(v) + (rootForm(v) !== '√' + v ? ' = ' + rootForm(v) : ''), { needStep: true, keys: ['√', '(', ')', '^'] });
+    }
     // sides given as roots, like the book: KM² + 5² = (5√3)² etc. Keep the numbers small.
     const nm = pick(LETTERS), n = nm, sd = (a, b) => [a, b].sort().join(''), hyp = sd(n[1], n[2]), A = sd(n[0], n[1]), B = sd(n[0], n[2]);
     const a2 = pick([3, 5, 7, 8, 10, 11, 12, 13, 18, 20]), b2 = ri(2, 30), legMode = l > 0 && Math.random() < .6;
@@ -260,11 +283,19 @@ G['5.2'] = G['5.2'].concat([
     return nr(p('ABCD is a trapezium with right angles at A and D. AB = ' + bot + ' cm, DC = ' + top + ' cm and AD = ' + hgt + ' cm. Calculate <b>BC</b>' + (d ? ', rounded <b>to 1 decimal place</b>' : '') + '.') + fig, Math.sqrt(v), d, 'Draw an auxiliary line from C perpendicular to AB. You get a rectangle and a right-angled triangle.', st);
   },
   function rectDiag(l) {
+    if (l >= 2) {   // spicy: the width is missing, the area is given
+      const b = ri(4, 14), a = b + ri(2, 10), v = a * a + b * b, d = isSq(v) ? 0 : 1, u = pick(['cm', 'm']), P = { A: [0, 0], B: [a, 0], C: [a, b], D: [0, b] };
+      return nr(p('Rectangle ABCD has an area of ' + a * b + ' ' + u + '². The length AB = ' + a + ' ' + u + '. Calculate the length of diagonal <b>AC</b>' + (d ? ', rounded <b>to 1 decimal place</b>' : '') + '.') + flatFig(P, { poly: ['A', 'B', 'C', 'D'], dash: [['A', 'C']], right: [['B', 'A', 'C']], sides: [['A', 'B', a + ' ' + u]] }), Math.sqrt(v), d, 'First calculate the width BC with the area. Then use Pythagoras in triangle ABC.', 'BC = ' + a * b + ' : ' + a + ' = ' + b + '<br>' + hypWork('AB', 'BC', 'AC', a, b, d));
+    }
     let a, b; do { a = LR(l, 3, 20); b = LR(l, 2, 15); } while (a === b);
     const v = a * a + b * b, d = isSq(v) ? 0 : 1, u = pick(['cm', 'm']), P = { A: [0, 0], B: [a, 0], C: [a, b], D: [0, b] };
     return nr(p('Rectangle ABCD has length AB = ' + a + ' ' + u + ' and width BC = ' + b + ' ' + u + '. Calculate the length of diagonal <b>AC</b>' + (d ? ', rounded <b>to 1 decimal place</b>' : '') + '.') + flatFig(P, { poly: ['A', 'B', 'C', 'D'], dash: [['A', 'C']], right: [['B', 'A', 'C']], sides: [['A', 'B', a + ' ' + u], ['B', 'C', b + ' ' + u]] }), Math.sqrt(v), d, 'The diagonal cuts the rectangle into two right-angled triangles. AC is the hypotenuse.' + HINT_TYPE, hypWork('AB', 'BC', 'AC', a, b, d));
   },
   function equiHeight(l) {
+    if (l >= 2) {   // spicy: the perimeter is given and the area is asked
+      const s = 2 * ri(2, 9), h = Math.sqrt(3) * s / 2, S = s * h / 2, P = { A: [0, 0], B: [s, 0], C: [s / 2, h], D: [s / 2, 0] };
+      return nr(p('Triangle ABC is equilateral. Its <b>perimeter</b> is ' + 3 * s + ' cm. Calculate the <b>area</b> of the triangle, rounded <b>to 1 decimal place</b>.') + flatFig(P, { poly: ['A', 'B', 'C'], dash: [['C', 'D']], right: [['D', 'B', 'C']], ticks: [['A', 'C'], ['B', 'C'], ['A', 'B']] }), S, 1, 'First calculate the length of one side. Then the height CD with Pythagoras. D is the middle of AB.', 'one side: ' + 3 * s + ' : 3 = ' + s + ' cm<br>DB = ' + s + ' : 2 = ' + s / 2 + '<br>' + legWork('DB', 'CD', 'BC', s / 2, s, 2) + '<br>area = ½ · ' + s + ' · ' + RT(s * s - s * s / 4) + ' ≈ ' + sp(rd(S, 1)) + ' cm²', { tol: .06 + s * .0026 });
+    }
     const s = LR(l, 2, 12) * 2, h2 = s * s - (s / 2) ** 2, d = 1;
     const P = { A: [0, 0], B: [s, 0], C: [s / 2, s * Math.sqrt(3) / 2], D: [s / 2, 0] };
     return nr(p('Triangle ABC is equilateral with sides of ' + s + ' cm. Calculate the height CD, rounded <b>to 1 decimal place</b>.') + flatFig(P, { poly: ['A', 'B', 'C'], dash: [['C', 'D']], right: [['D', 'B', 'C']], sides: [['A', 'B', s + ' cm', 32]], ticks: [['A', 'C'], ['B', 'C'], ['A', 'B']] }), Math.sqrt(h2), d, 'The height cuts the base in half: DB = ' + s / 2 + ' cm. CB is the hypotenuse.', 'DB = ' + s + ' : 2 = ' + s / 2 + '<br>' + legWork('DB', 'CD', 'BC', s / 2, s, d));
@@ -297,20 +328,37 @@ XG['5.2'] = XG['5.2'].concat([
 /* ======================= 5.3 Applications ======================= */
 G['5.3'] = [
   function ladder(l) {
+    if (l >= 2) {   // spicy: the ladder slides down
+      let L, f1, f2, h1, h2; do { L = ri(8, 17) / 2; f1 = rd(L * pick([.2, .25, .3]), 1); f2 = rd(f1 + pick([.5, .8, 1, 1.2]), 1); h1 = Math.sqrt(L * L - f1 * f1); h2 = Math.sqrt(L * L - f2 * f2); } while (h1 - h2 < .15 || f2 > L * .6);
+      const P = { A: [0, 0], B: [f2, 0], C: [0, h2], D: [f1, 0], E: [0, h1] };
+      return nr(p('A ladder of <b>' + sp(L) + ' m</b> leans against a wall. The foot of the ladder is <b>' + sp(f1) + ' m</b> from the wall. Then the foot slides away, until it is <b>' + sp(f2) + ' m</b> from the wall. How many metres does the <b>top</b> of the ladder go down? Round <b>to 2 decimal places</b>.') + flatFig(P, { poly: ['A', 'B', 'C'], dash: [['D', 'E']], right: [['A', 'B', 'C']], sides: [['B', 'C', sp(L) + ' m']], noLabel: ['A', 'B', 'C', 'D', 'E'], W: 220, H: 250 }), h1 - h2, 2, 'Use Pythagoras two times: before and after the ladder slides. The ladder is the hypotenuse both times. Keep the roots until the end.', 'before: height² = ' + sp(L) + '² − ' + sp(f1) + '² = ' + sq(L) + ' − ' + sq(f1) + ' = ' + sp(rd(L * L - f1 * f1, 4)) + ', height = ' + RT(rd(L * L - f1 * f1, 4)) + ' ≈ ' + sp(rd(h1, 3)) + '<br>after: height² = ' + sp(L) + '² − ' + sp(f2) + '² = ' + sq(L) + ' − ' + sq(f2) + ' = ' + sp(rd(L * L - f2 * f2, 4)) + ', height = ' + RT(rd(L * L - f2 * f2, 4)) + ' ≈ ' + sp(rd(h2, 3)) + '<br>difference: ' + sp(rd(h1, 3)) + ' − ' + sp(rd(h2, 3)) + ' ≈ ' + sp(rd(h1 - h2, 2)) + ' m', { tol: .0111, subs: [] });
+    }
     const L = rd(LR(l, 3, 8) + pick([0, .5]), 1), foot = rd(L * pick([.2, .25, .3, .35]) , 1), v = L * L - foot * foot, d = 1, u = 'm';
     const P = { A: [0, 0], B: [foot, 0], C: [0, Math.sqrt(v)] };
     return nr(p('A ladder of <b>' + sp(L) + ' m</b> leans against a wall. The foot of the ladder is <b>' + sp(foot) + ' m</b> from the wall. How high up the wall does the ladder reach? Round <b>to 1 decimal place</b>.') + flatFig(P, { poly: ['A', 'B', 'C'], right: [['A', 'B', 'C']], sides: [['A', 'B', sp(foot) + ' m'], ['B', 'C', sp(L) + ' m'], ['A', 'C', '?']], W: 200 }), Math.sqrt(v), d, 'The ladder is the hypotenuse. The wall and the ground make a right angle.' + HINT_TYPE.replace('sqrt(8^2+6^2)', 'sqrt(' + L + '^2-' + foot + '^2)'), legWork('AB', 'AC', 'BC', foot, L, d) + ' m');
   },
   function shortcut(l) {
+    if (l >= 2) {   // spicy: how much time does the shortcut save
+      const t = pick(TRIPLES.slice(0, 10)), m = pick([20, 30, 40, 50]), a = t[0] * m, b = t[1] * m, c = t[2] * m, v = pick([1.25, 1.6, 2, 2.5]), D = a + b - c, T_ = D / v; if (!Number.isInteger(T_)) return shortcut(l); const P = { A: [0, 0], B: [a, 0], C: [a, b] };
+      return nr(p('Lisa walks from A to B (' + sp(a) + ' m) and then to C (' + sp(b) + ' m), along the edges of a rectangular field. Tom walks straight across the field from A to C. They both walk <b>' + v + ' metres per second</b>. How many <b>seconds earlier</b> than Lisa does Tom arrive?') + flatFig(P, { poly: ['A', 'B', 'C'], right: [['B', 'A', 'C']], sides: [['A', 'B', sp(a) + ' m'], ['B', 'C', sp(b) + ' m'], ['A', 'C', '?']] }), T_, 0, 'First calculate AC with Pythagoras. How many metres shorter is Tom\'s route? Then use the speed.', hypWork('AB', 'BC', 'AC', a, b) + '<br>Lisa: ' + a + ' + ' + b + ' = ' + (a + b) + ' m. Difference: ' + (a + b) + ' − ' + c + ' = ' + D + ' m<br>' + D + ' : ' + v + ' = ' + T_ + ' seconds');
+    }
     const t = tripleL(l), m = pick([10, 20, 25, 30, 40]), a = t[0] * m, b = t[1] * m, c = Math.sqrt(a * a + b * b), exact = Number.isInteger(c);
     const P = { A: [0, 0], B: [a, 0], C: [a, b] };
     return nr(p('Lisa walks from A to B (' + sp(a) + ' m) and then to C (' + sp(b) + ' m), along the edges of a rectangular field. Tom walks straight across the field from A to C. How many metres <b>shorter</b> is Tom\'s route?') + flatFig(P, { poly: ['A', 'B', 'C'], right: [['B', 'A', 'C']], sides: [['A', 'B', sp(a) + ' m'], ['B', 'C', sp(b) + ' m'], ['A', 'C', '?']] }), a + b - c, 0, 'First calculate AC with Pythagoras. Then subtract it from AB + BC.', hypWork('AB', 'BC', 'AC', a, b) + '<br>Lisa: ' + a + ' + ' + b + ' = ' + (a + b) + ' m. Difference: ' + (a + b) + ' − ' + c + ' = ' + (a + b - c) + ' m');
   },
   function screenDiag(l) {
+    if (l >= 2) {   // spicy: reversed: the size in inches is given
+      const inch = pick([24, 27, 32, 40, 43, 50, 55, 65, 75]), D = inch * 2.54, w = Math.round(D * pick([.8, .848, .872])), h = Math.sqrt(D * D - w * w);
+      return nr(p('The size of a TV screen is the length of its diagonal in inches (1 inch = 2.54 cm). A <b>' + inch + ' inch</b> TV is <b>' + w + ' cm</b> wide. How high is the screen? Round <b>to a whole number</b> of cm.') + flatFig({ A: [0, 0], B: [w, 0], C: [w, h], D: [0, h] }, { poly: ['A', 'B', 'C', 'D'], dash: [['A', 'C']], right: [['B', 'A', 'C']], sides: [['A', 'B', w + ' cm'], ['B', 'C', '?']], noLabel: ['A', 'B', 'C', 'D'] }), h, 0, 'First calculate the diagonal in cm. It is the hypotenuse of a right-angled triangle.', 'diagonal = ' + inch + ' · 2.54 = ' + sp(rd(D, 2)) + ' cm<br>height² = ' + sp(rd(D, 2)) + '² − ' + w + '² ≈ ' + sp(rd(D * D, 1)) + ' − ' + sq(w) + ' = ' + sp(rd(D * D - w * w, 1)) + '<br>height = √' + sp(rd(D * D - w * w, 1)) + ' ≈ ' + Math.round(h) + ' cm');
+    }
     const w = LR(l, 60, 140), h = Math.round(w * pick([9 / 16, 10 / 16, 3 / 4])), dcm = Math.sqrt(w * w + h * h), inch = dcm / 2.54;
     return nr(p('A TV screen is <b>' + w + ' cm</b> wide and <b>' + h + ' cm</b> high. The size of a screen is the length of its diagonal in inches (1 inch = 2.54 cm). How many inches is this screen? Round <b>to a whole number</b>.'), inch, 0, 'First calculate the diagonal in cm with Pythagoras. Then divide by 2.54.', 'diagonal² = ' + w + '² + ' + h + '² = ' + sq(w) + ' + ' + sq(h) + ' = ' + sp(w * w + h * h) + '<br>diagonal = √' + sp(w * w + h * h) + ' ≈ ' + rd(dcm, 1) + ' cm<br>' + rd(dcm, 1) + ' : 2.54 ≈ ' + Math.round(inch) + ' inches');
   },
   function ramp(l) {
+    if (l >= 2) {   // spicy: the horizontal distance has to be calculated first
+      const h = ri(18, 60), k = pick([6, 8, 10, 12]), base = h * k, len = Math.sqrt(h * h + base * base);
+      return nr(p('A wheelchair ramp goes up <b>' + h + ' cm</b>. The rule is: the horizontal distance must be <b>' + k + ' times</b> the height. How long is the ramp itself? Round <b>to 1 decimal place</b> (in cm).') + flatFig({ A: [0, 0], B: [base, 0], C: [base, h * Math.max(1, k / 6)] }, { poly: ['A', 'B', 'C'], right: [['B', 'A', 'C']], sides: [['B', 'C', h + ' cm'], ['A', 'C', '?']], noLabel: ['A', 'B', 'C'], W: 300, H: 130 }) + p('<small>The figure is a sketch, not to scale.</small>'), len, 1, 'First calculate the horizontal distance. The ramp itself is the hypotenuse.', 'horizontal: ' + k + ' · ' + h + ' = ' + sp(base) + ' cm<br>ramp² = ' + sp(base) + '² + ' + h + '² = ' + sq(base) + ' + ' + sq(h) + ' = ' + sp(base * base + h * h) + '<br>ramp = √' + sp(base * base + h * h) + ' ≈ ' + sp(rd(len, 1)) + ' cm');
+    }
     const hcm = LR(l, 20, 80), len = LR(l, 150, 400), base = Math.sqrt(len * len - hcm * hcm);
     return nr(p('A wheelchair ramp is <b>' + len + ' cm</b> long and goes up <b>' + hcm + ' cm</b>. How far does the ramp reach horizontally? Round <b>to a whole number</b> of cm.') + flatFig({ A: [0, 0], B: [base, 0], C: [base, hcm * 1.6] }, { poly: ['A', 'B', 'C'], right: [['B', 'A', 'C']], sides: [['A', 'B', '?'], ['B', 'C', hcm + ' cm'], ['A', 'C', len + ' cm']], noLabel: ['A', 'B', 'C'], W: 300, H: 120 }), base, 0, 'The ramp itself is the hypotenuse.' + HINT_TYPE.replace('sqrt(8^2+6^2)', 'sqrt(' + len + '^2-' + hcm + '^2)'), 'horizontal² + ' + hcm + '² = ' + len + '²<br>horizontal² = ' + sq(len) + ' − ' + sq(hcm) + ' = ' + sp(len * len - hcm * hcm) + '<br>horizontal = √' + sp(len * len - hcm * hcm) + ' ≈ ' + Math.round(base) + ' cm');
   },
@@ -334,6 +382,10 @@ XG['5.3'] = [
 /* ======================= 5.4 Pythagoras in space ======================= */
 G['5.4'] = [
   function faceDiag(l) {
+    if (l >= 2) {   // spicy: reversed: from a face diagonal to the volume
+      const t = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 5, 13], [15, 8, 17]]), W = ri(5, 11), [L, H, D] = t, V = L * W * H;
+      return nu(p('Cuboid ABCD.EFGH has AB = ' + L + ' cm and BC = ' + W + ' cm. Face diagonal AF = ' + D + ' cm. Calculate the <b>volume</b> of the cuboid (in cm³).') + cuboidFig(L, W, H, { diag: [['A', 'F']], labL: L + ' cm', labW: W + ' cm', labH: '' }), V, 'You need the height BF. Draw the front face ABFE flat: AF is its diagonal.' + HINT_TYPE.replace('8^2+6^2', '13^2-5^2'), 'Look at the front face ABFE (a rectangle).<br>' + legWork('AB', 'BF', 'AF', L, D) + '<br>volume = ' + L + ' · ' + W + ' · ' + H + ' = ' + sp(V) + ' cm³', { needStep: true });
+    }
     const L = LR(l, 3, 12), W = LR(l, 2, 9), H = LR(l, 2, 10), which = pick(['AC', 'AF', 'BG']), v = which === 'AC' ? L * L + W * W : which === 'AF' ? L * L + H * H : W * W + H * H, d = isSq(v) ? 0 : 1;
     const parts = which === 'AC' ? ['AB', 'BC', L, W, 'bottom face ABCD'] : which === 'AF' ? ['AB', 'BF', L, H, 'front face ABFE'] : ['BC', 'CG', W, H, 'side face BCGF'];
     return nr(p('Cuboid ABCD.EFGH has AB = ' + L + ' cm, BC = ' + W + ' cm and AE = ' + H + ' cm. Calculate the length of face diagonal <b>' + which + '</b>' + (d ? ', rounded <b>to 1 decimal place</b>' : '') + '.') + cuboidFig(L, W, H, { diag: [[which[0], which[1]]], labL: L + ' cm', labW: W + ' cm', labH: H + ' cm' }), Math.sqrt(v), d, which + ' lies in the ' + parts[4] + '. Draw that face flat: it is a rectangle, and ' + which + ' is its diagonal.' + HINT_TYPE, 'Look at the ' + parts[4] + ' (a rectangle).<br>' + hypWork(parts[0], parts[1], which, parts[2], parts[3], d));
@@ -351,10 +403,18 @@ G['5.4'] = [
     return nr(p('A cube ABCD.EFGH has edges of ' + r + ' cm. Calculate the length of the ' + nm + ', rounded <b>to 1 decimal place</b>.') + fig, Math.sqrt(v), 1, face ? 'The diagonal of the bottom face is the hypotenuse of a right-angled triangle with two edges.' : 'Two steps: first face diagonal AC, then triangle ACG with the right angle at C.', st);
   },
   function pyramidHeight(l) {
+    if (l >= 2) {   // spicy: the volume is asked
+      const a = pick([4, 6, 8, 10, 12]), e = a + ri(1, 6), half2 = a * a / 2, h2 = e * e - half2, h = Math.sqrt(h2), V = a * a * h / 3;
+      return nr(p('Pyramid T.ABCD has a square base with sides of ' + a + ' cm. All the slanting edges (such as TA) are ' + e + ' cm. The top T is right above M, the centre of the base. Calculate the <b>volume</b> of the pyramid, rounded <b>to a whole number</b> of cm³.') + pyramidFig({ show: 'edge', labA: a + ' cm', labE: e + ' cm' }), V, 0, 'Volume = ⅓ · area of the base · height. First calculate the height TM: AM is half of diagonal AC, and triangle AMT has a right angle at M.', 'AC² = ' + a + '² + ' + a + '² = ' + 2 * a * a + ', AC = √' + 2 * a * a + '<br>AM = ½ · AC, so AM² = ' + 2 * a * a + ' : 4 = ' + half2 + '<br>AM² + TM² = TA²<br>' + half2 + ' + TM² = ' + e * e + '<br>TM² = ' + rd(h2, 4) + '<br>TM = √' + rd(h2, 4) + ' ≈ ' + sp(rd(h, 2)) + ' cm<br>volume = ⅓ · ' + a * a + ' · ' + sp(rd(h, 2)) + ' ≈ ' + sp(Math.round(V)) + ' cm³', { tol: .52 + a * a / 3 * .05 });
+    }
     const a = pick([4, 6, 8, 10, 12]), e = a + LR(l, 1, 6), half2 = a * a / 2, h2 = e * e - half2;
     return nr(p('Pyramid T.ABCD has a square base with sides of ' + a + ' cm. All the slanting edges (such as TA) are ' + e + ' cm. The top T is right above M, the centre of the base. Calculate the height <b>TM</b>, rounded <b>to 1 decimal place</b>.') + pyramidFig({ show: 'edge', labA: a + ' cm', labE: e + ' cm' }), Math.sqrt(h2), 1, 'AM is half of diagonal AC. First calculate AC (or AM), then use triangle AMT with the right angle at M.', 'AC² = ' + a + '² + ' + a + '² = ' + 2 * a * a + ', AC = √' + 2 * a * a + '<br>AM = ½ · AC, so AM² = ' + 2 * a * a + ' : 4 = ' + half2 + '<br>a² + b² = c²<br>AM² + TM² = TA²<br>' + half2 + ' + TM² = ' + e * e + '<br>TM² = ' + rd(h2, 4) + '<br>TM = √' + rd(h2, 4) + ' ≈ ' + sp(rd(Math.sqrt(h2), 1)) + ' cm');
   },
   function apothem(l) {
+    if (l >= 2) {   // spicy: the area of all side faces
+      const t = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [8, 6, 10], [4, 3, 5], [12, 5, 13], [9, 12, 15], [12, 9, 15]]), a = 2 * t[0], h = t[1], k = t[2], S = 4 * a * k / 2;
+      return nu(p('Pyramid T.ABCD has a square base with sides of ' + a + ' cm and height TM = ' + h + ' cm. N is the middle of BC. The four side faces are triangles of the same size. Calculate the <b>area of the four side faces together</b> (in cm²).') + pyramidFig({ show: 'apothem', labA: a + ' cm', labH: h + ' cm' }), S, 'You need TN, the height of side face BCT. Triangle TMN has a right angle at M, and MN is half of a side of the base.', 'MN = ' + a + ' : 2 = ' + a / 2 + '<br>' + hypWork('MN', 'TM', 'TN', a / 2, h) + '<br>one side face: ½ · ' + a + ' · ' + k + ' = ' + sp(a * k / 2) + ' cm²<br>four side faces: 4 · ' + sp(a * k / 2) + ' = ' + sp(S) + ' cm²', { needStep: true });
+    }
     const a = pick([4, 6, 8, 10, 12, 16]), h = LR(l, 3, 12), v = (a / 2) ** 2 + h * h, d = isSq(v) ? 0 : 1;
     return nr(p('Pyramid T.ABCD has a square base with sides of ' + a + ' cm and height TM = ' + h + ' cm. N is the middle of BC. Calculate <b>TN</b>, the height of side face BCT' + (d ? ', rounded <b>to 1 decimal place</b>' : '') + '.') + pyramidFig({ show: 'apothem', labA: a + ' cm', labH: h + ' cm' }), Math.sqrt(v), d, 'MN is half of a side of the base. Triangle TMN has a right angle at M.', 'MN = ' + a + ' : 2 = ' + a / 2 + '<br>' + hypWork('MN', 'TM', 'TN', a / 2, h, d));
   },

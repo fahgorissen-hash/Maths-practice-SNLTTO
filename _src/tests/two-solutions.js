@@ -6,7 +6,7 @@
    F  test preparation: a bare answer gets one warning and then does not count; with the steps it counts
    Run: NODE_PATH=$(npm root -g) node _src/tests/two-solutions.js [samples] [show] */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), O = path.resolve(__dirname, '..', '..'), N = +process.argv[2] || 6;
-const H = 'window.__T={two:q=>twoOf(q),need:q=>twoNeed(q),lines:q=>solLines(q),right:(q,t)=>twoRight(q,t),subs:q=>subNeed(q),done:()=>done,set:q=>{q.asked=0;q.gapOK=null;q.shown=null;q.warned=false;q.noWork=false;q.subs=null;q.noSub=false;cur=q;tries=0;done=false;hintUsed=false;stepLines=[];attempts=[];test=null;renderQ()},exam:()=>{test={qs:[cur],i:0,score:0,log:[]}},score:()=>test.score,get E(){return E}};\nfunction renderQ(){';
+const H = 'window.__T={two:q=>twoOf(q),need:q=>twoNeed(q),lines:q=>solLines(q),right:(q,t)=>twoRight(q,t),subs:q=>subNeed(q),done:()=>done,set:q=>{q.asked=0;q.gapOK=null;q.shown=null;q.warned=false;q.noWork=false;if(q.sub0===undefined)q.sub0=q.subs||null;q.subs=q.sub0&&q.sub0.map(s=>({t:s.t,p:s.p,alt:s.alt}));q.noSub=false;cur=q;tries=0;done=false;hintUsed=false;stepLines=[];attempts=[];test=null;renderQ()},exam:()=>{test={qs:[cur],i:0,score:0,log:[]}},score:()=>test.score,get E(){return E}};\nfunction renderQ(){';
 const scan = N => {
   let s; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const T = __T, E = T.E, $ = x => document.querySelector(x), out = [], ex = []; let n = 0;

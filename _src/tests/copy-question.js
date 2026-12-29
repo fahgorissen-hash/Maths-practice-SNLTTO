@@ -4,7 +4,8 @@
    Also checks "My recent answers": no garbled fractions, no roots or powers that got lost.
    Run: NODE_PATH=$(npm root -g) node _src/tests/copy-question.js */
 /* these are not a copy of the whole question: the first step of the balance, a ratio, a number that is also in the solution */
-const SKIP = new Set('missingOperand withFactor share csExtreme'.split(' '));
+/* name:level is a real first step, or a number that happens to be in the solution, at that level only */
+const SKIP = new Set('missingOperand withFactor share csExtreme missingNumber:2 hcfLcmPrimes:2 rationalZero:2 exteriorAngle:0'.split(' '));
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), O = path.resolve(__dirname, '..', '..');
 const H = 'window.__T={mode:q=>stepMode(q),eqN:q=>eqN(q),asked:q=>askedCalc(q),log:h=>logTx(h),show:t=>logShow(t),set:q=>{q.asked=0;q.gapOK=null;q.shown=null;cur=q;tries=0;done=false;hintUsed=false;stepLines=[];attempts=[];test=null;renderQ()},get E(){return E}};\nfunction renderQ(){';
 const scan = () => {
@@ -27,7 +28,7 @@ const scan = () => {
 };
 (async () => {
   const b = await chromium.launch(), seen = {}, one = {}; let bad = 0;
-  const add = (where, r) => { r.logs.forEach(x => { const k = 'LOG ' + x.split(' |')[0]; if (!seen[k]) { seen[k] = 1; bad++; console.log('LOG', where, x.slice(0, 400)); } }); r.out.forEach(x => { if (SKIP.has(x.g)) return; if (x.one) { one[x.g] = one[x.g] || x.t; return; } if (!seen[x.g]) { seen[x.g] = 1; bad++; console.log('COPY', where, x.g, 'L' + x.l, x.t); } }); };
+  const add = (where, r) => { r.logs.forEach(x => { const k = 'LOG ' + x.split(' |')[0]; if (!seen[k]) { seen[k] = 1; bad++; console.log('LOG', where, x.slice(0, 400)); } }); r.out.forEach(x => { if (SKIP.has(x.g) || SKIP.has(x.g + ':' + x.l)) return; if (x.one) { one[x.g] = one[x.g] || x.t; return; } if (!seen[x.g]) { seen[x.g] = 1; bad++; console.log('COPY', where, x.g, 'L' + x.l, x.t); } }); };
   for (const f of fs.readdirSync(O).filter(f => /-chapter-\d$/.test(f))) {
     const p = await b.newPage(); p.on('pageerror', e => { bad++; console.log('ERR', f, e.message); });
     await p.route('**/index.html', r => r.fulfill({ contentType: 'text/html', body: fs.readFileSync(path.join(O, f, 'index.html'), 'utf8').replace('function renderQ(){', () => H) }));

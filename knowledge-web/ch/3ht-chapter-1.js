@@ -72,6 +72,10 @@ G['1.1'] = [
     return ch(p('Which of these numbers is <b>irrational</b>?'), M(right.s), wr.map(n => M(n.s)), 'Work out each root. If it is a whole number or a fraction, the number is rational.', wr.map(n => M(n.s)).join(', ') + ' can all be written as a fraction. ' + M(right.s) + ' cannot: it is irrational.');
   },
   function primeFact(l) {
+    if (l >= 2) {   // spicy: of a product, without calculating it
+      let a, b; do { a = pick([18, 20, 24, 28, 36, 40, 45, 48, 54]); b = pick([21, 25, 30, 33, 35, 42, 44, 50, 63, 66, 75]); } while (gcd(a, b) === 1); const n = a * b;
+      return ex(p('Write <b>' + a + ' · ' + b + '</b> as a product of prime factors. You do not need to work out ' + a + ' · ' + b + ' first. (Type for example <b>2^3*5</b>.)'), pf(n), 'primes', 'Write ' + a + ' and ' + b + ' as products of primes. Then put all the prime factors together.', a + ' = ' + M(pf(a)) + ' and ' + b + ' = ' + M(pf(b)) + '. Together: ' + primeFactors(n).join(' · ') + ' = ' + M(pf(n)) + '.', { keys: ['^', '*', '(', ')'] });
+    }
     const pool = l === 0 ? [24, 30, 36, 42, 45, 50, 60] : l === 1 ? [72, 90, 100, 126, 140, 150, 168, 180] : [210, 252, 294, 330, 360, 420, 504, 540, 756];
     const n = pick(pool); return ex(p('Write <b>' + n + '</b> as a product of prime factors. (Type for example <b>2^3*5</b> for 2³ · 5.)'), pf(n), 'primes', 'Divide by 2, 3, 5, 7, … as often as possible until only primes are left.', n + ' = ' + primeFactors(n).join(' · ') + ' = ' + M(pf(n)) + '.', { keys: ['^', '*', '(', ')'] });
   },
@@ -109,15 +113,27 @@ G['1.2'] = [
     return ex(p('Simplify ' + M(src) + '.'), ans, 'root', 'Like radicals work like like terms: 3a + 2b − 2a = a + 2b. Combine the √' + r1 + '-terms.', M(src) + ' = ' + M(ans) + '.');
   },
   function simplifyRoot(l) {
+    if (l >= 2) {   // spicy: first find the side of a square
+      const [o, r] = pick([[3, 2], [2, 3], [5, 2], [4, 3], [3, 5], [6, 2], [2, 7], [5, 3], [4, 5], [3, 7], [10, 3]]), n = o * o * r;
+      return ex(p('A square has an area of <b>' + n + ' cm²</b>. How long is the <b>perimeter</b> of the square (in cm)? Give an exact answer, as simple as possible.'), radStr(4 * o, r), 'root', 'The side of the square is √' + n + '. Simplify it. The perimeter is 4 times the side.', 'Side: ' + M('√' + n) + ' = ' + M('√(' + o * o + '*' + r + ')') + ' = ' + M(radStr(o, r)) + ' cm. Perimeter: 4 · ' + M(radStr(o, r)) + ' = ' + M(radStr(4 * o, r)) + ' cm.', { needStep: true });
+    }
     const pool = l === 0 ? [[2, 2], [2, 3], [3, 2], [2, 5], [3, 3], [5, 2]] : l === 1 ? [[4, 3], [3, 5], [6, 2], [5, 3], [7, 2], [4, 5], [6, 3], [3, 7]] : [[12, 2], [6, 5], [10, 3], [9, 5], [15, 2], [11, 3]];
     const [o, r] = pick(pool); const n = o * o * r; return ex(p('Simplify ' + M('√' + n) + '.'), radStr(o, r), 'root', 'Find the largest square number that divides ' + n + ' and take its root outside the radical.', M('√' + n) + ' = ' + M('√(' + o * o + '*' + r + ')') + ' = ' + M(radStr(o, r)) + '.');
   },
   function multRoots(l) {
+    if (l >= 2) {   // spicy: the area of a triangle
+      const pr = pick([[2, 6], [3, 6], [3, 12], [5, 10], [6, 10], [2, 10], [7, 14], [6, 15], [3, 15], [10, 15]]), c1 = pick([2, 4, 6]), c2 = pick([1, 3, 5]), prod = pr[0] * pr[1], [o, r] = sqrtSplit(prod), s1 = radStr(c1, pr[0]), s2 = radStr(c2, pr[1]), k = c1 * c2 / 2;
+      return ex(p('A right-angled triangle has legs of ' + M(s1) + ' cm and ' + M(s2) + ' cm. What is the <b>area</b> of the triangle (in cm²)? Give an exact answer, as simple as possible.'), radStr(k * o, r), 'root', 'Area = ½ · leg · leg. Multiply the numbers in front, multiply the numbers under the roots, and simplify.', '½ · ' + M(s1) + ' · ' + M(s2) + ' = ' + M(radStr(k, prod)) + (o > 1 ? ' = ' + M(radStr(k * o, r)) : '') + ' cm².', { needStep: true });
+    }
     const pr = PL(l, [[2, 6], [3, 6], [2, 8], [3, 12], [5, 10], [6, 10], [2, 18], [7, 14], [6, 15]]); const prod = pr[0] * pr[1], [o, r] = sqrtSplit(prod);
     const c1 = LR(l, 1, 3), c2 = LR(l, 1, 3); const src = (c1 > 1 ? c1 : '') + '√' + pr[0] + '*' + (c2 > 1 ? c2 : '') + '√' + pr[1]; const ans = radStr(c1 * c2 * o, r);
     return ex(p('Simplify ' + M(src) + '.'), ans, 'root', 'Multiply the numbers in front and multiply the numbers under the roots, then simplify.', M(src) + ' = ' + M(ans) + '.');
   },
   function rootOfFraction(l) {
+    if (l >= 2) {   // spicy: simplify the fraction first
+      let a, b, k; do { a = ri(1, 9); b = ri(a + 1, 12); k = pick([2, 3, 5, 6, 7]); } while (gcd(a, b) > 1 || a * a * k > 300 || b * b * k > 600); const N = a * a * k, D = b * b * k;
+      return nu(p('Calculate ' + M('√(' + N + '/' + D + ')') + '. (Give a fraction like 3/5.)'), a / b, 'You cannot take the root of ' + N + ' or ' + D + ' exactly. Simplify the fraction first.', M('√(' + N + '/' + D + ')') + ' = ' + M('√(' + a * a + '/' + b * b + ')') + ' = ' + M(a + '/' + b) + '.', { ansText: M(a + '/' + b) });
+    }
     { const a = ri(1, 9 + 2 * Math.min(l, 2)), b = ri(a + 1, 12 + 3 * Math.min(l, 2)); if (gcd(a, b) > 1) return G['1.2'][3](l); return nu(p('Calculate ' + M('√(' + a * a + '/' + b * b + ')') + '. (Give a fraction like 3/5.)'), a / b, 'Take the root of the numerator and of the denominator separately. Type that first, for example 3V8/3V27 (3V means cube root), then type the final fraction.', M('√(' + a * a + '/' + b * b + ')') + ' = ' + M(a + '/' + b) + '.', { ansText: M(a + '/' + b) }); }
   },
   function nthRootCalc(l) {
@@ -153,6 +169,10 @@ G['1.3'] = [
     const src = t === 'm' ? pw(v, a) + '*' + pw(v, b) : pw(v, a + b) + '÷' + pw(v, b); return alg(p('Simplify: ' + M(src) + '. (Type for example <b>' + v + '^6</b>.)'), src.replace('÷', '/'), 'mono', 'Multiplying powers with the same base: add the exponents. Dividing: subtract the exponents.', '', { src });
   },
   function powerOfPower(l) {
+    if (l >= 2) {   // spicy: the exponent is missing
+      const v = V(), a = ri(2, 7), b = ri(2, 5), c = ri(2, 9), t = a * b + c, dv = Math.random() < .5 && a * b > c;
+      return nu(p('(' + v + '<sup><i>e</i></sup>)<sup>' + b + '</sup> ' + (dv ? '÷ ' : '· ') + M(pw(v, c)) + ' = ' + M(pw(v, dv ? a * b - c : t)) + '<br>Calculate the exponent <b><i>e</i></b>.'), a, 'In a power of a power you multiply the exponents. ' + (dv ? 'When you divide you subtract' : 'When you multiply you add') + ' the exponents. Write that as an equation.', p(b + '<i>e</i>' + (dv ? ' − ' : ' + ') + c + ' = ' + (dv ? a * b - c : t)) + p(b + '<i>e</i> = ' + a * b) + p('<i>e</i> = ' + a), { noStep: true, eqStep: 'e' });
+    }
     const v = V(), a = LR(l, 2, 5), b = LR(l, 2, 4); const src = '(' + pw(v, a) + ')^' + b; return alg(p('Simplify: ' + M(src) + '.'), src, 'mono', 'A power of a power: multiply the exponents.');
   },
   function productPower(l) {
@@ -175,9 +195,17 @@ G['1.3'] = [
 ];
 G['1.3b'] = [
   function signs(l) {
+    if (l >= 2) {   // spicy: two powers with minus signs
+      const v = V(), c = pick([2, 3]), a = ri(1, 3), n = pick([2, 3]), m = pick([2, 3, 4, 5]), src = '(-' + c + pw(v, a) + ')^' + n + '*(-' + v + ')^' + m;
+      return alg(p('Simplify: ' + M(src) + '.'), src, 'mono', 'Simplify the two powers separately: even power gives +, odd power gives −. Then multiply.');
+    }
     const v = V(), c = LR(l, 2, 3), a = LR(l, 2, 3), n = PL(l, [2, 3, 4, 5]); const src = '(-' + c + pw(v, a) + ')^' + n; return alg(p('Simplify: ' + M(src) + '.'), src, 'mono', 'A negative number to an even power is positive; to an odd power it is negative. Do not forget to raise the number c as well.');
   },
   function fracCoef(l) {
+    if (l >= 2) {   // spicy: then multiply by another term
+      const v = V(), a = ri(2, 3), n = pick([2, 3, 4]), k = Math.pow(2, n) * pick([1, 2, 3, 5]) / pick([1, 2]), e = ri(1, 4), src = '(1/2*' + pw(v, a) + ')^' + n + '*' + k + pw(v, e);
+      return alg(p('Simplify: ' + M(src) + '. (Type for example <b>x^6/2</b> or <b>3x^7</b>.)'), src, 'mono', 'First raise ½ and the letter part to the power. Then multiply the numbers, and add the exponents.');
+    }
     const v = V(), a = LR(l, 2, 3), n = pick([2, 3, 4]); const src = '(1/2*' + pw(v, a) + ')^' + n; return alg(p('Simplify: ' + M(src) + '. (Type for example <b>x^6/8</b>.)'), src, 'mono', 'Raise both the fraction ½ and the letter part to the power.');
   },
   function negativeSquare(l) {
@@ -269,6 +297,10 @@ G['1.5'] = [
     return fracQ(p('Simplify: ' + M(src) + '. (Cancel as far as possible.)'), src, 'Cancel the biggest common factor of the numbers, and the letters that are in the top and the bottom.');
   },
   function simplifyBinom(l) {
+    if (l >= 2) {   // spicy: subtract two fractions
+      let a, b, c, d; const v = V(), g = ri(2, 5), h = pick([2, 3, 4, 5].filter(x => x !== g)); do { a = ri(1, 6); b = ri(1, 7); c = ri(1, 6); d = ri(1, 7); } while (a === c || b === d); const src = '(' + g * a + v + '+' + g * b + ')/' + g + '-(' + h * c + v + '+' + h * d + ')/' + h;
+      return fracQ(p('Simplify: ' + M(src) + '.'), src, 'Divide every term of each numerator by its denominator. The minus sign counts for the whole second fraction.');
+    }
     const v = V(); const g = LR(l, 2, 5), a = LR(l, 1, 5), b = LR(l, 1, 6); const src = '(' + g * a + v + '+' + g * b + ')/' + g; return fracQ(p('Simplify: ' + M(src) + '.'), src, 'Take out the common factor, or divide every term of the numerator by the denominator.');
   },
   function multFrac(l) {
@@ -305,6 +337,10 @@ G['1.1'].push(function fracToDecimal(l) {
   return nu(p('Write <b>' + M(n + '/' + d) + '</b> as a decimal number by converting the denominator to a power of 10.' + (l === 2 ? ' Do not use a calculator.' : '')), +dec, 'Which number turns ' + d + ' into ' + P + '? Multiply the numerator and the denominator by that number.', M(n + '/' + d) + ' = ' + M(n + '*' + m + '/(' + d + '*' + m + ')') + ' = ' + M((n * m) + '/' + P) + ' = ' + dec, { needStep: true, ansText: dec });
 });
 G['1.1'].push(function nrDivisors(l) {
+  if (l >= 2) {   // spicy: reversed: find the exponent
+    const [q1, q2] = pick([[2, 3], [2, 5], [3, 5], [2, 7], [3, 7]]), e2 = ri(1, 3), e1 = pick([2, 3, 4, 5, 6].filter(x => x !== e2)), c = (e1 + 1) * (e2 + 1), sw = Math.random() < .5, T = (b, e) => b + (e === 1 ? '' : '<sup>' + e + '</sup>');
+    return nu(p('The number ' + (sw ? T(q1, e2) + ' · ' + T(q2, '<i>n</i>') : T(q1, '<i>n</i>') + ' · ' + T(q2, e2)) + ' has exactly <b>' + c + '</b> divisors (including 1 and the number itself). Calculate <b><i>n</i></b>.'), e1, 'Add 1 to each exponent and multiply the results. That must give ' + c + '. Type it as an equation.', p((sw ? '(' + e2 + ' + 1)(<i>n</i> + 1)' : '(<i>n</i> + 1)(' + e2 + ' + 1)') + ' = ' + c) + p(e2 + 1 + '(<i>n</i> + 1) = ' + c) + p('<i>n</i> + 1 = ' + (e1 + 1)) + p('<i>n</i> = ' + e1), { noStep: true, eqStep: 'n' });
+  }
   const n = pick(l === 0 ? [12, 18, 20, 24, 28, 30] : [36, 48, 60, 72, 84, 90, 96, 120]); let c = 0; for (let i = 1; i <= n; i++) if (n % i === 0) c++;
   return nu(p('How many positive divisors does <b>' + n + '</b> have, including 1 and ' + n + '?'), c, 'Write ' + n + ' as a product of primes. Add 1 to each exponent and multiply the results (or list them).', n + ' = ' + M(pf(n)) + '. Add 1 to each exponent and multiply: ' + c + ' divisors.');
 });
@@ -322,15 +358,28 @@ G['1.2'].push(
     return ex(p('Calculate ' + M(s + '(' + a + '/' + b + ')') + '. (Give a fraction like 2/5.)'), x + '/' + y, 'lowest', 'Take the root of the numerator and of the denominator separately. Type that first, for example 3V8/3V27 (3V means cube root), then type the final fraction.', M(s + '(' + a + '/' + b + ')') + ' = ' + M(x + '/' + y) + '.');
   },
   function nthRootDecimal(l) {
+    if (l >= 2) {   // spicy: two roots in one calculation
+      const A = pick([['∛', '0.064', .4], ['∛', '0.027', .3], ['∛', '0.008', .2], ['∛', '0.125', .5], ['⁴√', '0.0016', .2], ['⁴√', '0.0081', .3], ['∛', '0.343', .7]]), B = pick([['√', '0.04', .2], ['√', '0.09', .3], ['√', '0.0025', .05], ['√', '0.0016', .04], ['√', '0.36', .6], ['√', '1.44', 1.2]]), k = pick([2, 3, 5, 10]), v = Math.round((k * A[2] - B[2]) * 1e6) / 1e6, F = x => String(x).replace('-', '−');
+      if (v === 0) return nthRootDecimal(l);
+      return nu(p('Calculate ' + k + ' · ' + M(A[0] + A[1]) + ' − ' + M(B[0] + B[1]) + ' without a calculator.'), v, 'Calculate the two roots first. Then multiply, and then subtract.', M(A[0] + A[1]) + ' = ' + A[2] + ' and ' + M(B[0] + B[1]) + ' = ' + B[2] + '. So ' + k + ' · ' + A[2] + ' − ' + B[2] + ' = ' + Math.round(k * A[2] * 1e6) / 1e6 + ' − ' + B[2] + ' = ' + F(v) + '.', { needStep: true });
+    }
     const pool = [['∛', '0.001', '0.1'], ['∛', '0.008', '0.2'], ['∛', '0.027', '0.3'], ['⁴√', '0.0001', '0.1'], ['∛', '0.125', '0.5'], ['√', '0.04', '0.2'], ['√', '0.49', '0.7']];
     const pool2 = [['∛', '0.064', '0.4'], ['√', '0.0009', '0.03'], ['∛', '0.000027', '0.03'], ['⁴√', '0.0016', '0.2'], ['√', '1.44', '1.2'], ['∛', '0.343', '0.7'], ['∛', '1.728', '1.2'], ['⁴√', '0.0081', '0.3']];   // spicy: more decimals
     const q = pick(l >= 2 ? pool2 : pool); return nu(p('Calculate ' + M(q[0] + q[1]) + '.'), Number(q[2]), 'Write the decimal as a fraction, or ask: which decimal to the power ' + (q[0] === '∛' ? 3 : q[0] === '⁴√' ? 4 : 2) + ' gives ' + q[1] + '?', M(q[0] + q[1]) + ' = ' + q[2] + '.');
   },
   function calcNth(l) {
+    if (l >= 2) {   // spicy: from the volume of a cube to the area of its faces
+      const V = pick([50, 80, 100, 150, 200, 300, 400, 500, 600, 750, 900]), s = Math.cbrt(V), A = 6 * s * s;
+      return nu(p('A cube has a volume of <b>' + V + ' cm³</b>. Calculate the total area of its 6 faces (in cm²). Round your answer to a whole number. Do not round before the end.'), Math.round(A), 'First calculate the edge: it is the cube root of the volume. A cube has 6 square faces.', 'Edge = ∛' + V + ' ≈ ' + (Math.round(s * 1000) / 1000) + ' cm. Area = 6 · (∛' + V + ')² ≈ ' + Math.round(A) + ' cm².', { tol: .51 + s * .06, needStep: true });
+    }
     const k = pick([[3, 100], [3, 50], [3, 7], [4, 20], [4, 2], [5, 100], [3, -98], [3, -35], [4, 75]]); const s = { 3: '∛', 4: '⁴√', 5: '⁵√' }[k[0]]; const v = Math.round(Math.sign(k[1]) * Math.pow(Math.abs(k[1]), 1 / k[0]) * 1000) / 1000;
     return nu(p('Use your calculator: ' + M(s + k[1]) + ' = ? (Round your answer to the nearest thousandth.)'), v, 'Use the nth-root key (ˣ√) or write the root as a power with exponent 1/n.', M(s + k[1]) + ' ≈ ' + String(v) + '.');
   },
   function pythRoot(l) {
+    if (l >= 2) {   // spicy: the hypotenuse is given
+      let a, c, d; do { a = pick([5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 17, 19]); c = ri(4, 10); d = c * c - a; } while (d < 8 || sqrtSplit(d)[0] === 1 || sqrtSplit(d)[1] === 1); const [o, r] = sqrtSplit(d);
+      return ex(p('A right-angled triangle has a leg of ' + M('√' + a) + ' cm and a <b>hypotenuse</b> of ' + c + ' cm. How long is the other leg? (Give your answer as a simplified root.)'), radStr(o, r), 'root', 'Pythagoras: (√' + a + ')² + b² = ' + c + '². Remember (√' + a + ')² = ' + a + '.', a + ' + b² = ' + c * c + ', so b² = ' + c * c + ' − ' + a + ' = ' + d + ' and b = ' + M('√' + d) + ' = ' + M(radStr(o, r)) + '.');
+    }
     const a = PL(l, [2, 3, 5, 7, 10, 11, 13, 14]), b = PL(l, [2, 3, 4, 5, 6, 7, 8, 9]); const h2 = a + b * b; const [o, r] = sqrtSplit(h2); const legs = 'one leg is ' + M('√' + a) + ' and the other leg is ' + b;
     return ex(p('A right-angled triangle has legs ' + M('√' + a) + ' cm and ' + b + ' cm. How long is the hypotenuse? (Give your answer as a simplified root.)'), radStr(o, r), 'root', 'Pythagoras: c² = (√' + a + ')² + ' + b + '². Remember (√' + a + ')² = ' + a + '.', 'c² = ' + a + ' + ' + (b * b) + ' = ' + h2 + ', so c = ' + M('√' + h2) + ' = ' + M(radStr(o, r)) + '.');
   }
@@ -376,6 +425,10 @@ G['1.4'].push(
 );
 G['1.5'].push(
   function numFracAdd(l) {
+    if (l >= 2) {   // spicy: one number is missing
+      let a, b, c, d, w1, w2, n; do { [b, d] = shuffle([2, 3, 4, 5, 6, 8, 9, 10]).slice(0, 2); a = ri(1, b - 1); c = ri(1, d - 1); w1 = ri(1, 3); w2 = ri(4, 6); n = (w2 * d + c) * b - (w1 * b + a) * d; } while (gcd(a, b) > 1 || gcd(c, d) > 1); const D = b * d, m = D / gcd(b, d), A = (w1 * b + a) * m / b, C = (w2 * d + c) * m / d;
+      return ex(p('Which number must replace the question mark?<br>' + mixedHtml(w1, a, b) + ' + <b>?</b> = ' + mixedHtml(w2, c, d) + '<br>(Give your answer as an improper fraction like 17/6, or a whole number.)'), ratText(n, D), 'lowest', 'Work backwards: subtract. Change the mixed numbers to improper fractions with a common denominator.', '? = ' + mixedHtml(w2, c, d) + ' − ' + mixedHtml(w1, a, b) + ' = ' + M(C + '/' + m) + ' − ' + M(A + '/' + m) + ' = ' + M((C - A) + '/' + m) + (gcd(C - A, m) > 1 ? ' = ' + M(ratText(n, D)) : '') + '.', { solX: [(w2 * d + c) + '/' + d + ' − ' + (w1 * b + a) + '/' + b] });
+    }
     const mk = () => { const d = PL(l, [2, 3, 4, 5, 6, 8, 9, 10]); let n; do n = ri(1, d - 1); while (gcd(n, d) !== 1); return [n, d]; }; let [a, b] = mk(), [c, d] = mk(); const w1 = LR(l, 1, 3), w2 = LR(l, 1, 2); const sgn2 = pick(['+', '-']);
     const v1 = w1 + a / b, v2 = w2 + c / d; const val = sgn2 === '+' ? v1 + v2 : v1 - v2; const n = Math.round(val * b * d * 1), D = b * d; const g = gcd(Math.abs(n), D);
     const txt = M(w1 + ' ' + a + '/' + b + sgn2 + w2 + ' ' + c + '/' + d).replace(/ \+ /, ' + ');
@@ -384,11 +437,20 @@ G['1.5'].push(
     return ex(p('Calculate: ' + mixedHtml(w1, a, b) + ' ' + (sgn2 === '+' ? '+' : '−') + ' ' + mixedHtml(w2, c, d) + '. (Give your answer as an improper fraction like 17/6, or a whole number.)'), ans, 'lowest', 'Change the mixed numbers to improper fractions, use a common denominator, and simplify.', 'Result: ' + M(ans) + '.');
   },
   function numFracMulDiv(l) {
+    if (l >= 2) {   // spicy: the width of a rectangle, then the perimeter
+      let w, n, d, W, N, E; do { d = pick([2, 3, 4, 5]); w = ri(1, 3); n = ri(1, d - 1); E = pick([2, 3, 4, 5]); W = ri(1, 4); N = ri(1, E - 1); } while (gcd(n, d) > 1 || gcd(N, E) > 1); const a = w * d + n, b = W * E + N, an = a * b, ad = d * E, aw = Math.floor(an / ad), ar = an - aw * ad, g = gcd(ar, ad); if (ar === 0 || a / d === b / E) return numFracMulDiv(l);
+      return ex(p('A rectangle has an area of ' + mixedHtml(aw, ar / g, ad / g) + ' m² and a width of ' + mixedHtml(w, n, d) + ' m. How long is the rectangle (in m)? (Give your answer as a simplified fraction like 7/4.)'), ratText(b, E), 'lowest', 'Length = area ÷ width. Write the mixed numbers as improper fractions. For ÷: keep, flip, change.', M((an / g) + '/' + (ad / g)) + ' ÷ ' + M(a + '/' + d) + ' = ' + M((an / g) + '/' + (ad / g)) + ' · ' + M(d + '/' + a) + ' = ' + M(ratText(b, E)) + ' m.', { solX: [(an / g) + '/' + (ad / g) + ' : ' + a + '/' + d] });
+    }
     const mk = () => { const d = PL(l, [2, 3, 4, 5, 6, 7, 8, 9]); let n; do n = ri(1, d - 1); while (gcd(n, d) !== 1); return [LR(l, 1, 3), n, d]; }; const A = mk(), B = mk(); const mul = l !== 2 ? pick([true, false]) : pick([true, false]);
     const n1 = A[0] * A[2] + A[1], d1 = A[2], n2 = B[0] * B[2] + B[1], d2 = B[2]; const n = mul ? n1 * n2 : n1 * d2, D = mul ? d1 * d2 : d1 * n2;
     return ex(p('Calculate: ' + mixedHtml(A[0], A[1], A[2]) + ' ' + (mul ? '·' : '÷') + ' ' + mixedHtml(B[0], B[1], B[2]) + '. (Give your answer as a simplified fraction like 7/4.)'), ratText(n, D), 'lowest', 'Write the mixed numbers as improper fractions. For ÷: keep, flip, change. Then cancel.', 'Answer: ' + M(ratText(n, D)) + '.');
   },
   function numberAndFraction(l) {
+    if (l >= 2) {   // spicy: a whole number and two fractions
+      const v = V(), w = ri(1, 4), a = ri(2, 9), b = ri(1, 9), c = pick([2, 3, 4, 5]), t = Math.random() < .5, src = t ? w + '-' + a + '/' + v + '+' + b + '/' + v + '^2' : w + '+' + a + '/' + v + '-' + b + '/(' + c + v + ')';
+      if (gcd(b, c) > 1 && !t) return numberAndFraction(l);
+      return fracQ(p('Write as one fraction and simplify: ' + M(src) + '.'), src, 'Give all three parts the same denominator: ' + M(t ? v + '^2' : c + v) + '.');
+    }
     const v = V(), a = LR(l, 2, 9), b = LR(l, 2, 7), w = pick([1, 2, 3]), e = pick([1, 2]); const src = pick([w + '-' + a + '/' + v + (e > 1 ? '^2' : ''), a + '/(' + b + v + ')-' + w]); return fracQ(p('Calculate and simplify: ' + M(src) + '. (Type for example <b>(x+3)/x</b>.)'), src, 'Write the whole number as a fraction with the same denominator, then add or subtract.');
   },
   function intDivFraction(l) {

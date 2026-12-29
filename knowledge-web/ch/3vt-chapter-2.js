@@ -25,12 +25,14 @@ const D = Math.PI / 180, r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round
 const svg = (w, h, body) => '<svg class="fig" viewBox="0 0 ' + w + ' ' + h + '" role="img" xmlns="http://www.w3.org/2000/svg" style="max-width:' + Math.min(w, 320) + 'px">' + body + '</svg>';
 const tx = (x, y, s, c) => '<text x="' + x + '" y="' + y + '" font-size="15" font-weight="700" text-anchor="middle" fill="' + (c || '#123') + '">' + s + '</text>';
 /* right triangle: right angle at C (bottom right), A top, B bottom left; angle at B shown. labels: [opp-of-B (AC), adj (BC), hyp (AB)] */
-function rt(opp, adj, hyp, ang, vtx) {
-  let s = '<polygon points="20,120 210,120 210,25" fill="#eaf2fb" stroke="#345" stroke-width="2"/><polyline points="196,120 196,106 210,106" fill="none" stroke="#345" stroke-width="1.5"/>';
-  s += tx(10, 135, 'B') + tx(220, 138, 'C') + tx(220, 20, 'A');
-  s += tx(228, 78, opp, '#a33') + tx(115, 140, adj, '#a33') + tx(100, 62, hyp, '#a33');
-  if (ang) s += '<path d="M60,120 A40,40 0 0 0 55,105" fill="none" stroke="#a33" stroke-width="2"/>' + tx(78, 114, ang, '#a33');
-  return svg(260, 150, s);
+function rt(opp, adj, hyp, ang, vtx) {   // the shape follows the angle or the sides that are given
+  const o = parseFloat(opp), a = parseFloat(adj), h = parseFloat(hyp), g = parseFloat(ang), th = Math.max(20, Math.min(70, g > 0 ? g : o && a ? Math.atan(o / a) / D : o && h ? Math.asin(o / h) / D : a && h ? Math.acos(a / h) / D : 27)) * D;
+  const w = Math.min(190, 150 / Math.tan(th)), k = w * Math.tan(th), y = k + 25, x = 20 + w, r = n => Math.round(n * 10) / 10;
+  let s = '<polygon points="20,' + r(y) + ' ' + r(x) + ',' + r(y) + ' ' + r(x) + ',25" fill="#eaf2fb" stroke="#345" stroke-width="2"/><polyline points="' + r(x - 14) + ',' + r(y) + ' ' + r(x - 14) + ',' + r(y - 14) + ' ' + r(x) + ',' + r(y - 14) + '" fill="none" stroke="#345" stroke-width="1.5"/>';
+  s += tx(10, y + 15, 'B') + tx(x + 10, y + 18, 'C') + tx(x + 10, 20, 'A');
+  s += tx(x + 18, y - k / 2 + 5, opp, '#a33') + tx(20 + w / 2, y + 20, adj, '#a33') + tx(20 + w / 2 - 17 * Math.sin(th) - 5, y - k / 2 - 12 * Math.cos(th), hyp, '#a33');
+  if (ang) s += '<path d="M56,' + r(y) + ' A36,36 0 0 0 ' + r(20 + 36 * Math.cos(th)) + ',' + r(y - 36 * Math.sin(th)) + '" fill="none" stroke="#a33" stroke-width="2"/>' + tx(20 + 56 * Math.cos(th / 2), y - 56 * Math.sin(th / 2) + 5, ang, '#a33');
+  return svg(Math.max(260, x + 50), y + 30, s);
 }
 const sinN = { sin: 'sin', cos: 'cos', tan: 'tan' };
 const triple = () => pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41].slice(0, 3)]);
@@ -66,6 +68,10 @@ G['2.1'] = [
     return ch(p('Rectangle 1 is ' + w + ' by ' + h + '. Rectangle 2 is ' + (sw ? f(h2) + ' by ' + f(w2) : f(w2) + ' by ' + f(h2)) + '. Are the rectangles similar?'), yes ? 'Yes' : 'No', [yes ? 'No' : 'Yes'], 'All angles are 90°. Check whether both pairs of sides are enlarged by the same factor.', 'Width: ' + f(w2) + ' ÷ ' + w + ' = ' + k + '. Height: ' + f(h2) + ' ÷ ' + h + ' = ' + f(h2 / h) + '. ' + (yes ? 'Same factor: similar.' : 'Different factors: not similar.'), { keys: [] });
   },
   function aspectRatio(l) {
+    if (l >= 2) {   // spicy: the perimeter of the print is given
+      const r = pick([[4, 3], [3, 2], [5, 4], [16, 9], [16, 10], [7, 5]]), k = ri(3, 12), w = r[0] * k, h = r[1] * k, P = 2 * (w + h), askW = Math.random() < .5;
+      return nu(p('A photo has the ratio width : height = ' + r[0] + ' : ' + r[1] + '. The print has the same shape, and its <b>perimeter</b> is <b>' + P + ' cm</b>. Calculate the <b>' + (askW ? 'width' : 'height') + '</b> of the print (in cm).'), askW ? w : h, 'Width and height together are half of the perimeter. In how many equal parts do you divide that?', 'width + height = ' + P + ' ÷ 2 = ' + P / 2 + ' cm. That is ' + r[0] + ' + ' + r[1] + ' = ' + (r[0] + r[1]) + ' parts. One part: ' + P / 2 + ' ÷ ' + (r[0] + r[1]) + ' = ' + k + ' cm. ' + (askW ? 'Width: ' + r[0] : 'Height: ' + r[1]) + ' × ' + k + ' = ' + (askW ? w : h) + ' cm.', { needStep: true });
+    }
     const r = PL(l, [[4, 3], [3, 2], [5, 4], [16, 9], [16, 10]]); const m = ri(2, 6) * 100; const wNew = r[0] * ri(2, 9) * 10; return nu(p('A photo has ratio width : height = ' + r[0] + ' : ' + r[1] + '. It is printed with a width of ' + wNew + ' mm and keeps the same shape. How high is the print (in mm, 1 decimal)?'), Math.round(wNew * r[1] / r[0] * 10) / 10, 'The printed photo is similar to the original: height = width × ' + r[1] + '/' + r[0] + '.', wNew + ' × ' + r[1] + ' ÷ ' + r[0] + ' = ' + f(Math.round(wNew * r[1] / r[0] * 10) / 10) + ' mm.', { tol: .06 });
   }
 ];
@@ -81,13 +87,25 @@ XG['2.1'] = [
 /* ---------- 2.2 Similarity ---------- */
 G['2.2'] = [
   function scaleFactor(l) {
+    if (l >= 2) {   // spicy: the scale factor is not given
+      const k = pick([1.5, 2.5, 0.5, 3, 1.25, 0.75]), b = ri(2, 6) * 4, a = b + ri(1, 5) * 4;
+      return nu(p('Rectangle B is a scaled version of rectangle A. A has sides <b>' + a + ' cm</b> and <b>' + b + ' cm</b>. The <b>longest</b> side of B is <b>' + f(a * k) + ' cm</b>. Calculate the <b>area</b> of rectangle B (in cm²).'), a * k * b * k, 'First calculate the scale factor. Then the other side of B, and then the area.', 'Scale factor = ' + f(a * k) + ' ÷ ' + a + ' = ' + f(k) + '. Other side: ' + b + ' × ' + f(k) + ' = ' + f(b * k) + ' cm. Area of B = ' + f(a * k) + ' × ' + f(b * k) + ' = ' + f(a * k * b * k) + ' cm².', { needStep: true, subs: [] });
+    }
     const k = pick(l === 0 ? [2, 3, 4] : [1.5, 2.5, 0.5, 3, 1 / 3 * 3 + 1.5]); const a = LR(l, 2, 8) * 2, b = LR(l, 2, 8) * 2;
     return nu(p('Rectangle B is a scaled version of rectangle A. A has sides <b>' + a + ' cm</b> and <b>' + b + ' cm</b>. The scale factor from A to B is <b>' + k + '</b>. How long is the <b>' + a + ' cm</b> side in B (in cm)?'), a * k, 'New length = scale factor × old length.', a + ' × ' + k + ' = ' + f(a * k) + ' cm.');
   },
   function missingAngle(l) {
+    if (l >= 2) {   // spicy: the angles are described, not given
+      const a = ri(25, 60), d = ri(8, 40), q = a + d, r = 180 - a - q; if (r < 20 || r === a || r === q) return missingAngle(l);
+      return nu(p('Triangle ABC is similar to triangle PQR (the letters are in matching order). ∠A = <b>' + a + '°</b>. In triangle PQR, ∠Q is <b>' + d + '° bigger</b> than ∠P. How big is <b>∠C</b>?'), r, 'Corresponding angles are equal: ∠P = ∠A, ∠Q = ∠B and ∠R = ∠C. The angles of a triangle add up to 180°.', '∠P = ∠A = ' + a + '° and ∠Q = ' + a + ' + ' + d + ' = ' + q + '°. ∠C = ∠R = 180 − ' + a + ' − ' + q + ' = ' + r + '°.', { needStep: true, ansText: r + '°' });
+    }
     const a = ri(30, 80), b = ri(30, 80); return nu(p('Triangle ABC has ∠A = <b>' + a + '°</b> and ∠B = <b>' + b + '°</b>. Triangle PQR has ∠P = ' + a + '° and ∠Q = ' + b + '°. How big is ∠R?'), 180 - a - b, 'The angles of a triangle add up to 180°. Both triangles have two equal angles, so they are similar (aa).', '180 − ' + a + ' − ' + b + ' = ' + (180 - a - b) + '°.');
   },
   function similarSide(l) {
+    if (l >= 2) {   // spicy: the perimeter of the other triangle
+      const [kn, kd] = pick([[3, 2], [5, 2], [2, 1], [3, 1], [5, 4], [3, 4]]), k = kn / kd; let A; do { A = [ri(3, 9), ri(3, 9), ri(3, 9)].map(x => x * (kd > 2 ? 4 : 2)); } while (A[0] === A[1] || A[1] === A[2] || A[0] === A[2] || 2 * Math.max(...A) >= A[0] + A[1] + A[2]); const t = ri(0, 2), S = A[0] + A[1] + A[2];
+      return nu(p('The triangles are <b>similar</b> (corresponding sides are in the same position). Calculate the <b>perimeter</b> of triangle PQR. (Not drawn to scale.)') + twoTri(['A', 'B', 'C'], A.map(String), ['P', 'Q', 'R'], A.map((x, i) => i === t ? f(x * k) : null)), S * k, 'Find the scale factor from the two corresponding sides that you know. The perimeter gets the same scale factor.', 'Scale factor = ' + f(A[t] * k) + ' ÷ ' + A[t] + ' = ' + f(k) + '. Perimeter of ABC = ' + A.join(' + ') + ' = ' + S + '. Perimeter of PQR = ' + S + ' × ' + f(k) + ' = ' + f(S * k) + '.', { needStep: true, subs: [] });
+    }
     const [kn, kd] = k2(); const k = kn / kd; const a = ri(2, 6) * (kd === 2 ? 2 : 1) * 2, b = ri(2, 6) * 2, c = ri(3, 6) * 2; const A = [a, b, c].map(x => x), B = A.map(x => x * k);
     const t = ri(0, 2); const u = ['AB', 'BC', 'CA'];
     const sa = [a, b, c].map((x, i) => i === t ? '?' : null), sb = B.map((x, i) => i === t ? null : f(x));
@@ -201,30 +219,54 @@ XG['2.3'] = [
 const side = (q) => q;
 G['2.4'] = [
   function sideKnownHyp(l) {
+    if (l >= 2) {   // spicy: the area of the triangle
+      const ang = ri(20, 70), h = ri(8, 30), x = h * Math.cos(ang * D), y = h * Math.sin(ang * D), S = x * y / 2;
+      return nu(p('Calculate the <b>area</b> of triangle ABC. Round to a whole number. Do not round before the end.') + rt('', '', h, ang + '°'), Math.round(S), 'You need both legs. AC is opposite the angle (sin) and BC is adjacent to the angle (cos).', 'AC = ' + h + ' × sin ' + ang + '° ≈ ' + r2(y) + '<br>BC = ' + h + ' × cos ' + ang + '° ≈ ' + r2(x) + '<br>Area = ½ × ' + r2(x) + ' × ' + r2(y) + ' ≈ ' + Math.round(S), { tol: .51 + h * .035 });
+    }
     const ang = l === 0 ? pick([20, 30, 40, 50, 60, 70]) : l === 1 ? ri(15, 75) : ri(150, 750) / 10, hyp = l === 0 ? ri(5, 15) : l === 1 ? ri(6, 30) : ri(60, 450) / 10; const w = pick(['sin', 'cos']); const val = w === 'sin' ? hyp * Math.sin(ang * D) : hyp * Math.cos(ang * D); const ang2 = ang;
     const fig = w === 'sin' ? rt('x', '', hyp, ang + '°').replace('∠B', '') : rt('', 'x', hyp, ang + '°');
     return nu(p('Calculate <b>x</b> (round to 1 decimal).') + fig, r1(val), 'The angle at B. ' + (w === 'sin' ? 'x is opposite the angle and you know the hypotenuse: use sin.' : 'x is adjacent to the angle and you know the hypotenuse: use cos.'), w + ' ' + ang + '° = x / ' + hyp + ', so x = ' + hyp + ' × ' + w + ' ' + ang + '° ≈ ' + r1(val) + '.', { tol: .051, keys: [] });
   },
   function sideTan(l) {
+    if (l >= 2) {   // spicy: do not forget the height of the eyes
+      const ang = ri(18, 62), s = ri(8, 45), e = pick([1.5, 1.6, 1.7, 1.8]), v = s * Math.tan(ang * D) + e, w = pick(['tree', 'flagpole', 'church tower']);
+      return nu(p('You stand <b>' + s + ' m</b> from a ' + w + '. You look at the top at an angle of <b>' + ang + '°</b> with the horizontal. Your eyes are <b>' + e + ' m</b> above the ground. How high is the ' + w + ' (in m)? Round to 1 decimal.'), r1(v), 'Make a sketch with a right-angled triangle that starts at your eyes. Calculate the opposite side with tan, and add the height of your eyes.', 'Opposite side = ' + s + ' × tan ' + ang + '° ≈ ' + r2(v - e) + ' m<br>Height = ' + r2(v - e) + ' + ' + e + ' ≈ ' + r1(v) + ' m', { tol: .061 });
+    }
     const ang = l === 0 ? pick([20, 30, 40, 50, 60, 70]) : l === 1 ? ri(15, 75) : ri(150, 750) / 10, s = l === 0 ? ri(4, 12) : l === 1 ? ri(5, 25) : ri(50, 350) / 10; const up = Math.random() < .5; const val = up ? s * Math.tan(ang * D) : s / Math.tan(ang * D);
     const fig = up ? rt('x', s, '', ang + '°') : rt(s, 'x', '', ang + '°');
     return nu(p('Calculate <b>x</b> (round to 1 decimal).') + fig, r1(val), up ? 'Opposite and adjacent are involved: use tan. x is the opposite side.' : 'Opposite and adjacent are involved: use tan. x is the adjacent side, so divide.', up ? 'x = ' + s + ' × tan ' + ang + '° ≈ ' + r1(val) + '.' : 'x = ' + s + ' ÷ tan ' + ang + '° ≈ ' + r1(val) + '.', { tol: .051 });
   },
   function hypFromSide(l) {
+    if (l >= 2) {   // spicy: two cables
+      const ang = ri(35, 72), h = ri(6, 25), n = pick([2, 3, 4]), v = n * h / Math.sin(ang * D);
+      return nu(p('A mast is held up by <b>' + n + '</b> cables of the same length. They go from the ground to a point on the mast that is <b>' + h + ' m</b> high. Each cable makes an angle of <b>' + ang + '°</b> with the ground. How many metres of cable is that <b>in total</b>? Round to 1 decimal. Do not round before the end.'), r1(v), 'Make a sketch of the mast and one cable. The cable is the hypotenuse, and the mast is opposite the angle.', 'One cable = ' + h + ' ÷ sin ' + ang + '° ≈ ' + r2(v / n) + ' m<br>Total = ' + n + ' × ' + h + ' ÷ sin ' + ang + '° ≈ ' + r1(v) + ' m', { tol: .076 });
+    }
     const ang = l === 0 ? pick([20, 30, 40, 50, 60, 70]) : l === 1 ? ri(20, 70) : ri(200, 700) / 10, s = l === 0 ? ri(4, 12) : l === 1 ? ri(5, 20) : ri(50, 300) / 10; const w = pick(['sin', 'cos']); const val = w === 'sin' ? s / Math.sin(ang * D) : s / Math.cos(ang * D);
     const fig = w === 'sin' ? rt(s, '', 'x', ang + '°') : rt('', s, 'x', ang + '°');
     return nu(p('Calculate the hypotenuse <b>x</b> (round to 1 decimal).') + fig, r1(val), 'x is in the denominator after rearranging: x = ' + (w === 'sin' ? 'opposite' : 'adjacent') + ' ÷ ' + w + '.', 'x = ' + s + ' ÷ ' + w + ' ' + ang + '° ≈ ' + r1(val) + '.', { tol: .051 });
   },
   function angleInverse(l) {
+    if (l >= 2) {   // spicy: the top angle of an isosceles triangle
+      const c = ri(6, 20), b0 = ri(3, Math.min(2 * c - 3, 24)), b = b0 === c ? c - 1 : b0, v = 2 * Math.asin(b / 2 / c) / D, S = Math.min(105 / Math.sqrt(c * c - b * b / 4), 200 / b), W = b * S, H = Math.sqrt(c * c - b * b / 4) * S;
+      return nu(p('Isosceles triangle ABC has AC = BC = <b>' + c + '</b> and AB = <b>' + b + '</b>. Calculate <b>∠C</b>. Round to 1 decimal degree. Do not round before the end.') + svg(260, H + 45, '<polygon points="' + [130 - W / 2, H + 20] + ' ' + [130 + W / 2, H + 20] + ' 130,20" fill="#eaf2fb" stroke="#345" stroke-width="2"/>' + tx(118 - W / 2, H + 25, 'A') + tx(142 + W / 2, H + 25, 'B') + tx(130, 14, 'C') + tx(130, H + 38, b, '#a33') + tx(130 - W / 4 - 16, H / 2 + 22, c, '#a33') + tx(130 + W / 4 + 16, H / 2 + 22, c, '#a33')), r1(v), 'Draw the altitude from C. It cuts the base and ∠C into two equal parts. Then you have a right-angled triangle.', 'sin(½ ∠C) = ' + b / 2 + '/' + c + '<br>½ ∠C = sin⁻¹(' + b / 2 + '/' + c + ') ≈ ' + r2(v / 2) + '°<br>∠C = 2 × ' + r2(v / 2) + ' ≈ ' + r1(v) + '°', { tol: .11 });
+    }
     let [o, a, h] = l === 0 ? pick([[3, 4, 5], [5, 12, 13], [8, 15, 17]]) : scaled();
     if (l === 2) { a = ri(30, 150) / 10; o = ri(30, 150) / 10; h = Math.round(Math.hypot(a, o) * 10) / 10; } const w = pick(['sin', 'cos', 'tan']); const num = w === 'sin' ? o : w === 'cos' ? a : o, den = w === 'sin' ? h : w === 'cos' ? h : a; const ang = Math.round((w === 'sin' ? Math.asin(num / den) : w === 'cos' ? Math.acos(num / den) : Math.atan(num / den)) / D * 10) / 10;
     const fig = w === 'sin' ? rt(o, '', h, '∠B') : w === 'cos' ? rt('', a, h, '∠B') : rt(o, a, '', '∠B');
     return nu(p('Calculate the angle <b>∠B</b> (round to 1 decimal degree).') + fig, ang, 'Look at the two sides you know. Which side is opposite ∠B, which is adjacent, which is the hypotenuse? Choose sin, cos or tan, then use the inverse key (sin⁻¹, cos⁻¹, tan⁻¹).', w + ' B = ' + num + '/' + den + ' → B = ' + w + '⁻¹(' + num + '/' + den + ') ≈ ' + ang + '°.', { tol: .051 });
   },
   function angleFromTwo(l) {
+    if (l >= 2) {   // spicy: the angle between two diagonals
+      const b = ri(3, 10), a = b + ri(2, 12), v = 2 * Math.atan(b / a) / D; if (v > 88) return angleFromTwo(l);
+      return nu(p('A rectangle is <b>' + a + ' cm</b> long and <b>' + b + ' cm</b> wide. Calculate the <b>acute angle</b> between its two diagonals. Round to 1 decimal degree. Do not round before the end.'), r1(v), 'Make a sketch. The diagonals cut each other in half, so you get isosceles triangles. First calculate the angle between a diagonal and the longest side.', 'Angle between a diagonal and the longest side: tan⁻¹(' + b + '/' + a + ') ≈ ' + r2(v / 2) + '°<br>The triangle on the longest side has two of these angles. Its top angle is 180 − 2 × ' + r2(v / 2) + ' ≈ ' + r1(180 - v) + '°<br>The acute angle is 180 − ' + r1(180 - v) + ' = ' + r1(v) + '°', { tol: .11 });
+    }
     const o = l === 2 ? ri(25, 120) / 10 : ri(3, 12), a = l === 2 ? ri(o * 10 + 10, 200) / 10 : ri(o + 1, 20); const ang = Math.round(Math.atan(o / a) / D * 10) / 10; return nu(p('In a right-angled triangle the legs are <b>' + o + ' cm</b> and <b>' + a + ' cm</b>. How big is the smallest angle (in °, 1 decimal)?'), ang, 'The smallest angle is opposite the shortest leg: tan = opposite ÷ adjacent.', 'tan⁻¹(' + o + '/' + a + ') ≈ ' + ang + '°.', { tol: .051 });
   },
   function thirdAngle(l) {
+    if (l >= 2) {   // spicy: only how the angles compare is given
+      const t = Math.random() < .5, k = pick([2, 3, 4, 5, 8, 9]), d = 2 * ri(5, 35), small = t ? 90 / (k + 1) : (90 - d) / 2;
+      return nu(p('In a right-angled triangle, one of the two acute angles is <b>' + (t ? k + ' times as big as' : d + '° bigger than') + '</b> the other one. How big is the <b>smallest</b> angle (in °)?'), small, 'The two acute angles add up to 180 − 90 = 90°.', t ? 'Together 90°, and that is ' + (k + 1) + ' equal parts: 90 ÷ ' + (k + 1) + ' = ' + small + '°.' : '(90 − ' + d + ') ÷ 2 = ' + small + '°.', { needStep: true, ansText: small + '°' });
+    }
     const ang = l === 2 ? ri(150, 700) / 10 : ri(20, 70); return nu(p('A right-angled triangle has an angle of ' + ang + '°. How big is the third angle (in °)?'), Math.round((90 - ang) * 10) / 10, 'The angles add up to 180°. One angle is 90°.', '180 − 90 − ' + ang + ' = ' + Math.round((90 - ang) * 10) / 10 + '°.');
   },
   function orderRatios(l) {
@@ -264,9 +306,17 @@ G['2.5'] = [
     return nu(p('A road rises <b>' + rise + ' m</b> over a horizontal distance of <b>' + run + ' m</b>. What is the slope percentage?'), r1(rise / run * 100), 'Slope % = rise ÷ run × 100.', rise + ' ÷ ' + run + ' × 100 = ' + r1(rise / run * 100) + '%.', { tol: .051 });
   },
   function slopeToAngle(l) {
+    if (l >= 2) {   // spicy: how much higher do you get
+      const pct = pick([5, 6, 8, 10, 12, 14, 15, 18, 20]), L = pick([200, 350, 400, 500, 750, 800, 1200, 1500]), a = Math.atan(pct / 100), v = L * Math.sin(a);
+      return nu(p('A road has a slope of <b>' + pct + '%</b>. You cycle <b>' + L + ' m</b> along this road. How many metres higher are you then? Round to 1 decimal. Do not round before the end.'), r1(v), 'First calculate the angle of the slope. The distance that you cycle is the hypotenuse.', 'angle = tan⁻¹(' + pct / 100 + ') ≈ ' + r2(a / D) + '°<br>height = ' + L + ' × sin ' + r2(a / D) + '° ≈ ' + r1(v) + ' m', { tol: .06 + L * .0001 });
+    }
     const pct = PL(l, [10, 20, 25, 50, 100, 40, 75, 15, 12, 8, 5]); const ang = Math.round(Math.atan(pct / 100) / D * 10) / 10; return nu(p('A slope of <b>' + pct + '%</b>. What is the angle of inclination (in °, 1 decimal)?'), ang, 'tan(angle) = slope ÷ 100.', 'tan⁻¹(' + pct / 100 + ') ≈ ' + ang + '°.', { tol: .051 });
   },
   function angleToSlope(l) {
+    if (l >= 2) {   // spicy: the height and the distance along the road
+      const L = pick([200, 250, 400, 500, 600, 800, 1000]), h = Math.round(L * ri(4, 22) / 100), b = Math.sqrt(L * L - h * h), v = Math.round(h / b * 1000) / 10;
+      return nu(p('A cable car track is <b>' + L + ' m</b> long, and the top is <b>' + h + ' m</b> higher than the bottom. What is the slope percentage of the track? Round to 1 decimal.'), v, 'The slope is height ÷ horizontal distance × 100. The track itself is the hypotenuse, so first calculate the horizontal distance.', 'Horizontal distance = √(' + L + '² − ' + h + '²) ≈ ' + r1(b) + ' m<br>Slope = ' + h + ' ÷ ' + r1(b) + ' × 100 ≈ ' + v + '%', { tol: .051, pct: true, ansText: v + '%' });
+    }
     const ang = PL(l, [10, 20, 30, 40, 35, 28, 22, 18, 12, 9, 6, 3]); const pct = Math.round(Math.tan(ang * D) * 1000) / 10; return nu(p('The angle of inclination of a road is <b>' + ang + '°</b>. What is the slope percentage (1 decimal)?'), pct, 'Slope % = tan(angle) × 100.', 'tan ' + ang + '° × 100 ≈ ' + pct + '%.', { tol: .11 });
   },
   function steeper(l) {
@@ -277,6 +327,10 @@ G['2.5'] = [
     return ch(p('Which slope is <b>steeper</b>: ' + c[0] + ' or ' + c[2] + '?'), right, [c[0], c[2]].filter(x => x !== right), 'Convert one of them: slope % → angle with tan⁻¹, or angle → slope % with tan.', c[0] + ' ≈ ' + r1(c[1]) + '°, compared with ' + c[3] + '°: ' + right + ' is steeper.');
   },
   function isoscelesBase(l) {
+    if (l >= 2) {   // spicy: the area is asked
+      const b = ri(6, 24), apex = ri(18, 60) * 2, h = b / 2 / Math.tan(apex / 2 * D), S = b * h / 2;
+      return nu(p('An isosceles triangle has a base of <b>' + b + ' cm</b> and an apex angle of <b>' + apex + '°</b>. Calculate the <b>area</b> of the triangle (in cm²). Round to 1 decimal. Do not round before the end.'), r1(S), 'The altitude splits the triangle into two right-angled triangles with an angle of ' + apex / 2 + '° at the top. First calculate the altitude.', 'Altitude = ' + b / 2 + ' ÷ tan ' + apex / 2 + '° ≈ ' + r2(h) + ' cm<br>Area = ½ × ' + b + ' × ' + r2(h) + ' ≈ ' + r1(S) + ' cm²', { tol: .06 + b * .0026 });
+    }
     const leg = LR(l, 6, 15), apex = LR(l, 5, 17) * 4; const base = 2 * leg * Math.sin(apex / 2 * D); return nu(p('An isosceles triangle has legs of <b>' + leg + ' cm</b> and an apex angle of <b>' + apex + '°</b>. How long is the base (in cm, 1 decimal)?'), r1(base), 'The altitude splits the triangle into two right-angled triangles with an angle of ' + apex / 2 + '° at the top.', 'Half the base = ' + leg + ' × sin ' + apex / 2 + '°, so the base = 2 × ' + leg + ' × sin ' + apex / 2 + '° ≈ ' + r1(base) + ' cm.', { tol: .051 });
   },
   function isoscelesAngle(l) {
@@ -288,9 +342,17 @@ G['2.5'] = [
     return nu(p('An isosceles triangle has legs of <b>' + leg + ' cm</b> and a base of <b>' + base + ' cm</b>. How big is a base angle (in °, 1 decimal)?'), ang, 'Draw the altitude to the base: cos(base angle) = (base ÷ 2) ÷ leg.', 'cos B = ' + base / 2 + ' / ' + leg + ' → B ≈ ' + ang + '°.', { tol: .051 });
   },
   function cuboidDiag(l) {
+    if (l >= 2) {   // spicy: reversed: the angle is given, and the volume is asked
+      const a = ri(4, 12), b = ri(4, 12), x = ri(20, 60), d = Math.hypot(a, b), c = d * Math.tan(x * D), V = a * b * c;
+      return nu(p('A cuboid has a base of <b>' + a + ' × ' + b + '</b>. The space diagonal makes an angle of <b>' + x + '°</b> with the base. Calculate the <b>volume</b> of the cuboid. Round to a whole number. Do not round before the end.'), Math.round(V), 'First the diagonal of the base (Pythagoras). Then calculate the height with tan.', 'Base diagonal = √(' + a + '² + ' + b + '²) = √' + (a * a + b * b) + ' ≈ ' + r2(d) + '<br>Height = √' + (a * a + b * b) + ' × tan ' + x + '° ≈ ' + r2(c) + '<br>Volume = ' + a + ' × ' + b + ' × ' + r2(c) + ' ≈ ' + Math.round(V), { tol: .51 + a * b * .012 });
+    }
     const a = LR(l, 3, 12), b = LR(l, 3, 12), c = LR(l, 3, 12); const d = Math.hypot(a, b); const ang = Math.round(Math.atan(c / d) / D * 10) / 10; return nu(p('A cuboid has base <b>' + a + ' × ' + b + '</b> and height <b>' + c + '</b>. What angle does the space diagonal make with the base (in °, 1 decimal)?'), ang, 'First the diagonal of the base (Pythagoras). Then the right-angled triangle with the height.', 'Base diagonal = √(' + a + '² + ' + b + '²) = √' + (a * a + b * b) + ' ≈ ' + r2(d) + '<br>tan(x) = ' + c + '/√' + (a * a + b * b) + '<br>x = tan⁻¹(' + c + '/√' + (a * a + b * b) + ') ≈ ' + ang + '°', { tol: .051, pyth: { t: 'the diagonal of the base', l: [a, b, c], v: [d, Math.hypot(d, c)] } });
   },
   function pyramidAngle(l) {
+    if (l >= 2) {   // spicy: the lateral edge is given instead of the height
+      const a = pick([6, 8, 10, 12]), d = a * Math.SQRT2 / 2, e = Math.ceil(d) + ri(1, 8), ang = r1(Math.acos(d / e) / D);
+      return nu(p('A square pyramid has base <b>' + a + ' × ' + a + '</b>, and all its lateral edges are <b>' + e + '</b>. The top is right above the centre of the base. What angle does a lateral edge make with the base (in °, 1 decimal)?'), ang, 'The foot of the height is the centre of the base. The distance to a corner is half the diagonal. Which two sides of the right-angled triangle do you know?', 'Diagonal of the base = √(' + a + '² + ' + a + '²) = √' + 2 * a * a + '. Half of it: √' + 2 * a * a + ' : 2 ≈ ' + Math.round(d * 1000) / 1000 + '<br>cos(x) = (√' + 2 * a * a + ' : 2)/' + e + '<br>x ≈ ' + ang + '°', { tol: .051, pyth: { t: 'half the diagonal of the base', l: [a, a / 2, e], v: [d, 2 * d, Math.sqrt(e * e - d * d)] } });
+    }
     const a = pick([6, 8, 10, 12]), h = LR(l, 4, 12); const d = a * Math.SQRT2 / 2; const ang = Math.round(Math.atan(h / d) / D * 10) / 10; return nu(p('A square pyramid has base <b>' + a + ' × ' + a + '</b> and height <b>' + h + '</b>. What angle does a lateral edge make with the base (in °, 1 decimal)?'), ang, 'The foot of the height is the centre of the base. The distance to a corner is half the diagonal.', 'Diagonal of the base = √(' + a + '² + ' + a + '²) = √' + 2 * a * a + '. Half of it: √' + 2 * a * a + ' : 2 ≈ ' + Math.round(d * 1000) / 1000 + '<br>tan(x) = ' + h + '/(√' + 2 * a * a + ' : 2)<br>x ≈ ' + ang + '°', { tol: .051, pyth: { t: 'half the diagonal of the base', l: [a, a / 2, h], v: [d, 2 * d, Math.hypot(d, h)] } });
   }
 ];
@@ -311,6 +373,13 @@ XG['2.5'] = [
 const radS = (c, r) => (c === 1 && r > 1 ? '' : String(c)) + (r > 1 ? '√' + r : '');
 G['2.2'].push(
   function pythSimilar(l) {
+    if (l >= 2) {   // spicy: the hypotenuse is given, and the area is asked
+      const [a, b, h] = pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [12, 5, 13]]), k = pick([2, 3, 1.5, 2.5]);
+      const sq = (v, u, w) => { const n = z => { const d = Math.hypot(z[0] - v[0], z[1] - v[1]); return [(z[0] - v[0]) / d * 11, (z[1] - v[1]) / d * 11]; }, e = n(u), g = n(w); return '<polyline points="' + [v[0] + e[0], v[1] + e[1]] + ' ' + [v[0] + e[0] + g[0], v[1] + e[1] + g[1]] + ' ' + [v[0] + g[0], v[1] + g[1]] + '" fill="none" stroke="#345" stroke-width="1.5"/>'; };
+      const s1 = 90 / Math.max(a, b), s2 = 115 / Math.max(a, b), K = [35, 140 - a * s1], L = [35, 140], M_ = [35 + b * s1, 140], Q = [335, 25], R = [335 - b * s2, 25], P = [335, 25 + a * s2];
+      const fig = '<svg class="fig" viewBox="0 0 370 170" role="img" xmlns="http://www.w3.org/2000/svg" style="max-width:370px">' + tri([K, L, M_], ['K', 'L', 'M'], [a, null, h]) + sq(L, K, M_) + tri([P, Q, R], ['P', 'Q', 'R'], [null, null, f(h * k)]) + sq(Q, P, R) + '</svg>';
+      return nu(p('Triangle PQR is <b>similar</b> to triangle KLM (see the figure, not drawn to scale). KL = ' + a + ', KM = ' + h + ' and PR = ' + f(h * k) + '. Calculate the <b>area</b> of triangle PQR.') + fig, a * k * b * k / 2, 'First find LM with Pythagoras. Then use the scale factor PR ÷ KM to find PQ and QR.', 'LM = √(' + h + '² − ' + a + '²) = ' + b + '. Scale factor = ' + f(h * k) + ' ÷ ' + h + ' = ' + f(k) + '. PQ = ' + a + ' × ' + f(k) + ' = ' + f(a * k) + ' and QR = ' + b + ' × ' + f(k) + ' = ' + f(b * k) + '. Area = ½ × ' + f(a * k) + ' × ' + f(b * k) + ' = ' + f(a * k * b * k / 2) + '.', { needStep: true, subs: [] });
+    }
     const T = PL(l, [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]]); const k = PL(l, [2, 3, 1.5, 2.5]); const [a, b] = T; const h = Math.hypot(a, b);
     const sq = (v, u, w) => { const n = (z) => { const d = Math.hypot(z[0] - v[0], z[1] - v[1]); return [(z[0] - v[0]) / d * 11, (z[1] - v[1]) / d * 11]; }, e = n(u), g = n(w); return '<polyline points="' + [v[0] + e[0], v[1] + e[1]] + ' ' + [v[0] + e[0] + g[0], v[1] + e[1] + g[1]] + ' ' + [v[0] + g[0], v[1] + g[1]] + '" fill="none" stroke="#345" stroke-width="1.5"/>'; };
     const s1 = 90 / Math.max(a, b), s2 = 115 / Math.max(a, b), K = [35, 140 - a * s1], L = [35, 140], M = [35 + b * s1, 140], Q = [335, 25], R = [335 - b * s2, 25], P = [335, 25 + a * s2];
@@ -333,6 +402,10 @@ G['2.2'].push(
 );
 G['2.3'].push(
   function exactRatios(l) {
+    if (l >= 2) {   // spicy: only the tangent is given
+      let a, b; do { a = ri(1, 7); b = ri(1, 7); } while (a === b || gcd(a, b) > 1 || Number.isInteger(Math.sqrt(a * a + b * b))); const h2 = a * a + b * b, [o, r] = sqrtSplit(h2), w = pick(['sin', 'cos']), num = w === 'sin' ? a : b, den = o * r, g = gcd(num, den), ans = radS(num / g, r) + '/' + den / g; if (den === g) return exactRatios(l);
+      return ex(p('α is an acute angle with <b>tan α = ' + (b === 1 ? a : M(a + '/' + b)) + '</b>. Calculate <b>' + w + ' α</b> exactly, without a root in the denominator. (Type for example <b>3√13/13</b>.)'), ans, 'root', 'Draw a right-angled triangle. tan = opposite ÷ adjacent, so take ' + a + ' for the opposite leg and ' + b + ' for the adjacent leg.', 'Hypotenuse: √(' + a + '² + ' + b + '²) = ' + M(radS(o, r)) + '. ' + w + ' α = ' + M(num + '/(' + radS(o, r) + ')') + ' = ' + M(ans) + '.');
+    }
     let a, b; do { a = ri(2, 8); b = ri(2, 8); } while (a === b || gcd(a, b) > 1 && l === 0 || Number.isInteger(Math.sqrt(a * a + b * b))); const h2 = a * a + b * b; const [o, r] = sqrtSplit(h2); const which = pick(['sin', 'cos']);
     const num = which === 'sin' ? a : b; const g = gcd(num, o); const nn = num / g, dd = o / g; // ratio = nn/(dd*sqrt r) = nn*sqrt(r)/(dd*r)
     const den = dd * r; const gg = gcd(nn, den); const ans = (nn / gg === 1 ? '' : nn / gg) + '√' + r + '/' + (den / gg);

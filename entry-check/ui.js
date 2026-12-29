@@ -348,7 +348,7 @@ function drawMarks(sv){
 function userAns(q){
   if(q.two)return $('#in0').value;
   if(q.type==='proto')return protoAngle;
-  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value;
+  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value.replace(/(?<![A-Za-z])([a-wyz])\s+[xX]\s+(?=[\d(√])/g,'$1 · ');   /* a x 4: here x means times */
   if(q.type==='multi'){const v=q.fields.map((_,i)=>$('#in'+i).value);return q.anyOrder&&v.every(x=>!isNaN(E.parseNum(x)))?v.sort((a,b)=>E.parseNum(a)-E.parseNum(b)):v}
   if(q.type==='choice')return choiceSel;
   return clicked;

@@ -586,10 +586,10 @@ function gridSVG(o) {
     for (let y = ymin; y <= ymax; y++) s += '<line x1="' + X(xmin) + '" y1="' + Y(y) + '" x2="' + X(xmax) + '" y2="' + Y(y) + '" stroke="#dbe3ea" stroke-width="1"/>';
     if (!o.noAxes) {
       s += '<line x1="' + X(xmin) + '" y1="' + Y(0) + '" x2="' + X(xmax) + '" y2="' + Y(0) + '" stroke="#334" stroke-width="1.6"/>';
-      s += '<line x1="' + X(0) + '" y1="' + Y(ymin) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="#334" stroke-width="1.6"/>';
+      if (xmin <= 0) s += '<line x1="' + X(0) + '" y1="' + Y(ymin) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="#334" stroke-width="1.6"/>';
       const stx = xmax - xmin > 12 ? 2 : 1, sty = ymax - ymin > 12 ? 2 : 1;
       for (let x = xmin; x <= xmax; x++) if (x !== 0 && x % stx === 0) s += '<text x="' + X(x) + '" y="' + (Y(0) + 14) + '" font-size="10" text-anchor="middle" fill="#556">' + f(x) + '</text>';
-      for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % sty === 0) s += '<text x="' + (X(0) - 5) + '" y="' + (Y(y) + 3.5) + '" font-size="10" text-anchor="end" fill="#556">' + f(y) + '</text>';
+      for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % sty === 0) s += '<text x="' + (X(Math.max(0, xmin)) - 5) + '" y="' + (Y(y) + 3.5) + '" font-size="10" text-anchor="end" fill="#556">' + f(y) + '</text>';
     }
   }
   (o.polys || []).forEach(g => { s += '<polygon points="' + g.pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ') + '" fill="' + (g.fill || 'rgba(27,95,168,.12)') + '" stroke="' + (g.stroke || '#1b5fa8') + '" stroke-width="2.2" clip-path="url(#' + id + ')"/>'; });
@@ -662,6 +662,10 @@ function nlSVG(lo, step, labelIdx, arrowI, fracDen) {
 /* ================= 1.1 Positive and negative numbers; adding and subtracting ================= */
 G['1.1'] = [
   function nlRead(l) {
+    if (l >= 2) {   // spicy: the two labels are not next to each other and the arrow is outside them
+      const step = pick([0.25, 0.5, 1.5, 0.4, 3, 0.05]), i = ri(1, 2), gap = pick([4, 5]), j = i + gap, lo = rd(step * -ri(3, 12)), a = pick([0, j + 1, j + 2]), v = rd(lo + a * step), u = rd(lo + i * step), w = rd(lo + j * step);
+      return nu(p('Only two numbers are written on this number line. Which number does the arrow point to?') + nlSVG(lo, step, [i, j], a), v, 'First calculate how big one small step is: divide the difference between the two numbers by the number of steps.', 'From ' + f(u) + ' to ' + f(w) + ' is ' + f(rd(w - u)) + ' in ' + gap + ' steps, so one step is ' + f(rd(w - u)) + ' : ' + gap + ' = ' + f(step) + '. ' + (a === 0 ? 'The arrow is ' + i + ' step' + (i > 1 ? 's' : '') + ' before ' + f(u) + ': ' + f(u) + ' − ' + i + ' × ' + f(step) : 'The arrow is ' + (a - j) + ' step' + (a - j > 1 ? 's' : '') + ' after ' + f(w) + ': ' + f(w) + ' + ' + (a - j) + ' × ' + f(step)) + ' = ' + f(v) + '.', { needStep: true });
+    }
     const step = l === 0 ? 1 : l === 1 ? pick([0.5, 0.2, 2]) : pick([0.1, 0.25, 0.2, 0.5]); const lo = rd(step * ri(l === 0 ? -8 : -9, -2));
     let a; do { a = ri(1, 9); } while (a === 5); const v = rd(lo + a * step);
     return nu(p('Which number does the arrow point to?') + nlSVG(lo, step, [0, 5, 10], a), v, 'Look at the numbers that are written. How big is one small step?', 'From ' + f(lo) + ' to ' + f(rd(lo + 5 * step)) + ' there are 5 steps, so one step is ' + f(step) + '. The arrow is at step ' + a + ': ' + f(lo) + ' + ' + a + ' × ' + f(step) + ' = ' + f(v) + '.');
@@ -679,6 +683,10 @@ G['1.1'] = [
     return nu(p('How many <b>integers</b> are there from <b>' + f(lo) + '</b> to <b>' + hi + '</b>' + (incl ? ', including both ' + f(lo) + ' and ' + hi + '?' : ', <u>not</u> counting ' + f(lo) + ' and ' + hi + '?')), n, 'Integers are whole numbers: negative ones, zero and positive ones. Example: from −2 to 2 are −2, −1, 0, 1, 2. Do not forget 0!', incl ? 'From ' + f(lo) + ' to −1 there are ' + a + ' numbers, then 0, then 1 to ' + b + ': ' + a + ' + 1 + ' + b + ' = ' + n + '.' : 'Including the ends it is ' + (a + b + 1) + ' numbers. Without the two ends: ' + n + '.');
   },
   function decimalPlaces(l) {
+    if (l >= 2) {   // spicy: calculate first, zeros at the end do not count
+      const dp = ri(0, 2), c = dp === 0 ? 100 * ri(6, 14) : dp === 1 ? 100 * ri(6, 14) + 10 * ri(1, 9) : 100 * ri(6, 14) + ri(1, 9), a = 100 * ri(1, 5) + 10 * ri(1, 8) + ri(1, 9), b = c - a, z = v => (v / 100).toFixed(2);
+      return nu(p('How many <b>decimals</b> does the answer of <b>' + z(a) + ' + ' + z(b) + '</b> have? (Leave out the zeros at the end.)'), dp, 'Do the addition first. Zeros at the end, behind the decimal point, do not count: 2.50 = 2.5.', z(a) + ' + ' + z(b) + ' = ' + z(c) + (dp < 2 ? ' = ' + f(c / 100) : '') + ', so ' + dp + ' decimal' + (dp === 1 ? '' : 's') + '.', { noStep: true });
+    }
     const k = l === 0 ? ri(1, 2) : ri(2, 4); let v = ri(1, 9) + ri(1, 9) / 10; let s = String(ri(1, 99)) + '.' + String(ri(1, 9)) + (k > 1 ? Array.from({ length: k - 1 }, () => ri(0, 9)).join('') : ''); s = s.replace(/0+$/, ''); const dp = (s.split('.')[1] || '').length; const neg = Math.random() < 0.4;
     return nu(p('How many <b>decimals</b> (digits after the decimal point) does <b>' + (neg ? '−' : '') + s + '</b> have?'), dp, 'Count the digits to the right of the decimal point.', 'The digits after the point are ' + s.split('.')[1] + ', so ' + dp + ' decimals.');
   },
@@ -722,6 +730,11 @@ G['1.1'] = [
     return ch(p('Which number lies <b>between ' + f(a) + ' and ' + f(b) + '</b>?'), f(right), wr.map(f), 'Between means: larger than the smaller number and smaller than the larger one.', f(a) + ' < ' + f(right) + ' < ' + f(b) + '.');
   },
   function addInt(l) {
+    if (l >= 2) {   // spicy: reversed, with three numbers
+      let a, b, c; do { a = rd(ri(-120, 120) / 10); b = rd(ri(-120, 120) / 10); c = rd(ri(-120, 120) / 10); } while (a * b >= 0 || c === 0 || rd(a + b) === 0);
+      const s2 = rd(a + b), t = rd(a + b + c);
+      return nu(p('Three numbers <b>add up to ' + f(t) + '</b>. Two of them are <b>' + f(a) + '</b> and <b>' + f(b) + '</b>. Which number is the third?'), c, 'First add the two numbers that you know. Then calculate what is still missing.', f(a) + ' + ' + pn(b) + ' = ' + f(s2) + '; ' + f(t) + ' − ' + pn(s2) + ' = ' + f(c) + '.', { needStep: true });
+    }
     let a, b; if (l === 0) { a = ri(-9, 9); b = ri(-9, 9); if (a >= 0 && b >= 0) a = -a || -3; }
     else if (l === 1) { a = ri(-25, 25); b = ri(-25, 25); if (a >= 0 && b >= 0) b = -b || -4; }
     else { a = rd(ri(-120, 120) / 10); b = rd(ri(-120, 120) / 10); if (a >= 0 && b >= 0) b = -b || -2.5; }
@@ -729,12 +742,21 @@ G['1.1'] = [
     return nu(p('Calculate <b>' + f(a) + ' + ' + pn(b) + '</b>'), r, a * b < 0 ? 'One number is positive and one is negative. Take the small number away from the big number (forget the minus). The answer gets the minus or plus of the bigger number. Example: −7 + 3: 7 − 3 = 4, and 7 is the bigger number with a minus, so −7 + 3 = −4.' : 'Both numbers are positive or both are negative. Add them and keep the minus if there is one. Example: −4 + (−3) = −7.', f(a) + ' + ' + pn(b) + ' = ' + f(r) + '.');
   },
   function subInt(l) {
+    if (l >= 2) {   // spicy: two subtractions after each other
+      const a = rd(ri(-90, 90) / 10), b = -rd(ri(12, 95) / 10), c = rd(ri(12, 95) / 10), m = rd(a - b), r = rd(m - c), sw = Math.random() < .5, m2 = rd(a - c);
+      return nu(p('Calculate <b>' + f(a) + ' − ' + (sw ? f(c) + ' − ' + pn(b) : pn(b) + ' − ' + f(c)) + '</b>'), r, 'Work from left to right. Subtracting a negative number is the same as adding.', sw ? f(a) + ' − ' + f(c) + ' = ' + f(m2) + '; ' + f(m2) + ' − ' + pn(b) + ' = ' + f(m2) + ' + ' + f(-b) + ' = ' + f(r) + '.' : f(a) + ' − ' + pn(b) + ' = ' + f(a) + ' + ' + f(-b) + ' = ' + f(m) + '; ' + f(m) + ' − ' + f(c) + ' = ' + f(r) + '.', { needStep: true });
+    }
     let a, b; if (l === 0) { a = ri(-9, 9); b = ri(-9, 9); } else if (l === 1) { a = ri(-30, 30); b = ri(-30, 30); } else { a = rd(ri(-150, 150) / 10); b = rd(ri(-150, 150) / 10); }
     if (b >= 0 && a >= b) b = -(b || 3);
     const r = rd(a - b);
     return nu(p('Calculate <b>' + f(a) + ' − ' + pn(b) + '</b>'), r, b < 0 ? 'Subtracting a negative number is the same as adding the positive number.' : 'Subtracting: move to the left on the number line.', b < 0 ? f(a) + ' − ' + pn(b) + ' = ' + f(a) + ' + ' + f(-b) + ' = ' + f(r) + '.' : f(a) + ' − ' + f(b) + ' = ' + f(r) + '.');
   },
   function missingNumber(l) {
+    if (l >= 2) {   // spicy: two steps back
+      let a, b, x; do { a = rd(ri(-90, 90) / 10); b = rd(ri(-90, 90) / 10); x = rd(ri(-90, 90) / 10); } while (!a || !b || !x);
+      if (Math.random() < .5) { const r = rd(a - x + b), m = rd(r - b); return nu(p('Which number must replace the question mark?<br><b>' + f(a) + ' − ? + ' + pn(b) + ' = ' + f(r) + '</b>'), x, 'Work backwards: first undo the last calculation.', 'Undo + ' + pn(b) + ': ' + f(r) + ' − ' + pn(b) + ' = ' + f(m) + ', so ' + f(a) + ' − ? = ' + f(m) + '. ? = ' + f(a) + ' − ' + pn(m) + ' = ' + f(x) + '.', { needStep: true }); }
+      const r = rd(x + a - b), m = rd(r + b); return nu(p('Which number must replace the question mark?<br><b>? + ' + pn(a) + ' − ' + pn(b) + ' = ' + f(r) + '</b>'), x, 'Work backwards: first undo the last calculation.', 'Undo − ' + pn(b) + ': ' + f(r) + ' + ' + pn(b) + ' = ' + f(m) + ', so ? + ' + pn(a) + ' = ' + f(m) + '. ? = ' + f(m) + ' − ' + pn(a) + ' = ' + f(x) + '.', { needStep: true });
+    }
     const a = l === 0 ? ri(-12, 12) : rd(ri(-150, 150) / (l === 1 ? 1 : 10)), x = l === 0 ? ri(-12, 12) : rd(ri(-150, 150) / (l === 1 ? 1 : 10)); const t = ri(0, 3);
     let html, steps; if (t === 0) { html = '? + ' + pn(a) + ' = ' + f(rd(x + a)); steps = '? = ' + f(rd(x + a)) + ' − ' + pn(a) + ' = ' + f(x) + '.'; }
     else if (t === 1) { html = f(a) + ' − ? = ' + f(rd(a - x)); steps = '? = ' + f(a) + ' − ' + pn(rd(a - x)) + ' = ' + f(x) + '.'; }
@@ -743,6 +765,11 @@ G['1.1'] = [
     return nu(p('Which number must replace the question mark?<br><b>' + html + '</b>'), x, 'Work backwards: do the opposite calculation.', steps);
   },
   function tempDiff(l) {
+    if (l >= 2) {   // spicy: first calculate one of the two temperatures
+      const lo = -ri(17, 28), up = ri(19, 27), room = ri(17, 24), q = Math.random() < .5, fr_ = lo + up;
+      if (q) return nu(p('It is <b>' + f(lo) + ' °C</b> in the freezer. The fridge is <b>' + up + ' degrees warmer</b> than the freezer. The kitchen is <b>' + room + ' °C</b>. How many degrees colder is the fridge than the kitchen?'), room - fr_, 'First calculate the temperature in the fridge.', 'Fridge: ' + f(lo) + ' + ' + up + ' = ' + f(fr_) + ' °C. Difference: ' + room + ' − ' + pn(fr_) + ' = ' + (room - fr_) + ' degrees.', { needStep: true });
+      const day = ri(3, 12), drop = day + ri(6, 15), n2 = day - drop, pole = n2 - ri(12, 40); return nu(p('In Oslo it is <b>' + day + ' °C</b> during the day. At night it gets <b>' + drop + ' degrees colder</b>. At the North Pole it is <b>' + f(pole) + ' °C</b> that night. How many degrees warmer is Oslo at night than the North Pole?'), n2 - pole, 'First calculate the temperature in Oslo at night.', 'Oslo at night: ' + day + ' − ' + drop + ' = ' + f(n2) + ' °C. Difference: ' + f(n2) + ' − ' + pn(pole) + ' = ' + (n2 - pole) + ' degrees.', { needStep: true });
+    }
     const things = [['Venus', 'Pluto'], ['the oven', 'the freezer'], ['Mercury (day)', 'Mercury (night)'], ['the desert', 'the North Pole']];
     const [A, B] = pick(things); let hi, lo; if (l === 0) { hi = ri(10, 40); lo = -ri(5, 30); } else if (l === 1) { hi = ri(100, 480); lo = -ri(50, 250); } else { hi = -ri(5, 60); lo = hi - ri(10, 250); if (Math.random() < 0.5) { hi = ri(100, 480); lo = -ri(100, 250); } }
     const warm = Math.random() < 0.5; const html = 'The temperature in <b>' + A + '</b> is <b>' + f(hi) + ' °C</b>. In <b>' + B + '</b> it is <b>' + f(lo) + ' °C</b>. How many degrees ' + (warm ? 'warmer' : 'colder') + ' is ' + (warm ? A : B) + ' than ' + (warm ? B : A) + '?';
@@ -773,17 +800,30 @@ G['1.2'] = [
     return ch(p('Is the answer <b>positive</b> or <b>negative</b>?<br><b>' + q + '</b>'), a, [a === 'positive' ? 'negative' : 'positive'], 'Two the same (both + or both −): the answer is positive. One + and one −: the answer is negative. Example: negative × negative = positive, like −2 × −3 = 6.', q.includes('negative × negative') || q.includes('negative : negative') ? 'Two minuses make a plus.' : 'One is positive and one is negative, so the answer is negative.');
   },
   function mulInt(l) {
+    if (l >= 2) {   // spicy: three factors
+      const a = pick([-1, 1]) * pick([2.5, 0.5, 1.5, 0.25, 7.5]), b = pick([-1, 1]) * pick([4, 6, 8, 12, 20]), c = (a > 0 && b > 0 ? -1 : pick([-1, 1])) * pick([3, 5, 7, 0.1, 10]), m = rd(a * b), r = rd(m * c), k = [a, b, c].filter(v => v < 0).length;
+      return nu(p('Calculate <b>' + f(a) + ' × ' + pn(b) + ' × ' + pn(c) + '</b>'), r, 'Multiply two numbers first. Then multiply the result by the third number. Count the minuses for the sign.', f(a) + ' × ' + pn(b) + ' = ' + f(m) + '; ' + f(m) + ' × ' + pn(c) + ' = ' + f(r) + '. (There ' + (k === 1 ? 'is 1 minus' : 'are ' + k + ' minuses') + ', so the answer is ' + (k % 2 ? 'negative' : 'positive') + '.)', { needStep: true });
+    }
     let a, b; if (l === 0) { a = ri(-9, 9); b = ri(-9, 9); } else if (l === 1) { a = ri(-15, 15); b = ri(-15, 15); } else { a = pick([-1, 1]) * rd(ri(5, 95) / pick([1, 4, 10])); b = pick([-1, 1]) * pick([10, 20, 5, 4, 2.5, 0.5, 100]); }
     if (a === 0) a = -3; if (b === 0) b = 4; const r = rd(a * b);
     return nu(p('Calculate <b>' + f(a) + ' × ' + pn(b) + '</b>'), r, 'First multiply and forget the minuses. Then decide: two minuses make a plus (−3 × −4 = 12). One minus makes a minus (3 × −4 = −12).', f(Math.abs(a)) + ' × ' + f(Math.abs(b)) + ' = ' + f(Math.abs(r)) + '. ' + (a * b < 0 ? 'There is one minus' : 'There are two minuses or none') + ', so the answer is ' + (r < 0 ? 'negative' : 'positive') + ': ' + f(r) + '.');
   },
   function divInt(l) {
+    if (l >= 2) {   // spicy: divide twice
+      const c = pick([-0.5, 0.5, -0.2, 0.2, -2.5, 2.5]), b = nz(-9, 9), q = nz(-12, 12), m = rd(q * c), a = rd(m * b); if (Math.abs(b) === 1) return divInt(l);
+      return nu(p('Calculate <b>' + f(a) + ' : ' + pn(b) + ' : ' + pn(c) + '</b>'), q, 'Divide from left to right. Dividing by a number smaller than 1 makes the answer bigger: 3 : 0.5 = 6.', f(a) + ' : ' + pn(b) + ' = ' + f(m) + '; ' + f(m) + ' : ' + pn(c) + ' = ' + f(q) + '.', { needStep: true });
+    }
     let a, b, q; if (l === 0) { b = nz(-9, 9); q = nz(-9, 9); } else if (l === 1) { b = nz(-12, 12); q = nz(-15, 15); } else { const t = ri(0, 3); if (t === 0) { b = 10; q = rd(-ri(1, 9) / 10); } else if (t === 1) { b = pick([0.1, -0.1, 0.5, -0.5, 0.2, -0.2]); q = nz(-30, 30); } else if (t === 2) { b = pick([-2.5, 2.5, -0.5, 0.25]); q = nz(-30, 30); } else { b = nz(-20, 20); q = rd(pick([0.5, 1.5, 2.5, -0.5, -1.5]) * pick([1, 2])); } }
     if (b * q > 0 && l < 2 && Math.random() < 0.7) { b = -b; q = -q; if (Math.random() < 0.5) { b = -b; q = -q; b = -b; } }
     a = rd(b * q); const r = rd(a / b);
     return nu(p('Calculate <b>' + f(a) + ' : ' + pn(b) + '</b>'), q, 'First divide and forget the minuses. Then decide: two minuses make a plus (−12 : −4 = 3). One minus makes a minus (12 : −4 = −3).', f(Math.abs(a)) + ' : ' + f(Math.abs(b)) + ' = ' + f(Math.abs(q)) + ', and the answer is ' + (q < 0 ? 'negative' : 'positive') + ': ' + f(q) + '. Check: ' + pn(q) + ' × ' + pn(b) + ' = ' + f(a) + '.');
   },
   function missingFactor(l) {
+    if (l >= 2) {   // spicy: two steps back
+      const b = pick([-1, 1]) * ri(2, 9), c = pick([-1, 1]) * ri(2, 6), k = nz(-9, 9), x = k * c; if (Math.abs(b) === Math.abs(c) || Math.abs(k) === 1) return missingFactor(l);
+      if (Math.random() < .5) return nu(p('Which number must replace the question mark?<br><b>? × ' + pn(b) + ' : ' + pn(c) + ' = ' + f(k * b) + '</b>'), x, 'Work backwards: first undo the last calculation.', 'Undo : ' + pn(c) + ': ' + f(k * b) + ' × ' + pn(c) + ' = ' + f(k * b * c) + '. Undo × ' + pn(b) + ': ' + f(k * b * c) + ' : ' + pn(b) + ' = ' + f(x) + '.', { needStep: true });
+      return nu(p('Which number must replace the question mark?<br><b>' + f(k * b * c) + ' : ? × ' + pn(b) + ' = ' + f(b * b) + '</b>'), k * c, 'Work backwards: first undo the last calculation.', 'Undo × ' + pn(b) + ': ' + f(b * b) + ' : ' + pn(b) + ' = ' + f(b) + ', so ' + f(k * b * c) + ' : ? = ' + f(b) + '. ? = ' + f(k * b * c) + ' : ' + pn(b) + ' = ' + f(k * c) + '.', { needStep: true });
+    }
     const b = nz(l === 0 ? -9 : -15, l === 0 ? 9 : 15), x = nz(l === 0 ? -9 : -15, l === 0 ? 9 : 15), t = ri(0, 2); if (l === 2 && (Math.abs(b) < 3 || Math.abs(x) < 3)) return missingFactor(l);
     let html, steps; if (t === 0) { html = '? × ' + pn(b) + ' = ' + f(x * b); steps = '? = ' + f(x * b) + ' : ' + pn(b) + ' = ' + f(x) + '.'; }
     else if (t === 1) { html = f(x * b) + ' : ? = ' + f(b); steps = '? = ' + f(x * b) + ' : ' + pn(b) + ' = ' + f(x) + '.'; }
@@ -865,11 +905,19 @@ const ord = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd
 const grp = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 G['1.3'] = [
   function fracOnLine(l) {
+    if (l >= 2) {   // spicy: on the negative side of the number line
+      const den = pick([3, 4, 5]), lo = -ri(2, 4), a = pick([1, 2, 3, 4, 5, 6, 7, 8, 9].filter(i => i % den && i < 2 * den)), r = rat(lo * den + a, den);
+      return Object.assign(ex(p('Which fraction does the arrow point to? Give an improper fraction (like −7/4) or a mixed fraction (like −1 3/4).') + nlSVG(lo, 1 / den, [0, den, 2 * den].filter(x => x <= 10), a, v => f(Math.round(v))), rs(r), 'any', 'Between two whole numbers the line is cut in ' + den + ' equal parts. Count from the whole number on the right of the arrow, back to the left.', 'Each step is ' + frn(1, den) + '. The arrow is ' + (den - a % den) + ' step' + (den - a % den > 1 ? 's' : '') + ' to the left of ' + f(lo + Math.ceil(a / den)) + ', so it is at ' + MXd(r) + (Math.abs(r[0]) > r[1] ? ' = ' + FR(r) : '') + '.'), { ansText: MXd(r) });
+    }
     const den = l === 0 ? 4 : l === 1 ? pick([3, 4, 5]) : pick([6, 7, 8]); let a; do { a = l === 2 ? ri(2, 10) : ri(1, 10); } while (a % den === 0);
     const r = rat(a, den);
     return Object.assign(ex(p('Which fraction does the arrow point to? Give an improper fraction (like 7/4) or a mixed fraction (like 1 3/4).') + nlSVG(0, 1 / den, [0, den, 2 * den].filter(x => x <= 10), a), rs(r), 'any', 'Between two whole numbers the line is cut in ' + den + ' equal parts. Count the parts from 0.', 'The line is cut in ' + den + ' parts per whole number, so each step is ' + frn(1, den) + '. The arrow is at step ' + a + ': ' + frn(a, den) + (a > den ? ' = ' + MXd(r) : '') + '.'), { ansText: frn(a, den) + (a > den ? ' = ' + MXd(r) : '') });
   },
   function simplifyFrac(l) {
+    if (l >= 2) {   // spicy: first find the fraction in a story
+      let q, a, k; do { q = pick([4, 5, 6, 7, 8, 9]); a = ri(1, q - 1); k = ri(3, 9); } while (gcd(a, q) > 1); const T_ = q * k, A = a * k, B = T_ - A, r = rat(B, T_), c = pick([['In a class of ' + T_ + ' students, ' + A + ' come by bike.', 'does <b>not</b> come by bike', 'students'], ['A box has ' + T_ + ' chocolates. ' + A + ' of them are dark.', 'is <b>not</b> dark', 'chocolates'], ['A book has ' + T_ + ' pages. Mila has read ' + A + ' pages.', 'has she <b>not</b> read yet', 'pages']]);
+      return rq(p(c[0] + ' Which fraction of the ' + c[2] + ' ' + c[1] + '? Give your answer in its simplest form. ' + AF), r, 'lowest', 'First calculate how many are left. Then write them as a fraction of all ' + T_ + ' ' + c[2] + ', and simplify.', T_ + ' − ' + A + ' = ' + B + ' ' + c[2] + '. That is ' + frn(B, T_) + '. Divide both by ' + gcd(B, T_) + ': ' + frn(B, T_) + ' = ' + FR(r) + '.', { needStep: true });
+    }
     let q, pp, k; if (l === 0) { q = ri(2, 6); pp = ri(1, q - 1); k = ri(2, 6); } else if (l === 1) { q = ri(2, 9); pp = ri(1, 3 * q); k = ri(2, 9); } else { q = ri(2, 12); pp = ri(1, 3 * q); k = ri(3, 12); }
     if (l >= 1 && Math.random() < 0.3) { q = 1; pp = ri(2, 9); k = ri(2, 9); }
     const neg = l >= 1 && Math.random() < 0.4; const r = rat((neg ? -1 : 1) * pp, q); const n = pp * k * (neg ? -1 : 1), d = q * k;
@@ -877,14 +925,26 @@ G['1.3'] = [
     return rq(p('Write <b>' + (neg ? '−' : '') + fr(pp * k, d) + '</b> in its simplest form. ' + AF), r, 'lowest', 'Divide the numerator and the denominator by the same number (the biggest one that fits in both). Example: 6/9: divide by 3 → 2/3.', 'Divide the numerator and the denominator by ' + g + ': ' + (neg ? '−' : '') + fr(pp * k, d) + ' = ' + FR(r) + '.');
   },
   function toMixed(l) {
+    if (l >= 2) {   // spicy: first multiply, then write it as a mixed fraction
+      let d, n, k, r; do { d = pick([3, 4, 5, 6, 8]); n = ri(2, d - 1); k = ri(5, 19); r = rat(n * k, d); } while (gcd(n, d) > 1 || r[1] === 1); const w = Math.floor(n * k / d), rest = n * k % d;
+      return rq(p('A pizza is cut into ' + d + ' equal slices. <b>' + k + ' children</b> each eat <b>' + n + ' slices</b>. How many pizzas is that together? Give a <b>mixed fraction</b>. ' + AF), r, 'mixed', 'First calculate the number of slices. ' + d + ' slices make one whole pizza.', k + ' × ' + n + ' = ' + n * k + ' slices. ' + n * k + ' : ' + d + ' = ' + w + ' remainder ' + rest + ', so ' + fr(n * k, d) + ' = ' + mixed(w, rest, d) + (r[1] !== d ? ' = ' + MXd(r) : '') + ' pizzas.', { needStep: true });
+    }
     let d, n; do { d = ri(2, l === 0 ? 6 : 12); n = ri(1, d - 1); } while (gcd(n, d) > 1); const w = ri(1, l === 2 ? 25 : 9), neg = l >= 1 && Math.random() < 0.4; const num = w * d + n; const r = rat((neg ? -1 : 1) * num, d);
     return rq(p('Write <b>' + (neg ? '−' : '') + fr(num, d) + '</b> as a <b>mixed fraction</b>. ' + AF), r, 'mixed', 'Divide the top number by the bottom number. The answer is the whole number. What is left over goes on top. Example: 7/3: 7 : 3 = 2 remainder 1, so 2 1/3.', num + ' : ' + d + ' = ' + w + ' remainder ' + n + ', so ' + (neg ? '−' : '') + fr(num, d) + ' = ' + (neg ? '−' : '') + mixed(w, n, d) + '.');
   },
   function toImproper(l) {
+    if (l >= 2) {   // spicy: a mixed fraction in a story, with an extra step
+      const d = pick([3, 4, 5, 6, 8]), w = ri(4, 12), n = ri(1, d - 1), all = w * d + n, u = ri(5, all - 4), g = pick([['A baker has ' + mixed(w, n, d) + ' cakes. Every slice is ' + fr(1, d) + ' of a cake. He sells ' + u + ' slices.', 'slices'], ['A can holds ' + mixed(w, n, d) + ' litres of lemonade. Every glass holds ' + fr(1, d) + ' litre. The children drink ' + u + ' glasses.', 'glasses']]); if (gcd(n, d) > 1) return toImproper(l);
+      return nu(p(g[0] + ' How many ' + g[1] + ' are left?'), all - u, 'First write ' + mixed(w, n, d) + ' as one fraction. The top number tells how many ' + g[1] + ' there are.', mixed(w, n, d) + ' = ' + fr(all, d) + ', because ' + w + ' × ' + d + ' + ' + n + ' = ' + all + '. So there are ' + all + ' ' + g[1] + '. Left: ' + all + ' − ' + u + ' = ' + (all - u) + '.', { needStep: true });
+    }
     let d, n; do { d = ri(2, l === 0 ? 6 : 9); n = ri(1, d - 1); } while (gcd(n, d) > 1); const w = ri(1, l === 2 ? 40 : 9), neg = l >= 1 && Math.random() < 0.4; const num = w * d + n;
     return rq(p('Write <b>' + (neg ? '−' : '') + mixed(w, n, d) + '</b> as <b>one fraction</b> (an improper fraction). Type it like 7/4.'), rat((neg ? -1 : 1) * num, d), 'improper', 'Whole number × bottom number + top number = new top number. Example: 2 1/3 = (2 × 3 + 1)/3 = 7/3.', w + ' × ' + d + ' + ' + n + ' = ' + num + ', so ' + (neg ? '−' : '') + mixed(w, n, d) + ' = ' + (neg ? '−' : '') + fr(num, d) + '.');
   },
   function likeAdd(l) {
+    if (l >= 2) {   // spicy: a whole number minus two fractions
+      let d, w, a, b; do { d = ri(4, 12); w = ri(2, 5); a = ri(1, d - 1); b = ri(1, d - 1); } while (a === b || a + b === d); const t = w * d - a - b, r = rat(t, d);
+      return rq(p('Calculate <b>' + w + ' − ' + fr(a, d) + ' − ' + fr(b, d) + '</b>. ' + AF), r, 'lowest', 'Write the whole number as a fraction with the same bottom number. Example: 2 = 14/7.', w + ' = ' + fr(w * d, d) + '<br>' + fr(w * d, d) + ' − ' + fr(a, d) + ' − ' + fr(b, d) + ' = ' + frn(t, d) + (r[1] !== d ? ' = ' + FR(r) : ''), { needStep: true });
+    }
     const d = ri(3, l === 0 ? 8 : 12); const k = l === 0 ? 2 : 3; const ns = Array.from({ length: k }, () => ri(1, d - 1)); let sg_ = ns.map((_, i) => i === 0 ? 1 : pick([1, -1]));
     let tot = 0; ns.forEach((n, i) => tot += sg_[i] * n); if (tot <= 0) { sg_ = ns.map(() => 1); tot = ns.reduce((a, c) => a + c, 0); } const r = rat(tot, d);
     const html = ns.map((n, i) => (i === 0 ? '' : sg_[i] > 0 ? ' + ' : ' − ') + fr(n, d)).join('');
@@ -898,12 +958,22 @@ G['1.3'] = [
     return rq(p('Calculate <b>' + T(a, true) + (sub ? ' − ' : ' + ') + TP(b, true) + '</b> and give the answer as a <b>mixed fraction</b>. ' + AF), r, 'mixed', 'Turn both numbers into improper fractions, or calculate the whole numbers and the fractions separately.', 'As improper fractions: ' + FR(a) + (sub ? ' − ' : ' + ') + TP(b) + '. ' + addSteps(a, b, sub) + (Math.abs(r[0]) > r[1] && r[1] !== 1 ? ' As a mixed fraction: ' + MXd(r) + '.' : ''));
   },
   function missingFrac(l) {
+    if (l >= 2) {   // spicy: different denominators
+      const d1 = pick([2, 3, 4, 5]), d2 = d1 * pick([2, 3]); let a, x, c; do { a = impr(ri(1, 4), ri(1, d1 - 1), d1); x = impr(ri(0, 3), ri(1, d2 - 1), d2); c = radd(a, x); } while (x[1] === 1 || c[1] === 1 || x[1] === a[1] || c[1] === a[1]);
+      const back = Math.random() < .5, X = back ? c : x;
+      if (back) return rq(p('Which number must replace the question mark?<br><b>?</b> − ' + T(a, true) + ' = ' + T(x, true) + '<br>' + AF), c, 'lowest', 'Work backwards: the opposite of subtracting is adding.', '? = ' + T(x, true) + ' + ' + T(a, true) + ' = ' + FR(x) + ' + ' + FR(a) + '. ' + addSteps(x, a, false));
+      return rq(p('Which number must replace the question mark?<br>' + T(a, true) + ' + <b>?</b> = ' + T(c, true) + '<br>' + AF), x, 'lowest', 'Work backwards: subtract. Make the bottom numbers the same first.', '? = ' + T(c, true) + ' − ' + T(a, true) + ' = ' + FR(c) + ' − ' + FR(a) + '. ' + addSteps(c, a, true));
+    }
     const d = pick([4, 5, 6, 7, 8, 9, 11]); let a, c; if (l === 0) { a = rat(ri(1, d - 2), d); c = rat(ri(a[0] * d / a[1] + 1, d - 1), d); const an = ri(1, d - 2), cn = ri(an + 1, d - 1); a = rat(an, d); c = rat(cn, d); }
     else { a = impr(ri(1, 6), ri(1, d - 1), d); c = impr(ri(1, 6), ri(1, d - 1), d); }
     const sum = l > 0; let x, html; if (!sum) { x = rsub(c, a); html = T(a, true) + ' + <b>?</b> = ' + T(c, true); } else { const big = radd(a, impr(ri(1, 4), ri(1, d - 1), d)); x = rsub(big, a); html = T(a, true) + ' + <b>?</b> = ' + T(big, true); }
     return rq(p('Which number must replace the question mark?<br>' + html + '<br>' + AF), x, 'lowest', 'Work backwards: subtract.', 'The missing number is the difference: ' + (sum ? '' : '') + 'the right-hand side minus the number on the left. ' + 'Answer: ' + FR(x) + '.');
   },
   function equivFrac(l) {
+    if (l >= 2) {   // spicy: you must simplify first
+      let q, a, k, m; do { q = pick([2, 3, 4, 5, 7]); a = ri(1, q - 1); k = ri(2, 6); m = ri(3, 9); } while (gcd(a, q) > 1 || k === m || m % k === 0 || k % m === 0); const top = Math.random() < .5;
+      return nu(p('Fill in the missing number: <b>' + fr(a * k, q * k) + ' = ' + (top ? fr('?', q * m) : fr(a * m, '?')) + '</b>'), top ? a * m : q * m, 'You cannot go from one fraction to the other in one step. Simplify the first fraction, then multiply.', 'Simplify: divide by ' + k + ', so ' + fr(a * k, q * k) + ' = ' + fr(a, q) + '. Then multiply by ' + m + ': ' + (top ? a + ' × ' + m + ' = ' + a * m : q + ' × ' + m + ' = ' + q * m) + '.', { noStep: true });
+    }
     const q = pick([2, 3, 4, 5, 6, 7, 8, 9]), pp = ri(1, q - 1), k = ri(2, l === 0 ? 5 : 9); const missingTop = Math.random() < 0.6;
     return nu(p('Fill in the missing number: <b>' + (missingTop ? fr(pp, q) + ' = ' + fr('?', q * k) : fr('?', q) + ' = ' + fr(pp * k, q * k)) + '</b>'), missingTop ? pp * k : pp, 'Multiply (or divide) the numerator and the denominator by the same number. Example: 2/3 = 4/6, because 2 × 2 = 4 and 3 × 2 = 6.', missingTop ? 'The denominator ' + q + ' × ' + k + ' = ' + q * k + ', so the numerator must also be multiplied by ' + k + ': ' + pp + ' × ' + k + ' = ' + pp * k + '.' : 'The denominator went from ' + q * k + ' to ' + q + ' (÷ ' + k + '), so ' + pp * k + ' : ' + k + ' = ' + pp + '.');
   },
@@ -963,6 +1033,10 @@ G['1.4'] = [
     return rq(p('Calculate <b>' + (intFirst ? f(n) + ' × ' + T(a, mxd) : T(a, mxd) + ' × ' + pn(n)) + '</b>. ' + AF), r, 'lowest', 'Write the whole number as a fraction over 1 (4 = 4/1), or multiply the top number by it. Simplify if you can. Example: 2/3 × 4 = 8/3.', (mxd ? 'As an improper fraction: ' + FR(a) + '. ' : '') + FR(a) + ' × ' + pn(n) + ' = ' + frn(a[0] * n, a[1]) + (r[1] !== a[1] || r[0] !== a[0] * n ? ' = ' + FR(r) : '') + '.');
   },
   function fractionOf(l) {
+    if (l >= 2) {   // spicy: reversed: from the part back to the whole
+      let q, a; do { q = pick([3, 4, 5, 6, 8, 10, 12]); a = ri(2, q - 1); } while (gcd(a, q) > 1); const k = ri(4, 25), c = pick([['Sam has read ' + a * k + ' pages. That is ' + fr(a, q) + ' of the book.', 'How many pages does the book have?'], ['A tank is ' + fr(a, q) + ' full. There are ' + a * k + ' litres in it.', 'How many litres fit in the tank?'], ['Noor has saved €' + a * k + '. That is ' + fr(a, q) + ' of the price of a phone.', 'What is the price of the phone (in €)?']]);
+      return nu(p(c[0] + ' ' + c[1]), k * q, 'The amount is ' + a + ' of the ' + q + ' parts. First calculate 1 part, then all ' + q + ' parts.', 'One part (' + fr(1, q) + ') is ' + a * k + ' : ' + a + ' = ' + k + '. The whole is ' + q + ' × ' + k + ' = ' + q * k + '.');
+    }
     const q = pick(l === 0 ? [2, 3, 4, 5] : [3, 4, 5, 8, 10, 12]), pp = ri(l === 2 ? 2 : 1, q - 1), k = ri(l === 2 ? 12 : 2, l === 0 ? 20 : 60); const tot = q * k; const things = ['€' + tot, tot + ' km', tot + ' minutes', tot + ' students', tot + ' kg'];
     const unit = pick(['€', 'km', 'minutes', 'students', 'kg']);
     return nu(p('Calculate <b>' + fr(pp, q) + ' of ' + tot + '</b>.'), pp * k, 'Divide by the bottom number first, then multiply by the top number. ("of" means ×) Example: 3/4 of 20: 20 : 4 = 5, then 5 × 3 = 15.', fr(pp, q) + ' × ' + tot + ' = ' + tot + ' : ' + q + ' × ' + pp + ' = ' + k + ' × ' + pp + ' = ' + pp * k + '.');
@@ -1000,6 +1074,10 @@ G['1.4'] = [
     return rq(p('Calculate <b>' + html + '</b>. ' + AF), r, 'lowest', 'Order of operations: brackets, then × and :, then + and −. Dividing by a fraction = multiplying by its reciprocal.', st);
   },
   function riverShare(l) {
+    if (l >= 2) {   // spicy: reversed: the other branch is given
+      let b, a; do { b = pick([3, 4, 5, 6, 8, 9]); a = ri(1, b - 2); } while (gcd(a, b) > 1); const k = ri(2, 9), rest = rd((b - a) * k / 10), t = rd(b * k / 10);
+      return nu(p('A river splits into two branches. The north branch takes ' + fr(a, b) + ' of the water. The other <b>' + f(rest) + ' million litres</b> per second go into the south branch. How many million litres per second does the river carry before it splits?'), t, 'Which fraction goes into the south branch? Then calculate 1 part of the ' + b + ' parts.', 'The south branch takes 1 − ' + fr(a, b) + ' = ' + fr(b - a, b) + '. One part is ' + f(rest) + ' : ' + (b - a) + ' = ' + f(rd(k / 10)) + '. All the water: ' + b + ' × ' + f(rd(k / 10)) + ' = ' + f(t) + ' million litres per second.');
+    }
     let b, a; do { b = PL(l, [3, 4, 5, 6, 8, 9]); a = ri(1, b - 1); } while (gcd(a, b) > 1); const k = LR(l, 2, 9); const t = rd(b * k / 10); const ans = rd(a * k / 10);
     const names = pick([['Waal', 'The river Rhine'], ['Pannerden Canal', 'The Rhine at the border']]);
     return nu(p(names[1] + ' carries <b>' + f(t) + ' million litres</b> of water per second. The branch <b>' + names[0] + '</b> takes <b>' + fr(a, b) + '</b> of this water. How many million litres per second flow through the ' + names[0] + '?'), ans, 'Calculate ' + fr(a, b) + ' of ' + f(t) + ', so ' + fr(a, b) + ' × ' + f(t) + '.', fr(a, b) + ' × ' + f(t) + ' = ' + f(t) + ' : ' + b + ' × ' + a + ' = ' + f(rd(t / b)) + ' × ' + a + ' = ' + f(ans) + ' million litres per second.');
@@ -1081,6 +1159,10 @@ G['1.5'] = [
     return ch(p('In <b>(' + fr(n, d) + ')<sup>' + e + '</sup></b>, which number is the <b>' + (askBase ? 'base' : 'exponent') + '</b>?'), right, wr, 'The base is the number that is multiplied. The exponent is the small number above and to the right.', 'The base is ' + fr(n, d) + ' (the whole fraction in the brackets) and the exponent is ' + e + '.');
   },
   function findBase(l) {
+    if (l >= 2) {   // spicy: an extra number in front, or a negative base
+      if (Math.random() < .5) { const e = pick([2, 2, 3]), b = e === 2 ? ri(3, 9) : ri(2, 5), k = ri(2, 6), v = Math.pow(b, e); return nu(p('Fill in the missing <b>positive</b> number: <b>' + k + ' × ?<sup>' + e + '</sup> = ' + grp(k * v) + '</b>'), b, 'The power goes first, so undo the × ' + k + ' first.', grp(k * v) + ' : ' + k + ' = ' + grp(v) + ', and ' + prodTxt([b, 1], e) + ' = ' + grp(v) + ', so the base is ' + b + '.', { needStep: true }); }
+      const e = pick([3, 5]), b = e === 3 ? ri(2, 6) : ri(2, 3), v = Math.pow(b, e); return nu(p('Fill in the missing base: <b>' + f(-v) + ' = (?)<sup>' + e + '</sup></b>'), -b, 'Which number multiplied by itself ' + e + ' times gives ' + f(-v) + '? Think about the sign.', prodTxt([-b, 1], e) + ' = ' + f(-v) + ' (' + e + ' minuses make a minus), so the base is ' + f(-b) + '.');
+    }
     const e = l === 0 ? pick([2, 3]) : l === 1 ? pick([2, 3, 4]) : pick([3, 4, 5]), b = l === 0 ? ri(2, 10) : l === 1 ? ri(2, e === 4 ? 6 : 12) : ri(2, 9); const v = Math.pow(b, e);
     return nu(p('Fill in the missing base: <b>' + grp(v) + ' = ?<sup>' + e + '</sup></b>'), b, 'Which number multiplied by itself ' + e + ' times gives ' + grp(v) + '?', prodTxt([b, 1], e) + ' = ' + grp(v) + ', so the base is ' + b + '.');
   },
@@ -1096,6 +1178,10 @@ G['1.5'] = [
     const big = ri(20, 2030); return nu(p('Calculate <b>(−1)<sup>' + big + '</sup></b>'), big % 2 === 0 ? 1 : -1, 'Is the exponent even or odd?', 'The exponent ' + big + ' is ' + (big % 2 === 0 ? 'even, so the answer is 1' : 'odd, so the answer is −1') + '.');
   },
   function squares(l) {
+    if (l >= 2) {   // spicy: two squares in one calculation
+      const a = ri(13, 25), b = ri(6, a - 2), pl = Math.random() < .5, A = a * a, B = b * b;
+      return nu(p('Calculate <b>' + a + '<sup>2</sup> ' + (pl ? '+' : '−') + ' ' + b + '<sup>2</sup></b>'), pl ? A + B : A - B, 'Calculate the two squares first. Then ' + (pl ? 'add' : 'subtract') + '. (' + a + '<sup>2</sup> ' + (pl ? '+' : '−') + ' ' + b + '<sup>2</sup> is not the same as ' + (pl ? a + b : a - b) + '<sup>2</sup>.)', a + ' × ' + a + ' = ' + A + '; ' + b + ' × ' + b + ' = ' + B + '; ' + A + (pl ? ' + ' : ' − ') + B + ' = ' + (pl ? A + B : A - B) + '.', { needStep: true });
+    }
     const n = l === 0 ? ri(9, 15) : l === 1 ? ri(16, 25) : ri(26, 60);
     return nu(p('Calculate <b>' + n + '<sup>2</sup></b>'), n * n, 'Multiply ' + n + ' by itself. Think of ' + n + ' × ' + n + ' = ' + (n - n % 10) + ' × ' + n + ' + ' + n % 10 + ' × ' + n + '.', n + ' × ' + n + ' = ' + n * n + '.');
   },
@@ -1163,7 +1249,7 @@ XG['1.5'] = [
   },
   function longOrder(l) {
     const a = ri(2, 4), b = ri(2, 5), c = ri(2, 3), d = ri(3, 9); const v = -Math.pow(a, 2) * Math.pow(b, c) + (d - b) * Math.pow(a, 3);
-    return nu(p('Calculate <b>−' + a + '<sup>2</sup> × ' + b + '<sup>' + c + '</sup> + (' + d + ' − ' + b + ') × ' + a + '<sup>3</sup></b>'), v, 'Brackets, then powers, then × and :, then + and −. Watch the minus in front of the first term: −3<sup>2</sup> means −(3 × 3) = −9.', 'Brackets: ' + (d - b) + '. Powers: ' + a + '<sup>2</sup> = ' + a * a + ', ' + b + '<sup>' + c + '</sup> = ' + Math.pow(b, c) + ', ' + a + '<sup>3</sup> = ' + Math.pow(a, 3) + '. So −' + a * a + ' × ' + Math.pow(b, c) + ' + ' + (d - b) + ' × ' + Math.pow(a, 3) + ' = ' + f(-a * a * Math.pow(b, c)) + ' + ' + (d - b) * Math.pow(a, 3) + ' = ' + f(v) + '.', { needStep: true });
+    return nu(p('Calculate <b>−' + a + '<sup>2</sup> × ' + b + '<sup>' + c + '</sup> + (' + d + ' − ' + b + ') × ' + a + '<sup>3</sup></b>'), v, 'Brackets, then powers, then × and :, then + and −. Watch the minus in front of the first term: −3<sup>2</sup> means −(3 × 3) = −9.', 'Brackets: ' + (d - b) + '. Powers: ' + a + '<sup>2</sup> = ' + a * a + ', ' + b + '<sup>' + c + '</sup> = ' + Math.pow(b, c) + ', ' + a + '<sup>3</sup> = ' + Math.pow(a, 3) + '.<br>−' + a * a + ' × ' + Math.pow(b, c) + ' + ' + (d - b) + ' × ' + Math.pow(a, 3) + ' = ' + f(-a * a * Math.pow(b, c)) + ' + ' + (d - b) * Math.pow(a, 3) + ' = ' + f(v) + '.', { needStep: true });
   }
 ];
 
@@ -1549,7 +1635,7 @@ function drawMarks(sv){
 function userAns(q){
   if(q.two)return $('#in0').value;
   if(q.type==='proto')return protoAngle;
-  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value;
+  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value.replace(/(?<![A-Za-z])([a-wyz])\s+[xX]\s+(?=[\d(√])/g,'$1 · ');   /* a x 4: here x means times */
   if(q.type==='multi'){const v=q.fields.map((_,i)=>$('#in'+i).value);return q.anyOrder&&v.every(x=>!isNaN(E.parseNum(x)))?v.sort((a,b)=>E.parseNum(a)-E.parseNum(b)):v}
   if(q.type==='choice')return choiceSel;
   return clicked;

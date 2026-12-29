@@ -586,10 +586,10 @@ function gridSVG(o) {
     for (let y = ymin; y <= ymax; y++) s += '<line x1="' + X(xmin) + '" y1="' + Y(y) + '" x2="' + X(xmax) + '" y2="' + Y(y) + '" stroke="#dbe3ea" stroke-width="1"/>';
     if (!o.noAxes) {
       s += '<line x1="' + X(xmin) + '" y1="' + Y(0) + '" x2="' + X(xmax) + '" y2="' + Y(0) + '" stroke="#334" stroke-width="1.6"/>';
-      s += '<line x1="' + X(0) + '" y1="' + Y(ymin) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="#334" stroke-width="1.6"/>';
+      if (xmin <= 0) s += '<line x1="' + X(0) + '" y1="' + Y(ymin) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="#334" stroke-width="1.6"/>';
       const stx = xmax - xmin > 12 ? 2 : 1, sty = ymax - ymin > 12 ? 2 : 1;
       for (let x = xmin; x <= xmax; x++) if (x !== 0 && x % stx === 0) s += '<text x="' + X(x) + '" y="' + (Y(0) + 14) + '" font-size="10" text-anchor="middle" fill="#556">' + f(x) + '</text>';
-      for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % sty === 0) s += '<text x="' + (X(0) - 5) + '" y="' + (Y(y) + 3.5) + '" font-size="10" text-anchor="end" fill="#556">' + f(y) + '</text>';
+      for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % sty === 0) s += '<text x="' + (X(Math.max(0, xmin)) - 5) + '" y="' + (Y(y) + 3.5) + '" font-size="10" text-anchor="end" fill="#556">' + f(y) + '</text>';
     }
   }
   (o.polys || []).forEach(g => { s += '<polygon points="' + g.pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ') + '" fill="' + (g.fill || 'rgba(27,95,168,.12)') + '" stroke="' + (g.stroke || '#1b5fa8') + '" stroke-width="2.2" clip-path="url(#' + id + ')"/>'; });
@@ -613,6 +613,7 @@ const { ri, pick, shuffle } = NX;
 const ch = (html, right, wrongs, hint, steps, extra) => { let o = [right]; wrongs.forEach(w => { if (!o.includes(w)) o.push(w); }); const opts = shuffle(o); return Object.assign({ type: 'choice', opts, ans: opts.indexOf(right), html, hint, steps, keys: [] }, extra || {}); };
 const nu = (html, ans, hint, steps, extra) => Object.assign({ type: 'num', html, ans, hint, steps }, extra || {});
 const p = x => '<p>' + x + '</p>';
+const SB = (...a) => a.map(t => { t = t.replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/<[^>]*>/g, '').replace(/²/g, '^2').replace(/−/g, '-').replace(/·/g, '*'); return { t, p: t, alt: [t] }; });   // substitution lines that the student must show
 const G = {}, XG = {};
 
 /* ---------- helpers ---------- */
@@ -649,6 +650,10 @@ G['8.1'] = [
     return nu(p('Calculate the average gradient of ' + F('f', X()) + ' = ' + quad(a, b, c) + ' on the interval [' + neg(x1) + ', ' + neg(x2) + '].'), m, 'Average gradient = Δ' + X('y') + ' / Δ' + X() + ' = (' + F('f', neg(x2)) + ' − ' + F('f', neg(x1)) + ') / (' + neg(x2) + ' − ' + par(x1) + ').', p(F('f', neg(x1)) + ' = ' + neg(rd(f(x1))) + ' and ' + F('f', neg(x2)) + ' = ' + neg(rd(f(x2)))) + p('Δ' + X('y') + ' / Δ' + X() + ' = (' + neg(rd(f(x2))) + ' − ' + par(rd(f(x1))) + ') / (' + neg(x2) + ' − ' + par(x1) + ') = ' + neg(dy) + ' / ' + dx + ' = ' + neg(m)), { needStep: true });
   },
   function avgFromTable(l) {
+    if (l >= 2) {   // spicy: reversed: the average change is given
+      const t1 = pick([5, 10, 15]), dt = pick([5, 10, 15]), m = -ri(4, 24) / 10, T1 = ri(65, 90), T2 = rd(T1 + m * dt); if (T2 < 22) return avgFromTable(l); const ask = Math.random() < .5;
+      return nu(p('A cup of tea cools down. On [' + t1 + ', ' + (t1 + dt) + '] the average change of the temperature ' + X('T') + ' is <b>' + neg(m) + ' °C per minute</b>. At ' + X('t') + ' = ' + (ask ? t1 : t1 + dt) + ' minutes the temperature is ' + (ask ? T1 : T2) + ' °C. Calculate the temperature at <b>' + X('t') + ' = ' + (ask ? t1 + dt : t1) + '</b> (in °C).'), ask ? T2 : T1, 'How many minutes is it from ' + t1 + ' to ' + (t1 + dt) + '? How much does the temperature change in that time?', p('change in ' + X('t') + ': ' + (t1 + dt) + ' − ' + t1 + ' = ' + dt) + p('change in ' + X('T') + ': ' + dt + ' · (' + neg(m) + ') = ' + neg(m * dt)) + p(ask ? T1 + ' − ' + rd(-m * dt) + ' = ' + T2 : T2 + ' + ' + rd(-m * dt) + ' = ' + T1), { needStep: true });
+    }
     const xs = [0, 5, 10, 15, 20], T0 = ri(70, 90), ys = xs.map((t, i) => i === 0 ? T0 : 0); for (let i = 1; i < 5; i++) ys[i] = ys[i - 1] - ri(3, 12); const i = ri(0, 2), j = ri(i + 1, 4), m = rd((ys[j] - ys[i]) / (xs[j] - xs[i]), 2);
     return nu(p('The table shows the temperature ' + X('T') + ' (°C) of a cup of tea after ' + X('t') + ' minutes. Calculate the average change in temperature per minute on [' + xs[i] + ', ' + xs[j] + ']. <small>(Round your answer to 2 decimal places.)</small>') + '<table class="tbl"><tr><th>' + X('t') + '</th>' + xs.map(x => '<td>' + x + '</td>').join('') + '</tr><tr><th>' + X('T') + '</th>' + ys.map(y => '<td>' + y + '</td>').join('') + '</tr></table>', m, 'Δ' + X('T') + ' / Δ' + X('t') + '.', 'Δ' + X('T') + ' / Δ' + X('t') + ' = (' + ys[j] + ' − ' + ys[i] + ') / (' + xs[j] + ' − ' + xs[i] + ') = ' + neg(ys[j] - ys[i]) + ' / ' + (xs[j] - xs[i]) + (rd((ys[j] - ys[i]) / (xs[j] - xs[i])) === m ? ' = ' : ' ≈ ') + neg(m) + ' °C per minute', { needStep: true, tol: .0051 });
   },
@@ -685,6 +690,10 @@ G['8.2'] = [
     return nu(p('A restaurant has ' + txt + '. How many different menus can you choose (one of each)?'), prod(parts), 'Multiply the numbers of choices (the product rule). A tree diagram shows why.', prodTxt(parts) + ' = ' + prod(parts) + ' menus', { needStep: true });
   },
   function codeRepeat(l) {
+    if (l >= 2) {   // spicy: not every digit is allowed in every place
+      const n = ri(4, 6), k = pick([['is not 0', 9], ['is even', 5], ['is odd', 5]]), k2 = pick([['is not 0', 9], ['is even', 5], ['is odd', 5], ['is bigger than 6', 3]]), a = [k[1]].concat(Array(n - 2).fill(10)).concat(k2[1]);
+      return nu(p('A code has ' + n + ' digits (0 to 9). Digits may be used more than once. The first digit <b>' + k[0] + '</b> and the last digit <b>' + k2[0] + '</b>. How many different codes are possible?'), prod(a), 'How many choices are there for each place? Multiply them. 0 is an even number.', prodTxt(a) + ' = ' + sp(prod(a)), { needStep: true });
+    }
     const n = l === 0 ? ri(2, 4) : ri(4, 6), digits = Math.random() < .7, k = digits ? 10 : pick([3, 4, 6]);
     return nu(p(digits ? 'A PIN code has ' + n + ' digits (0 to 9). Digits may be used more than once. How many different codes are possible?' : 'A key has ' + n + ' positions. Each position can have one of ' + k + ' depths. How many different keys are possible?'), Math.pow(k, n), 'Each position has ' + k + ' choices: ' + k + ' · ' + k + ' · … (' + n + ' times).', prodTxt(Array(n).fill(k)) + ' = ' + k + '<sup>' + n + '</sup> = ' + sp(Math.pow(k, n)), { needStep: true });
   },
@@ -695,6 +704,10 @@ G['8.2'] = [
     return nu(p('A PIN code has ' + n + ' digits (0 to 9). Every digit may be used only <b>once</b>. How many different codes are possible?'), prod(arr), 'The first digit has 10 choices, the next one 9, and so on.', prodTxt(arr) + ' = ' + sp(prod(arr)), { needStep: true });
   },
   function arrange(l) {
+    if (l >= 2) {   // spicy: one person has a special place
+      const n = ri(5, 8), e = Math.random() < .5, w = pick(['Anna', 'Sam', 'Noor', 'Daan']), r = desc(n - 1, n - 1), c = e ? 2 : n - 2;
+      return nu(p(n + ' students stand in a line. ' + w + ' is one of them and ' + (e ? 'wants to stand at one of the <b>two ends</b>' : 'does <b>not</b> want to stand at one of the two ends') + '. In how many different orders can they stand?'), c * prod(r), 'First choose the place of ' + w + '. Then the other ' + (n - 1) + ' students can stand in any order.', w + ': ' + c + ' places. The others: ' + prodTxt(r) + ' = ' + sp(prod(r)) + '.<br>' + c + ' · ' + sp(prod(r)) + ' = ' + sp(c * prod(r)), { needStep: true });
+    }
     const n = l === 0 ? ri(3, 5) : ri(5, 8), what = pick(['books on a shelf', 'runners in a row', 'students in a line']), arr = desc(n, n);
     return nu(p('In how many different orders can you put ' + n + ' ' + what + '?'), prod(arr), 'The first place has ' + n + ' choices, the second ' + (n - 1) + ', and so on.', prodTxt(arr) + ' = ' + sp(prod(arr)), { needStep: true });
   },
@@ -730,29 +743,53 @@ XG['8.2'] = [
 /* ======================= 8.3 Functions ======================= */
 G['8.3'] = [
   function evalLinear(l) {
+    if (l >= 2) {   // spicy: b is missing, find it first
+      const m = pick([-4, -3, -2, -0.5, 0.5, 2, 3, 5]), b = nz(-12, 12), x1 = 2 * nz(-4, 4), x2 = 2 * nz(-5, 5), y1 = m * x1 + b, y2 = m * x2 + b; if (x1 === x2) return evalLinear(l);
+      return nu(p('Given ' + F('f', X()) + ' = ' + lin(m, 0) + ' + ' + X('b') + ' and ' + F('f', neg(x1)) + ' = ' + neg(y1) + '. Calculate ' + F('f', neg(x2)) + '.'), y2, 'Use ' + F('f', neg(x1)) + ' = ' + neg(y1) + ' to find ' + X('b') + '. Then calculate ' + F('f', neg(x2)) + '.', p(neg(m) + ' · ' + par(x1) + ' + ' + X('b') + ' = ' + neg(y1)) + p(neg(m * x1) + ' + ' + X('b') + ' = ' + neg(y1) + ', so ' + X('b') + ' = ' + neg(b)) + p(F('f', neg(x2)) + ' = ' + neg(m) + ' · ' + par(x2) + (b < 0 ? ' − ' : ' + ') + Math.abs(b) + ' = ' + neg(y2)), { needStep: true, subs: SB(neg(m) + ' · ' + par(x1) + ' + b = ' + neg(y1), neg(m) + ' · ' + par(x2) + (b < 0 ? ' − ' : ' + ') + Math.abs(b)) });
+    }
     const m = nz(-6, 6), b = ri(-9, 9), x = l === 0 ? ri(-5, 6) : pick([nz(-8, 8), 0.5, -1.5, 2.5]), y = rd(m * x + b);
     return nu(p('Given ' + F('f', X()) + ' = ' + lin(m, b) + '. Calculate ' + F('f', neg(x)) + '.'), y, 'Replace ' + X() + ' by ' + par(x) + '.', F('f', neg(x)) + ' = ' + neg(m) + ' · ' + par(x) + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '') + ' = ' + neg(rd(m * x)) + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '') + ' = ' + neg(y), { needStep: b !== 0 });
   },
   function evalQuad(l) {
+    if (l >= 2) {   // spicy: the difference between two function values
+      let a, b, c, x1, x2, g; do { a = pick([-3, -2, -1, 1, 2, 3]); b = nz(-6, 6); c = nz(-9, 9); x1 = nz(-6, 6); x2 = nz(-6, 6); g = x => a * x * x + b * x + c; } while (g(x1) <= g(x2));
+      return nu(p('Given ' + F('g', X()) + ' = ' + quad(a, b, c) + '. How much bigger is ' + F('g', neg(x1)) + ' than ' + F('g', neg(x2)) + '?'), g(x1) - g(x2), 'Calculate both function values first. Put negative numbers in brackets.', p(F('g', neg(x1)) + ' = ' + subQ(a, b, c, x1) + ' = ' + neg(g(x1))) + p(F('g', neg(x2)) + ' = ' + subQ(a, b, c, x2) + ' = ' + neg(g(x2))) + p(neg(g(x1)) + ' − ' + par(g(x2)) + ' = ' + (g(x1) - g(x2))), { needStep: true, subs: SB(subQ(a, b, c, x1), subQ(a, b, c, x2)) });
+    }
     const a = l === 0 ? pick([1, 2, -1]) : pick([-4, 2, 3, -1, -2]), b = ri(-6, 6), c = ri(-9, 9), x = l === 0 ? ri(-3, 4) : nz(-8, 8), y = a * x * x + b * x + c;
     return nu(p('Given ' + F('g', X()) + ' = ' + quad(a, b, c) + '. Calculate ' + F('g', neg(x)) + '.'), y, 'Put ' + par(x) + ' in brackets and square it first.', F('g', neg(x)) + ' = ' + subQ(a, b, c, x) + ' = ' + [[a, a * x * x], [b, b * x], [c, c]].filter(t => t[0] !== 0).map((t, i) => (i === 0 ? neg(t[1]) : (t[1] < 0 ? ' − ' : ' + ') + neg(Math.abs(t[1])))).join('') + ' = ' + neg(y));
   },
   function solveFx(l) {
+    if (l >= 2) {   // spicy: two functions
+      let m, b, n, c, x; do { m = nz(-6, 6); n = nz(-6, 6); b = nz(-12, 12); x = nz(-9, 9); c = (m - n) * x + b; } while (Math.abs(m - n) < 2 || c === 0 || Math.abs(c) > 40);
+      return nu(p('Given ' + F('f', X()) + ' = ' + lin(m, b) + ' and ' + F('g', X()) + ' = ' + lin(n, c) + '. For which ' + X() + ' is ' + F('f', X()) + ' = ' + F('g', X()) + '?'), x, 'Write the equation ' + lin(m, b) + ' = ' + lin(n, c) + ' and solve it.', p(lin(m, b) + ' = ' + lin(n, c)) + p(lin(m - n, b) + ' = ' + neg(c)) + p(lin(m - n, 0) + ' = ' + neg(c - b)) + p(X() + ' = ' + neg(c - b) + ' : ' + par(m - n)) + p(X() + ' = ' + neg(x)), { noStep: true, eqStep: 'x', subs: [] });
+    }
     const m = nz(-6, 6), b = ri(-12, 12); let x; do { x = l === 0 ? ri(-6, 8) : ri(-12, 12) / pick([1, 2]); } while (m === 1 && x === 0);
     const c = rd(m * x + b);
     return nu(p('Given ' + F('f', X()) + ' = ' + lin(m, b) + '. For which ' + X() + ' is ' + F('f', X()) + ' = ' + neg(c) + '?'), x, 'Solve the equation ' + lin(m, b) + ' = ' + neg(c) + '.', p(lin(m, b) + ' = ' + neg(c)) + p(lin(m, 0) + ' = ' + neg(rd(c - b))) + p(X() + ' = ' + neg(rd(c - b)) + ' : ' + par(m) + ' = ' + neg(x)), { noStep: true });
   },
   function difference(l) {
+    if (l >= 2) {   // spicy: reversed: the difference is given
+      const a = pick([-5, -4, -3, -2, 2, 3, 4, 5]), b = nz(-9, 9), x1 = nz(-4, 6), x = nz(-8, 10), g = z => a * z + b, d = g(x) - g(x1); if (d <= 0) return difference(l);
+      return nu(p('Given ' + F('g', X()) + ' = ' + poly([[b, ''], [a, X()]]) + '. For which ' + X() + ' is ' + F('g', X()) + ' exactly <b>' + d + ' more</b> than ' + F('g', neg(x1)) + '?'), x, 'First calculate ' + F('g', neg(x1)) + '. Then you know what ' + F('g', X()) + ' must be.', p(F('g', neg(x1)) + ' = ' + b.toString().replace('-', '−') + (a < 0 ? ' − ' : ' + ') + Math.abs(a) + ' · ' + par(x1) + ' = ' + neg(g(x1))) + p(neg(g(x1)) + ' + ' + d + ' = ' + neg(g(x))) + p(poly([[b, ''], [a, X()]]) + ' = ' + neg(g(x))) + p(lin(a, 0) + ' = ' + neg(a * x)) + p(X() + ' = ' + neg(x)), { needStep: true, subs: SB(neg(b) + (a < 0 ? ' − ' : ' + ') + Math.abs(a) + ' · ' + par(x1), poly([[b, ''], [a, X()]]) + ' = ' + neg(g(x))) });
+    }
     const a = nz(-5, 5), b = ri(-9, 9), x1 = ri(-4, 6), x2 = ri(-4, 6); if (x1 === x2) return difference(l);
     const f = x => a * x + b, d = f(x1) - f(x2);
     return nu(p('Given ' + F('g', X()) + ' = ' + poly([[b, ''], [a, X()]]) + '. Calculate ' + F('g', neg(x1)) + ' − ' + F('g', neg(x2)) + '.'), d, 'Calculate both function values first.', p(F('g', neg(x1)) + ' = ' + neg(f(x1)) + ' and ' + F('g', neg(x2)) + ' = ' + neg(f(x2))) + p(neg(f(x1)) + ' − ' + par(f(x2)) + ' = ' + neg(d)));
   },
   function maxMin(l) {
+    if (l >= 2) {   // spicy: reversed: the maximum or minimum is given
+      const a = pick([1, 2, 3, -1, -2, -3, 0.5, -0.5]), xv = nz(-6, 6), b = -2 * a * xv, yv = ri(-12, 12), c = rd(yv + a * xv * xv), kd = a > 0 ? 'minimum' : 'maximum', S = subQ(a, b, 0, xv); if (c === 0 || !Number.isInteger(c)) return maxMin(l);
+      return nu(p('The function ' + F('f', X()) + ' = ' + quad(a, b, 0) + ' + ' + X('c') + ' has a ' + kd + ' of <b>' + neg(yv) + '</b>. Calculate ' + X('c') + '.'), c, 'You can calculate ' + X() + '<sub>vertex</sub> = −' + X('b') + ' / 2' + X('a') + ' without ' + X('c') + '. The ' + kd + ' is ' + X('f') + '(' + X() + '<sub>vertex</sub>).', p(X() + '<sub>vertex</sub> = −' + par(b) + ' / (2 · ' + par(a) + ') = ' + neg(xv)) + p(S + ' + ' + X('c') + ' = ' + neg(yv)) + p(neg(-a * xv * xv) + ' + ' + X('c') + ' = ' + neg(yv)) + p(X('c') + ' = ' + neg(c)), { needStep: true, subs: SB(S + ' + c = ' + neg(yv)) });
+    }
     let a, b, c, xv; do { a = pick([1, 2, -1, -2, 3, -3, 0.5]); xv = l === 2 ? nz(-9, 9) / 2 : nz(-6, 6); b = rd(-2 * a * xv); c = ri(-12, 12); } while (!Number.isInteger(b * 2));
     const yv = rd(a * xv * xv + b * xv + c), kind = a > 0 ? 'minimum' : 'maximum';
     return nu(p('The function ' + F('f', X()) + ' = ' + quad(a, b, c) + ' has a maximum or a minimum. Calculate this value.'), yv, X() + '<sub>vertex</sub> = −' + X('b') + ' / 2' + X('a') + '. The ' + kind + ' is ' + X('f') + '(' + X() + '<sub>vertex</sub>).', p(X('a') + ' = ' + neg(a) + (a > 0 ? ' > 0: the parabola opens upwards, a minimum.' : ' < 0: the parabola opens downwards, a maximum.')) + p(X() + '<sub>vertex</sub> = −' + par(b) + ' / (2 · ' + par(a) + ') = ' + neg(xv)) + p(F('f', neg(xv)) + ' = ' + subQ(a, b, c, xv) + ' = ' + neg(yv)) + p('The ' + kind + ' is ' + neg(yv) + '.'), { needStep: true });
   },
   function maxMinFactored(l) {
+    if (l >= 2) {   // spicy: reversed: find a
+      const a = pick([-4, -3, -2, -1, -0.5, 0.5, 2, 3, 4]), r1 = nz(-10, 6), r2 = r1 + 2 * ri(1, 5), xv = (r1 + r2) / 2, k = (xv - r1) * (xv - r2), yv = a * k, kd = a > 0 ? 'minimum' : 'maximum', fac = r => '(' + lin(1, -r) + ')', T = '(' + neg(xv) + ' − ' + par(r1) + ')(' + neg(xv) + ' − ' + par(r2) + ')'; if (r2 === 0 || !Number.isInteger(yv)) return maxMinFactored(l);
+      return nu(p('The function ' + F('h', X()) + ' = ' + X('a') + fac(r1) + fac(r2) + ' has a ' + kd + ' of <b>' + neg(yv) + '</b>. Calculate ' + X('a') + '.'), a, 'The vertex is in the middle between the zeros ' + neg(r1) + ' and ' + neg(r2) + '. Substitute that ' + X() + '.', p(X() + '<sub>vertex</sub> = (' + neg(r1) + ' + ' + par(r2) + ') / 2 = ' + neg(xv)) + p(X('a') + T + ' = ' + neg(yv)) + p(neg(k) + X('a') + ' = ' + neg(yv)) + p(X('a') + ' = ' + neg(a)), { needStep: true, subs: SB('a*' + T.replace(')(', ')*(') + ' = ' + neg(yv)) });
+    }
     const a = pick([1, 2, -1, -2, 3]); let r1, r2; do { r1 = ri(-10, 6); r2 = ri(-6, 10); } while (r1 >= r2 || (l < 2 && (r1 + r2) % 2 !== 0));
     const xv = (r1 + r2) / 2, yv = rd(a * (xv - r1) * (xv - r2)), kind = a > 0 ? 'minimum' : 'maximum', fac = r => '(' + lin(1, -r) + ')', A = a === 1 ? '' : a === -1 ? '−' : String(a);
     return nu(p('Calculate the ' + kind + ' of ' + F('h', X()) + ' = ' + A + fac(r1) + fac(r2) + '.'), yv, 'The zeros are ' + neg(r1) + ' and ' + neg(r2) + '. The vertex is in the middle.', p(X() + '<sub>vertex</sub> = (' + neg(r1) + ' + ' + par(r2) + ') / 2 = ' + neg(xv)) + p(F('h', neg(xv)) + ' = ' + A + '(' + neg(xv) + ' − ' + par(r1) + ')(' + neg(xv) + ' − ' + par(r2) + ') = ' + neg(yv)) + p('The ' + kind + ' is ' + neg(yv) + '.'), { needStep: true });
@@ -767,6 +804,10 @@ G['8.3'] = [
 ];
 XG['8.3'] = [
   function familyP(l) {
+    if (l >= 2) {   // spicy: find p, then calculate another value
+      const x1 = nz(-4, 5), pp = nz(-6, 6), c = nz(-6, 6), x2 = nz(-6, 6), y1 = x1 * x1 + pp * x1 + c, y2 = x2 * x2 + pp * x2 + c, C = (c < 0 ? ' − ' : ' + ') + Math.abs(c), fp = z => X('f') + '<sub>' + X('p') + '</sub>(' + z + ')'; if (x1 === x2) return familyP(l);
+      return nu(p('For every number ' + X('p') + ' you have the function ' + fp(X()) + ' = ' + X() + '² + ' + X('p') + X() + C + '. For one ' + X('p') + ', ' + fp(neg(x1)) + ' = ' + neg(y1) + '. Calculate ' + fp(neg(x2)) + ' for that same ' + X('p') + '.'), y2, 'First substitute ' + X() + ' = ' + neg(x1) + ' to find ' + X('p') + '.', p(par(x1) + '² + ' + X('p') + ' · ' + par(x1) + C + ' = ' + neg(y1)) + p(lin(x1, 0).replace('x', 'p') + ' = ' + neg(pp * x1) + ', so ' + X('p') + ' = ' + neg(pp)) + p(par(x2) + '² + ' + par(pp) + ' · ' + par(x2) + C + ' = ' + neg(y2)), { needStep: true, subs: SB(par(x1) + '² + p · ' + par(x1) + C + ' = ' + neg(y1), par(x2) + '² + ' + par(pp) + ' · ' + par(x2) + C) });
+    }
     const x = ri(2, 5), pp = nz(-6, 6), c = ri(-3, 3), target = x * x + pp * x + c;
     return nu(p('For every number ' + X('p') + ' you have the function ' + X('f') + '<sub>' + X('p') + '</sub>(' + X() + ') = ' + X() + '² + ' + X('p') + X() + (c ? (c < 0 ? ' − ' : ' + ') + Math.abs(c) : '') + '. For which ' + X('p') + ' is ' + X('f') + '<sub>' + X('p') + '</sub>(' + x + ') = ' + neg(target) + '?'), pp, 'Substitute ' + X() + ' = ' + x + ' and solve the equation for ' + X('p') + '.', p(x + '² + ' + X('p') + ' · ' + x + (c ? (c < 0 ? ' − ' : ' + ') + Math.abs(c) : '') + ' = ' + neg(target)) + p((x * x + c) + ' + ' + x + X('p') + ' = ' + neg(target)) + p(x + X('p') + ' = ' + neg(target - x * x - c)) + p(X('p') + ' = ' + neg(pp)), { noStep: true });
   },
@@ -1334,7 +1375,7 @@ function drawMarks(sv){
 function userAns(q){
   if(q.two)return $('#in0').value;
   if(q.type==='proto')return protoAngle;
-  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value;
+  if(q.type==='num'||q.type==='point'||q.type==='expr')return $('#in0').value.replace(/(?<![A-Za-z])([a-wyz])\s+[xX]\s+(?=[\d(√])/g,'$1 · ');   /* a x 4: here x means times */
   if(q.type==='multi'){const v=q.fields.map((_,i)=>$('#in'+i).value);return q.anyOrder&&v.every(x=>!isNaN(E.parseNum(x)))?v.sort((a,b)=>E.parseNum(a)-E.parseNum(b)):v}
   if(q.type==='choice')return choiceSel;
   return clicked;

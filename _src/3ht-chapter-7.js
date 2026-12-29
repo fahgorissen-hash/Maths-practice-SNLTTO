@@ -2,6 +2,7 @@ const { ri, pick, shuffle, nz } = NX;
 const ch = (html, right, wrongs, hint, steps, extra) => { let o = [right]; wrongs.forEach(w => { if (!o.includes(w)) o.push(w); }); const opts = shuffle(o); return Object.assign({ type: 'choice', opts, ans: opts.indexOf(right), html, hint, steps, keys: [] }, extra || {}); };
 const nu = (html, ans, hint, steps, extra) => Object.assign({ type: 'num', html, ans, hint, steps }, extra || {});
 const p = x => '<p>' + x + '</p>';
+const SB = (...a) => a.map(t => { t = t.replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/<[^>]*>/g, '').replace(/²/g, '^2').replace(/−/g, '-').replace(/·/g, '*'); return { t, p: t, alt: [t] }; });   // substitution lines that the student must show
 const nthRoot = n => n === 2 ? 'square root' : n + (n === 3 ? 'rd' : 'th') + ' root';
 const G = {}, XG = {};
 
@@ -38,11 +39,19 @@ function curves(fs, xmax, ymax, colors, labels) {
 /* ======================= 7.1 Percentages and multipliers ======================= */
 G['7.1'] = [
   function multiplier(l) {
+    if (l >= 2) {   // spicy: one multiplier for two changes
+      let a, b; do { a = pick([-40, -30, -25, -20, -15, -10, 10, 15, 20, 25, 30, 40, 50]); b = pick([-40, -30, -25, -20, -15, -10, -5, 5, 10, 15, 20, 25, 30, 40, 50]); } while (a === b); const T = v => (v > 0 ? 'an increase of ' : 'a decrease of ') + Math.abs(v) + '%', v = rd(mult(a) * mult(b));
+      return nu(p('First there is ' + T(a) + ', and after that ' + T(b) + '. What is the <b>one</b> multiplier for the two changes together?'), v, 'Write down the multiplier of each change. You multiply by the first one, and then by the second one.', p('first: ' + multTxt(a)) + p('second: ' + multTxt(b)) + p('together: ' + mult(a) + ' · ' + mult(b) + ' = ' + v), { needStep: true });
+    }
     const up = Math.random() < .5, pc = l === 0 ? pick([5, 10, 15, 20, 25, 30, 40, 50, 60, 75]) : pick([2, 3.5, 4, 6, 8, 12, 18, 21, 33, 58, 0.5, 0.2, 120, 150]), v = up ? pc : -pc;
     if (!up && pc >= 100) return G['7.1'][0](l);
     return nu(p('What is the multiplier for ' + (up ? 'an increase' : 'a decrease') + ' of ' + pc + '%?'), mult(v), 'multiplier = (100 ± percentage) / 100.', 'multiplier = ' + multTxt(v), { noStep: true });
   },
   function newAmount(l) {
+    if (l >= 2) {   // spicy: two changes after each other
+      let a, u, d; do { a = ri(4, 90) * 5; u = pick([-30, -25, -20, -15, -10, 10, 15, 20, 25, 30]); d = pick([-40, -35, -30, -25, -20, -15, -10, 5, 10, 15, 20]); } while (u * d > 0 || Math.abs(mult(u) * mult(d) - 1) < 1e-9); const W = v => (v > 0 ? 'goes up' : 'goes down') + ' by ' + Math.abs(v) + '%', v = a * mult(u) * mult(d);
+      return nr(p('A price of €' + a + ' ' + W(u) + '. A month later the new price ' + W(d) + '. How many euros is the price then <b>' + (v > a ? 'higher' : 'lower') + '</b> than at the start? Round your answer to 2 decimal places if needed.'), Math.abs(v - a), 2, 'Multiply by both multipliers. The second change is about the new price, so you cannot just add the percentages. Then compare with the start.', p('multipliers: ' + mult(u) + ' and ' + mult(d)) + p(a + ' · ' + mult(u) + ' · ' + mult(d) + ap(v, 2)) + p('difference: ' + (v > a ? rd(v, 2) + ' − ' + a : a + ' − ' + rd(v, 2)) + ap(Math.abs(v - a), 2)), { needStep: true });
+    }
     const up = Math.random() < .5, pc = pick([5, 8, 10, 12, 15, 20, 25, 30, 35, 40, 45, 11, 18]), v = up ? pc : -pc, a = l === 0 ? pick([40, 50, 80, 120, 200, 250, 400]) : ri(20, 900);
     return nr(p('A price of €' + a + ' ' + (up ? 'goes up' : 'goes down') + ' by ' + pc + '%. What is the new price (in €)? Round your answer to 2 decimal places if needed.'), a * mult(v), 2, 'Multiply by the multiplier ' + mult(v) + '.', p('multiplier = ' + multTxt(v)) + p(a + ' · ' + mult(v) + ap(a * mult(v), 2)), { needStep: true });
   },
@@ -107,6 +116,10 @@ G['7.2'] = [
     return nr(p('A quantity grows exponentially with growth factor ' + g + ' per hour. At ' + X('t') + ' = 0 it is ' + b + '. Calculate the quantity at ' + X('t') + ' = ' + k + '. Round your answer to 1 decimal place.'), v, 1, 'Multiply ' + k + ' times by ' + g + ': ' + b + ' · ' + pw(g, k) + '.', b + ' · ' + pw(g, k) + ap(v, 1), { needStep: true });
   },
   function percentToFactor(l) {
+    if (l >= 2) {   // spicy: the factor for more than one year
+      const up = Math.random() < .5, pc = pick([5, 10, 20, 30, 40, 50]), v = up ? pc : -pc, n = pick([2, 3]), g = mult(v), G2 = rd(Math.pow(g, n));
+      return nu(p('A quantity ' + (up ? 'increases' : 'decreases') + ' by ' + pc + '% per year. What is the growth factor <b>per ' + n + ' years</b>? Do not round your answer.'), G2, 'First find the growth factor per year. In ' + n + ' years you multiply by it ' + n + ' times.', p('per year: ' + multTxt(v)) + p('per ' + n + ' years: ' + pw(g, n) + ' = ' + G2), { needStep: true });
+    }
     const up = Math.random() < .5, pc = pick([2, 3, 5, 8, 10, 12, 15, 20, 25, 30, 40, 0.5]), v = up ? pc : -pc;
     return nu(p('A quantity ' + (up ? 'increases' : 'decreases') + ' by ' + pc + '% per year. What is the growth factor per year?'), mult(v), 'growth factor = (100 ± percentage) / 100.', 'g = ' + multTxt(v), { noStep: true });
   },
@@ -176,6 +189,10 @@ G['7.4'] = [
     return ch(p('What does the graph of ' + X('N') + ' = ' + b + ' · ' + pw(g, X('t')) + ' look like?'), right, [g > 1 ? 'a decay curve (falling)' : 'a growth curve (rising)', 'a straight line'], 'Look at the growth factor: bigger or smaller than 1?', X('g') + ' = ' + g + (g > 1 ? ' > 1: the graph rises. It is ' : ' < 1: the graph falls. It is ') + right + '.');
   },
   function startValue(l) {
+    if (l >= 2) {   // spicy: the start value has to be calculated
+      let b, g, t, y; do { b = pick([4, 8, 12, 15, 25, 40, 60, 150, 200]); g = pick([1.5, 0.5, 2, 0.8, 1.2, 3]); t = pick([2, 3]); y = rd(b * Math.pow(g, t)); } while (!Number.isInteger(y * 10));
+      return nu(p('The graph of ' + X('N') + ' = ' + X('b') + ' · ' + pw(g, X('t')) + ' passes through the point (' + t + ', ' + y + '). At which value of ' + X('N') + ' does the graph intersect the vertical axis?'), b, 'At the vertical axis ' + X('t') + ' = 0, so ' + X('N') + ' = ' + X('b') + '. Substitute the point to find ' + X('b') + '.', p(X('b') + ' · ' + pw(g, t) + ' = ' + y) + p(X('b') + ' · ' + rd(Math.pow(g, t)) + ' = ' + y) + p(X('b') + ' = ' + y + ' / ' + rd(Math.pow(g, t)) + ' = ' + b), { needStep: true, subs: SB('b · ' + g + '^' + t + ' = ' + y) });
+    }
     const b = pick([4, 8, 15, 25, 150, 0.5]), g = pick([1.5, 0.75, 2, 0.6, 1.2]), t = ri(0, 1) ? 0 : 0;
     return nu(p('Where does the graph of ' + X('N') + ' = ' + b + ' · ' + pw(g, X('t')) + ' intersect the vertical axis? Give ' + X('N') + '.'), b, 'At the vertical axis ' + X('t') + ' = 0, and ' + pw(X('g'), 0) + ' = 1.', X('N') + ' = ' + b + ' · ' + pw(g, 0) + ' = ' + b + ' · 1 = ' + b, { noStep: true });
   },
@@ -225,6 +242,10 @@ G['7.5'] = [
     return nu(p('Solve: ' + a + ' · ' + pw(g, X()) + ' = ' + sp(r)), x, 'Divide by ' + a + ' first.', p(pw(g, X()) + ' = ' + sp(r) + ' : ' + a + ' = ' + sp(Math.pow(g, x))) + p(X() + ' = ' + x), { noStep: true });
   },
   function trialRound(l) {
+    if (l >= 2) {   // spicy: first divide by the start value
+      let g, b, q, x; do { g = pick([1.2, 1.5, 1.1, 1.3, 0.9, 0.8, 0.7]); q = g > 1 ? pick([3, 5, 8, 10, 15, 20]) : pick([0.5, 0.25, 0.1, 0.2]); b = pick([20, 40, 60, 80, 120, 200, 400]); x = Math.log(q) / Math.log(g); } while (x > 25 || Math.abs(x - Math.round(x)) > .4 || Math.abs(x - Math.round(x)) < .03); const xr = Math.round(x), lo = Math.floor(x), hi = lo + 1, T = rd(b * q);
+      return nu(p('Solve ' + b + ' · ' + pw(g, X()) + ' = ' + T + ' by trying values. Round ' + X() + ' to a whole number.'), xr, 'First divide both sides by ' + b + '. Then try whole numbers for ' + X() + ' until you pass ' + q + '.', p(pw(g, X()) + ' = ' + T + ' / ' + b + ' = ' + q) + p(pw(g, lo) + ' ≈ ' + rd(Math.pow(g, lo), 3) + ' and ' + pw(g, hi) + ' ≈ ' + rd(Math.pow(g, hi), 3)) + p('More precisely ' + X() + ' ≈ ' + rd(x, 2) + ', so rounded ' + X() + ' ≈ ' + xr + '.'), { noStep: true });
+    }
     let g, target, x; do { g = pick([1.2, 1.5, 1.1, 1.3, 0.9, 0.8, 0.7]); target = g > 1 ? pick([5, 10, 15, 20, 38, 50]) : pick([0.5, 0.25, 0.1, 0.05]); x = Math.log(target) / Math.log(g); } while (x > 25 || Math.abs(x - Math.round(x)) > .45); const xr = Math.round(x), lo = Math.floor(x), hi = lo + 1;
     return nu(p('Solve ' + pw(g, X()) + ' = ' + target + ' by trying values. Round ' + X() + ' to a whole number.'), xr, 'Try whole numbers for ' + X() + ' until you pass ' + target + '. Which one is closest?', p(pw(g, lo) + ' ≈ ' + rd(Math.pow(g, lo), 3) + ' and ' + pw(g, hi) + ' ≈ ' + rd(Math.pow(g, hi), 3)) + p('More precisely ' + X() + ' ≈ ' + rd(x, 2) + ', so rounded ' + X() + ' ≈ ' + xr + '.'), { noStep: true });
   },
