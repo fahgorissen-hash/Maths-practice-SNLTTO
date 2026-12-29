@@ -207,7 +207,7 @@ G['5.2'] = [
   function legInt(l) {
     if (l >= 2) {   // spicy: the area is asked
       const t = pick(TRIPLES.slice(1, 13)), nm = pick(LETTERS), n = nm, sd = (a, b) => [a, b].sort().join(''), u = unitOf(), sw = Math.random() < .5, a = sw ? t[1] : t[0], b = sw ? t[0] : t[1], c = t[2], hyp = sd(n[1], n[2]), A = sd(n[0], n[1]), B = sd(n[0], n[2]), S = a * b / 2;
-      return nu(p('Triangle ' + nm + ': angle ' + n[0] + ' = 90°, ' + A + ' = ' + a + ' ' + u + ' and ' + hyp + ' = ' + c + ' ' + u + '. Calculate the <b>area</b> of the triangle (in ' + u + '²).') + rightTri(n, a, b, [a + ' ' + u, '', c + ' ' + u], ROTS(l)), S, 'The area is ½ · base · height. The two sides at the right angle are the base and the height, so first calculate ' + B + '.', legWork(A, B, hyp, a, c) + '<br>area = ½ · ' + a + ' · ' + b + ' = ' + sp(S), { needStep: true });
+      return nu(p('Triangle ' + nm + ': angle ' + n[0] + ' = 90°, ' + A + ' = ' + a + ' ' + u + ' and ' + hyp + ' = ' + c + ' ' + u + '. Calculate the <b>area</b> of the triangle (in ' + u + '²).') + rightTri(n, a, b, [a + ' ' + u, '', c + ' ' + u], ROTS(l)), S, 'The area is ½ · base · height. The two sides at the right angle are the base and the height, so first calculate ' + B + '. ' + HINT_LEG, legWork(A, B, hyp, a, c) + '<br>area = ½ · ' + a + ' · ' + b + ' = ' + sp(S), { needStep: true });
     }
     const t = tripleL(l), nm = pick(LETTERS), n = nm, sd = (a, b) => [a, b].sort().join(''), u = unitOf(), sw = Math.random() < .5;
     const a = sw ? t[1] : t[0], b = sw ? t[0] : t[1], c = t[2], hyp = sd(n[1], n[2]), A = sd(n[0], n[1]), B = sd(n[0], n[2]);

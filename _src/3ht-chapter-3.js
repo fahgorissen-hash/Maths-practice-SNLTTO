@@ -44,7 +44,7 @@ G['3.1'] = [
   function axisPoints(l) {
     if (l >= 2) {   // spicy: the triangle between the line and the axes
       let m, x0, b; do { m = pick([-4, -3, -2, -1.5, -0.5, 0.5, 1.5, 2, 3, 4]); x0 = nz(-8, 8); b = -m * x0; } while (!Number.isInteger(b) || Math.abs(b) > 20); const S = Math.abs(x0 * b) / 2;
-      return nu(p('The line ' + Y + ' = ' + lin(m, b) + ' intersects the ' + X() + '-axis at A and the ' + X('y') + '-axis at B. O is the origin (0, 0). Calculate the <b>area</b> of triangle OAB.'), S, 'Calculate the two points of intersection first. Triangle OAB has a right angle at O.', p('B: ' + X() + ' = 0 gives ' + Y + ' = ' + neg(b) + ', so OB = ' + Math.abs(b) + '.') + p('A: ' + lin(m, b) + ' = 0') + p(lin(m, 0) + ' = ' + neg(-b)) + p(X() + ' = ' + neg(x0) + ', so OA = ' + Math.abs(x0) + '.') + p('Area = ½ · ' + Math.abs(x0) + ' · ' + Math.abs(b) + ' = ' + rd(S)), { needStep: true, subs: SB(lin(m, b) + ' = 0') });
+      return nu(p('The line ' + Y + ' = ' + lin(m, b) + ' intersects the ' + X() + '-axis at A and the ' + X('y') + '-axis at B. O is the origin (0, 0). Calculate the <b>area</b> of triangle OAB.'), S, 'Calculate the two points of intersection first. Triangle OAB has a right angle at O.', p('B: ' + X() + ' = 0 gives ' + Y + ' = ' + neg(b) + ', so OB = ' + Math.abs(b) + '.') + p('At A, ' + Y + ' = 0:') + p(lin(m, b) + ' = 0') + p(lin(m, 0) + ' = ' + neg(-b)) + p(X() + ' = ' + neg(x0) + ', so OA = ' + Math.abs(x0) + '.') + p('Area = ½ · ' + Math.abs(x0) + ' · ' + Math.abs(b) + ' = ' + rd(S)), { needStep: true, subs: SB(lin(m, b) + ' = 0') });
     }
     let m, b; do { m = l === 0 ? nz(-5, 5) : pick([-4, -3, -2, -0.5, 0.5, 2, 3, 4, 5, 1.5]); b = l === 0 ? m * nz(-5, 5) : nz(-12, 12); } while (!Number.isInteger(rd(-b / m * 100, 6)) || b === 0);
     const x0 = rd(-b / m), which = pick(['x', 'y']), f = Math.random() < .5 ? lin(m, b) : poly([[b, ''], [m, X()]]);
@@ -214,7 +214,7 @@ XG['3.3'] = [
     return nu(p('The speed of a tsunami is ' + X('v') + ' = √(9.8' + X('d') + '), with ' + X('d') + ' the depth of the sea in metres and ' + X('v') + ' in m/s. Calculate the speed at a depth of ' + d + ' m. Round your answer to a whole number.'), v, 'Substitute ' + X('d') + ' = ' + d + '.', X('v') + ' = √(9.8 · ' + d + ') = √' + rd(9.8 * d) + ' ≈ ' + v + ' m/s', { tol: .51 });
   },
   function skateTour(l) {
-    const v0 = pick([20, 25, 16]), t0 = pick([10, 8, 12]), dist = v0 * t0, t1 = pick([5, 16, 20]), v1 = rd(dist / t1, 2);
+    const v0 = pick([20, 25, 16]), t0 = pick([10, 8, 12]), dist = v0 * t0, t1 = pick([5, 8, 10, 12, 16, 20].filter(t => t !== t0 && dist / t <= 32 && dist / t >= 8)), v1 = rd(dist / t1, 2);
     return nu(p('Skating a tour at ' + v0 + ' km/h takes ' + t0 + ' hours. Time and speed are inversely proportional. What average speed (km/h) do you need to do the tour in ' + t1 + ' hours?'), v1, 'speed · time = the length of the tour, always the same.', p('length = ' + v0 + ' · ' + t0 + ' = ' + dist + ' km') + p(X('v') + ' = ' + dist + ' / ' + t1 + ' = ' + v1 + ' km/h'), { tol: .01 });
   }
 ];

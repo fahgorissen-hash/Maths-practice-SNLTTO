@@ -317,7 +317,7 @@ XG['4.6'] = [];
 XG['4.9'] = [
   function meanFixError(l) {
     const n = ri(6, 12), m = rd(ri(55, 75) / 10, 1), tot = rd(n * m, 1), wrong = ri(2, 4), right = ri(7, 10), nt = rd(tot - wrong + right, 1), nm = rd(nt / n, 2);
-    return nu(p('The average of ' + n + ' test marks is ' + m + '. Later the teacher sees that one mark was typed in wrong: it is not a ' + wrong + ' but a ' + right + '. What is the correct average? <small>(Round to 2 decimals.)</small>'), nm, 'First calculate the total of all marks. Then correct the total.', 'total = ' + n + ' · ' + m + ' = ' + tot + '<br>new total = ' + tot + ' − ' + wrong + ' + ' + right + ' = ' + nt + '<br>average = ' + nt + ' : ' + n + ' ≈ ' + nm, { needStep: true, tol: .0051 });
+    return nu(p('The average of ' + n + ' test marks is ' + m + '. Later the teacher sees that one mark was typed in wrong: it is not a ' + wrong + ' but ' + (right === 8 ? 'an ' : 'a ') + right + '. What is the correct average? <small>(Round to 2 decimals.)</small>'), nm, 'First calculate the total of all marks. Then correct the total.', 'total = ' + n + ' · ' + m + ' = ' + tot + '<br>new total = ' + tot + ' − ' + wrong + ' + ' + right + ' = ' + nt + '<br>average = ' + nt + ' : ' + n + ' ≈ ' + nm, { needStep: true, tol: .0051 });
   },
   function ratioAdd(l) {
     let a, b; do { a = ri(1, 4); b = ri(2, 7); } while (gcd(a, b) !== 1 || a >= b); const k = ri(3, 8), r = a * k, bl = b * k, c = pick([[1, 1], [2, 3], [3, 4], [1, 2]].filter(q => q[0] * b > q[1] * a && (q[0] * bl) % q[1] === 0 && q[0] * bl / q[1] > r));

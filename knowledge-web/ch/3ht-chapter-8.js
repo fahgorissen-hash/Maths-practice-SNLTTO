@@ -62,7 +62,7 @@ G['8.1'] = [
   },
   function avgSpeed(l) {
     const k = pick([1.25, 2.5, 5, 0.5]), t1 = ri(1, 4), t2 = t1 + pick([1, 2, 0.5]), c = l >= 2 ? ri(2, 9) : 0, d = t => k * t * t + c * t, v = rd((d(t2) - d(t1)) / (t2 - t1), 4);   // spicy: a second term
-    return nu(p('A car drives ' + X('d') + ' = ' + k + X('t') + '²' + (c ? ' + ' + c + X('t') : '') + ' metres in ' + X('t') + ' seconds. Calculate the average speed (m/s) between ' + X('t') + ' = ' + t1 + ' and ' + X('t') + ' = ' + t2 + '.'), v, 'Average speed = Δ' + X('d') + ' / Δ' + X('t') + '.', p(X('d') + '(' + t1 + ') = ' + rd(d(t1)) + ' and ' + X('d') + '(' + t2 + ') = ' + rd(d(t2))) + p('(' + rd(d(t2)) + ' − ' + rd(d(t1)) + ') / (' + t2 + ' − ' + t1 + ') = ' + rd(d(t2) - d(t1)) + ' / ' + rd(t2 - t1) + ' = ' + v + ' m/s'), { needStep: true });
+    return nu(p('A racing car drives ' + X('d') + ' = ' + k + X('t') + '²' + (c ? ' + ' + c + X('t') : '') + ' metres in ' + X('t') + ' seconds. Calculate the average speed (m/s) between ' + X('t') + ' = ' + t1 + ' and ' + X('t') + ' = ' + t2 + '.'), v, 'Average speed = Δ' + X('d') + ' / Δ' + X('t') + '.', p(X('d') + '(' + t1 + ') = ' + rd(d(t1)) + ' and ' + X('d') + '(' + t2 + ') = ' + rd(d(t2))) + p('(' + rd(d(t2)) + ' − ' + rd(d(t1)) + ') / (' + t2 + ' − ' + t1 + ') = ' + rd(d(t2) - d(t1)) + ' / ' + rd(t2 - t1) + ' = ' + v + ' m/s'), { needStep: true });
   }
 ];
 XG['8.1'] = [

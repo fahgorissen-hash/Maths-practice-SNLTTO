@@ -186,3 +186,11 @@ One note at most above the answer box: "Show your calculation" / "Show your step
 balance method, STEPNOTE (paper) only where there is more than one step. Paper sums (longDiv, divDec, bigMul) and one-step sums ask for no typed step.
 keyIn(): a key such as √ or π is only shown when questions of that section use it. fitFig(): a figure to click on shrinks so that Check stays visible (not on a phone).
 leftNote(): after 10/10, what is still needed for the star or the Master Mix. All prices are in euros.
+
+UNITS IN THE ANSWER, CLICK QUESTIONS, MAP SEARCH (28 Dec 2026)
+unitOut() in script 3 reads a unit behind the answer: 24 cm², 24 cm^2 and 24 cm2 are all right. A wrong unit gives "Check the unit" and is not counted as a mistake.
+unitWant(q) finds the wanted unit in the question; a question without one never complains. Test: _src/tests/units.js (LIST=1 shows the unit of every question type).
+toTop() after every new question: the question starts in view and Check fits when it can. onePt(q): when one point is asked, a new click moves the point.
+nearMiss(): "4 of the 5 points that you clicked are right", and for the protractor "Almost" or "You used the other row of numbers".
+Knowledge web: the search shows a list for several hits and "Did you mean" after a typing mistake; Fit zooms to the chosen class. run.js keeps rootSides and exactSide
+to the side that each Pythagoras skill is about. Tests: _src/tests/practice-screen.js, and _src/tests/triangles.js (every triangle with three given sides must exist).

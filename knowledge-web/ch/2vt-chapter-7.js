@@ -50,7 +50,8 @@ function flatFig(P, o) {
   (o.ticks || []).forEach(t => { const mx = (X(t[0]) + X(t[1])) / 2, my = (Y(t[0]) + Y(t[1])) / 2, dx = X(t[1]) - X(t[0]), dy = Y(t[1]) - Y(t[0]), L = Math.hypot(dx, dy), nx = -dy / L * 6, ny = dx / L * 6; b += '<line x1="' + rd(mx - nx, 1) + '" y1="' + rd(my - ny, 1) + '" x2="' + rd(mx + nx, 1) + '" y2="' + rd(my + ny, 1) + '" stroke="#223" stroke-width="1.6"/>'; });
   const outward = (mx, my, dx, dy, k) => { const L = Math.hypot(dx, dy) || 1; let nx = -dy / L, ny = dx / L; if ((mx - cx) * nx + (my - cy) * ny < 0) { nx = -nx; ny = -ny; } return [mx + nx * k, my + ny * k + 4]; };
   (o.sides || []).forEach(sd => { if (!sd[2]) return; const mx = (X(sd[0]) + X(sd[1])) / 2, my = (Y(sd[0]) + Y(sd[1])) / 2; const q = outward(mx, my, X(sd[1]) - X(sd[0]), Y(sd[1]) - Y(sd[0]), typeof sd[3] === 'number' ? sd[3] : 15); b += lab(sd[2], q[0], q[1], 13, 'middle', true, sd[2] === '?' ? '#d1471f' : '#17222d'); });
-  (o.angles || []).forEach(an => { const dx = cx - X(an[0]), dy = cy - Y(an[0]), L = Math.hypot(dx, dy) || 1, k = an[2] || 30; b += lab(an[1], X(an[0]) + dx / L * k, Y(an[0]) + dy / L * k + 4, 12, 'middle', true, an[1].indexOf('?') >= 0 ? '#d1471f' : '#17222d'); });
+  (o.angles || []).forEach(an => { let dx = cx - X(an[0]), dy = cy - Y(an[0]); if (an[3]) { const u = an[3].map(k => { const a = X(k) - X(an[0]), b = Y(k) - Y(an[0]), n = Math.hypot(a, b); return [a / n, b / n]; }); dx = u[0][0] + u[1][0]; dy = u[0][1] + u[1][1]; }   /* an[3]: the arms of the angle */
+    const L = Math.hypot(dx, dy) || 1, k = an[2] || 30; b += lab(an[1], X(an[0]) + dx / L * k, Y(an[0]) + dy / L * k + 4, 12, 'middle', true, an[1].indexOf('?') >= 0 ? '#d1471f' : '#17222d'); });
   ks.forEach(k => { if (o.noLabel && o.noLabel.includes(k)) return; const dx = X(k) - cx, dy = Y(k) - cy, L = Math.hypot(dx, dy) || 1; b += lab(k, X(k) + dx / L * 14, Y(k) + dy / L * 14 + 5, 14, 'middle', true, '#1b5fa8'); });
   return svg(rd(w, 1), rd(h, 1), b);
 }
@@ -152,10 +153,11 @@ G['7.1'] = [
     return ch(p('Lines <i>k</i> and <i>l</i> are parallel. What do you call the pair ' + A_('A') + '<sub>' + i + '</sub> and ' + A_(same ? 'A' : 'B') + '<sub>' + j + '</sub>?') + parFig(th, show), right, all.filter(x => x !== right), 'F-angles: same position at both crossings. Z-angles: on opposite sides of the transversal, between the parallel lines.', 'They are ' + right + '.');
   }
 ];
-function ptFig(b, c) {   // triangle ABC with DE parallel to BC, base angles labelled
+const canBe = v => { const s = v.slice().sort((x, y) => x - y); return s[0] + s[1] > s[2]; };   // three sides that make a triangle
+function ptFig(b, c, ask = 'ADE') {   // triangle ABC with DE parallel to BC, base angles labelled; the question mark stands in the angle that is asked
   const R = Math.PI / 180, C = Math.sin(b * R) / Math.sin((b + c) * R), P = { B: [0, 0], C: [1, 0], A: [C * Math.cos(b * R) * 0 + 1 - C * Math.cos(c * R), C * Math.sin(c * R)] };
   P.D = [P.A[0] + (P.B[0] - P.A[0]) * .45, P.A[1] + (P.B[1] - P.A[1]) * .45]; P.E = [P.A[0] + (P.C[0] - P.A[0]) * .45, P.A[1] + (P.C[1] - P.A[1]) * .45];
-  return flatFig(P, { poly: ['A', 'B', 'C'], polys: [['D', 'E']], angles: [['B', deg(b)], ['C', deg(c)], ['D', '?', 22]], W: 280, H: 200 });
+  return flatFig(P, { poly: ['A', 'B', 'C'], polys: [['D', 'E']], angles: [['B', deg(b)], ['C', deg(c)], [ask[1], '?', 24, [ask[0], ask[2]]]], W: 280, H: 200 });
 }
 XG['7.1'] = [
   function parallelTriangle(l) {
@@ -163,7 +165,7 @@ XG['7.1'] = [
     const b = ri(45, 80), c = ri(40, 80), a = 180 - b - c;
     if (l >= 2) {   // spicy: the angle on the other side of D or E (two steps)
       const atE = Math.random() < .5, v = atE ? c : b, nmA = atE ? 'DEC' : 'BDE', nmB = atE ? 'AED' : 'ADE';
-      return angQ(p('In triangle ABC, DE is parallel to BC (D on AB, E on AC). ' + A_('B') + ' = ' + deg(b) + ' and ' + A_('C') + ' = ' + deg(c) + '. Calculate ' + A_(nmA) + '.') + ptFig(b, c), 180 - v, 'First find ∠' + nmB + ' with F-angles. ∠' + nmA + ' lies next to it on a straight line.' + HINT_STEP.replace('180 − 36 − 119', '180 − ' + v), A_(nmB) + ' = ' + A_(atE ? 'C' : 'B') + ' = ' + deg(v) + ' (corresponding angles, DE ∥ BC)<br>' + A_(nmA) + ' = 180° − ' + deg(v) + ' = ' + deg(180 - v) + ' (straight angle)', true);
+      return angQ(p('In triangle ABC, DE is parallel to BC (D on AB, E on AC). ' + A_('B') + ' = ' + deg(b) + ' and ' + A_('C') + ' = ' + deg(c) + '. Calculate ' + A_(nmA) + '.') + ptFig(b, c, nmA), 180 - v, 'First find ∠' + nmB + ' with F-angles. ∠' + nmA + ' lies next to it on a straight line.' + HINT_STEP.replace('180 − 36 − 119', '180 − ' + v), A_(nmB) + ' = ' + A_(atE ? 'C' : 'B') + ' = ' + deg(v) + ' (corresponding angles, DE ∥ BC)<br>' + A_(nmA) + ' = 180° − ' + deg(v) + ' = ' + deg(180 - v) + ' (straight angle)', true);
     }
     return angQ(p('In triangle ABC, DE is parallel to BC (D on AB, E on AC). ' + A_('B') + ' = ' + deg(b) + ' and ' + A_('C') + ' = ' + deg(c) + '. Calculate ' + A_('ADE') + '.') + ptFig(b, c), b, '∠ADE and ∠B are corresponding angles.', A_('ADE') + ' = ' + A_('B') + ' = ' + deg(b) + ' (corresponding angles, DE ∥ BC)', false);
   },
@@ -278,7 +280,7 @@ G['7.4'] = [
   function ratioCheck(l) {
     const k = kOf(l), s = [ri(2, 9), ri(2, 9), ri(2, 9)].map(x => x * k[1]), sim = Math.random() < .55, t = s.map(x => x * k[0] / k[1]);
     if (!sim) t[ri(0, 2)] += pick([1, 2]);
-    if (new Set(s).size < 3 && !sim) return ratioCheck(l);
+    if (new Set(s).size < 3 && !sim || !canBe(s) || !canBe(t)) return ratioCheck(l);
     const f = k[0] / k[1], right = sim ? 'Yes, scale factor ' + kTxt(k) : 'No, they are not similar';
     return ch(p('Triangle ABC has AB = ' + dec(s[0]) + ', BC = ' + dec(s[1]) + ', CA = ' + dec(s[2]) + '. Triangle DEF has DE = ' + dec(t[0]) + ', EF = ' + dec(t[1]) + ', FD = ' + dec(t[2]) + '. Are the triangles similar (ABC to DEF)?'), right, [sim ? 'No, they are not similar' : 'Yes, scale factor ' + kTxt(k), 'Yes, scale factor ' + dec(rd(1 / f, 3)), 'Yes, scale factor ' + dec(f + 1)].filter(x => x !== right), 'Make a ratio table. Similar means: every side is multiplied by the same number.', 'DE : AB = ' + dec(rd(t[0] / s[0], 4)) + ', EF : BC = ' + dec(rd(t[1] / s[1], 4)) + ', FD : CA = ' + dec(rd(t[2] / s[2], 4)) + '<br>' + (sim ? 'All the same: it is a ratio table, so the triangles are similar with scale factor ' + kTxt(k) + '.' : 'Not all the same: not a ratio table, so not similar.'));
   },
@@ -349,7 +351,7 @@ G['7.5'] = [
     const kind = pick(['aa', 'aa', 'sss', 'none']);
     let html, right;
     if (kind === 'aa') { const a = ri(30, 80), b = ri(30, 80); html = 'Triangle ABC has ' + A_('A') + ' = ' + deg(a) + ' and ' + A_('B') + ' = ' + deg(b) + '. Triangle KLM has ' + A_('K') + ' = ' + deg(a) + ' and ' + A_('M') + ' = ' + deg(180 - a - b) + '.'; right = 'Similar (similarity postulate aa)'; }
-    else if (kind === 'sss') { const s = [ri(3, 9), ri(3, 9), ri(3, 9)], k = pick([2, 3, 1.5]); html = 'Triangle ABC has sides ' + s.join(', ') + '. Triangle KLM has sides ' + s.map(x => dec(x * k)).join(', ') + '.'; right = 'Similar (similarity postulate sss)'; }
+    else if (kind === 'sss') { const s = [ri(3, 9), ri(3, 9), ri(3, 9)], k = pick([2, 3, 1.5]); if (!canBe(s)) return whySimilar(l); html = 'Triangle ABC has sides ' + s.join(', ') + '. Triangle KLM has sides ' + s.map(x => dec(x * k)).join(', ') + '.'; right = 'Similar (similarity postulate sss)'; }
     else { const a = ri(30, 70), b = ri(30, 70); html = 'Triangle ABC has ' + A_('A') + ' = ' + deg(a) + ' and ' + A_('B') + ' = ' + deg(b) + '. Triangle KLM has ' + A_('K') + ' = ' + deg(a) + ' and ' + A_('L') + ' = ' + deg(b + pick([5, 10])) + ' and ' + A_('M') + ' = ' + deg(180 - a - b - 5) + '.'; right = 'Not similar'; }
     if (kind === 'none') html = html.replace(/ and ∠M = \d+°\./, '.');
     const st = kind === 'aa' ? 'In triangle KLM: ' + A_('L') + ' = 180° − ' + html.match(/∠K = (\d+)/)[1] + '° − ' + html.match(/∠M = (\d+)/)[1] + '°, which equals ∠B. So two pairs of angles are equal: similar.' : kind === 'sss' ? 'Every side is multiplied by the same factor: it is a ratio table, so similar.' : 'The third angles are different (' + A_('C') + ' and ' + A_('M') + ' do not match), so the angles are not all equal: not similar.';
@@ -444,7 +446,7 @@ if (P.cls === '3VT') {
   const X_ = v => '<i>' + v + '</i>';
   const V4 = [
     function altitudeFromArea(l) {
-      const base = pick([4, 5, 6, 8, 10, 12, 13]), h = pick([3, 4, 4.8, 6, 7.5, 9, 2.5]), area = rd(base * h / 2, 4), side = pick([5, 6, 8, 10, 15, 16]), h2 = rd(2 * area / side, 2);
+      const base = pick([4, 5, 6, 8, 10, 12, 13]), h = pick([3, 4, 4.8, 6, 7.5, 9, 2.5]), area = rd(base * h / 2, 4), side = pick([5, 6, 8, 10, 15, 16].filter(x => x > h)), h2 = rd(2 * area / side, 2);
       return nu(p('Triangle ABC has base AB = ' + base + ' and altitude CC′ = ' + h + '. Side BC = ' + side + '. Calculate the altitude AA′ from A to BC. <small>(Round to 2 decimals if needed.)</small>'), h2, 'The area is the same whichever side you use as the base: area = ½ · base · altitude.', p('area = ½ · ' + base + ' · ' + h + ' = ' + area) + p('½ · ' + side + ' · AA′ = ' + area) + p('AA′ = ' + rd(2 * area, 4) + ' : ' + side + (rd(2 * area / side, 2) === rd(2 * area / side, 6) ? ' = ' : ' ≈ ') + h2), { tol: .006, needStep: true });
     },
     function centroidSplit(l) {

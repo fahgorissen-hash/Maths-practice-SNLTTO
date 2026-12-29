@@ -253,7 +253,7 @@ G['4.5'] = [
     return mu(p('Give the five numbers you need for a boxplot of these data.') + list(vals), ['min =', 'Q1 =', 'median =', 'Q3 =', 'max ='], [a[0], q1, m, q3, a[n - 1]], 'Order the data. The median splits the data in two halves; Q<sub>1</sub> and Q<sub>3</sub> are the medians of the halves.', p('In order: ' + a.join(', ')) + p('median: ' + medTxt(a)) + p('Q<sub>1</sub> = median of ' + a.slice(0, h).join(', ') + ' = ' + neg(q1)) + p('Q<sub>3</sub> = median of ' + a.slice(n - h).join(', ') + ' = ' + neg(q3)), { ansText: a[0] + ', ' + neg(q1) + ', ' + neg(m) + ', ' + neg(q3) + ', ' + a[n - 1] });
   },
   function readBoxplot(l) {
-    const st = pick([1, 2, 5]), f = sorted(Array.from({ length: 5 }, () => ri(0, 12) * st)); if (new Set(f).size < 4) return readBoxplot(l);
+    const st = pick([1, 2, 5]), f = sorted(Array.from({ length: 5 }, () => ri(0, 12) * st)); if (new Set(f).size < 5) return readBoxplot(l);   // no whisker of length 0, no median on the edge of the box
     const lo = Math.max(0, f[0] - st), hi = f[4] + st, kind = pick(['IQR', 'range', 'median']);
     const ans = kind === 'IQR' ? f[3] - f[1] : kind === 'range' ? f[4] - f[0] : f[2];
     return nu(p('Read from the boxplot: what is the ' + (kind === 'IQR' ? 'interquartile range' : kind) + '?') + boxplot(f, lo, hi, st), ans, 'The box runs from Q<sub>1</sub> to Q<sub>3</sub>, the line in the box is the median, the whiskers end at the smallest and largest value.', kind === 'IQR' ? 'Q<sub>3</sub> − Q<sub>1</sub> = ' + f[3] + ' − ' + f[1] + ' = ' + ans : kind === 'range' ? 'max − min = ' + f[4] + ' − ' + f[0] + ' = ' + ans : 'The line in the box is at ' + ans + '.', { noStep: true });
@@ -277,7 +277,7 @@ G['4.5'] = [
 ];
 XG['4.5'] = [
   function compareBoxplots(l) {
-    const st = 5, A = sorted(Array.from({ length: 5 }, () => ri(2, 18) * st)), B = sorted(Array.from({ length: 5 }, () => ri(4, 22) * st)); if (A[3] <= A[1] || B[3] <= B[1] || A[2] === B[2]) return compareBoxplots(l);
+    const st = 5, A = sorted(Array.from({ length: 5 }, () => ri(2, 18) * st)), B = sorted(Array.from({ length: 5 }, () => ri(4, 22) * st)); if (new Set(A).size < 5 || new Set(B).size < 5 || A[2] === B[2]) return compareBoxplots(l);
     const lo = Math.floor((Math.min(A[0], B[0]) - st) / 10) * 10, hi = Math.max(A[4], B[4]) + st, kind = pick(['median', 'IQR']), vA = kind === 'median' ? A[2] : A[3] - A[1], vB = kind === 'median' ? B[2] : B[3] - B[1];
     if (vA === vB) return compareBoxplots(l);
     const right = (vA > vB) ? 'group A' : 'group B';
@@ -464,7 +464,7 @@ if (P.cls === '3VT') {
     const x1 = ri(1, 3), x2 = ri(7, 9), y1 = ri(2, 8) * 5, y2 = ri(2, 8) * 5; if (y1 === y2) return trendPredict(l);
     const m = (y2 - y1) / (x2 - x1), f = x => y1 + m * (x - x1), pts = [];
     for (let i = 0; i < 14; i++) { const x = rd(ri(5, 100) / 10, 1); pts.push([x, rd(Math.max(1, Math.min(49, f(x) + (Math.random() - .5) * 8)), 1)]); }
-    const C = pick([['hours of sunshine', 'ice creams sold (×10)', x => 'a day with ' + x + ' hours of sunshine'], ['age of a car (years)', 'price (× €1000)', x => 'a car that is ' + x + ' years old'], ['training hours', 'points scored', x => 'a player who trains ' + x + ' hours']]);
+    const C = pick([['hours of sunshine', 'ice creams sold (×10)', x => 'a day with ' + x + ' hours of sunshine', 1], ['age of a car (years)', 'price (× €1000)', x => 'a car that is ' + x + ' years old', -1], ['training hours', 'points scored', x => 'a player who trains ' + x + ' hours', 1]].filter(c => c[3] === Math.sign(m)));   // older cars cost less, more training gives more points
     if (l >= 2) {   // spicy: reverse, give x for a y beyond the plot
       const xq = pick([11, 12, 13]), yq = f(xq); if (yq <= 0) return trendPredict(l);
       return nu(p('The red trend line goes through (' + x1 + ', ' + y1 + ') and (' + x2 + ', ' + y2 + '). Use the trend line to predict the ' + C[1] + ' for ' + C[2](xq) + '. Round your answer to 1 decimal place.') + scatter(pts, [0, 10, 1], [0, 50, 5], { line: [[x1, y1], [x2, y2]], xl: C[0], yl: C[1] }), rd(yq, 1), 'The trend line does not reach ' + xq + ' in the picture: find its formula (gradient first).', p('gradient: (' + y2 + ' − ' + y1 + ') / (' + x2 + ' − ' + x1 + ')' + ap(m, 4)) + p('From x = ' + x1 + ' to x = ' + xq + ' is ' + (xq - x1) + ' step' + (xq - x1 === 1 ? '' : 's') + ' to the right, so y changes by ' + (xq - x1) + ' · ' + (m < 0 ? '(' + neg(rd(m, 4)) + ')' : neg(rd(m, 4))) + ap((xq - x1) * m, 2) + '.') + p('y ≈ ' + y1 + (m < 0 ? ' − ' : ' + ') + rd(Math.abs((xq - x1) * m), 2) + ap(yq, 1)), { tol: .051 });

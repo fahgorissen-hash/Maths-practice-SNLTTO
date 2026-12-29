@@ -20,7 +20,7 @@ button{cursor:pointer}
 nav{display:flex;gap:4px;margin-top:10px}
 nav a{color:#fff;text-decoration:none;font-weight:700;padding:10px 14px;min-height:44px;border-radius:10px 10px 0 0}
 nav a[aria-current]{color:var(--link);box-shadow:inset 0 -3px var(--link)}
-.bar{flex:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--sky)}
+.bar{position:relative;flex:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--sky)}
 .bar label{display:flex;gap:6px;align-items:center}
 select,.btn,textarea,#find{background:var(--bg);border:2px solid var(--line);border-radius:10px;min-height:44px;padding:6px 12px;font-size:16px}
 .btn{font-weight:700}.btn[aria-pressed=true]{background:#ffd54a;color:#26285e;border-color:#e0a800}
@@ -76,6 +76,8 @@ textarea{width:100%;min-height:76px;resize:vertical}
 .n b{position:absolute;left:calc(50% + var(--s)/2 - 2px);top:0;font-size:20px;line-height:1;color:#ffd54a}
 .go{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}.go button{min-height:56px;border-radius:12px;border:2px solid #e0a800;background:#ffd54a;color:#26285e;font-weight:700;font-size:20px}
 .lv{display:flex;gap:4px;margin:8px 0 2px}.lv i{flex:1;height:10px;border-radius:5px;background:var(--soft)}.lv i.on{background:#6ee7a0}.lv i.half{background:linear-gradient(90deg,#6ee7a0 var(--h),var(--soft) 0)}
+#world.small .n span{font-size:22px;line-height:1.05;max-width:170px}
+#hits{position:absolute;z-index:8;top:100%;left:16px;right:16px;max-width:560px;max-height:60vh;overflow:auto;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 12px;box-shadow:0 8px 24px #0006}#hits p{margin:4px 0;font-size:16px}#hits button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:inherit;font-weight:700;padding:10px 4px;min-height:44px}#hits button:hover{text-decoration:underline}#hits span{font-weight:400;font-size:15px;opacity:.8}
 #skill{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#fff;color:#1f2a33;color-scheme:light}#skill[open]{display:flex;flex-direction:column}
 #skill header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:8px 14px 0}#skill h2{margin:0;font-size:24px;flex:1 1 200px}#skill [role=tablist]{display:flex;gap:4px;order:3;flex:1 0 100%}
 #skill [role=tab]{border:0;border-radius:12px 12px 0 0;background:#2d3166;color:#fff;font-weight:700;font-size:18px;min-height:46px;padding:6px 24px;flex:0 1 170px}#skill [role=tab][aria-selected=true]{background:#fff;color:#1f2a33}
@@ -88,7 +90,7 @@ textarea{width:100%;min-height:76px;resize:vertical}
 <nav class="tch"><a href="#map">Map</a><a href="#check">Check connections</a><a href="#gaps">Gaps</a></nav></header>
 <div class="bar" id="bar"><label for="cls"><span class="t">Class</span><select id="cls" aria-label="Class"><option value="">All classes</option><option>1HVT</option><option>2HT</option><option value="2VT">2VTb</option><option>3HT</option><option>3VT</option></select></label>
 <label for="str"><span class="t">Strand</span><select id="str" aria-label="Strand"><option value="">All strands</option></select></label>
-<input id="find" list="names" type="search" placeholder="Find a skill" aria-label="Find a skill"><datalist id="names"></datalist>
+<input id="find" list="names" type="search" placeholder="Find a skill" aria-label="Find a skill"><datalist id="names"></datalist><div id="hits" role="status" hidden></div>
 <button class="btn tch" id="gapb" aria-pressed="false">Show gaps</button>
 <div class="zoom"><button class="btn" id="zo" aria-label="Zoom out">−</button><button class="btn" id="zi" aria-label="Zoom in">+</button><button class="btn" id="zf">Fit</button></div></div>
 <main><div id="map" tabindex="0" aria-label="Map of skills"><div id="size"><div id="world"></div></div></div><p class="key" id="key"></p><aside id="card" hidden></aside>
@@ -132,7 +134,7 @@ const own=s=>KWM.best(s.id,setsFor(s));let known={};   // known: skills that lat
 const best=s=>KWM.merge(own(s),known[s.id]);
 const lookAgain=()=>{KWM.fresh();known=KWM.known()};
 // which class's questions open first: where you were, otherwise the first set (or the latest one on the chosen class's route)
-const startSet=(s,c)=>{const b=own(s),q=setsFor(s);if(b)return b.c;const r=D.routes[c]?q.filter(x=>D.routes[c].includes(x)):cls?q:[];return s.y&&r.length?r[r.length-1]:q[0]};
+const startSet=(s,c)=>{const b=own(s),q=setsFor(s),mine=cls&&s.y?q.filter(x=>x===cls):[];if(mine.length)return cls;if(b)return b.c;const r=D.routes[c]?q.filter(x=>D.routes[c].includes(x)):cls?q:[];return s.y&&r.length?r[r.length-1]:q[0]};
 function ring(id){const n=document.querySelector(`.n[data-id="${id}"]`),b=best(by[id]);if(!n)return;n.querySelectorAll('u,b').forEach(e=>e.remove());if(b){n.style.setProperty('--p',b.p);n.insertAdjacentHTML('beforeend','<u></u>'+(b.d?'<b aria-label="mastered">★</b>':''))}}
 function rings(){lookAgain();const v=S.filter(shown),a=v.map(best).filter(Boolean);v.forEach(s=>ring(s.id));$('#key').textContent=a.length?`${a.length} of ${v.length} started, ${a.filter(b=>b.d).length} ★ mastered`:'Tap a star for its theory and practice'}
 const viaT=b=>b.via.slice(0,2).map(k=>`“${esc(by[k].t)}”`).join(' and ');
@@ -160,11 +162,16 @@ const down={};S.forEach(s=>down[s.id]=0);S.forEach(s=>anc(s.id,i=>by[i].pre.map(
 const size=s=>10+Math.round(Math.sqrt(down[s.id])*2.4);
 // fixed background stars, always the same sky
 const dust=(()=>{let q=11;const r=()=>(q=(q*16807)%2147483647)/2147483647;let h='';for(let i=0;i<420;i++)h+=`<circle cx="${(r()*W).toFixed()}" cy="${(r()*H).toFixed()}" r="${(.5+r()*r()*1.7).toFixed(1)}" fill="#fff" opacity="${(.15+r()*.45).toFixed(2)}"/>`;return h})();
-const haze=Object.keys(LANE).map(l=>{const g=S.filter(s=>s.lane===l&&s.y),m=f=>g.reduce((a,s)=>a+f(s),0)/g.length,x=m(X),y=m(Y);return{l,x,y,rx:Math.sqrt(m(s=>(X(s)-x)**2))*1.9,ry:Math.sqrt(m(s=>(Y(s)-y)**2))*1.9+110}});
+let haze=[];
+function sky(){   // the colour and the name of every strand, for the skills of the chosen class
+const R=Math.min(W,Math.max(...S.filter(shown).map(X))+110);
+haze=Object.keys(LANE).map(l=>{const a=S.filter(s=>s.lane===l&&shown(s)),own=a.filter(s=>s.y),g=own.length?own:a,m=f=>g.reduce((a,s)=>a+f(s),0)/g.length,x=m(X),y=m(Y);return{l,x,y,rx:Math.sqrt(m(s=>(X(s)-x)**2))*1.9,ry:Math.sqrt(m(s=>(Y(s)-y)**2))*1.9+110}}).filter(o=>o.x>0);
 haze.forEach(o=>{o.ry=Math.min(o.ry,H-o.y);o.rx=Math.min(o.rx,Math.max(o.x,W-o.x))});
 // a strand's name goes in the emptiest spot near the middle of its stars
-haze.forEach(o=>{let best=-1e9;const w=LANE[o.l].length*13+80;for(let x=o.x-650;x<=o.x+650;x+=25)for(let y=o.y-230;y<=o.y+230;y+=20){if(x<w||x>W-w||y<90||y>H-50||haze.some(q=>q!==o&&q.tx&&Math.abs(q.ty-y)<130&&Math.abs(q.tx-x)<w+LANE[q.l].length*13+80))continue;const free=Math.min(...S.map(s=>Math.max((Math.abs(X(s)-x)-w)/1.5,Math.abs(Y(s)+18-y)-62))),v=Math.min(free,30)*6-Math.hypot((x-o.x)/2,y-o.y)*.5;if(v>best){best=v;o.tx=x;o.ty=y}}});
+haze.forEach(o=>{let best=-1e9;const w=LANE[o.l].length*13+80;for(let x=o.x-650;x<=o.x+650;x+=25)for(let y=o.y-230;y<=o.y+230;y+=20){if(x<w||x>R-w||y<90||y>H-50||haze.some(q=>q!==o&&q.tx&&Math.abs(q.ty-y)<130&&Math.abs(q.tx-x)<w+LANE[q.l].length*13+80))continue;const free=Math.min(...S.filter(shown).map(s=>Math.max((Math.abs(X(s)-x)-w)/1.5,Math.abs(Y(s)+18-y)-62))),v=Math.min(free,30)*6-Math.hypot((x-o.x)/2,y-o.y)*.5;if(v>best){best=v;o.tx=x;o.ty=y}}});
+haze=haze.filter(o=>o.tx);}
 function draw(){
+  sky();
   const vis=S.filter(shown);let h=`<svg width="${W}" height="${H}" aria-hidden="true"><defs>${haze.map(o=>`<radialGradient id="hz-${o.l}"><stop offset="0" stop-color="var(--${o.l})" stop-opacity=".17"/><stop offset="1" stop-color="var(--${o.l})" stop-opacity="0"/></radialGradient>`).join('')}</defs>${haze.map(o=>`<ellipse cx="${o.x}" cy="${o.y}" rx="${o.rx}" ry="${o.ry}" fill="url(#hz-${o.l})"/>`).join('')}${dust}`;
   const edges=[];vis.forEach(s=>s.pre.forEach(p=>edges.push([p[0],s.id])));
   Object.values(added).forEach(a=>{if(by[a.from]&&by[a.to]&&shown(by[a.to]))edges.push([a.from,a.to])});
@@ -178,7 +185,7 @@ function draw(){
 function zoom(n,cx,cy){
   const m=$('#map'),b=m.getBoundingClientRect();cx=cx??b.width/2;cy=cy??b.height/2;
   const px=(m.scrollLeft+cx)/z,py=(m.scrollTop+cy)/z;z=Math.max(.1,Math.min(1.6,n));
-  $('#size').style.width=W*z+'px';$('#size').style.height=H*z+'px';$('#world').style.transform=`scale(${z})`;$('#world').style.setProperty('--k',Math.max(1,Math.min(2.6,.8/z)));$('#world').style.setProperty('--ky',Math.max(1,.85/z));$('#world').classList.toggle('far',z<.55);
+  $('#size').style.width=W*z+'px';$('#size').style.height=H*z+'px';$('#world').style.transform=`scale(${z})`;$('#world').style.setProperty('--k',Math.max(1,Math.min(2.6,.8/z)));$('#world').style.setProperty('--ky',Math.max(1,.85/z));$('#world').classList.toggle('far',z<(cls?.45:.55));$('#world').classList.toggle('small',z<.55);
   m.scrollLeft=px*z-cx;m.scrollTop=py*z-cy;
 }
 function mark(){
@@ -191,8 +198,9 @@ function mark(){
 // zoom so that a strand (or everything) fits
 function fit(l){
   const m=$('#map');
-  if(!l){zoom(Math.min(m.clientWidth/W,1));m.scrollLeft=m.scrollTop=0;return}
-  const g=S.filter(s=>shown(s)&&s.lane===l),x=g.map(X),y=g.map(Y),a=Math.min(...x)-110,b=Math.max(...x)+110,c=Math.min(...y)-70,d=Math.max(...y)+90;
+  if(!l&&!cls){zoom(Math.min(m.clientWidth/W,1));m.scrollLeft=m.scrollTop=0;return}
+  const g=S.filter(s=>shown(s)&&(!l||s.lane===l)),x=g.map(X),y=g.map(Y),a=Math.min(...x)-110,b=Math.max(...x)+110,c=Math.min(...y)-70,d=Math.max(...y)+90;
+  if(!l){zoom(Math.min(m.clientWidth/(b-a),1));m.scrollLeft=a*z;m.scrollTop=c*z;return}   // one class: its own skills fill the width
   zoom(Math.max(.62,Math.min(m.clientWidth/(b-a),m.clientHeight/(d-c),1)));   // never so far out that the names disappear
   const w=m.clientWidth/z,h=m.clientHeight/z;
   if(m.clientWidth<900){let n=0,to;g.forEach(p=>g.forEach(q=>{const l=X(p)-80,t=Y(q)-50,c=g.filter(s=>X(s)>l&&X(s)<l+w-70&&Y(s)>t&&Y(s)<t+h-90).length;if(c>n){n=c;to=[l,t]}}));m.scrollLeft=to[0]*z;m.scrollTop=to[1]*z;return}   // phone: where most of the strand is
@@ -230,7 +238,7 @@ function source(s){
 function card(){
   const c=$('#card');if(!cur){c.hidden=true;return}
   const s=by[cur],w=D.warn.filter(v=>v[1]===cur),l=lead(cur);
-  c.innerHTML=`<button class="x" id="close" aria-label="Close">×</button><h2>${esc(s.t)}</h2><p style="margin:0">${esc(s.can)}</p><div class="eg">${esc(s.ex)}</div>${s.y?'':`<p class="src">Primary school, ${s.ref.length?'reference level '+levels(s).join(' and '):'not named in 1F or 1S'}</p>`}
+  c.innerHTML=`<button class="x" id="close" aria-label="Close">×</button><h2>${esc(s.t)}</h2><p style="margin:0">${esc(s.can)}</p><div class="eg">${esc(s.ex)}</div>${s.y?'':!TEACHER?'<p class="src">Primary school</p>':`<p class="src">Primary school, ${s.ref.length?'reference level '+levels(s).join(' and '):'not named in 1F or 1S'}</p>`}
    <div class="go"><button data-open="theory">Theory</button><button data-open="practice">Practice</button></div><div class="prg">${level(s)}</div>
    ${w.map(v=>`<div class="none tch"><b>Taught too late?</b> The ${name(v[2])} practice asks for this in ${v[3]}, but KERN teaches “${esc(by[v[0]].t)}” in ${v[5]}.</div>`).join('')}
       <h3>Needs first</h3>${conn(s)||(s.pre.length?'':'<p style="margin:0">Nothing: this is a starting point.</p>')}${addBox(s,'card')}
@@ -287,6 +295,7 @@ document.addEventListener('click',e=>{
   else if(d.tab)frame(d.tab);
   else if(b.id==='skx')$('#skill').close();
   else if(b.id==='skb'){const t=trail.pop();openSkill(t.id,'practice',t.c)}
+  else if(d.hit)go(by[d.hit]);
   else if(d.id)open_(d.id===cur?null:d.id,innerWidth<900);
   else if(d.go){cur=d.go;if(view()!=='map')location.hash='map';setTimeout(()=>open_(d.go),30)}
   else if(d.v){const v=votes[d.e]===d.v?null:d.v;if(v)votes[d.e]=v;else delete votes[d.e];put('review/'+d.e,v?{v}:null);paint()}
@@ -297,13 +306,25 @@ document.addEventListener('click',e=>{
   else if(b.id==='gapb'){gapsOn=!gapsOn;b.setAttribute('aria-pressed',gapsOn);if(gapsOn)open_(null);mark()}
   else if(b.id==='zi')zoom(z*1.25);else if(b.id==='zo')zoom(z/1.25);else if(b.id==='zf'){str='';$('#str').value='';mark();fit('')}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur&&!$('#skill').open&&view()==='map')open_(null)});
+document.addEventListener('click',e=>{if(!e.target.closest('#hits,#find'))$('#hits').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#hits').hidden=true;if(e.key==='Escape'&&cur&&!$('#skill').open&&view()==='map')open_(null)});
 $('#str').innerHTML+=Object.entries(LANE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('#str').onchange=e=>{str=e.target.value;if(cur)open_(null);mark();fit(str)};
 $('#names').innerHTML=S.map(s=>`<option value="${esc(s.t)}">`).join('');
-const go=s=>{$('#find').value='';$('#find').blur();if(z<.6)zoom(.85);open_(s.id)};
-$('#find').oninput=e=>{const v=e.target.value.trim().toLowerCase(),s=S.find(s=>s.t.toLowerCase()===v);if(s)go(s)};
-$('#find').onkeydown=e=>{if(e.key!=='Enter')return;const v=e.target.value.trim().toLowerCase(),s=v&&S.find(s=>s.t.toLowerCase().includes(v));if(s)go(s);else say('No skill with that name')};
+const go=s=>{$('#find').value='';$('#find').blur();$('#hits').hidden=true;if(z<.6)zoom(.85);open_(s.id)};
+// how many letters differ (a swap of two letters counts as one)
+const dist=(a,b)=>{const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]};
+const words=t=>t.toLowerCase().match(/[a-z0-9²]+/g)||[];
+// skills with this text in the name; without any, the skills whose name has nearly the same words
+function search(v){
+  const all=[...S].sort((a,b)=>shown(b)-shown(a)||a.t.length-b.t.length),hit=all.filter(s=>s.t.toLowerCase().includes(v));if(hit.length)return{hit};
+  const near=s=>Math.max(...words(v).map(q=>Math.min(...words(s.t).map(w=>Math.min(dist(q,w),q.length>3&&w.length>q.length?dist(q,w.slice(0,q.length)):9)))-(q.length>7?2:q.length>3?1:0)));
+  return{hit:words(v).length?all.filter(s=>near(s)<=0):[],near:true}}
+$('#find').oninput=e=>{$('#hits').hidden=true;const v=e.target.value.trim().toLowerCase(),s=S.find(s=>s.t.toLowerCase()===v);if(s)go(s)};
+$('#find').onkeydown=e=>{if(e.key!=='Enter')return;const v=e.target.value.trim().toLowerCase(),r=v?search(v):{hit:[]},h=$('#hits');if(!v)return;
+  if(!r.hit.length){h.hidden=true;return say('No skill with that name')}
+  if(r.hit.length===1&&!r.near)return go(r.hit[0]);
+  h.innerHTML=`<p>${r.near?'Did you mean:':r.hit.length+' skills with “'+esc(v)+'”:'}</p>`+r.hit.slice(0,12).map(s=>`<button data-hit="${s.id}">${esc(s.t)} <span>${YEAR[s.y]}</span></button>`).join('')+(r.hit.length>12?`<p>and ${r.hit.length-12} more</p>`:'');h.hidden=false};
 $('#cls').onchange=e=>{cls=e.target.value;if(cur&&!shown(by[cur]))cur=null;draw();card()};
 // mouse: hold the button down and drag to move the map; a click without moving still opens a star (touch screens scroll by themselves)
 {const m=$('#map');let s=null,moved=false;

@@ -180,8 +180,8 @@ XG['2.3'] = [
 /* ---------- 2.4 Altitudes (medians are not in the 2026-27 study guide) ---------- */
 G['2.4'] = [
   function orthoPlace(l) {
-    const t = pick([['acute triangle (all angles less than 90°)', 'inside the triangle'], ['right triangle', 'at the vertex of the right angle'], ['obtuse triangle (one angle more than 90°)', 'outside the triangle']]);
-    return ch(p('Where is the <b>orthocentre</b> of a(n) ' + t[0] + '?'), t[1], ['inside the triangle', 'at the vertex of the right angle', 'outside the triangle'].filter(x => x !== t[1]), 'The orthocentre is where the three altitudes meet. For an obtuse triangle you must extend the sides.', t[1] + '.');
+    const t = pick([['an acute triangle (all angles less than 90°)', 'inside the triangle'], ['a right-angled triangle', 'at the vertex of the right angle'], ['an obtuse triangle (one angle more than 90°)', 'outside the triangle']]);
+    return ch(p('Where is the <b>orthocentre</b> of ' + t[0] + '?'), t[1], ['inside the triangle', 'at the vertex of the right angle', 'outside the triangle'].filter(x => x !== t[1]), 'The orthocentre is where the three altitudes meet. For an obtuse triangle you must extend the sides.', t[1] + '.');
   },
   function altitudeArea(l) {
     if (l >= 2) {   // spicy: the altitude is not given
@@ -195,7 +195,7 @@ G['2.4'] = [
       const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [7, 24, 25], [15, 20, 25], [12, 16, 20]]), v = Math.round(a * b / c * 10) / 10, exact = Math.abs(v - a * b / c) < 1e-9;
       return nu(p('Triangle ABC has a right angle at C. AC = <b>' + b + ' cm</b> and BC = <b>' + a + ' cm</b>. Calculate the length of the altitude from C to AB (in cm).' + (exact ? '' : ' Round your answer to 1 decimal place.')), v, 'Calculate the area with the two sides at the right angle. Then use AB as the base. You find AB with Pythagoras.', 'Area = ½ × ' + a + ' × ' + b + ' = ' + a * b / 2 + ' cm². AB = √(' + a + '² + ' + b + '²) = ' + c + ' cm. ½ × ' + c + ' × h = ' + a * b / 2 + ', so h = ' + a * b + ' ÷ ' + c + (exact ? ' = ' : ' ≈ ') + v + ' cm.', { needStep: true, subs: [], tol: exact ? 1e-9 : .051 });
     }
-    const b = LR(l, 3, 8) * 2, h = LR(l, 3, 8); const b2 = pick([4, 5, 6, 8, 10].filter(x => (b * h) % x === 0 && x !== b)); if (!b2) return G['2.4'][1](l);
+    const b = LR(l, 3, 8) * 2, h = LR(l, 3, 8); const b2 = pick([4, 5, 6, 8, 10].filter(x => (b * h) % x === 0 && x !== b && x > h)); if (!b2) return G['2.4'][1](l);
     return nu(p('A triangle has area ' + b * h / 2 + ' cm². The altitude to side a = ' + b + ' cm is ' + h + ' cm. How long is the altitude to the side of ' + b2 + ' cm (in cm)?'), b * h / b2, 'The area is the same, whichever side you use as the base: ½ × a × h_a = ½ × b × h_b.', 'h = ' + b + ' × ' + h + ' ÷ ' + b2 + ' = ' + f(b * h / b2) + ' cm.');
   },
   function whichLine(l) {
@@ -246,7 +246,7 @@ G['2.5'] = [
     return clickQ(p('Click the <b>centre of the circumscribed circle</b> of triangle ABC.') + GR({ xmin: -r, xmax: r, ymin: -r, ymax: r, click: true, polys: [{ pts: [A, B, C] }], pts: [{ x: A[0], y: A[1], label: 'A' }, { x: B[0], y: B[1], label: 'B' }, { x: C[0], y: C[1], label: 'C' }] }), [M],
       { segs: [l1, l2].filter(Boolean).map(z => ({ a: z.a, b: z.b })), pts: [M] },
       'Draw (in your head or on paper) the perpendicular bisectors of two sides. Where they cross is the centre: it is the same distance from A, B and C.',
-      'The perpendicular bisectors of AB and BC (green lines) meet in M' + ptT(M[0], M[1]) + '. Check: MA, MB and MC are all √' + ((A[0] - M[0]) ** 2 + (A[1] - M[1]) ** 2) + ' long.');
+      'The perpendicular bisectors of AB and BC (green lines) meet in M' + ptT(M[0], M[1]) + '. Check: MA, MB and MC are all ' + (r2 => Number.isInteger(Math.sqrt(r2)) ? Math.sqrt(r2) : '√' + r2)((A[0] - M[0]) ** 2 + (A[1] - M[1]) ** 2) + ' long.');
   }
 ];
 XG['2.5'] = [

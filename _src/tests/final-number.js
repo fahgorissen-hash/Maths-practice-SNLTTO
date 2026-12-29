@@ -15,17 +15,20 @@ const scan = () => {
     for (const c of [...L].slice(0, 6)) { __T.set(q); n.typed++; const a = type(c.replace(/\*/g, ' × ')); if (!/final number/.test(a)) continue; n.asked++;
       const w = /e/.test(String(q.ans)) ? q.ans.toFixed(20).replace(/0+$/, '') : String(q.ans); let z = type(w); if (/% sign/.test(z)) z = type(w + '%'); if (!/Correct/.test(z)) out.push(f.name + ' | L' + l + ' ' + q.html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 170) + ' | subs ' + (q.subs || []).map(s => s.t).join(' ; ') + ' || ' + c + ' => ' + a.slice(0, 60) + ' >> ' + q.ans + ' => ' + z.slice(0, 160)); }
   }
-  /* the cases of the playtest: right work that was refused. {a} = the answer, {n}, {m} = the numbers of the question, {h} = half of {n} */
+  /* the cases of the playtest: right work that was refused. {a} = the answer, {n}, {m} = the numbers of the question, {k} = the third one, {h} = half of {n} */
   for (const [g, re, ...L] of CASES) for (const D of [__T.E.G, __T.E.XG]) for (const k in D) for (const f of D[k]) if (f.name === g) for (let i = 0, m = 0; i < 300 && m < 4; i++) {
     const q = __T.E.tidy(f(i % 3)), t = q.html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ''), h = t.match(new RegExp(re)); if (!h || q.type !== 'num') continue; m++; q.gen = g; q.sec = k; q.lvl = i % 3; __T.need(q);
-    const v = { a: q.ans, n: h[1], m: h[2], h: +h[1] / 2 }; for (const c of L) { __T.set(q); const r = c.split(' ; ').map(x => type(x.replace(/\{(\w)\}/g, (y, z) => v[z]))); n.cases++; if (!/Correct/.test(r[r.length - 1])) out.push(g + ' ' + c + ' | ' + t.slice(0, 140) + ' | ' + r.join(' >> ')); } }
+    const v = { a: q.ans, n: h[1], m: h[2], k: h[3], h: +h[1] / 2 }; for (const c of L) { __T.set(q); const r = c.split(' ; ').map(x => type(x.replace(/\{(\w)\}/g, (y, z) => v[z]))); n.cases++; if (!/Correct/.test(r[r.length - 1])) out.push(g + ' ' + c + ' | ' + t.slice(0, 140) + ' | ' + r.join(' >> ')); } }
   return { out, n };
 };
 const CASES = [['circleArea', 'diameter (\\d+)', 'π × {h}² ; {a}', 'π × ({n} : 2)² ; {a}', '{n} : 2 = {h} ; π × {h}² ; {a}', 'π × {h}² ≈ {a}'],
   ['circleArea', 'radius (\\d+)', 'π × {n}² ; {a}', 'π × {n} × {n} ; {a}'],
   ['cubeVolume', 'edges of (\\d[\\d.]*) cm.*volume', '{n}³ ; {a}', 'V = {n}³ ; {a}', '{n} × {n} × {n} ; {a}', '{n}^3 = {a}'],
   ['squareArea', 's = (\\d+)', 'A = {n}² ; {a}', '{n}^2 ; {a}', '{n} × {n} ; {a}'],
-  ['perimeterRect', 'perimeter (\\d[\\d.]*) cm. One side is (\\d[\\d.]*)', '({n} − 2 × {m}) : 2 ; {a}', '{n} : 2 − {m} ; {a}', '{n} : 2 − {m} = {a}']];
+  ['perimeterRect', 'perimeter (\\d[\\d.]*) cm. One side is (\\d[\\d.]*)', '({n} − 2 × {m}) : 2 ; {a}', '{n} : 2 − {m} ; {a}', '{n} : 2 − {m} = {a}'],
+  ['circumference', 'diameter (?:of )?(\\d[\\d.]*)', 'π × {n} ; {a}', '2 × π × {h} ; {a}', 'π × {n} ≈ {a}'],
+  ['circumference', 'radius (?:of )?(\\d[\\d.]*)(?!.*turns)', '2 × π × {n} ; {a}', 'π × 2 × {n} ; {a}'],
+  ['surfaceArea', '(\\d+) cm by (\\d+) cm by (\\d+)', '2 × ({n}×{m} + {n}×{k} + {m}×{k}) ; {a}', '2×{n}×{m} + 2×{n}×{k} + 2×{m}×{k} ; {a} cm²', '2 × ({n}×{m} + {n}×{k} + {m}×{k}) = {a} cm^2']];
 (async () => {
   const b = await chromium.launch(), seen = new Set(); let bad = 0; const N = { typed: 0, asked: 0, cases: 0 };
   const run = async (name, url, file, glob, type) => { const p = await b.newPage(); p.on('pageerror', e => { bad++; console.log('ERR', name, e.message); });

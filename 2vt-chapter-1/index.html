@@ -1133,7 +1133,7 @@ function renderNav(){
     const b=document.createElement('button');b.className='sec';b.setAttribute('aria-current',String(inMain&&!mix&&st.sec===s.id));
     const p=Math.min(GOAL,st.prog[s.id]||0);
     b.innerHTML='<div class="t">'+s.title+'</div><div class="s">'+s.sub+(st.mode==='lesson'&&s.date?(s.date>t0?' · coming up':s.id===lat?' · latest lesson':''):'')+'</div><div class="bar" aria-hidden="true"><i style="width:'+p*100/GOAL+'%"></i></div>';
-    b.onclick=()=>{test=null;view=null;mix=false;free=null;focus=null;st.sec=s.id;save();next(true)};n.appendChild(b);
+    b.onclick=()=>{if(inMain&&st.sec===s.id&&!mix&&free===null&&!focus)return;test=null;view=null;mix=false;free=null;focus=null;st.sec=s.id;save();next(true)};n.appendChild(b);
     if(st.done[s.id]){const m=document.createElement('button');m.className='sec mm';m.setAttribute('aria-current',String(inMain&&mix&&st.sec===s.id));m.textContent='★ Master Mix';m.onclick=()=>{test=null;view=null;mix=true;free=null;focus=null;st.sec=s.id;save();next(true)};n.appendChild(m)}
   });
   const t=document.createElement('button');t.className='sec';t.setAttribute('aria-current',String(!!test));
@@ -1157,9 +1157,10 @@ function makeFromGoal(g,level){
   return E.make(st.sec,level,recent);
 }
 let autoT=null;
+let place='';   /* section, level and kind of practice: the streak only starts again when one of them changes, not after a look at My progress */
 function next(reset){
   clearTimeout(autoT);view=null;
-  if(reset){streak=0;wrongRun=0;recent=[]}
+  const at=[st.mode,st.sec,free,mix,!!focus].join();if(reset&&at!==place){streak=0;wrongRun=0;recent=[]}place=at;
   if(focus&&focus.miss){cur=nextMiss();if(!cur)return missDone()}
   else if(focus){const g=goalById(focus.ids[focus.i%focus.ids.length]);focus.i++;const sec=g.sec;cur=makeFromGoal(g,st.lvl[sec]||0)}
   else cur=E.make(st.sec,curLevel(),recent);
@@ -1284,20 +1285,24 @@ function fitFig(){
   const sv=document.querySelector('#main svg.grid[data-click],#main svg.proto'),b=$('#chk');if(!sv||!b||innerWidth<700)return;
   const r=sv.getBoundingClientRect(),over=b.getBoundingClientRect().bottom+scrollY+10-innerHeight;if(over<=0||!r.height)return;
   sv.style.maxWidth=Math.max(sv.dataset.w>440?330:270,(r.height-over)*r.width/r.height)+'px'}
+/* a new question starts at its first line: the cursor goes in the answer box without scrolling, and the page only moves when the question does not fit where it is */
+function toTop(){
+  const f=$('#sub0')||$('#in0');if(f)f.focus({preventScroll:true});
+  const t=document.querySelector('#main .top'),b=$('#chk');if(!t||!b)return;
+  const y=t.getBoundingClientRect().top;if(y<0||y>0&&b.getBoundingClientRect().bottom>innerHeight)window.scrollBy({top:y-8,behavior:'instant'})}
 function renderQ(){
   const m=$('#main'),q=cur;
   const lvLabel=focus&&focus.miss?'My mistakes · '+LV[q.lvl]:free!==null?'Free practice · '+LV[q.lvl]:LV[q.lvl];
   m.innerHTML='<div class="top">'+(q.mix?'<span class="badge lm">Master Mix</span> ':'')+'<span class="badge l'+q.lvl+'">'+lvLabel+'</span><span class="streak">'+(focus&&focus.miss?missText():focus?'Free practice':(free!==null&&free<lvl()?'':'In a row: '+[0,1,2].map(i=>'<span class="dot'+(i<streak?' on':'')+'"></span>').join('')+' &nbsp; ')+'Done: '+Math.min(GOAL,st.prog[st.sec]||0)+'/'+GOAL)+'</span></div>'+leftNote()+modeBar()+goalsPanel(q)+
    qHTML(q)+'<div class="btns"><button class="btn" id="chk">Check</button><button class="btn alt" id="hnt">Hint</button><button class="btn alt" id="sol" style="display:none">Show solution</button><button class="btn alt" id="nxt" style="display:none">Next question</button></div><label class="autoc"><input type="checkbox" id="autoc"'+(st.auto===false?'':' checked')+'> Go to the next question automatically after a correct answer</label><div class="fb" id="fb"></div><div id="hist"></div>'+logPanel();
-  wire();wireChrome();fitFig();
-  const f=$('#sub0')||$('#in0');if(f)f.focus();
+  wire();wireChrome();fitFig();toTop();
 }
 function logPanel(){
   if(!st.log.length)return '';
   return '<details class="hl"><summary>My recent answers ('+Math.min(st.log.length,15)+')</summary><ul>'+st.log.slice(-15).reverse().map(l=>'<li><span class="'+(l.ok?'ok':'no')+'">'+(l.ok?'✓':'✗')+'</span> <span class="lq">'+logShow(l.t)+'</span> → <b>'+(l.m&&asTyped(l.a)||logShow(l.a))+'</b></li>').join('')+'</ul></details>';
 }
 function wireChrome(){
-  document.querySelectorAll('.pmbar .pm').forEach(b=>b.onclick=()=>{const f=b.dataset.f;free=f==='a'?null:+f;focus=null;mix=false;next(true)});
+  document.querySelectorAll('.pmbar .pm').forEach(b=>b.onclick=()=>{if(b.classList.contains('on')&&!mix&&!focus)return;const f=b.dataset.f;free=f==='a'?null:+f;focus=null;mix=false;next(true)});
   const b2=$('#back2a');if(b2)b2.onclick=()=>{free=null;focus=null;next(true)};
   const gt=$('#gtoggle');if(gt)gt.onclick=()=>{st.goalsAll=!st.goalsAll;save();const g=document.querySelector('.goals');const tmp=document.createElement('div');tmp.innerHTML=goalsPanel(cur);g.replaceWith(tmp.firstChild);wireChrome()};
   const ge=$('#gexplain');if(ge)ge.onclick=()=>{const c=$('#gcard');if(c.innerHTML){c.innerHTML='';ge.textContent='Explain this goal';return}ge.textContent='Hide explanation';c.innerHTML=helpCard(goalOfQ(cur))};
@@ -1322,13 +1327,15 @@ function wire(){
   document.querySelectorAll('#ans input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}}));
   wireExpr();wireGrid();
 }
+/* a question that asks for one point or one square */
+const onePt=q=>q.type==='click'&&(q.targets||q.ans||[]).length===1&&!/\b(?:points|squares|all)\b/i.test(plain(q.html).replace(/\[figure\]/g,'').split(/[.?!]/).filter(s=>/click/i.test(s)).join(' '));
 function wireGrid(){
   const sv=document.querySelector('svg.grid[data-click]');
   if(sv)sv.addEventListener('click',ev=>{
     if(done)return;const r=sv.getBoundingClientRect(),W=+sv.dataset.w,u=+sv.dataset.u,pad=+sv.dataset.pad;
     const px=(ev.clientX-r.left)*W/r.width,py=(ev.clientY-r.top)*W/r.width;
     const x=Math.round((px-pad)/u)+ +sv.dataset.xmin,y=+sv.dataset.ymax-Math.round((py-pad)/u);
-    const k=clicked.findIndex(p=>p[0]===x&&p[1]===y);if(k>=0)clicked.splice(k,1);else clicked.push([x,y]);drawMarks(sv);
+    const k=clicked.findIndex(p=>p[0]===x&&p[1]===y);if(k>=0)clicked.splice(k,1);else{if(onePt(cur))clicked=[];clicked.push([x,y])}drawMarks(sv);   /* one point asked: a new click moves it */
   });
 }
 /* symbol keys under the answer box; FR inserts a fraction to fill in */
@@ -1605,7 +1612,8 @@ function lineStep(q,u){
   const rnd=k=>v=>[1.37,2.91,0.73][k]+v.charCodeAt(0)%7/10,V=[0,1,2].map(k=>ps.map(t=>at(t,rnd(k))));
   const conv=[10,100,1e3,1e4,1e5,1e6,1e8,1e9,1e10,60,3600,3.6,24],same=(a,b,t)=>un&&a&&b&&conv.some(k=>Math.abs(a/b-k)<1e-6*k||Math.abs(b/a-k)<1e-6*k)||Math.abs(a-b)<=(/^-?\d+\.\d+$/.test(t)?.5*Math.pow(10,-t.split('.')[1].length)+1e-9:/^-?\d+$/.test(t)&&Math.abs(a)>1&&!Number.isInteger(a)&&t===ps[ps.length-1]&&(Math.abs(a)>100||/round|nearest/i.test(plain(q.html)))?.5:1e-7*Math.max(1,Math.abs(a)));
   const done=(t,m)=>{t=String(t).trim();if(stepLines.indexOf(t)<0)stepLines.push(t);drawSteps();const i0=$('#in0');if(i0){i0.value='';i0.focus()}const pv=$('#pv');if(pv)pv.innerHTML='';
-    fb('hint',m||'<b class="h">✓ Good step.</b>That is right. Type your next step, and finish with the answer.');return true};
+    let z=NaN;try{z=E.evalNum(ps[ps.length-1])}catch(e){}
+    fb('hint',m||(!ex&&subNeed(q).some(x=>!x.ok)&&Math.abs(z-q.ans)<=Math.max(q.tol||0,1e-9)?'<b class="h">✓ That calculation is right.</b>'+stepNext(q):'<b class="h">✓ Good step.</b>That is right. Type your next step, and finish with the answer.'));return true};
   const NEUTRAL='<b class="h">✓ That calculation is right.</b>Check that it helps you to the answer of this question, and type your next step.';
   const nums=plainNums(plain((q.html+' ; '+q.steps).replace(/<(?:br|\/p|\/td)[^>]*>/g,' ; '))).map(Number),A=ex?(()=>{try{return E.evalNum(String(q.ans))}catch(e){return NaN}})():q.ans,last=ps[ps.length-1],op=t=>/[+*\/^√∛π(]|.-/.test(t),pl=t=>/^-?\d+(?:\.\d+)?%?$/.test(t);
   const hit=v=>stepNums(q).some(n=>Math.abs(Math.abs(v)-n)<=1e-6*Math.max(1,n))||nums.some(n=>nearNum(String(n),Math.abs(v)));
@@ -1763,7 +1771,7 @@ const subVal=(q,n)=>{const m=subTx(q.html).replace(/[−–]/g,'-').match(new Re
 const subYof=q=>{const f=subFs(q)[0];if(!f)return[];const n=f[0].replace(/[()]/g,'\\$&').replace(/^([A-Za-z]).*$/,(m,a)=>a+'(?:\\([a-z]\\))?');let y=subVal(q,n);return subY(q,isNaN(y)&&subPt(q)?subPt(q)[1]:y)};
 const subSys=q=>{const T=subTx(/x \+ y|[a-z] [+-] \d*[a-z]/.test(subTx(q.html).replace(/−/g,'-'))?q.html:String(q.steps).replace(/<\/p>|<br>|<\/?div[^>]*>|<p[^>]*>/g,' ; '));return (T.replace(/−/g,'-').match(/-?\s*[\d.]*[a-z]\s*[+-]\s*[\d.]*[a-z]\s*=\s*-?[\d.]*\d/g)||[]).slice(0,2)};
 const subBack=q=>{const A=q.ans,e=subSys(q);return e.flatMap(s=>{const L=(s.match(/[a-z]/g)||[]);return L.length<2?[]:[subIn(s.replace(/=.*/,''),L[0],A[0])+' ='+s.split('=')[1],subIn(s.replace(/=.*/,''),L[1],A[1])+' ='+s.split('=')[1]]})};
-const subD=q=>{const L=subAll(q);return L.filter(t=>/4\s*\*/.test(t)&&/-/.test(t)).slice(0,1)};
+const subD=q=>{const L=subAll(q);return L.filter(t=>/4\s*\*/.test(t)&&/-/.test(t)).slice(0,1).map(t=>{const s=t.replace(/^\s*\(?(-?\d+(?:\.\d+)?)\)?\s*\^\s*\(?2\)?/,(m,b)=>String(+(b*b).toFixed(6)));return s===t?t:[t,s]})};   /* 16 - 4 * 1 * 6: the square may be worked out in the head */
 const subGrow=q=>{const T=subTx(q.html+' ; '+q.steps).replace(/−/g,'-'),m=T.match(/(\d+(?:\.\d+)?)\s*·\s*(\d+(?:\.\d+)?)\^(?:\(?t)/)||(/€\s*([\d.]+) at ([\d.]+)%/.test(T)?[0,RegExp.$1,1+RegExp.$2/100]:null);if(!m)return[];const g=+(+m[2]).toFixed(6);return [m[1]+'*'+g+'^'+q.ans]};
 const subPy=q=>{const L=subLines(q).filter(l=>/\d\)*(?:\^2|²)/.test(l)&&/[+]|-/.test(l)&&/=/.test(l)).map(l=>l.split('=').slice(0,2).map(x=>x.trim()).join(' = '));return L.filter(l=>subTk(subNm(l)).length>=2).slice(0,2)};
 /* "calculate" with a point or a choice as answer: the calculation goes in the same extra box, but it is called a calculation */
@@ -1784,7 +1792,8 @@ const SUBT={};
   'circumCentre':q=>{const [,B,C]=subPts(q),h=B[0]/2;return [[h+'^2 + k^2 = ('+h+' - '+C[0]+')^2 + (k - '+C[1]+')^2',h+'^2 + k^2 = ('+C[0]+' - '+h+')^2 + ('+C[1]+' - k)^2']]},
   'equalDistanceAxis':q=>{const [A,B]=subPts(q),d=(P,s)=>'(x - '+subB(P[0])+')^2 + '+(s?P[1]*P[1]:subB(P[1])+'^2');return [[d(A)+' = '+d(B),d(A,1)+' = '+d(B,1)]]},
   'checkQuotients':q=>{const d=document.createElement('div');d.innerHTML=q.html;const r=[...d.querySelectorAll('tr')].map(t=>[...t.children].slice(1).map(c=>+c.textContent.replace(/[^\d.]/g,''))).pop()||[];return r.slice(1).map((v,i)=>v+' / '+r[i])},
-  'triArea rightTriArea areaParallelogram areaKite areaTrapezium circumference cuboidVolume cubeVolume surfaceArea areaRect':'f',
+  'triArea rightTriArea areaParallelogram areaKite areaTrapezium cuboidVolume cubeVolume surfaceArea areaRect':'f',
+  'circumference':q=>{const v=subNo(q)[0],d=/diameter/.test(q.html);return [[(d?'π*':'2*π*')+v,d?'2*π*'+v/2:'π*'+2*v]]},   /* the diameter is twice the radius: that may be done in the head */
   'circleArea':q=>subAll(q).filter(t=>/π/.test(t)).slice(0,1),   /* π × 10²; halving the diameter may be done in the head or in the same line */
   'perimeterRect':q=>/calculate the perimeter/i.test(subTx(q.html))?subAll(q).slice(0,1):[],   /* back from the perimeter to a side: any right working counts */
   'volPrism volPyramid volCylinder volCone volSphere volHemisphere surfSphere surfCylinder surfCone surfCuboid':q=>subAll(q).filter(t=>/\*|\d[πa-z(]/.test(t)&&subTk(t).length>1),
@@ -2088,12 +2097,33 @@ function twoGate(q,u){
   if(k==='one')return say('That is right for one solution.','This equation has two solutions. Write both equations in one line, with <i>or</i> between them.');
   return say('That line is not right.','Check that you did the same thing on both sides, and check your minus signs. Then type the line again.')}
 /* end of steps */
+/* units behind a number: cm, cm², cm^2, cm2, dm³, L, km/h ... [what it measures, how big it is] */
+const UNL={mm:.001,cm:.01,dm:.1,m:1,dam:10,hm:100,km:1000},UNO={L:['L3',.001],l:['L3',.001],dl:['L3',1e-4],cl:['L3',1e-5],ml:['L3',1e-6],kg:['M',1000],g:['M',1],mg:['M',.001],'km/h':['V',1/3.6],'m/s':['V',1]};
+const UNR='(?:km\\/h|m\\/s|(?:mm|cm|dm|dam|hm|km|m)(?:\\s?(?:²|³|\\^\\s?[23])|[23](?![\\d.]))?|kg|mg|g|ml|cl|dl|[lL])(?![A-Za-z²³^/])';
+const unOf=t=>{t=t.replace(/[\s^]/g,'').replace('²','2').replace('³','3');if(UNO[t])return [...UNO[t],t];const m=t.match(/^([a-z]+)([23]?)$/),n=+(m&&m[2]||1);return m&&UNL[m[1]]?['L'+n,UNL[m[1]]**n,m[1]+(n===2?'²':n===3?'³':'')]:null};
+/* the unit that the answer must have: from "in cm²" or "how many litres" in the question, or behind the answer in the solution */
+function unitWant(q){
+  if(q.unW!==undefined)return q.unW;if(q.pct||/°$/.test(E.answerText(q)))return q.unW=null;const H=plain(q.html).replace(/\[figure\]/g,' '),S=plain(q.steps).replace(/(\d)\s(?=\d{3}(?!\d))/g,'$1'),a=q.type==='num'?String(q.ans).replace('.','\\.'):'π';
+  const word=/how many litres|in litres/i.test(H)?'L':null,I=[...H.matchAll(new RegExp('(?:\\bin|[Hh]ow many)\\s+('+UNR+')','g'))].pop(),B=[...S.matchAll(new RegExp((a==='π'?'':'(?<![\\d.])')+a+'\\s*('+UNR+')','g'))].pop();
+  return q.unW=word?unOf(word):I?unOf(I[1]):B&&!/how many/i.test(H)?unOf(B[1]):null}
+/* takes the units out of a typed line. Gives the line, or true when the unit is wrong and the page has said so. */
+function unitOut(q,u){
+  const T=plain(q.html)+' '+plain(q.steps);if(!new RegExp('\\d(?: |(?=[a-z]{2}|L))'+UNR+'|\\bin '+UNR+'|litre').test(T)||/[mglL]/.test(q.eqStep||'')||/<i>[mgl]<\/i>/.test(q.html+q.steps)||/(?:^|[^A-Za-z\d\s])\s*[mgl]\s*[=·+−-]/.test(T))return u;   /* m, g or l can also be a variable */
+  const U=[...u.matchAll(new RegExp('(?<=[\\dπ)])\\s*('+UNR+')','g'))];if(!U.length)return u;
+  const K=U.map(m=>unOf(m[1])),e=u.match(new RegExp('^(?:.*=)?\\s*([^=]*[\\dπ)])\\s*('+UNR+')\\s*$')),last=e&&unOf(e[2]),w=unitWant(q);
+  if(/=/.test(u)&&K.some(k=>k[0]===K[0][0]&&Math.abs(k[1]/K[0][1]-1)>1e-9))return u;   /* 3.5 m = 350 cm */
+  const out=u.replace(new RegExp('(?<=[\\dπ)])\\s*'+UNR,'g'),'');
+  if(last&&w&&!probe&&(last[0]!==w[0]||Math.abs(last[1]/w[1]-1)>1e-9)){
+    const v=e[1].trim(),n=E.parseNum(v),conv=last[0]===w[0]&&q.type==='num'&&Math.abs(n*last[1]/w[1]-q.ans)<=Math.max(q.tol||0,1e-9*Math.abs(q.ans)),L={L1:'A length',L2:'An area',L3:'A volume',V:'A speed',M:'A mass'};
+    if(conv||chk(q,v).ok){fb('hint','<b class="h">Check the unit.</b>'+(conv?'That is the same amount, but this answer must be in '+w[2]+'. Change it to '+w[2]+'.':last[0]===w[0]?'Your number is right, but it is in '+w[2]+', not in '+last[2]+'.':'Your number is right, but '+esc(last[2])+' does not fit. '+(L[w[0]]||'This')+' is measured in '+w[2]+' here.'));return true}}
+  return out}
 function check(){
   if(done)return;const q=cur;let u=userAns(q);
   if(typeof u==='string'&&(q.type==='num'||q.type==='expr'))u=u.replace(/≈/g,'=').replace(/(\d)\s*°\s*C(?![a-z])/g,'$1').replace(/(?<![\d.,\/^])[1-9]\d{0,2}(?:[ \u2009\u202f]\d{3})+(?![\d\/])/g,m=>m.replace(/\D/g,'')).replace(/^\s*term\s*(?:number\s*)?\d+\s*=\s*/i,'');   /* 69 : 4 ≈ 17.25, 45 °C, 1 200 and term 13 = 50 */
   if(typeof u==='string'&&(q.type==='num'||q.type==='expr')&&/\d.*=\s*$/.test(u))u=u.replace(/[\s=]+$/,'');   /* "17 + 4 × 7 =" with nothing behind it */
   /* sin(B) = AC / BC = 16/34 = 0.47, where the ratio itself is the answer */
   if(typeof u==='string'&&(q.type==='num'||q.type==='expr')&&!isRatio(q)&&!/°$/.test(E.answerText(q))){const m=u.match(/^\s*(?:sin|cos|tan)\s*\(?\s*(?:∠|<|angle\s*)?\s*[A-Zα-ω]\s*\)?\s*=\s*(.+)$/),r=m&&m[1].replace(/^[A-Z]{2}\s*[\/:÷]\s*[A-Z]{2}\s*=\s*/,'');if(r&&!/[A-Za-z]/.test(r))u=r}
+  if(typeof u==='string'&&(q.type==='num'||q.type==='expr')){u=unitOut(q,u);if(u===true)return}
   if(shownStep(q,u))return;
   if(isList(q,u)){fb('hint','<b class="h">That is a list.</b>Use it to find your answer. Then type '+(q.type==='num'?'one number':'the answer itself')+', not the list.');return}
   if(q.type==='num'&&typeof u==='string'){   /* 47 : 5 = 9 remainder 2 */
@@ -2221,17 +2251,23 @@ function check(){
     const g=goalOfQ(q);if(g&&goalScore(g).key==='mastered')up+=award('goal');up+=missNote;
     const dg=q.type==='num'&&/°$/.test(E.answerText(q));
     if(stepLines.length&&(q.type==='num'||q.type==='expr'))drawSteps((q.eqStep?q.eqStep+' = ':'')+String(u).trim().replace(/\s*°$/,'')+(dg?'°':''));save();fb('ok','<b class="h">Correct!'+(tries>1?' (second try)':'')+(dg?' The answer is: '+E.answerText(q):'')+'</b>'+q.steps+(up?'<div>'+up+'</div>':''));finish();
-    if(st.auto!==false&&!q.construct){clearTimeout(autoT);autoT=setTimeout(()=>{if(done&&cur===q&&!test&&!view)next(false)},1000)}
+    if(st.auto!==false&&!q.construct&&!(q.type==='click'&&q.reveal&&(q.reveal.segs||q.reveal.polys||[]).length)){   /* a drawing in the answer: time to look at it */clearTimeout(autoT);autoT=setTimeout(()=>{if(done&&cur===q&&!test&&!view)next(false)},1000)}
   }else if(tries===1){
     row=0;if(counts||lift)streak=0;
     $('#sol').style.display='';
-    fb('no','<b class="h">Not yet. Try again.</b>'+(R_.why==='form'?(R_.msg||'That has the right value, but it is not in the form asked for.')+' ':calcWrong?'That calculation does not give the right answer. ':R_.why==='parse'?'I could not read that answer. ':'')+(q.hint?q.hint:''));
+    fb('no','<b class="h">Not yet. Try again.</b>'+nearMiss(q,u)+(R_.why==='form'?(R_.msg||'That has the right value, but it is not in the form asked for.')+' ':calcWrong?'That calculation does not give the right answer. ':R_.why==='parse'?'I could not read that answer. ':'')+(q.hint?q.hint:''));
   }else{
     done=true;row=0;wrongRun+=counts?1:0;S.n++;record(q,0);let dn='';
     if(counts&&!mix&&wrongRun>=2&&lvl()>0){st.lvl[st.sec]=lvl()-1;wrongRun=0;dn=' <i>Next questions will be a bit easier.</i>'}
     save();fb('no','<b class="h">The answer is: '+E.answerText(q)+'</b>'+q.steps+dn+missNote);finish();
   }
 }
+/* how far a picture answer is right already */
+function nearMiss(q,u){
+  if(q.type==='click'&&!q.valid&&!q.example&&!onePt(q)&&Array.isArray(u)&&(q.ans||[]).length>1){const w=document.querySelector('svg.grid[data-cell]')?'squares':'points',A=q.ans.map(String),n=u.filter(p=>A.includes(String(p))).length;
+    return n+' of the '+u.length+' '+(u.length===1?w.slice(0,-1):w)+' that you clicked '+(n===1?'is':'are')+' right'+(u.length<A.length?', and there are more to click':'')+'. '}
+  if(q.type==='proto'){const d=Math.abs(u-q.target);return d<=8?'Almost: your arm is a few degrees off. ':Math.abs(180-u-q.target)<=5?'You used the other row of numbers. ':''}
+  return ''}
 function showSolution(){
   if(done||test)return;const q=cur;done=true;row=0;if(!focus)streak=0;
   const S=focus&&focus.miss?{}:st.stat[st.sec]=st.stat[st.sec]||{n:0,ok:0};S.n++;record(q,0);
@@ -2240,6 +2276,7 @@ function showSolution(){
 }
 function wireProto(){
   const sv=document.querySelector('svg.proto[data-proto]');if(!sv)return;
+  if(sv.getBoundingClientRect().width<480)cur.tol=Math.max(cur.tol||1,3);   /* one degree is only 2 pixels on a phone */
   sv.addEventListener('click',ev=>{if(done)return;
     const r=sv.getBoundingClientRect(),W=+sv.dataset.w,H=+sv.dataset.h,cx=+sv.dataset.cx,cy=+sv.dataset.cy,R=+sv.dataset.r;
     const px=(ev.clientX-r.left)*W/r.width,py=(ev.clientY-r.top)*H/r.height;
@@ -2273,8 +2310,7 @@ function testShow(){
   const tmp=document.createElement('button');tmp.id='hnt';tmp.style.display='none';$('.btns').appendChild(tmp);
   document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(done)return;choiceSel=+b.dataset.i;document.querySelectorAll('.choice').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
   document.querySelectorAll('#ans input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}}));
-  wireExpr();wireGrid();
-  const f=$('#sub0')||$('#in0');if(f)f.focus();
+  wireExpr();wireGrid();toTop();
 }
 function testCheck(q,u){
   done=true;const val=E.grade(q,u),ok=val&&!q.noSub&&!q.noWork;if(ok)test.score++;revealQ(q);record(q,ok?1:0);save();
@@ -2357,7 +2393,7 @@ function restore(ev){
 }
 function startAgain(){
   if(!confirm('Delete all your progress on this page and start again?'))return;
-  st={mode:st.mode,secs:{},done:{},stat:{},best:{},tests:[],sec:st.sec,prog:{},lvl:{},res:{},gen:{},log:[],badges:{},bestRow:0,goalsAll:st.goalsAll,auto:st.auto,miss:[]};mix=false;free=null;focus=null;save();test=null;renderNav();next(true);
+  st={mode:st.mode,secs:{},done:{},stat:{},best:{},tests:[],sec:st.sec,prog:{},lvl:{},res:{},gen:{},log:[],badges:{},bestRow:0,goalsAll:st.goalsAll,auto:st.auto,miss:[]};mix=false;free=null;focus=null;place='';save();test=null;renderNav();next(true);
 }
 document.getElementById('pbtn').onclick=showProgress;
 {const m=/^#plan:(.+)$/.exec(location.hash);if(m){   /* a task from the test countdown: #plan:4.2, #plan:goals=g1,g2 or #plan:test */

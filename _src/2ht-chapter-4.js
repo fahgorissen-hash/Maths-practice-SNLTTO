@@ -108,7 +108,8 @@ function gridEvent(a, b, l) { const k = l === 0 ? [0, 1, 2] : l === 1 ? [0, 3, 4
 G['4.1'] = [
   function gridSize(l) {
     const k = l === 2 ? 3 : 2, sel = shuffle(THINGS.slice(0, l === 0 ? 4 : THINGS.length)).slice(0, k), tot = sel.reduce((a, t) => a * t[1], 1);
-    return nu(p('You throw ' + sel.map(t => t[0]).join(k === 3 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1') + ' at the same time. How many different outcomes are possible?'), tot, 'Make a sample space diagram or a tree diagram, or multiply the number of outcomes of each object.', 'Multiply the numbers of outcomes: ' + times(sel.map(t => t[1])) + ' = ' + tot + '.');
+    const say = (w, S) => S.length ? w + S.map(t => t[0]).join(', ').replace(/, ([^,]*)$/, ' and $1') : '', spn = sel.filter(t => /spinner/.test(t[0])), thr = sel.filter(t => !/spinner/.test(t[0]));   // a coin or a die is thrown, a spinner is spun
+    return nu(p('You ' + [say('throw ', thr), say('spin ', spn)].filter(Boolean).join(thr.length > 1 ? ', and ' : ' and ') + ' at the same time. How many different outcomes are possible?'), tot, 'Make a sample space diagram or a tree diagram, or multiply the number of outcomes of each object.', 'Multiply the numbers of outcomes: ' + times(sel.map(t => t[1])) + ' = ' + tot + '.');
   },
   function sumWays(l) {
     const a = l === 0 ? 6 : l === 1 ? pick([6, 8]) : pick([8, 10, 12]), b = l === 2 ? pick([4, 6]) : a, S = ri(3, a + b - 1), prs = []; for (let i = 1; i <= a; i++) for (let j = 1; j <= b; j++) if (i + j === S) prs.push('(' + i + ', ' + j + ')');
@@ -116,14 +117,14 @@ G['4.1'] = [
   },
   function bestSum(l) {
     const n = l === 0 ? 6 : pick([4, 5, 6, 8]), kind = l === 0 ? 'sum' : pick(['sum', 'sum', 'difference']);
-    if (kind === 'sum') { const right = n + 1; return ch(p('Two fair dice (or spinners), both numbered 1 to ' + n + ', are thrown and the numbers are added. Which sum is the <b>most likely</b>?'), String(right), [right - 1, right + 1, right - 2, 2, 2 * n].filter(x => x !== right && x >= 2 && x <= 2 * n).slice(0, 3).map(String), 'Make a sample space diagram and count how often every sum occurs.', 'The sum ' + right + ' occurs ' + n + ' times in the sample space diagram, more than any other sum.', { keys: [] }); }
+    if (kind === 'sum') { const right = n + 1; return ch(p('Two fair ' + (n === 6 ? 'dice' : 'spinners') + ', both numbered 1 to ' + n + ', are ' + (n === 6 ? 'thrown' : 'spun') + ' and the numbers are added. Which sum is the <b>most likely</b>?'), String(right), [right - 1, right + 1, right - 2, 2, 2 * n].filter(x => x !== right && x >= 2 && x <= 2 * n).slice(0, 3).map(String), 'Make a sample space diagram and count how often every sum occurs.', 'The sum ' + right + ' occurs ' + n + ' times in the sample space diagram, more than any other sum.', { keys: [] }); }
     return ch(p('Two spinners, both numbered 1 to ' + n + ', are spun. You subtract the smaller number from the larger one. Which difference is the <b>least likely</b>?'), String(n - 1), [0, 1, 2, n - 2].filter(x => x !== n - 1).slice(0, 3).map(String), 'Make a sample space diagram and count how often every difference occurs.', 'The difference ' + (n - 1) + ' only occurs with (1, ' + n + ') and (' + n + ', 1): 2 times. Every other difference occurs more often.', { keys: [] });
   },
   function gridCount(l) {
     const a = l === 0 ? 6 : pick([6, 8]), b = a, e = gridEvent(a, b, l), rows = []; let t = 0;
     for (let i = 1; i <= a; i++) { let c = 0; for (let j = 1; j <= b; j++) if (e[1](i, j)) c++; rows.push(c); t += c; }
     if (t === 0 || t === a * b) return G['4.1'][3](l);
-    return nu(p('Two ' + (a === 6 ? 'dice' : 'spinners numbered 1 to ' + a) + ' are thrown and you make a sample space diagram of all ' + a * b + ' outcomes. In how many cells of the diagram is this true: <b>' + e[0] + '</b>?'), t, 'Make the sample space diagram. Go through it row by row and count the cells that fit.', 'Count per row (first number 1, 2, 3, ...): ' + rows.join(' + ') + ' = ' + t + ' cells.');
+    return nu(p('Two ' + (a === 6 ? 'dice' : 'spinners numbered 1 to ' + a) + ' are ' + (a === 6 ? 'thrown' : 'spun') + ' and you make a sample space diagram of all ' + a * b + ' outcomes. In how many cells of the diagram is this true: <b>' + e[0] + '</b>?'), t, 'Make the sample space diagram. Go through it row by row and count the cells that fit.', 'Count per row (first number 1, 2, 3, ...): ' + rows.join(' + ') + ' = ' + t + ' cells.');
   },
   function coinWays(l) {
     const n = l === 0 ? 3 : l === 1 ? 4 : 5, atl = l === 2 && Math.random() < .5, k = atl ? ri(2, 3) : ri(1, n - 1), seq = []; for (let m = 0; m < (1 << n); m++) { let s = ''; for (let i = 0; i < n; i++) s += (m >> i) & 1 ? 'H' : 'T'; seq.push(s); }
@@ -154,12 +155,12 @@ const CTX = [
   ['A restaurant offers {0} starters, {1} main courses and {2} desserts. You choose one of each.', 'dinners', ['starters', 'main courses', 'desserts']],
   ['A shop sells {0} types of shirt, {1} types of trousers and {2} types of shoes. You choose one of each.', 'outfits', ['shirts', 'trousers', 'shoes']],
   ['An ice cream stand has {0} flavours, {1} types of cone and {2} toppings. You choose one of each.', 'ice creams', ['flavours', 'cones', 'toppings']],
-  ['A new bike can be ordered in {0} colours, with {1} types of saddle and {2} types of bell.', 'different bikes', ['colours', 'saddles', 'bells']]
+  ['A new bike can be ordered in {0} colours, with {1} types of saddle and {2} types of bell.', 'bikes', ['colours', 'saddles', 'bells']]
 ];
 G['4.2'] = [
   function choiceCount(l) {
     const c = pick(CTX), k = l === 0 ? 2 : 3, v = range(0, k - 1).map(() => LR(l, 2, 7));
-    let text = c[0]; if (k === 2) text = text.replace(/, and \{2\}.*$/, '').replace(/ and \{2\} [a-z ]+\./, '.').replace(/,? and \{2\}[^.]*\./, '.');
+    let text = c[0]; if (k === 2) text = text.replace(/ (\{0\}[^,{}]*), \{1\}/, ' $1 and {1}').replace(/, and \{2\}.*$/, '').replace(/ and \{2\} [a-z ]+\./, '.').replace(/,? and \{2\}[^.]*\./, '.');
     if (k === 2) { text = text.replace(/\{2\}[^.]*\./, '.'); }
     text = text.replace('{0}', v[0]).replace('{1}', v[1]).replace('{2}', v[2]).replace(/ and \./, '.').replace(/, \./, '.');
     const tot = v.reduce((a, b) => a * b, 1);

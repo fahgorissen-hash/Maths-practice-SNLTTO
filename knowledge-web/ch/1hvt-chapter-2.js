@@ -111,12 +111,13 @@ const __def = (function (NX, P) {
     s += '<rect width="' + W + '" height="' + H + '" fill="#fff"/>';
     s += '<path d="M' + (cx - R) + ' ' + cy + ' A' + R + ' ' + R + ' 0 0 1 ' + (cx + R) + ' ' + cy + ' Z" fill="rgba(80,170,230,.14)" stroke="#2b6fa3" stroke-width="1.6"/>';
     s += '<path d="M' + (cx - 40) + ' ' + cy + ' A40 40 0 0 1 ' + (cx + 40) + ' ' + cy + '" fill="none" stroke="#9cc4e4" stroke-width="1"/>';
+    let nums = '';   // the numbers come last, with a white edge, so that an arm never hides them
     for (let d = 0; d <= 180; d++) {
       const len = d % 10 === 0 ? 16 : d % 5 === 0 ? 11 : 6;
       s += '<line x1="' + X(d, R) + '" y1="' + Y(d, R) + '" x2="' + X(d, R - len) + '" y2="' + Y(d, R - len) + '" stroke="#2b6fa3" stroke-width="' + (d % 10 === 0 ? 1.3 : 0.8) + '"/>';
       if (d % 10 === 0) {
-        s += '<text x="' + X(d, R - 27) + '" y="' + (+Y(d, R - 27) + 3.5) + '" font-size="10.5" text-anchor="middle" fill="#123" font-weight="700">' + d + '</text>';
-        s += '<text x="' + X(d, R - 44) + '" y="' + (+Y(d, R - 44) + 3.5) + '" font-size="9" text-anchor="middle" fill="#5b6b7a">' + (180 - d) + '</text>';
+        nums += '<text paint-order="stroke" stroke="#fff" stroke-width="3" x="' + X(d, R - 27) + '" y="' + (+Y(d, R - 27) + 3.5) + '" font-size="10.5" text-anchor="middle" fill="#123" font-weight="700">' + d + '</text>';
+        nums += '<text paint-order="stroke" stroke="#fff" stroke-width="3" x="' + X(d, R - 44) + '" y="' + (+Y(d, R - 44) + 3.5) + '" font-size="9" text-anchor="middle" fill="#5b6b7a">' + (180 - d) + '</text>';
       }
     }
     s += '<line x1="' + (cx - R - 12) + '" y1="' + cy + '" x2="' + (cx + R + 12) + '" y2="' + cy + '" stroke="#2b6fa3" stroke-width="1"/>';
@@ -129,11 +130,13 @@ const __def = (function (NX, P) {
       s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + X(a, R + 22) + '" y2="' + Y(a, R + 22) + '" stroke="#223" stroke-width="3" stroke-linecap="round"/>';
     }
     if (o.arm2 !== undefined) s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + X(o.arm2, R + 22) + '" y2="' + Y(o.arm2, R + 22) + '" stroke="#1b5fa8" stroke-width="3" stroke-linecap="round"/>';
-    s += '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="#223"/><g class="pm"></g></svg>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="#223"/><g class="pm"></g>' + nums + '</svg>';
     return s;
   }
   const gr = (o) => grid(Object.assign({ xmin: -7, xmax: 7, ymin: -7, ymax: 7 }, o));
   const grp = (o) => gr(Object.assign({ plain: true }, o));
+  /* only the part of the grid around the figure: on a phone the points are then far enough apart to tap */
+  const near = V => { const m = () => ri(1, 2), b = i => { let lo = Math.max(-7, Math.min(...V.map(p => p[i])) - m()), hi = Math.min(7, Math.max(...V.map(p => p[i])) + m()); while (hi - lo < 8) { if (lo > -7) lo--; if (hi < 7) hi++; } return [lo, hi]; }, x = b(0), y = b(1); return { xmin: x[0], xmax: x[1], ymin: y[0], ymax: y[1], u: Math.floor(420 / Math.max(x[1] - x[0], y[1] - y[0])) }; };
   const inR = (p, r) => Math.abs(p[0]) <= r && Math.abs(p[1]) <= r;
   const cornerLabels = (V, L) => V.map((p, i) => { const r = Math.hypot(p[0], p[1]) || 1; return { x: p[0] * (1 + .8 / r), y: p[1] * (1 + .8 / r), t: L[i] }; });   // corner letters just outside a shape centred on (0, 0)
   const clickQ = (html, targets, hint, steps, extra) => Object.assign({ type: 'click', targets, correct: targets, html, hint, steps }, extra || {});
@@ -429,7 +432,7 @@ const __def = (function (NX, P) {
         else { v = [ri(2, 4), ri(-1, 1)]; w = [ri(1, 3) * pick([-1, 1]), ri(2, 4)]; if (v[0] * w[1] - v[1] * w[0] === 0) continue; }
         const P = [ri(-6, 3), ri(-6, 1)], Q = [P[0] + v[0], P[1] + v[1]], R = [Q[0] + w[0], Q[1] + w[1]], S = [P[0] + w[0], P[1] + w[1]];
         if (![P, Q, R, S].every(p => inR(p, 6))) continue;
-        return clickQ('<p>P, Q and R are three vertices of <b>' + kind + ' PQRS</b>. Click the fourth vertex <b>S</b>.</p>' + grp({ click: true, segs: [{ a: P, b: Q, color: ptc }, { a: Q, b: R, color: ptc }], pts: [{ x: P[0], y: P[1], label: 'P' }, { x: Q[0], y: Q[1], label: 'Q' }, { x: R[0], y: R[1], label: 'R' }] }), [S],
+        return clickQ('<p>P, Q and R are three vertices of <b>' + kind + ' PQRS</b>. Click the fourth vertex <b>S</b>.</p>' + grp({ ...near([P, Q, R, S]), click: true, segs: [{ a: P, b: Q, color: ptc }, { a: Q, b: R, color: ptc }], pts: [{ x: P[0], y: P[1], label: 'P' }, { x: Q[0], y: Q[1], label: 'Q' }, { x: R[0], y: R[1], label: 'R' }] }), [S],
           'In a ' + kind + ' the opposite sides are parallel and equally long. Count the steps from Q to R. Start at P and take the same steps.',
           'From Q to R is ' + [w[0] ? Math.abs(w[0]) + (w[0] > 0 ? ' right' : ' left') : '', w[1] ? Math.abs(w[1]) + (w[1] > 0 ? ' up' : ' down') : ''].filter(x => x).join(' and ') + '. Take the same steps from P to find S (marked in green). Then PS // QR and SR // PQ.');
       }

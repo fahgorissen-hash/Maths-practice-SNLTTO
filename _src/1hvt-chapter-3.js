@@ -98,7 +98,7 @@
       }
       const r = [4, 6, 8][l], x = l === 0 ? ri(1, r) : nz(-r, r), y = l === 0 ? ri(1, r) : nz(-r, r);
       return { type: 'point', ans: [x, y], correct: pt(x, y),
-        html: '<p>Which are the coordinates of point <b>P</b>?</p>' + grid({ xmin: -r, xmax: r, ymin: -r, ymax: r, pts: [{ x, y, label: 'P' }] }),
+        html: '<p>What are the coordinates of point <b>P</b>?</p>' + grid({ xmin: -r, xmax: r, ymin: -r, ymax: r, pts: [{ x, y, label: 'P' }] }),
         hint: 'Start at the origin. Go left or right first (x), then up or down (y).',
         steps: 'x = ' + f(x) + ', y = ' + f(y) + ', so P = ' + pt(x, y) + '.' };
     },
@@ -124,7 +124,7 @@
       if (x2 > r) x2 = r; if (y2 > r) y2 = r;
       const names = [['A', x1, y1], ['B', x2, y1], ['C', x2, y2], ['D', x1, y2]];
       const sh = l === 2 ? ri(0, 3) : 0, shown = [0, 1, 2].map(i => names[(i + sh) % 4]), miss = names[(3 + sh) % 4];
-      const html = '<p>ABCD is a rectangle with its sides parallel to the axes. ' + shown.map(p => p[0] + ' = ' + pt(p[1], p[2])).join(', ') + '. Which are the coordinates of <b>' + miss[0] + '</b>?</p>' +
+      const html = '<p>ABCD is a rectangle with its sides parallel to the axes. ' + shown.map(p => p[0] + ' = ' + pt(p[1], p[2])).join(', ') + '. What are the coordinates of <b>' + miss[0] + '</b>?</p>' +
         (l < 2 ? grid({ xmin: -r, xmax: r, ymin: -r, ymax: r, pts: shown.map(p => ({ x: p[1], y: p[2], label: p[0] })) }) : '');
       return { type: 'point', ans: [miss[1], miss[2]], correct: pt(miss[1], miss[2]), html,
         hint: 'In a rectangle the opposite corners share their x-values or y-values. Look at which x and y are already used.',
@@ -399,7 +399,7 @@
       return { type: 'click', targets: t, ans: t, correct: t, reveal: { pts: t, segs },
         ansText: t.map(p => pt(p[0], p[1])).join(', ') + ', joined by a smooth curve',
         html: '<p>Draw the graph of <b>y = ' + quadTxt(a, c) + '</b>. ' + (l === 0 ? 'Here is the table of values. Click its ' + xs.length + ' points.</p>' + tbl(xs, ys) : 'First make a table for x = ' + f(xs[0]) + ' to ' + f(xs[xs.length - 1]) + ', then click the ' + xs.length + ' points.</p>') + grid({ xmin: -4, xmax: 4, ymin, ymax, click: true, u: 22 }),
-        hint: 'Make a table of values first. Square first, then multiply and add. ' + (a > 0 ? 'The vertex is the lowest point, at x = 0.' : 'The vertex is the highest point, at x = 0.') + ' On paper you then join the points with a smooth curve, not with straight pieces.',
+        hint: (l === 0 ? 'Every column of the table is a point: the first one is ' + pt(t[0][0], t[0][1]) + '. ' : 'Make a table of values first. Square first, then multiply and add. ') + (a > 0 ? 'The vertex is the lowest point, at x = 0.' : 'The vertex is the highest point, at x = 0.') + ' On paper you then join the points with a smooth curve, not with straight pieces.',
         steps: t.map(p => 'x = ' + f(p[0]) + ': y = ' + sqStep(a, c, p[0])).join('<br>') + '<br>Plot these points and join them with a smooth curve: a parabola that opens ' + (a > 0 ? 'upwards' : 'downwards') + ', vertex ' + pt(0, c) + '.' };
     }
   );
@@ -495,7 +495,7 @@
       const nm = { x: 'the x-axis', y: 'the y-axis', o: 'the origin (0, 0)' }[m];
       const a = m === 'x' ? [x, -y] : m === 'y' ? [-x, y] : [-x, -y];
       return { type: 'point', ans: a, correct: pt(a[0], a[1]),
-        html: '<p>Point <b>A = ' + pt(x, y) + '</b> is reflected in ' + nm + '. Which are the coordinates of the image A′?</p>' + (l === 0 ? grid({ xmin: -6, xmax: 6, ymin: -6, ymax: 6, pts: [{ x, y, label: 'A' }] }) : ''),
+        html: '<p>Point <b>A = ' + pt(x, y) + '</b> is reflected in ' + nm + '. What are the coordinates of the image A′?</p>' + (l === 0 ? grid({ xmin: -6, xmax: 6, ymin: -6, ymax: 6, pts: [{ x, y, label: 'A' }] }) : ''),
         hint: m === 'x' ? 'Reflecting in the x-axis: the x-coordinate stays, the y-coordinate becomes the opposite number (3 becomes −3, −3 becomes 3). Example: (2, 3) becomes (2, −3).' : m === 'y' ? 'Reflecting in the y-axis: the y-coordinate stays, the x-coordinate becomes the opposite number. Example: (2, 3) becomes (−2, 3).' : 'Reflecting in the origin: both numbers become their opposite. Example: (2, 3) becomes (−2, −3).',
         steps: 'A′ = ' + pt(a[0], a[1]) + '.' };
     },
@@ -504,7 +504,7 @@
       do { A = [ri(-5, 3), ri(-5, 3)]; B = [A[0] + ri(2, 5), A[1] + ri(-1, 2)]; const v = [ri(-3, 3), ri(2, 4)]; C = [B[0] + v[0], B[1] + v[1]]; D = [A[0] + v[0], A[1] + v[1]]; n++; }
       while (n < 300 && ![A, B, C, D].every(p => Math.abs(p[0]) <= 7 && Math.abs(p[1]) <= 7));
       return { type: 'point', ans: D, correct: pt(D[0], D[1]),
-        html: '<p>ABCD is a parallelogram with <b>A = ' + pt(A[0], A[1]) + '</b>, <b>B = ' + pt(B[0], B[1]) + '</b> and <b>C = ' + pt(C[0], C[1]) + '</b>. Which are the coordinates of <b>D</b>?</p>' + grid({ xmin: -8, xmax: 8, ymin: -8, ymax: 8, pts: [{ x: A[0], y: A[1], label: 'A' }, { x: B[0], y: B[1], label: 'B' }, { x: C[0], y: C[1], label: 'C' }] }),
+        html: '<p>ABCD is a parallelogram with <b>A = ' + pt(A[0], A[1]) + '</b>, <b>B = ' + pt(B[0], B[1]) + '</b> and <b>C = ' + pt(C[0], C[1]) + '</b>. What are the coordinates of <b>D</b>?</p>' + grid({ xmin: -8, xmax: 8, ymin: -8, ymax: 8, pts: [{ x: A[0], y: A[1], label: 'A' }, { x: B[0], y: B[1], label: 'B' }, { x: C[0], y: C[1], label: 'C' }] }),
         hint: 'In a parallelogram the sides AD and BC are equal and parallel. Go from B to C (count the steps), and do the same steps from A.',
         steps: 'From B to C: ' + f(C[0] - B[0]) + ' in x and ' + f(C[1] - B[1]) + ' in y. From A: D = ' + pt(D[0], D[1]) + '.' };
     },
@@ -512,7 +512,7 @@
       const x = nz(-6, 6), y = nz(-6, 6), first = Math.random() < .5 ? 'y' : 'x';
       const B = first === 'y' ? [-x, y] : [x, -y], C = first === 'y' ? [B[0], -B[1]] : [-B[0], B[1]];
       return { type: 'point', ans: C, correct: pt(C[0], C[1]),
-        html: '<p>Point <b>A = ' + pt(x, y) + '</b> is reflected in the <b>' + first + '-axis</b>. The image B is then reflected in the <b>' + (first === 'y' ? 'x' : 'y') + '-axis</b>. Which are the coordinates of the final image C?</p>',
+        html: '<p>Point <b>A = ' + pt(x, y) + '</b> is reflected in the <b>' + first + '-axis</b>. The image B is then reflected in the <b>' + (first === 'y' ? 'x' : 'y') + '-axis</b>. What are the coordinates of the final image C?</p>',
         hint: 'Do it in two steps. Reflecting in the y-axis turns x into its opposite number. Reflecting in the x-axis turns y into its opposite number. Example: (2, 3) → y-axis → (−2, 3) → x-axis → (−2, −3).',
         steps: 'B = ' + pt(B[0], B[1]) + ', so C = ' + pt(C[0], C[1]) + '.' };
     }
