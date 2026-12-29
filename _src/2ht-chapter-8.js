@@ -243,7 +243,8 @@ G['8.3'] = [
     return alg(p('Expand and simplify: ' + M(s) + '.'), [s, d + v + '-' + (c < 0 ? '(' + c + ')' : c) + '(' + part + ')', d + v + C('-' + (c < 0 ? '(' + c + ')' : c) + '*(' + part + ')').replace(/^(?=[^-])/, '+')], 'poly', 'First the square, then multiply by the number in front, then add the like terms.');
   },
   function areaExpr(l) {
-    const v = V(), c = ri(2, 5), a = ri(1, 3), b = nz(-6, 9), A = [[c, v]], B = [[a, v], [b, '']];
+    const v = V(), c = ri(2, 5), a = ri(1, 3); let b = nz(-6, 9); if (l >= 2 && a === 1) b = Math.abs(b);   // the square must fit in the rectangle
+    const A = [[c, v]], B = [[a, v], [b, '']];
     const s = c + v + '*(' + src(B) + ')';
     if (l >= 2) {   // spicy: a square is cut out of the rectangle
       const t = prodVals(A, B), sq = c * a - 1;
@@ -532,7 +533,7 @@ if (P.cls === '1HVT') {
   const XH2 = [find('expandSimplify'),
     function twoBracketsEq(l) {
       let a, b, c, d, x, k; do { a = ri(3, 7); c = ri(1, a - 1); b = nz(-6, 6); d = nz(-6, 6); x = ri(-6, 9); k = a * (x + b) - c * (x + d); } while (k === 0);
-      const L = a + '(' + lt(1, b) + ')-' + c + '(' + lt(1, d) + ')';
+      const L = a + '(' + lt(1, b) + ')-' + (c === 1 ? '' : c) + '(' + lt(1, d) + ')';
       return nu(p('Solve: ' + mt(L) + ' = ' + N_(k) + '.'), x, 'Expand both brackets. Watch the minus before the second bracket: it changes both signs inside.', p(mt(L) + ' = ' + N_(k)) + p(mt(CS([T(a, 'x'), String(a * b), T(-c, 'x'), String(-c * d)])) + ' = ' + N_(k)) + p(mt(lt(a - c, a * b - c * d)) + ' = ' + N_(k)) + p(mt(T(a - c, 'x')) + ' = ' + N_(k - a * b + c * d)) + p(mt('x') + ' = ' + N_(x)), { noStep: true, eqStep: 'x', ansText: 'x = ' + N_(x) });
     }];
   XH3.push(function factorTwice(l) {

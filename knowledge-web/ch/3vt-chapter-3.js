@@ -181,7 +181,7 @@ XG['3.3'] = [
     return nu(p('The speed of a tsunami is ' + X('v') + ' = √(9.8' + X('d') + '), with ' + X('d') + ' the depth of the sea in metres and ' + X('v') + ' in m/s. Calculate the speed at a depth of ' + d + ' m. Round your answer to a whole number.'), v, 'Substitute ' + X('d') + ' = ' + d + '.', X('v') + ' = √(9.8 · ' + d + ') = √' + rd(9.8 * d) + ' ≈ ' + v + ' m/s', { tol: .51 });
   },
   function skateTour(l) {
-    const v0 = pick([20, 25, 16]), t0 = pick([10, 8, 12]), dist = v0 * t0, t1 = pick([5, 16, 20]), v1 = rd(dist / t1, 2);
+    const v0 = pick([20, 25, 16]), t0 = pick([10, 8, 12]), dist = v0 * t0, t1 = pick([5, 8, 10, 12, 16, 20].filter(t => t !== t0 && dist / t <= 32 && dist / t >= 8)), v1 = rd(dist / t1, 2);
     return nu(p('Skating a tour at ' + v0 + ' km/h takes ' + t0 + ' hours. Time and speed are inversely proportional. What average speed (km/h) do you need to do the tour in ' + t1 + ' hours?'), v1, 'speed · time = the length of the tour, always the same.', p('length = ' + v0 + ' · ' + t0 + ' = ' + dist + ' km') + p(X('v') + ' = ' + dist + ' / ' + t1 + ' = ' + v1 + ' km/h'), { tol: .01 });
   }
 ];

@@ -49,10 +49,11 @@ G['5.1'] = [
     const ms = l === 0 ? pick([5, 10, 20, 25]) : pick([6, 8, 12, 15, 2.5, 30]), kmh = rd(ms * 3.6); return nu(p('Convert ' + ms + ' m/s to km/h.'), kmh, 'From m/s to km/h: multiply by 3.6.', ms + ' × 3.6 = ' + kmh + ' km/h');
   },
   function avgSpeed(l) {
-    const v = ri(3, l === 0 ? 30 : 110), t = l === 0 ? ri(2, 5) : pick([0.5, 1.5, 2.5, 0.25, 3]), d = rd(v * t), ask = l === 2 ? pick(['v', 'd', 't']) : 'v';
+    const ask = l === 2 ? pick(['v', 'd', 't']) : 'v', who = l === 0 ? 'bike' : ask === 'd' ? 'car' : ask === 't' ? 'train' : pick(['bike', 'car']);
+    const v = who === 'bike' ? ri(10, 28) : who === 'car' ? ri(45, 110) : ri(60, 140), t = l === 0 ? ri(2, 5) : pick([0.5, 1.5, 2.5, 0.25, 3]), d = rd(v * t);   // a speed that fits
     if (ask === 'd') return nu(p('A car drives at an average speed of ' + v + ' km/h for ' + t + ' hours. How many km does it drive?'), d, 'distance = speed × time.', v + ' × ' + t + ' = ' + d + ' km');
     if (ask === 't') return nu(p('A train travels ' + d + ' km at an average speed of ' + v + ' km/h. How many hours does it take?'), t, 'time = distance : speed.', d + ' : ' + v + ' = ' + t + ' hours');
-    return nu(p('A cyclist rides ' + d + ' km in ' + t + ' hours. Calculate the average speed in km/h.'), v, 'speed = distance : time.', d + ' : ' + t + ' = ' + v + ' km/h');
+    return nu(p((who === 'bike' ? 'A cyclist rides ' : 'A car drives ') + d + ' km in ' + t + ' hours. Calculate the average speed in km/h.'), v, 'speed = distance : time.', d + ' : ' + t + ' = ' + v + ' km/h');
   }
 ];
 XG['5.1'] = [
