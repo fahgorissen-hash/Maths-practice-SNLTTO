@@ -218,7 +218,7 @@ XG['5.4'] = [
     return nu(p('A corner is cut off a rectangle of ' + L + ' cm by ' + W + ' cm (see the figure). The triangle that is cut off has sides of ' + c + ' cm and ' + d + ' cm next to the right angle. Calculate the area of the figure that is left.') + fig, A,
       'Area of the figure = rectangle − triangle.',
       p('rectangle: ' + L + ' × ' + W + ' = ' + L * W + ' cm²') + p('triangle: ½ × ' + c + ' × ' + d + ' = ' + c * d / 2 + ' cm²') + p('left: ' + L * W + ' − ' + c * d / 2 + ' = ' + A + ' cm²'));
-  },
+  }
 ];
 
 /* ======================= 5.5 Volume ======================= */
@@ -323,12 +323,12 @@ const GOALS = [
   const __has = (L, g) => (L[g[0]] || []).some(f => f.name === g[1]);
   const __LESSONS = ({
     "1HVT": [
-      {"id": "D1", "title": "Lesson · 5.1 A Length, time and speed", "sub": "Thu 4 Mar · ex 1, 2, 5, 6, 7, 8", "date": "2027-03-04", "gens": [["5.1", "lengthUnit"], ["5.1", "prefix"]], "xg": [["5.1", "runnerSpeed"], ["5.1", "trainTimes"]]},
-      {"id": "D2", "title": "Lesson · 5.1 B Length, time and speed", "sub": "Fri 5 Mar · ex 9, 10, 11, 14, 15, 16", "date": "2027-03-05", "gens": [["5.1", "lengthUnit"], ["5.2", "mixedPerimeter"], ["5.1", "timeConvert"]], "xg": [["5.1", "runnerSpeed"], ["5.1", "trainTimes"]]},
-      {"id": "D3", "title": "Lesson · 5.1 C Length, time and speed", "sub": "Tue 9 Mar · ex 18, 20, 21, 22", "date": "2027-03-09", "gens": [["5.1", "avgSpeed"], ["5.1", "speedConvert"], ["5.1", "timeConvert"]], "xg": [["5.1", "runnerSpeed"], ["5.1", "trainTimes"]]},
-      {"id": "D4", "title": "Lesson · 5.2 A Perimeter and area", "sub": "Thu 11 Mar · ex 27, 28, 30, 32, 33", "date": "2027-03-11", "gens": [["5.2", "perimeterRect"], ["5.2", "areaRect"], ["5.2", "areaUnit"]], "xg": [["5.2", "tilesFloor"], ["5.2", "paintWall"]]},
-      {"id": "D5", "title": "Lesson · 5.2 B Perimeter and area", "sub": "Fri 12 Mar · ex 34, 36, 38, 40", "date": "2027-03-12", "gens": [["5.2", "areaRect"], ["5.2", "areaUnit"], ["5.2", "areHectare"]], "xg": [["5.2", "tilesFloor"], ["5.2", "paintWall"]]},
-      {"id": "D6", "title": "Lesson · 5.3 A Area of a triangle", "sub": "Tue 16 Mar · ex 46, 47, 48, 49, 50", "date": "2027-03-16", "gens": [["5.3", "triArea"], ["5.3", "rightTriArea"], ["5.3", "whichHeight"]], "xg": [["5.3", "boxMethod"], ["5.3", "baseTimesHeight"]]},
+      {"id": "D1", "title": "Lesson · 5.1 A Length, time and speed", "sub": "Fri 5 Mar · ex 1, 2, 5, 6, 7, 8", "date": "2027-03-05", "gens": [["5.1", "lengthUnit"], ["5.1", "prefix"]], "xg": [["5.1", "runnerSpeed"], ["5.1", "trainTimes"]]},
+      {"id": "D2", "title": "Lesson · 5.1 B Length, time and speed", "sub": "Tue 9 Mar · ex 9, 10, 11, 14, 15, 16", "date": "2027-03-09", "gens": [["5.1", "lengthUnit"], ["5.2", "mixedPerimeter"], ["5.1", "timeConvert"]], "xg": [["5.1", "runnerSpeed"], ["5.1", "trainTimes"]]},
+      {"id": "D3", "title": "Lesson · 5.1 C Length, time and speed", "sub": "Thu 11 Mar · ex 18, 20, 21, 22", "date": "2027-03-11", "gens": [["5.1", "avgSpeed"], ["5.1", "speedConvert"], ["5.1", "timeConvert"]], "xg": [["5.1", "runnerSpeed"], ["5.1", "trainTimes"]]},
+      {"id": "D4", "title": "Lesson · 5.2 A Perimeter and area", "sub": "Fri 12 Mar · ex 27, 28, 30, 32, 33", "date": "2027-03-12", "gens": [["5.2", "perimeterRect"], ["5.2", "areaRect"], ["5.2", "areaUnit"]], "xg": [["5.2", "tilesFloor"], ["5.2", "paintWall"]]},
+      {"id": "D5", "title": "Lesson · 5.2 B Perimeter and area", "sub": "Tue 16 Mar · ex 34, 36, 38, 40", "date": "2027-03-16", "gens": [["5.2", "areaRect"], ["5.2", "areaUnit"], ["5.2", "areHectare"]], "xg": [["5.2", "tilesFloor"], ["5.2", "paintWall"]]},
+      {"id": "D6", "title": "Lesson · 5.3 A Area of a triangle", "sub": "ex 46, 47, 48, 49, 50", "gens": [["5.3", "triArea"], ["5.3", "rightTriArea"], ["5.3", "whichHeight"]], "xg": [["5.3", "boxMethod"], ["5.3", "baseTimesHeight"]]},
       {"id": "D7", "title": "Lesson · 5.3 B Area of a triangle", "sub": "Tue 30 Mar · ex 52, 53, 54, 55, 56", "date": "2027-03-30", "gens": [["5.3", "boxMethod"], ["5.3", "triArea"], ["5.3", "heightFromArea"]], "xg": [["5.3", "boxMethod"], ["5.3", "baseTimesHeight"]]},
       {"id": "D8", "title": "Lesson · 5.4 Circumference and area of a circle", "sub": "Wed 31 Mar · ex 61, 62, 63, 66, 67, 68", "date": "2027-03-31", "gens": [["5.4", "circumference"], ["5.4", "exactPi"], ["5.4", "circleArea"], ["5.4", "radiusBack"]], "xg": [["5.4", "semicircle"], ["5.4", "ringArea"], ["5.4", "compositeArea"]]},
       {"id": "D9", "title": "Lesson · 5.4 Area of a circle + 5.5 Volume", "sub": "Thu 1 Apr · ex 69, 70, 72, 75, 76", "date": "2027-04-01", "gens": [["5.4", "circleArea"], ["5.4", "radiusBack"], ["5.5", "cubeVolume"], ["5.5", "cuboidVolume"]], "xg": [["5.4", "semicircle"], ["5.4", "ringArea"], ["5.4", "compositeArea"], ["5.5", "fillTime"], ["5.5", "waterHeight"]]},

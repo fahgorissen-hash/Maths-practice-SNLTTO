@@ -67,7 +67,7 @@ srv.listen(0, async () => {
   await p.clock.setFixedTime(new Date('2027-01-29T08:00:00')); await p.reload(); assert.match(await p.textContent('main'), /Good luck/); await shot(p, '7-testday');
   // phone, in the holidays, a test week, two chapters
   const m = await open({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true }, '2026-12-23');
-  await m.goto(U + 'test-countdown/'); await m.click('label.pick:has(input[value="3VT"])'); await m.click('label.pick:has(input[value="3vt-ch3"])'); await wide(m, 'form'); await shot(m, '8-phone-form'); await m.click('#go'); assert.match(await m.textContent('main'), /school holiday/); await wide(m, 'plan'); await shot(m, '9-phone-plan');
+  await m.goto(U + 'test-countdown/'); await m.click('label.pick:has(input[value="3VT"])'); await m.click('label.pick:has(input[value="3vt-ch3b"])'); await wide(m, 'form'); await shot(m, '8-phone-form'); await m.click('#go'); assert.match(await m.textContent('main'), /school holiday/); await wide(m, 'plan'); await shot(m, '9-phone-plan');
   await m.click('#more'); assert.equal(await m.locator('.task').count(), 1); await m.click('.task [data-done]');
   await m.click('#new'); await m.click('label.pick:has(input[value="3vt-tw2"])'); assert.match(await m.textContent('main'), /Test week 2 starts/); await m.fill('#date', '2027-03-22'); await m.click('#go'); assert.equal(await m.locator('[data-plan]').count(), 2); assert.equal(await m.locator('#more').count(), 0, 'nothing of this test has been taught yet'); await m.click('#all'); await wide(m, 'two'); await shot(m, '10-phone-two');
   // own test, change, delete
