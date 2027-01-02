@@ -16,6 +16,7 @@ import json, os, re, sys, glob
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE = os.path.join(ROOT, '2ht-chapter-2', 'index.html')
+LESSONS = 'https://fahgorissen-hash.github.io/Lessons/'
 PAGES = json.load(open(os.path.join(ROOT, '_src', 'pages.json'), encoding='utf-8'))
 
 
@@ -27,7 +28,9 @@ def split_template(html):
 
 def nav_html(cls, current_n):
     chapters = sorted(int(re.search(r'chapter-(\d+)$', p).group(1)) for p in PAGES if PAGES[p]['cls'] == cls)
-    a = ['<a class="nb" href="../">Home</a><a class="nb kw" href="../knowledge-web/">★ Knowledge web</a>',
+    c = {'2VT': '2VTb'}.get(cls.upper(), cls)   # class code on the Lessons site
+    a = ['<a class="nb" href="%s#%s">Lessons</a><a class="nb" href="%sstudyguides/%s.html">Study guides</a>' % (LESSONS, c, LESSONS, c),
+         '<a class="nb" href="../">Practice</a><a class="nb kw" href="../knowledge-web/">★ Knowledge web</a>',
          '<a class="nb" href="../entry-check/#%s-chapter-%d">✓ Entry check</a>' % (cls.lower(), current_n),
          '<a class="nb" href="../words/#%s-%d">Words</a>' % (cls.lower(), current_n)]
     for n in chapters:
