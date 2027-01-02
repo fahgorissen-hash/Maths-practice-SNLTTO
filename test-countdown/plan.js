@@ -64,7 +64,7 @@
   }
   function mock(D, slug, secs) {
     const ch = D.ch[slug];   // the page's own test asks about every paragraph, so it only fits when they are all in the test
-    if (ch.secs.every(s => secs.includes(s.id))) return { k: 'mock', slug, min: 30, title: 'Practice test: chapter ' + ch.n, why: '24 mixed questions, no hints. You will see what still goes wrong.' };
+    if (ch.secs.every(s => s.x || secs.includes(s.id))) return { k: 'mock', slug, min: 30, title: 'Practice test: chapter ' + ch.n, why: '24 mixed questions, no hints. You will see what still goes wrong.' };
     return Object.assign(mix(D, slug, secs, 20), { k: 'mock' });
   }
 
