@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" style="background:#0f1230"><head><meta charset="utf-8"><title>Maths knowledge web</title>
 <meta name="claude:search" content="A clickable star map of 279 maths skills from primary school to the end of year 3 (KERN books), with lines for what you need first. Every skill has a Theory view with worked examples and a Practice view with four levels (Mild, Medium, Spicy, Extra spicy). Progress is saved in the browser. A review list lets the teacher mark each connection right or wrong.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1, interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#171a3d;--ink:#f1f1fb;--mut:#b7badb;--line:#3a3e72;--soft:#22264f;--edge:#7d83b8;--link:#ffe08a;--bad:#ff9d94;--sky:#0f1230;
@@ -84,7 +84,7 @@ textarea{width:100%;min-height:76px;resize:vertical}
 #skb{order:2;flex:1 0 100%;text-align:left;border-color:#ffd54a;color:#ffe08a;background:none}#skill .x{float:none;color:#fff}#skill iframe{flex:1;width:100%;border:0;background:#fff}
 [hidden],.student .tch,.student .v,.student .add,.student [data-del]{display:none!important}
 @media(max-width:899px){#card{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:62%;border:0;border-top:2px solid var(--line);border-radius:16px 16px 0 0;z-index:5}nav a{padding:10px}.bar{padding:6px 10px}header p{font-size:15px}header .site{float:none;margin-bottom:8px;gap:6px}.site a{font-size:14px;padding:5px 9px}}
-@media(max-width:480px){.bar .t{display:none}#str{width:100%}.bar label[for=str]{flex:1 1 170px}#find{flex:1 1 170px}.zoom{position:absolute;right:10px;bottom:10px;z-index:3}header p{display:none}}
+@media(max-width:480px){.bar .t{display:none}#str{width:100%}.bar label[for=str]{flex:1 1 170px}#find{flex:1 1 170px}#key{max-width:calc(100% - 165px)}.zoom{position:fixed;right:10px;bottom:10px;z-index:3}header p{display:none}}
 </style></head><body>
 <header><div class="site" role="navigation" aria-label="Site navigation"><a href="https://fahgorissen-hash.github.io/Lessons/">Lessons</a><a href="https://fahgorissen-hash.github.io/Lessons/index.html#guides">Study guides</a><a href="../">Practice</a><a class="kw" aria-current="page" href="./">★ Knowledge web</a></div><h1>Maths knowledge web</h1><p>From primary school to the end of year 3</p>
 <nav class="tch"><a href="#map">Map</a><a href="#check">Check connections</a><a href="#gaps">Gaps</a></nav></header>

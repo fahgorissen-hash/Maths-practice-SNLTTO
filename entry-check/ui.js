@@ -97,9 +97,39 @@ function missDone(){
 const BADGES=[['first','First try!','Answer a question correctly on your first try.'],['row5','5 in a row','Answer 5 questions in a row correctly on the first try.'],['row10','10 in a row','Answer 10 questions in a row correctly on the first try.'],['up','Level up','Reach the next level.'],['spicy','Spicy!','Reach the Spicy level in any section.'],['mm','Master Mix','Unlock a Master Mix.'],['goal','Objective mastered','Get the status Mastered on a learning objective.'],['test','Test ready','Score at least 20 out of 24 in a test preparation.']];
 function award(id){if(st.badges[id])return '';st.badges[id]=todayISO();const b=BADGES.find(x=>x[0]===id);return ' <b>🏅 New badge: '+b[1].replace(/!$/,'')+'!</b>'}
 
+/* ---------- phones: see PHONES in README.txt ---------- */
+const PHONE=matchMedia('(max-width:760px)');let fullH=innerHeight,fullW=innerWidth;
+function kbOpen(){return document.body.classList.contains('kb')}
+/* the keyboard is open when the page (Android) or the visible part of it (iPhone) is much lower than before; --kb is the part that it covers */
+function kbCheck(){
+  if(innerWidth!==fullW){fullW=innerWidth;fullH=innerHeight}fullH=Math.max(fullH,innerHeight);
+  const v=window.visualViewport,cover=v&&Math.abs(v.scale-1)<.05?Math.max(0,innerHeight-v.height-v.offsetTop):0,a=document.activeElement;
+  const on=PHONE.matches&&!!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/^(checkbox|file|radio)$/.test(a.type)&&(fullH-innerHeight>130||cover>130);
+  document.documentElement.style.setProperty('--kb',on&&cover>130?cover+'px':'0px');
+  if(on!==kbOpen()){document.body.classList.toggle('kb',on);if(on)phoneFit()}else if(on)seeBox()}
+const phoneBottom=()=>{const b=document.querySelector('#main>.btns');return b?b.getBoundingClientRect().top:innerHeight};
+/* scrolls as little as needed: the whole question when it fits, and always the box that the student types in */
+function phoneFit(){
+  const q=document.querySelector('#main>.q'),t=kbOpen()?q:document.querySelector('#main .top'),all=[...document.querySelectorAll('#main>.q,#main>.ans,#main>.kp,#main>.choices,#main .choices,#main .kp')].filter(x=>x.offsetHeight);if(!t||!q||!all.length)return;
+  const last=()=>Math.max(...all.map(x=>x.getBoundingClientRect().bottom)),y=t.getBoundingClientRect().top;
+  if(y<0||last()>phoneBottom())window.scrollBy({top:y-8,behavior:'instant'});
+  if(kbOpen()&&last()>phoneBottom())window.scrollBy({top:last()-phoneBottom()+6,behavior:'instant'});seeBox()}
+/* a table with more boxes than fit: the box with the cursor stays in view */
+function seeBox(){
+  const a=document.activeElement,x=kbOpen()&&a&&a.closest('#main')&&(a.closest('.fe')||a),r=x&&x.getBoundingClientRect();if(!r)return;
+  const d=r.top<8?r.top-60:Math.max(0,r.bottom-phoneBottom()+8);if(d)window.scrollBy({top:d,behavior:'instant'})}
+/* feedback stands above the Check bar: scroll until all of it, or else its first line, is in view */
+function showFb(){
+  const b=$('#fb');if(!PHONE.matches||!b||!b.offsetHeight)return;
+  const r=b.getBoundingClientRect(),d=Math.min(r.bottom-phoneBottom()+8,r.top-8);if(d>0||r.top<0)window.scrollBy({top:r.top<0?r.top-8:d,behavior:'instant'})}
+addEventListener('resize',kbCheck);document.addEventListener('focusin',()=>setTimeout(kbCheck,60));document.addEventListener('focusout',()=>setTimeout(kbCheck,60));
+if(window.visualViewport){visualViewport.addEventListener('resize',kbCheck);visualViewport.addEventListener('scroll',kbCheck)}
+{const c=document.querySelector('.topnav .cur');if(c)c.parentNode.scrollLeft=c.offsetLeft-110}   /* the chapter menu is one line: start at this chapter */
+/* Check keeps the cursor in the box, so that the keyboard does not close and open again */
+$('#main').addEventListener('mousedown',e=>{if(kbOpen()&&e.target.closest('.btns button'))e.preventDefault()});
 /* ---------- navigation ---------- */
 function renderNav(){
-  const n=$('#nav');n.innerHTML='';
+  const n=$('#nav');n.innerHTML='';n.classList.remove('open');
   if(hasLessons){const tg=document.createElement('div');tg.className='seg';tg.innerHTML='<button type="button" class="'+(st.mode==='lesson'?'on':'')+'" data-m="lesson">By lesson</button><button type="button" class="'+(st.mode==='para'?'on':'')+'" data-m="para">By paragraph</button>';
     tg.querySelectorAll('button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));n.appendChild(tg)}
   const t0=todayISO(),lat=hasLessons&&st.mode==='lesson'?latestLesson():'';
@@ -115,6 +145,9 @@ function renderNav(){
   t.innerHTML='<div class="t">Test preparation</div><div class="s">24 mixed questions, no hints</div>';
   t.onclick=startTest;n.appendChild(t);
   if(st.miss.length){const m=document.createElement('button');m.className='sec';m.id='msb';m.setAttribute('aria-current',String(!test&&(view==='miss'||!view&&!!(focus&&focus.miss))));m.innerHTML='<div class="t">My mistakes</div><div class="s">'+missText()+'</div>';m.onclick=startMiss;n.appendChild(m)}
+  if(!window.KWS&&!n.hidden){   /* a phone shows one button; it opens the list */
+    const c=n.querySelector('.sec[aria-current=true]'),b=document.createElement('button');b.type='button';b.className='mtop';b.setAttribute('aria-expanded','false');
+    b.innerHTML='<span>'+(c?(c.querySelector('.t')||c).innerHTML:'Topics')+'</span><span>All topics ▾</span>';b.onclick=()=>b.setAttribute('aria-expanded',String(n.classList.toggle('open')));n.classList.add('fold');n.prepend(b)}
 }
 let view=null;
 function lvl(){return st.lvl[st.sec]||0}
@@ -263,7 +296,9 @@ function fitFig(){
   sv.style.maxWidth=Math.max(sv.dataset.w>440?330:270,(r.height-over)*r.width/r.height)+'px'}
 /* a new question starts at its first line: the cursor goes in the answer box without scrolling, and the page only moves when the question does not fit where it is */
 function toTop(){
-  const f=$('#sub0')||$('#in0');if(f)f.focus({preventScroll:true});
+  const f=$('#sub0')||$('#in0');
+  if(PHONE.matches){kbCheck();if(f&&kbOpen())f.focus({preventScroll:true});const on=document.querySelector('.pmbar .on');if(on)on.parentNode.scrollLeft=on.offsetLeft-60;return phoneFit()}   /* on a phone the keyboard only opens when the student taps the box */
+  if(f)f.focus({preventScroll:true});
   const t=document.querySelector('#main .top'),b=$('#chk');if(!t||!b)return;
   const y=t.getBoundingClientRect().top;if(y<0||y>0&&b.getBoundingClientRect().bottom>innerHeight)window.scrollBy({top:y-8,behavior:'instant'})}
 function renderQ(){
@@ -362,7 +397,7 @@ function ansText(q,u){
   if(q.type==='proto')return u+'°';
   return String(u);
 }
-function fb(cls,t){const b=$('#fb');b.className='fb show '+cls;b.innerHTML=t}
+function fb(cls,t){const b=$('#fb');b.className='fb show '+cls;b.innerHTML=t;setTimeout(showFb,0)}
 function hint(){if(cur.hint){hintUsed=true;fb('hint','<b class="h">Hint</b>'+cur.hint)}}
 function empty(q,u){if(q.type==='proto')return u===null;if(q.type==='num'||q.type==='point'||q.type==='expr')return !String(u).trim();if(q.type==='multi')return u.some(v=>!String(v).trim());if(q.type==='choice')return u===null;return u.length===0}
 function logAnswer(q,u,ok){

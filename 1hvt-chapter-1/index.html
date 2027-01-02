@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>1HVT Chapter 1 Numbers - practice</title><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <style>
 :root{--bg:#f4f7fa;--card:#fff;--ink:#17222d;--mut:#5b6b7a;--line:#d5dee7;--brand:#1b5fa8;--brand2:#e8f1fb;--ok:#16803c;--okbg:#e6f6ec;--bad:#b3261e;--badbg:#fdecea;--warn:#8a5a00;--warnbg:#fff4d6}
@@ -88,6 +88,25 @@ svg.fig{max-width:430px;width:100%;height:auto;display:block;margin:6px 0 10px}
 .stp .stl{font-size:1.15rem;margin:.35rem 0;color:var(--ink,inherit)}.stp .eq{margin-left:.15rem;font-weight:700}
 .stp .stl{display:flex;gap:.6rem;align-items:flex-start}.ci{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid #22a050;color:#22a050;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1;margin-top:.1rem}.ci.open{color:transparent}.ci.full{background:#22a050;color:#fff}.fnote{font-size:.85rem;color:#16803c;margin-top:.1rem}.bookref{margin:.35rem 0 0;font-size:.82rem;color:#5b6b7a}@media (prefers-color-scheme:dark){.bookref{color:#a9b6c2}}.stepnote{margin:.5rem 0;padding:.45rem .7rem;border-left:4px solid #b7791f;background:#fff7e6;border-radius:6px;font-size:.92rem;color:#5a3d00}@media (prefers-color-scheme:dark){.stepnote{background:#3a2d12;color:#f3d9a4}}
 .kept{display:block;margin-top:4px}#mr{margin-top:10px}#mr .btn.sm{margin-left:0;margin-right:8px}.mrhow{padding:10px 14px;border-radius:10px;background:var(--brand2);margin-bottom:10px}.mrbox{border:2px solid var(--brand);border-radius:10px;padding:10px 14px;background:var(--card,#fff);font-size:16px}.mrbox .q{font-size:17px}.mrt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 6px}.mrt span,.mrid{color:var(--mut);font-size:14px}.mrid{margin:6px 0 0}.mrbox svg{max-width:100%;max-height:170px;width:auto;pointer-events:none}.mrl{border-collapse:collapse;width:100%;margin:8px 0}.mrl th,.mrl td{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid var(--line);vertical-align:top}.mrold{margin-top:8px}.mrold pre{white-space:pre-wrap;font-size:14px;border-top:1px solid var(--line);padding-top:6px}
+
+/* phone: see PHONES in README.txt */
+.mtop{display:none}
+@media(max-width:760px){
+html{scroll-padding-bottom:72px}
+header{padding:8px 12px;gap:6px 10px}header p{display:none}header .hd{min-width:0}header h1{font-size:18px}.pbtn{font-size:14px;padding:5px 12px;min-height:36px}
+.topnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.topnav .nb{flex:none;white-space:nowrap;padding:7px 12px}
+.wrap{grid-template-columns:minmax(0,1fr);gap:8px;margin:8px auto;padding:0 8px}main{padding:10px 12px;min-height:0}.top{margin-bottom:6px}
+nav.fold{display:block;padding:4px 6px}nav.fold:not(.open)>*:not(.mtop){display:none}
+.mtop{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:42px;padding:4px 6px;font:inherit;font-size:16px;font-weight:700;line-height:1.25;text-align:left;color:var(--brand);background:none;border:0;cursor:pointer}.mtop span+span{flex:none;font-size:14px}
+.pmbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 8px}.pmbar>*{flex:none}.pml{display:none}.pm{padding:5px 11px}
+.goals{padding:4px 10px 6px;margin:0 0 8px;font-size:15px;line-height:1.3}.goals .gh>b{display:none}.goals ul{margin:4px 0 0}
+.q{overflow-x:auto;overflow-y:hidden}.q p{font-size:18px;margin:.2em 0 .5em}.bookref{margin:2px 0}.stepnote{font-size:.85rem;padding:.3rem .6rem;margin:.35rem 0}
+.kp{gap:5px;margin:6px 0 0}.kp button{flex:1 1 40px;min-width:40px;max-width:72px;min-height:42px;padding:4px 2px}
+main:has(>.btns){display:flex;flex-direction:column;align-items:stretch}main>.btns,main>.btns~*{order:2}main>.btns~.fb{order:1;margin:10px 0 2px}
+main>.btns{position:sticky;bottom:var(--kb,0px);z-index:2;margin:6px -12px 0;padding:8px 12px;background:var(--card);border-top:1px solid var(--line)}.btn{padding:8px 16px;font-size:17px}
+#pv{height:auto!important;min-height:0!important}
+body.kb .kp{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}body.kb .kp button{flex:1 0 40px}body.kb main>.btns{padding:5px 12px}
+}
 </style>
 </head>
 <body>
@@ -1394,9 +1413,39 @@ function missDone(){
 const BADGES=[['first','First try!','Answer a question correctly on your first try.'],['row5','5 in a row','Answer 5 questions in a row correctly on the first try.'],['row10','10 in a row','Answer 10 questions in a row correctly on the first try.'],['up','Level up','Reach the next level.'],['spicy','Spicy!','Reach the Spicy level in any section.'],['mm','Master Mix','Unlock a Master Mix.'],['goal','Objective mastered','Get the status Mastered on a learning objective.'],['test','Test ready','Score at least 20 out of 24 in a test preparation.']];
 function award(id){if(st.badges[id])return '';st.badges[id]=todayISO();const b=BADGES.find(x=>x[0]===id);return ' <b>🏅 New badge: '+b[1].replace(/!$/,'')+'!</b>'}
 
+/* ---------- phones: see PHONES in README.txt ---------- */
+const PHONE=matchMedia('(max-width:760px)');let fullH=innerHeight,fullW=innerWidth;
+function kbOpen(){return document.body.classList.contains('kb')}
+/* the keyboard is open when the page (Android) or the visible part of it (iPhone) is much lower than before; --kb is the part that it covers */
+function kbCheck(){
+  if(innerWidth!==fullW){fullW=innerWidth;fullH=innerHeight}fullH=Math.max(fullH,innerHeight);
+  const v=window.visualViewport,cover=v&&Math.abs(v.scale-1)<.05?Math.max(0,innerHeight-v.height-v.offsetTop):0,a=document.activeElement;
+  const on=PHONE.matches&&!!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/^(checkbox|file|radio)$/.test(a.type)&&(fullH-innerHeight>130||cover>130);
+  document.documentElement.style.setProperty('--kb',on&&cover>130?cover+'px':'0px');
+  if(on!==kbOpen()){document.body.classList.toggle('kb',on);if(on)phoneFit()}else if(on)seeBox()}
+const phoneBottom=()=>{const b=document.querySelector('#main>.btns');return b?b.getBoundingClientRect().top:innerHeight};
+/* scrolls as little as needed: the whole question when it fits, and always the box that the student types in */
+function phoneFit(){
+  const q=document.querySelector('#main>.q'),t=kbOpen()?q:document.querySelector('#main .top'),all=[...document.querySelectorAll('#main>.q,#main>.ans,#main>.kp,#main>.choices,#main .choices,#main .kp')].filter(x=>x.offsetHeight);if(!t||!q||!all.length)return;
+  const last=()=>Math.max(...all.map(x=>x.getBoundingClientRect().bottom)),y=t.getBoundingClientRect().top;
+  if(y<0||last()>phoneBottom())window.scrollBy({top:y-8,behavior:'instant'});
+  if(kbOpen()&&last()>phoneBottom())window.scrollBy({top:last()-phoneBottom()+6,behavior:'instant'});seeBox()}
+/* a table with more boxes than fit: the box with the cursor stays in view */
+function seeBox(){
+  const a=document.activeElement,x=kbOpen()&&a&&a.closest('#main')&&(a.closest('.fe')||a),r=x&&x.getBoundingClientRect();if(!r)return;
+  const d=r.top<8?r.top-60:Math.max(0,r.bottom-phoneBottom()+8);if(d)window.scrollBy({top:d,behavior:'instant'})}
+/* feedback stands above the Check bar: scroll until all of it, or else its first line, is in view */
+function showFb(){
+  const b=$('#fb');if(!PHONE.matches||!b||!b.offsetHeight)return;
+  const r=b.getBoundingClientRect(),d=Math.min(r.bottom-phoneBottom()+8,r.top-8);if(d>0||r.top<0)window.scrollBy({top:r.top<0?r.top-8:d,behavior:'instant'})}
+addEventListener('resize',kbCheck);document.addEventListener('focusin',()=>setTimeout(kbCheck,60));document.addEventListener('focusout',()=>setTimeout(kbCheck,60));
+if(window.visualViewport){visualViewport.addEventListener('resize',kbCheck);visualViewport.addEventListener('scroll',kbCheck)}
+{const c=document.querySelector('.topnav .cur');if(c)c.parentNode.scrollLeft=c.offsetLeft-110}   /* the chapter menu is one line: start at this chapter */
+/* Check keeps the cursor in the box, so that the keyboard does not close and open again */
+$('#main').addEventListener('mousedown',e=>{if(kbOpen()&&e.target.closest('.btns button'))e.preventDefault()});
 /* ---------- navigation ---------- */
 function renderNav(){
-  const n=$('#nav');n.innerHTML='';
+  const n=$('#nav');n.innerHTML='';n.classList.remove('open');
   if(hasLessons){const tg=document.createElement('div');tg.className='seg';tg.innerHTML='<button type="button" class="'+(st.mode==='lesson'?'on':'')+'" data-m="lesson">By lesson</button><button type="button" class="'+(st.mode==='para'?'on':'')+'" data-m="para">By paragraph</button>';
     tg.querySelectorAll('button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));n.appendChild(tg)}
   const t0=todayISO(),lat=hasLessons&&st.mode==='lesson'?latestLesson():'';
@@ -1412,6 +1461,9 @@ function renderNav(){
   t.innerHTML='<div class="t">Test preparation</div><div class="s">24 mixed questions, no hints</div>';
   t.onclick=startTest;n.appendChild(t);
   if(st.miss.length){const m=document.createElement('button');m.className='sec';m.id='msb';m.setAttribute('aria-current',String(!test&&(view==='miss'||!view&&!!(focus&&focus.miss))));m.innerHTML='<div class="t">My mistakes</div><div class="s">'+missText()+'</div>';m.onclick=startMiss;n.appendChild(m)}
+  if(!window.KWS&&!n.hidden){   /* a phone shows one button; it opens the list */
+    const c=n.querySelector('.sec[aria-current=true]'),b=document.createElement('button');b.type='button';b.className='mtop';b.setAttribute('aria-expanded','false');
+    b.innerHTML='<span>'+(c?(c.querySelector('.t')||c).innerHTML:'Topics')+'</span><span>All topics ▾</span>';b.onclick=()=>b.setAttribute('aria-expanded',String(n.classList.toggle('open')));n.classList.add('fold');n.prepend(b)}
 }
 let view=null;
 function lvl(){return st.lvl[st.sec]||0}
@@ -1560,7 +1612,9 @@ function fitFig(){
   sv.style.maxWidth=Math.max(sv.dataset.w>440?330:270,(r.height-over)*r.width/r.height)+'px'}
 /* a new question starts at its first line: the cursor goes in the answer box without scrolling, and the page only moves when the question does not fit where it is */
 function toTop(){
-  const f=$('#sub0')||$('#in0');if(f)f.focus({preventScroll:true});
+  const f=$('#sub0')||$('#in0');
+  if(PHONE.matches){kbCheck();if(f&&kbOpen())f.focus({preventScroll:true});const on=document.querySelector('.pmbar .on');if(on)on.parentNode.scrollLeft=on.offsetLeft-60;return phoneFit()}   /* on a phone the keyboard only opens when the student taps the box */
+  if(f)f.focus({preventScroll:true});
   const t=document.querySelector('#main .top'),b=$('#chk');if(!t||!b)return;
   const y=t.getBoundingClientRect().top;if(y<0||y>0&&b.getBoundingClientRect().bottom>innerHeight)window.scrollBy({top:y-8,behavior:'instant'})}
 function renderQ(){
@@ -1659,7 +1713,7 @@ function ansText(q,u){
   if(q.type==='proto')return u+'°';
   return String(u);
 }
-function fb(cls,t){const b=$('#fb');b.className='fb show '+cls;b.innerHTML=t}
+function fb(cls,t){const b=$('#fb');b.className='fb show '+cls;b.innerHTML=t;setTimeout(showFb,0)}
 function hint(){if(cur.hint){hintUsed=true;fb('hint','<b class="h">Hint</b>'+cur.hint)}}
 function empty(q,u){if(q.type==='proto')return u===null;if(q.type==='num'||q.type==='point'||q.type==='expr')return !String(u).trim();if(q.type==='multi')return u.some(v=>!String(v).trim());if(q.type==='choice')return u===null;return u.length===0}
 function logAnswer(q,u,ok){

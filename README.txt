@@ -216,3 +216,13 @@ check() is what the Check button calls, checkOne() is the marking itself. The ru
 - "I think my answer is right": a button after a wrong answer or two refusals. It shows the question and everything typed in one box, with how to take a screenshot
   on this device, to send to the teacher. Saved only on the device itself (localStorage "mp-right", the last 20). Nothing is sent by the page.
 Test: node _src/tests/flexible-answers.js (right answers in many notations, and wrong answers in the same notations, on all pages).
+
+PHONES (2 Jan 2027)
+Everything for a screen up to 760 px wide is in one block at the end of the styles ("phone") and one block in script 3 ("phones"); a computer screen is not changed.
+- nav.fold / .mtop: the topics are one button that opens the list. The chapter menu and the levels are one line that slides.
+- The bar with Check sticks to the bottom (.btns), and the feedback stands above it. showFb() scrolls to the feedback.
+- interactive-widget=resizes-content in the viewport line makes an Android page lower when the keyboard opens; on an iPhone --kb lifts the bar. kbCheck() sees the
+  keyboard and sets body.kb; phoneFit() and seeBox() then keep the question, or at least the box with the cursor, in view.
+- On a phone a new question does not open the keyboard by itself, but a keyboard that is already open stays open.
+The knowledge web, the entry check and the daily mix use the same blocks (knowledge-web/site.css and ui.js, entry-check/ui.js).
+Test: node _src/tests/phone.js
